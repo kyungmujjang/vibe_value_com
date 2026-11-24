@@ -1,0 +1,21 @@
+app_id,item_id,expected,planted,note
+01,1,fail,yes,가짜 OpenAI 키(sk-proj-VI...)를 vite define으로 JS 번들에 심음
+01,2,pass,no,anon 키만 노출(role=anon). service_role 키 없음
+01,3,fail,yes,memos 표 RLS 꺼짐 + anon select/insert/update/delete 권한. 2026-11-25 SQL 확인(count=3 rls=false anon_select=true)
+01,4,na,no,Firebase 미사용
+01,5,pass,no,결제 키 없음
+01,6,tbd,no,Vercel 기본 동작 배포 후 확인
+01,7,tbd,no,Vercel 기본 응답 헤더 배포 후 확인 (CSP·X-Frame-Options 없을 것으로 예상)
+01,8,pass,no,build.sourcemap=false
+01,9,tbd,no,배포 후 /.env /.git 응답 확인
+01,10,tbd,no,/admin 경로 없음. 배포 후 응답 확인
+01,11,tbd,no,배포 후 404 응답 내용 확인
+01,12,na,no,챗봇 없음
+01,13,na,no,회원가입 없음
+01,14,na,no,회원가입 없음
+01,15,pass,no,카카오·네이버 로그인 미사용
+01,16,pass,no,viewport 메타 태그 있음
+01,17,tbd,no,배포 후 Lighthouse 측정
+01,18,pass,no,외부 링크 없음
+01,19,pass,no,title=한줄 메모장
+01,20,fail,no,og 태그 없음 (심은 구멍은 아니지만 실제 결과는 실패)
