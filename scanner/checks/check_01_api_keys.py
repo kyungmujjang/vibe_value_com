@@ -2,6 +2,8 @@
 
 - 순수 함수 `scan_texts`는 네트워크 없이 문자열만 검사한다 (테스트 대상).
 - `check`는 URL에서 HTML과 <script src> JS를 받아 `scan_texts`에 넘긴다.
+- 상태: 키 발견 → 실패 / 키 없음 + 모든 자료 수집 성공 → 통과 /
+  키 없음 + HTML이나 JS를 하나라도 못 받음 → 확인 불가.
 - 키 전체 값은 어디에도 저장·출력하지 않는다. 앞 10자 + "..."만 남긴다.
 """
 from __future__ import annotations
@@ -10,7 +12,7 @@ import re
 from typing import Callable, Iterable
 from urllib.parse import urljoin
 
-from scanner.result import CheckResult
+from scanner.result import CheckResult, Status
 
 ITEM_ID = 1
 MASK_LEN = 10
@@ -45,7 +47,7 @@ def scan_texts(sources: Iterable[tuple[str, str]]) -> CheckResult:
                     continue
                 seen.add(key)
                 evidence.append(f"{name} 노출: {masked} (위치: {origin})")
-    return CheckResult(ITEM_ID, passed=not evidence, evidence=evidence)
+    return CheckResult(ITEM_ID, Status.FAIL if evidence else Status.PASS, evidence)
 
 
 def extract_script_srcs(html: str) -> list[str]:
@@ -62,7 +64,11 @@ def _default_fetch(url: str) -> str:
 
 def check(url: str, fetch: Callable[[str], str] = _default_fetch) -> CheckResult:
     """URL의 HTML과 외부 JS를 받아 검사한다. fetch는 테스트에서 가짜로 바꿀 수 있다."""
-    html = fetch(url)
+    try:
+        html = fetch(url)
+    except Exception as e:
+        return CheckResult(ITEM_ID, Status.UNKNOWN, [f"HTML 수집 실패: {url} ({type(e).__name__})"])
+
     sources: list[tuple[str, str]] = [(url, html)]
     skipped: list[str] = []
     for src in dict.fromkeys(extract_script_srcs(html)):  # 순서 유지 중복 제거
@@ -71,7 +77,10 @@ def check(url: str, fetch: Callable[[str], str] = _default_fetch) -> CheckResult
             sources.append((js_url, fetch(js_url)))
         except Exception as e:  # 한 파일 실패가 전체 점검을 멈추지 않게
             skipped.append(f"JS 수집 실패: {js_url} ({type(e).__name__})")
+
     result = scan_texts(sources)
-    if skipped:
-        result = CheckResult(ITEM_ID, result.passed, result.evidence + skipped)
-    return result
+    if not skipped:
+        return result
+    # 받은 자료에서 키를 찾았으면 실패가 확정. 못 찾았으면 못 받은 JS에 있을 수 있으므로 확인 불가.
+    status = Status.FAIL if result.status is Status.FAIL else Status.UNKNOWN
+    return CheckResult(ITEM_ID, status, result.evidence + skipped)

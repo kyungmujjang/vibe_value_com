@@ -14,7 +14,7 @@
 ## 구조
 ```
 scanner/
-  result.py          # 공통 결과 형식 CheckResult(항목 번호, 통과 여부, 근거)
+  result.py          # 공통 결과 형식 CheckResult(항목 번호, 통과/실패/확인 불가, 근거)
   checks/            # 점검 항목 하나 = 파일 하나
     check_01_api_keys.py
 eval/                # 정답지·평가 스크립트 (예정)
