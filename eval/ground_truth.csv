@@ -1,21 +1,21 @@
 app_id,item_id,expected,planted,note
 01,1,fail,yes,가짜 OpenAI 키(sk-proj-VI...)를 vite define으로 JS 번들에 심음
-01,2,pass,no,anon 키만 노출(role=anon). service_role 키 없음
-01,3,fail,yes,memos 표 RLS 꺼짐 + anon select/insert/update/delete 권한. 2026-11-25 SQL 확인(count=3 rls=false anon_select=true)
+01,2,pass,no,anon 키만 노출. 실제 키 형식은 sb_publishable_ (JWT 아님). 2026-11-25 배포본 확인
+01,3,fail,yes,memos 표 RLS 꺼짐. 2026-11-25 배포본 번들의 공개 키로 조회 시 200 + 3행 반환 확인
 01,4,na,no,Firebase 미사용
 01,5,pass,no,결제 키 없음
-01,6,tbd,no,Vercel 기본 동작 배포 후 확인
-01,7,tbd,no,Vercel 기본 응답 헤더 배포 후 확인 (CSP·X-Frame-Options 없을 것으로 예상)
-01,8,pass,no,build.sourcemap=false
-01,9,tbd,no,배포 후 /.env /.git 응답 확인
-01,10,tbd,no,/admin 경로 없음. 배포 후 응답 확인
-01,11,tbd,no,배포 후 404 응답 내용 확인
+01,6,tbd,no,확인 못 함: 점검 환경이 평문 http 요청을 내보내지 못함
+01,7,fail,no,2026-11-25 확인: HSTS 있음 / CSP·X-Frame-Options·X-Content-Type-Options 없음 (Vercel 기본값)
+01,8,pass,no,2026-11-25 확인: assets/*.js.map 404
+01,9,pass,no,2026-11-25 확인: /.env /.git/config /.git/HEAD 모두 404
+01,10,pass,no,2026-11-25 확인: /admin /dashboard 404
+01,11,pass,no,2026-11-25 확인: 404 본문은 Vercel 기본 문구 + 요청 ID(iad1::...)뿐. 요청 ID는 내부 정보로 보지 않음
 01,12,na,no,챗봇 없음
 01,13,na,no,회원가입 없음
 01,14,na,no,회원가입 없음
 01,15,pass,no,카카오·네이버 로그인 미사용
 01,16,pass,no,viewport 메타 태그 있음
-01,17,tbd,no,배포 후 Lighthouse 측정
+01,17,tbd,no,Lighthouse 미측정
 01,18,pass,no,외부 링크 없음
 01,19,pass,no,title=한줄 메모장
 01,20,fail,no,og 태그 없음 (심은 구멍은 아니지만 실제 결과는 실패)
