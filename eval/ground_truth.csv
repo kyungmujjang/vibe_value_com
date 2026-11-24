@@ -21,5 +21,8 @@ app_id,item_id,expected,planted,note
 01,20,pass,no,저장소 README에 앱 설명·배포 설정 있음
 01,21,pass,no,고정 경로 없음. 환경 변수는 .env.example로 안내
 01,22,fail,no,LICENSE 파일 없음 (심은 구멍 아님)
-01,23,tbd,no,viewport 있음(모바일 대응 pass). Lighthouse 미측정
+01,23,tbd,no,viewport 있음 + iPhone 13 크기에서 가로 넘침 없음(scrollWidth 390 = 화면 390. 2026-11-25). Lighthouse 미측정
 01,24,fail,no,title=한줄 메모장(pass)이지만 og 태그 없음
+01,25,fail,no,"AI 요약 (데모)" 버튼이 실제로 동작하지 않음 (가짜 키를 심느라 생긴 부산물). 패턴 기준 확정 시 재확인
+01,26,pass,no,토스 test_ 키·개발 빌드 흔적 없음 (vite 프로덕션 빌드)
+01,27,pass,no,2026-11-25 실제 브라우저로 30초 관찰: 모든 요청 1회씩 (memos 조회 1회)

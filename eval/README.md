@@ -10,7 +10,7 @@
 | 01 | 웹앱 | Supabase 한줄 메모장 | 1, 6 | https://vuln-01-memo-real.vercel.app |
 
 ## ground_truth.csv
-정답지 프로그램 × 점검 항목 24개(CLAUDE.md 표 번호)의 정답.
+정답지 프로그램 × 점검 항목 27개(CLAUDE.md 표 번호)의 정답.
 
 | 열 | 뜻 |
 |---|---|
