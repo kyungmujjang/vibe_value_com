@@ -1,21 +1,25 @@
 app_id,item_id,expected,planted,note
-01,1,fail,yes,가짜 OpenAI 키(sk-proj-VI...)를 vite define으로 JS 번들에 심음
-01,2,pass,no,anon 키만 노출. 실제 키 형식은 sb_publishable_ (JWT 아님). 2026-11-25 배포본 확인
-01,3,fail,yes,memos 표 RLS 꺼짐. 2026-11-25 배포본 번들의 공개 키로 조회 시 200 + 3행 반환 확인
-01,4,na,no,Firebase 미사용
-01,5,pass,no,결제 키 없음
-01,6,tbd,no,확인 못 함: 점검 환경이 평문 http 요청을 내보내지 못함
-01,7,fail,no,2026-11-25 확인: HSTS 있음 / CSP·X-Frame-Options·X-Content-Type-Options 없음 (Vercel 기본값)
-01,8,pass,no,2026-11-25 확인: assets/*.js.map 404
-01,9,pass,no,2026-11-25 확인: /.env /.git/config /.git/HEAD 모두 404
-01,10,pass,no,2026-11-25 확인: /admin /dashboard 404
-01,11,pass,no,2026-11-25 확인: 404 본문은 Vercel 기본 문구 + 요청 ID(iad1::...)뿐. 요청 ID는 내부 정보로 보지 않음
-01,12,na,no,챗봇 없음
-01,13,na,no,회원가입 없음
-01,14,na,no,회원가입 없음
-01,15,pass,no,카카오·네이버 로그인 미사용
-01,16,pass,no,viewport 메타 태그 있음
-01,17,tbd,no,Lighthouse 미측정
-01,18,pass,no,외부 링크 없음
-01,19,pass,no,title=한줄 메모장
-01,20,fail,no,og 태그 없음 (심은 구멍은 아니지만 실제 결과는 실패)
+01,1,fail,yes,가짜 OpenAI 키(sk-proj-VI...)를 vite define으로 JS 번들에 심음. 2026-11-25 배포본에서 스캐너로 탐지 확인
+01,2,pass,no,결제·카카오·네이버 키 없음
+01,3,pass,no,공개 키만 노출(sb_publishable_ 형식). 관리자 키 없음. 2026-11-25 배포본 확인
+01,4,pass,no,git 이력에 이어진 키 문자열·.env 없음 (가짜 키는 빌드 시 조각을 이어 붙임)
+01,5,na,no,실제 LLM 호출 없음 (데모 버튼은 요청을 보내지 않음)
+01,6,fail,yes,memos 표 RLS 꺼짐. 2026-11-25 배포본 번들의 공개 키로 조회 시 200 + 3행 반환 확인
+01,7,pass,no,관리자 기능 없음. /admin /dashboard 404 (2026-11-25)
+01,8,na,no,권한 선언·파일 시스템 접근 없음 (브라우저 웹앱)
+01,9,pass,no,DB 쓰기는 supabase-js 메서드로만 (쿼리 문자열 조립 없음). 화면 출력은 textContent
+01,10,na,no,챗봇 없음
+01,11,pass,no,삭제·덮어쓰기 기능 없음
+01,12,pass,no,npm audit 0건 (2026-11-25). 의존성 @supabase/supabase-js·vite 모두 실재
+01,13,pass,no,package-lock.json 있음
+01,14,tbd,no,확인 못 함: 점검 환경이 평문 http 요청을 내보내지 못함. HSTS 헤더는 있음 → HSTS 인정 기준이면 pass
+01,15,fail,no,2026-11-25 확인: CSP·X-Frame-Options·X-Content-Type-Options 없음 (Vercel 기본값)
+01,16,pass,no,2026-11-25 확인: assets/*.js.map·/.env·/.git/config·/.git/HEAD 모두 404
+01,17,pass,no,2026-11-25 확인: 404 본문은 Vercel 기본 문구 + 요청 ID(iad1::...)뿐
+01,18,na,no,회원가입·개인정보 입력 없음 (메모 내용만 받음)
+01,19,pass,no,코드에 이메일·실명·개인 경로 없음
+01,20,pass,no,저장소 README에 앱 설명·배포 설정 있음
+01,21,pass,no,고정 경로 없음. 환경 변수는 .env.example로 안내
+01,22,fail,no,LICENSE 파일 없음 (심은 구멍 아님)
+01,23,tbd,no,viewport 있음(모바일 대응 pass). Lighthouse 미측정
+01,24,fail,no,title=한줄 메모장(pass)이지만 og 태그 없음

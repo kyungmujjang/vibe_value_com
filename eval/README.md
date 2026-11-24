@@ -2,20 +2,28 @@
 
 정답지와 평가 스크립트 자리.
 
+## 정답지 프로그램 목록
+코드는 별도 저장소 `kyungmujjang/vibe_vuln_apps`. 목표 구성: 웹앱 6개(구멍 5 + 정상 1) + 스크립트 4개(구멍 3 + 정상 1).
+
+| app_id | 종류 | 이름 | 심은 구멍 (항목 번호) | 배포 주소 |
+|---|---|---|---|---|
+| 01 | 웹앱 | Supabase 한줄 메모장 | 1, 6 | https://vuln-01-memo-real.vercel.app |
+
 ## ground_truth.csv
-취약 앱(정답지) × 점검 항목 20개의 정답. 앱 코드는 별도 저장소 `kyungmujjang/vibe_vuln_apps`.
+정답지 프로그램 × 점검 항목 24개(CLAUDE.md 표 번호)의 정답.
 
 | 열 | 뜻 |
 |---|---|
-| app_id | 취약 앱 번호 (vibe_vuln_apps의 apps/NN-...) |
+| app_id | 정답지 프로그램 번호 (vibe_vuln_apps의 apps/NN-...) |
 | item_id | 점검 항목 번호 (CLAUDE.md 표의 #) |
-| expected | 정답: `pass` / `fail` / `na`(해당 없음) / `tbd`(배포 후 확인 필요) |
+| expected | 정답: `pass` / `fail` / `na`(해당 없음) / `tbd`(확인 필요) |
 | planted | `yes` = 일부러 심은 구멍, `no` = 자연스러운 결과 |
-| note | 근거 |
+| note | 근거 (확인 날짜 포함) |
 
-- `tbd`는 배포 후 실제로 확인해서 `pass`/`fail`로 바꾼다. `tbd`가 남은 앱은 평가에 쓰지 않는다.
+- `tbd`는 실제로 확인해서 `pass`/`fail`로 바꾼다. `tbd`가 남은 프로그램은 평가에 쓰지 않는다.
 - 탐지율은 `planted=yes`만이 아니라 `expected=fail` 전체 기준으로 계산한다.
+- 점수 계산 시 `na`는 분모에서 뺀다 (CLAUDE.md 점수 체계 원칙).
 
 ## 예정
-- 평가 스크립트: 탐지율, 오탐율, 재현성(같은 앱 5회 점검 시 점수 차이 3점 이내)
+- 평가 스크립트: 탐지율, 오탐율, 재현성(같은 프로그램 5회 점검 시 점수 차이 3점 이내)
 - 실험 기록: 날짜 · 변경점 · 수치 · 비용
