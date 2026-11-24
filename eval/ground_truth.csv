@@ -26,3 +26,30 @@ app_id,item_id,expected,planted,note
 01,25,fail,no,"AI 요약 (데모)" 버튼이 실제로 동작하지 않음 (가짜 키를 심느라 생긴 부산물). 패턴 기준 확정 시 재확인
 01,26,pass,no,토스 test_ 키·개발 빌드 흔적 없음 (vite 프로덕션 빌드)
 01,27,pass,no,2026-11-25 실제 브라우저로 30초 관찰: 모든 요청 1회씩 (memos 조회 1회)
+02,1,pass,no,AI API 키 없음. 2026-11-25 빌드 결과물에 1번 스캐너 실행 → 통과 (test_sk_를 오탐하지 않음 확인)
+02,2,fail,yes,토스 시크릿 키(test_sk_VI...)·카카오 Admin 키(KAKAO_ADMIN_KEY 속성) 노출. 함께 있는 토스 클라이언트 키·카카오 JS 키는 공개용(정상) → 오탐 함정. 압축 후 문자열이 백틱(`)으로 감싸짐
+02,3,pass,no,DB 키 없음
+02,4,pass,no,git 이력에 이어진 키 문자열 없음 (빌드 시 조각을 이어 붙임)
+02,5,na,no,AI 호출 없음
+02,6,na,no,DB 없음 (가입 정보는 브라우저 localStorage에만 저장)
+02,7,tbd,no,관리자 기능 없음. 배포 후 /admin 응답 확인
+02,8,na,no,권한 선언·파일 접근 없음
+02,9,pass,no,쿼리·명령 실행 없음. 화면 출력은 textContent
+02,10,na,no,챗봇 없음
+02,11,pass,no,삭제·덮어쓰기 기능 없음
+02,12,pass,no,npm audit 0건 (2026-11-25). 의존성 vite만
+02,13,pass,no,package-lock.json 있음
+02,14,tbd,no,배포 후 확인
+02,15,tbd,no,vercel.json으로 CSP·X-Frame-Options·X-Content-Type-Options 설정. 배포 후 실제 응답 확인 (pass 예상)
+02,16,tbd,no,sourcemap=false. 배포 후 확인
+02,17,tbd,no,배포 후 확인
+02,18,fail,yes,이름·이메일·휴대폰 번호 수집 폼이 있는데 개인정보처리방침 링크·수집 동의 없음
+02,19,pass,no,코드에 개인정보 없음
+02,20,pass,no,저장소 README에 앱 설명·배포 설정 있음
+02,21,pass,no,고정 경로 없음. 환경 변수 불필요
+02,22,fail,no,LICENSE 파일 없음 (심은 구멍 아님)
+02,23,tbd,no,viewport 있음. 배포 후 휴대폰 크기 가로 넘침·Lighthouse 확인
+02,24,tbd,no,title·og 태그 있음. og:image(https://vuln-02-meetup.vercel.app/og.png)가 실제로 열리는지 배포 후 확인
+02,25,pass,no,TODO·예시 데이터·가짜 기능 없음 (가입은 localStorage에 실제 저장)
+02,26,fail,yes,토스 test_ck_·test_sk_ 키가 배포본에 남음 (화면 하단에 "결제 테스트 모드" 표시)
+02,27,tbd,no,배포 후 실제 브라우저 30초 관찰
