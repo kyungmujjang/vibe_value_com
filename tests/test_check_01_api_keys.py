@@ -126,3 +126,82 @@ def test_only_pass_earns_points():
     pages = {"https://demo.example/": "<html>clean</html>"}
     r = check("https://demo.example/", fetch=pages.__getitem__)
     assert r.status is Status.PASS and r.earns_points
+
+
+# --- 잡혀야 하는 위치 ---------------------------------------------------------
+
+def test_key_right_after_equals_sign_detected():
+    # 예: .env 내용이 번들에 그대로 들어간 경우 OPENAI_API_KEY=sk-...
+    r = scan_texts([("main.js", "OPENAI_API_KEY=" + fake_openai())])
+    assert r.status is Status.FAIL and "OpenAI 키" in r.evidence[0]
+
+
+def test_key_at_start_of_line_detected():
+    text = "// config\n" + fake_openai() + "\nnext line"
+    r = scan_texts([("main.js", text)])
+    assert r.status is Status.FAIL and len(r.evidence) == 1
+
+
+def test_key_at_start_of_file_detected():
+    r = scan_texts([("main.js", fake_anthropic())])
+    assert r.status is Status.FAIL and "Anthropic 키" in r.evidence[0]
+
+
+def test_key_after_each_quote_type_detected():
+    for q in ['"', "'", "`"]:
+        r = scan_texts([("main.js", f"const k = {q}{fake_openai()}{q};")])
+        assert r.status is Status.FAIL, f"따옴표 {q} 뒤의 키를 놓침"
+
+
+# --- 새 OpenAI 키 형식 --------------------------------------------------------
+
+def fake_openai_with(prefix: str) -> str:
+    return "sk" + "-" + prefix + "-" + BODY
+
+
+def test_service_account_key_detected():
+    key = fake_openai_with("svc" + "acct")
+    r = scan_texts([("main.js", f'"{key}"')])
+    assert r.status is Status.FAIL
+    assert len(r.evidence) == 1 and "OpenAI 키" in r.evidence[0]
+    assert mask(key) in r.evidence[0]
+
+
+def test_admin_key_detected():
+    key = fake_openai_with("ad" + "min")
+    r = scan_texts([("main.js", f'"{key}"')])
+    assert r.status is Status.FAIL
+    assert len(r.evidence) == 1 and "OpenAI 키" in r.evidence[0]
+
+
+# --- 파일 간 중복 -------------------------------------------------------------
+
+def test_same_key_in_html_and_js_reported_once_with_both_locations():
+    key = fake_openai()
+    r = scan_texts([
+        ("https://demo.example/", f"<script>window.K='{key}'</script>"),
+        ("https://demo.example/app.js", f'const k="{key}";'),
+    ])
+    assert len(r.evidence) == 1
+    assert "https://demo.example/," in r.evidence[0]
+    assert "app.js" in r.evidence[0]
+
+
+def test_different_keys_with_same_masked_prefix_reported_separately():
+    # 앞 10자가 같아도(sk-proj-FA...) 다른 키면 따로 보고해야 한다
+    k1 = "sk" + "-proj-" + "FAKE" + "a" * 28
+    k2 = "sk" + "-proj-" + "FAKE" + "b" * 28
+    assert mask(k1) == mask(k2)
+    r = scan_texts([("a.js", f'"{k1}"'), ("b.js", f'"{k2}"')])
+    assert len(r.evidence) == 2
+
+
+def test_cross_file_dedupe_through_check():
+    key = fake_anthropic()
+    pages = {
+        "https://demo.example/": f'<script>var k="{key}"</script><script src="/x.js"></script>',
+        "https://demo.example/x.js": f'export const k="{key}";',
+    }
+    r = check("https://demo.example/", fetch=pages.__getitem__)
+    assert r.status is Status.FAIL
+    assert len(r.evidence) == 1 and "x.js" in r.evidence[0]

@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import re
 from typing import Callable, Iterable
 from urllib.parse import urljoin
@@ -24,7 +25,11 @@ PATTERNS: dict[str, re.Pattern[str]] = {
     # Anthropic 키를 먼저 검사한다.
     "Anthropic 키": re.compile(_BOUNDARY + r"sk-ant-[A-Za-z0-9_-]{20,}"),
     # (?!ant-) : sk-ant- 로 시작하는 Anthropic 키가 OpenAI 키로 중복 판정되는 문제를 막는다.
-    "OpenAI 키": re.compile(_BOUNDARY + r"sk-(?!ant-)(?:proj-)?[A-Za-z0-9_-]{20,}"),
+    # 접두어: sk-(예전 형식), sk-proj-(프로젝트), sk-svcacct-(서비스 계정), sk-admin-(관리자).
+    # 몸통 문자 집합에 '-'가 있어 접두어 목록은 문서용이며, 목록에 없는 새 접두어도 잡힌다.
+    "OpenAI 키": re.compile(
+        _BOUNDARY + r"sk-(?!ant-)(?:(?:proj|svcacct|admin)-)?[A-Za-z0-9_-]{20,}"
+    ),
 }
 
 _SCRIPT_SRC = re.compile(r"""<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["']""", re.IGNORECASE)
@@ -34,19 +39,31 @@ def mask(secret: str) -> str:
     return secret[:MASK_LEN] + "..."
 
 
+def _fingerprint(secret: str) -> str:
+    """중복 판정용 지문. 마스킹 값(앞 10자)은 sk-proj- 키끼리 겹치기 쉬워서 쓰지 않는다.
+    지문은 이 함수 안에서만 쓰고 결과에는 넣지 않는다."""
+    return hashlib.sha256(secret.encode()).hexdigest()
+
+
 def scan_texts(sources: Iterable[tuple[str, str]]) -> CheckResult:
-    """sources: (출처 이름, 내용) 목록. 발견된 키를 마스킹해 근거로 담는다."""
-    evidence: list[str] = []
-    seen: set[tuple[str, str]] = set()
+    """sources: (출처 이름, 내용) 목록. 발견된 키를 마스킹해 근거로 담는다.
+
+    같은 키는 파일이 달라도 1건으로 보고하고, 발견된 위치를 모두 나열한다.
+    """
+    found: dict[str, tuple[str, str, list[str]]] = {}  # 지문 → (종류, 마스킹 값, 위치들)
     for origin, text in sources:
         for name, pattern in PATTERNS.items():
             for m in pattern.finditer(text):
-                masked = mask(m.group(0))  # 전체 값은 여기서 바로 버린다
-                key = (masked, origin)
-                if key in seen:
-                    continue
-                seen.add(key)
-                evidence.append(f"{name} 노출: {masked} (위치: {origin})")
+                fp = _fingerprint(m.group(0))
+                if fp not in found:
+                    found[fp] = (name, mask(m.group(0)), [])  # 전체 값은 여기서 버린다
+                origins = found[fp][2]
+                if origin not in origins:
+                    origins.append(origin)
+    evidence = [
+        f"{name} 노출: {masked} (위치: {', '.join(origins)})"
+        for name, masked, origins in found.values()
+    ]
     return CheckResult(ITEM_ID, Status.FAIL if evidence else Status.PASS, evidence)
 
 
