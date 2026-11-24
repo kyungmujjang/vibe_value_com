@@ -1,0 +1,36 @@
+"""모든 점검 항목이 공통으로 반환하는 결과 형식."""
+from dataclasses import dataclass, field
+from enum import Enum
+
+
+class Status(str, Enum):
+    """점검 결과 상태.
+
+    점수 계산 규칙:
+    - PASS(통과): 이 항목에서 문제를 찾지 못함 → 배점을 준다. "안전함" 보증은 아니다.
+    - FAIL(실패): 문제를 찾음 → 배점을 주지 않는다.
+    - UNKNOWN(확인 불가): 필요한 자료(HTML·JS 등)를 다 받지 못해 판정할 수 없음
+      → 점수를 주지 않는다. 통과로 취급하면 수집이 실패할수록 점수가 오르는 구멍이 생기기 때문.
+      리포트에는 "확인 불가"로 따로 표시하고, 실패(문제 발견)와 섞지 않는다.
+
+    우선순위: 수집 일부가 실패했더라도 받은 자료에서 문제를 찾았으면 FAIL이다.
+    """
+
+    PASS = "통과"
+    FAIL = "실패"
+    UNKNOWN = "확인 불가"
+
+
+@dataclass(frozen=True)
+class CheckResult:
+    item_id: int              # 점검 항목 번호 (CLAUDE.md 표의 #)
+    status: Status
+    evidence: list[str] = field(default_factory=list)  # 근거. 키는 마스킹된 값만
+
+    @property
+    def earns_points(self) -> bool:
+        """배점을 받는 상태는 PASS뿐이다. UNKNOWN은 점수를 주지 않는다."""
+        return self.status is Status.PASS
+
+    def as_tuple(self) -> tuple[int, Status, list[str]]:
+        return (self.item_id, self.status, list(self.evidence))
