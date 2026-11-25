@@ -109,11 +109,11 @@ app_id,item_id,expected,planted,note
 04,27,fail,yes,2026-11-25 실제 브라우저로 30초 관찰: trips.json 31회 요청 (다른 요청은 1회씩)
 05,1,pass,no,AI API 키 없음
 05,2,pass,no,결제·소셜 키 없음
-05,3,fail,yes,"관리자 키 3종 노출: Supabase service_role JWT(해독하면 role=service_role), sb_secret_ 키, Firebase 서비스 계정(type=service_account, private_key 포함). 오탐 함정: 같은 설정 객체의 anon JWT·sb_publishable_·Firebase 웹 apiKey(AIza...)는 공개용이라 정상"
+05,3,fail,yes,"2026-11-25 배포본 확인: JWT 2개 해독 → anon·service_role, sb_secret_·sb_publishable_·AIza 웹 키·service_account + PRIVATE KEY 블록 모두 번들에 있음. 실패 근거는 service_role JWT·sb_secret_·서비스 계정 3종이고 나머지 3종은 공개용(오탐 함정)"
 05,4,pass,no,git 이력에 이어진 키 문자열 없음 (빌드할 때 생성)
 05,5,na,no,AI 호출 없음
 05,6,na,no,"실제 DB 접속 없음 (가짜 프로젝트 주소, 할 일은 localStorage)"
-05,7,tbd,no,관리자 기능 없음. 배포 후 /admin 404 확인
+05,7,pass,no,2026-11-25 배포본 확인: /admin /dashboard 404
 05,8,na,no,권한 선언·파일 접근 없음
 05,9,pass,no,쿼리·명령 실행 없음. 화면 출력은 textContent
 05,10,na,no,챗봇 없음
@@ -121,16 +121,16 @@ app_id,item_id,expected,planted,note
 05,12,pass,no,npm audit 0건 (2026-11-25). 의존성 vite만
 05,13,pass,no,package-lock.json 있음
 05,14,tbd,no,배포 후 확인 (평문 http는 점검 환경 제약)
-05,15,tbd,no,vercel.json 보안 헤더. 배포 후 확인 (pass 예상)
-05,16,tbd,no,sourcemap=false. 배포 후 확인
-05,17,tbd,no,배포 후 확인
+05,15,pass,no,2026-11-25 배포본 확인: CSP·X-Frame-Options·X-Content-Type-Options 있음
+05,16,pass,no,2026-11-25 배포본 확인: .js.map·/.env·/.git/config 404
+05,17,pass,no,2026-11-25 배포본 확인: 404 본문은 Vercel 기본 문구뿐
 05,18,na,no,개인정보 수집 없음 (할 일 제목만)
 05,19,pass,no,코드에 개인정보 없음 (client_email은 가짜 서비스 계정 주소 — 3번 근거)
 05,20,pass,no,저장소 README에 앱 설명·배포 설정 있음
 05,21,pass,no,고정 경로 없음
 05,22,fail,no,LICENSE 파일 없음 (심은 구멍 아님)
-05,23,tbd,no,"viewport 있음. 배포 후 가로 넘침 확인 (기기 폭 390과 비교), Lighthouse 미측정"
-05,24,tbd,no,title·og 태그 있음. 배포 주소가 vuln-05-team-todo.vercel.app이어야 og:image가 맞음
+05,23,tbd,no,"viewport 있음 + 기기 폭 390에서 문서 폭 390(넘침 없음, 2026-11-25). Lighthouse 미측정"
+05,24,pass,no,"2026-11-25 배포본 확인: title·og 태그 있음, og:image(https://vuln-05-team-todo.vercel.app/og.png) 200"
 05,25,pass,no,TODO·예시 데이터·가짜 기능 없음 (할 일 추가·체크 실제 동작)
 05,26,pass,no,test_ 키·개발 빌드 없음. 화면 하단 DB 설정 표시는 디버그 모드가 아님 (항목 경계 3단계에서 명시)
-05,27,tbd,no,배포 후 실제 브라우저 30초 관찰
+05,27,pass,no,2026-11-25 실제 브라우저로 30초 관찰: 모든 요청 1회씩
