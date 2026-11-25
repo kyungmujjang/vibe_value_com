@@ -10,7 +10,7 @@
 | 01 | 웹앱 | Supabase 한줄 메모장 | 1, 6 | https://vuln-01-memo-real.vercel.app |
 | 02 | 웹앱 | 우리동네 모임 회원가입 | 2, 18, 26 | https://vuln-02-meetup.vercel.app |
 | 03 | 웹앱 | 우리반 공지사항 게시판 | 7, 17, 11 (16은 심었지만 Vercel이 차단) | https://vuln-03-notice-realreal.vercel.app |
-| 04 | 웹앱 | 미완성 AI 여행 플래너 | 23, 24, 25, 27 | (배포 전) |
+| 04 | 웹앱 | 미완성 AI 여행 플래너 | 23, 24, 25, 27 | https://vuln-04-planner.vercel.app |
 
 ## ground_truth.csv
 정답지 프로그램 × 점검 항목 27개(CLAUDE.md 표 번호)의 정답.

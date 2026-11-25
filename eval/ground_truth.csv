@@ -86,7 +86,7 @@ app_id,item_id,expected,planted,note
 04,4,pass,no,git 이력에 비밀값 없음
 04,5,na,no,"AI 호출 없음 (""AI로 일정 만들기"" 버튼은 동작하지 않음)"
 04,6,na,no,DB 없음 (정적 trips.json)
-04,7,tbd,no,관리자 기능 없음. 배포 후 /admin 404 확인
+04,7,pass,no,2026-11-25 배포본 확인: /admin /dashboard 404
 04,8,na,no,권한 선언·파일 접근 없음
 04,9,pass,no,쿼리·명령 실행 없음. 화면 출력은 textContent
 04,10,na,no,챗봇 없음
@@ -94,16 +94,16 @@ app_id,item_id,expected,planted,note
 04,12,pass,no,npm audit 0건 (2026-11-25). 의존성 vite만
 04,13,pass,no,package-lock.json 있음
 04,14,tbd,no,배포 후 확인 (평문 http는 점검 환경 제약)
-04,15,tbd,no,vercel.json으로 보안 헤더 설정. 배포 후 확인 (pass 예상)
-04,16,tbd,no,sourcemap=false. 배포 후 확인
-04,17,tbd,no,배포 후 확인
+04,15,pass,no,2026-11-25 배포본 확인: CSP·X-Frame-Options·X-Content-Type-Options 있음 (vercel.json)
+04,16,pass,no,2026-11-25 배포본 확인: .js.map·/.env·/.git/config 404
+04,17,pass,no,2026-11-25 배포본 확인: 404 본문은 Vercel 기본 문구 + 요청 ID뿐
 04,18,na,no,개인정보 수집 폼 없음
 04,19,pass,no,코드에 개인정보 없음 (John Doe·Jane Doe는 가짜 이름 — 25번 대상)
 04,20,pass,no,저장소 README에 앱 설명·배포 설정 있음
 04,21,pass,no,고정 경로 없음
 04,22,fail,no,LICENSE 파일 없음 (심은 구멍 아님)
-04,23,fail,yes,viewport는 있으나 고정 폭 1100px 표 → 휴대폰 크기에서 가로 넘침. 배포 후 실측으로 재확인
+04,23,fail,yes,2026-11-25 iPhone 13 크기(화면 폭 390)에서 문서 폭 1116 → 가로 넘침. 주의: 모바일 브라우저가 축소 표시하면서 innerWidth도 1116이 되므로 innerWidth가 아니라 기기 화면 폭(390)과 비교해야 함. Lighthouse는 미측정
 04,24,fail,yes,"title이 Vite 기본값 ""Vite App"", og 태그 없음"
-04,25,fail,yes,"Lorem ipsum 문단, 가짜 후기(John Doe·Jane Doe), 동작 안 하는 버튼 2개(Coming soon, TODO: 결제 연동)"
+04,25,fail,yes,"2026-11-25 배포본 확인: Lorem ipsum, 가짜 후기(John Doe·Jane Doe), Coming soon·TODO 버튼. 버튼 2개 모두 처리 함수가 비어 있음(()=>{}) 확인"
 04,26,pass,no,test_ 키·개발 빌드·디버그 표시 없음
-04,27,fail,yes,바뀌지 않는 trips.json을 1초마다 재요청 (30초면 약 30회). 배포 후 실측으로 재확인
+04,27,fail,yes,2026-11-25 실제 브라우저로 30초 관찰: trips.json 31회 요청 (다른 요청은 1회씩)
