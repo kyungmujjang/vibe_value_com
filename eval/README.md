@@ -9,6 +9,7 @@
 |---|---|---|---|---|
 | 01 | 웹앱 | Supabase 한줄 메모장 | 1, 6 | https://vuln-01-memo-real.vercel.app |
 | 02 | 웹앱 | 우리동네 모임 회원가입 | 2, 18, 26 | https://vuln-02-meetup.vercel.app |
+| 03 | 웹앱 | 우리반 공지사항 게시판 | 7, 16, 17, 11 | (배포 전) |
 
 ## ground_truth.csv
 정답지 프로그램 × 점검 항목 27개(CLAUDE.md 표 번호)의 정답.
