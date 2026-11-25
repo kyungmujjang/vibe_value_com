@@ -11,15 +11,17 @@ def test_every_item_has_severity():
 
 
 def test_not_applicable_and_not_checked_are_excluded_from_denominator():
-    # 1번(치명 10) 실패, 13번(낮음 1) 통과, 5번 해당 없음, 4번 미점검
+    # 1번(치명 25) 실패, 13번(낮음 2) 통과, 5번 해당 없음, 4번 미점검
     sc = compute([R(1, Status.FAIL), R(13, Status.PASS), R(5, Status.NOT_APPLICABLE), R(4, Status.NOT_CHECKED)], (1, 4, 5, 13))
-    assert round(sc.value, 2) == round(1 / 11 * 100, 2)
+    assert round(sc.value, 2) == round(-100 + 200 * 2 / 27, 2)
+    assert sc.critical_failures == (1,)
     assert (sc.checked, sc.total, sc.not_applicable, sc.not_checked) == (2, 4, 1, 1)
 
 
 def test_unknown_counts_in_denominator_without_points():
     sc = compute([R(1, Status.PASS), R(2, Status.UNKNOWN)], (1, 2))
-    assert sc.value == 50
+    assert sc.value == 0  # 50% 통과 → -100 + 100
+    assert sc.critical_failures == ()  # 확인 불가는 실패가 아님
 
 
 def test_missing_results_are_not_checked():
@@ -34,9 +36,25 @@ def test_no_checked_items_gives_no_score():
 
 def test_label_shows_coverage():
     sc = share_score([R(1, Status.PASS), R(6, Status.FAIL)])
-    assert sc.label("공유 적합도") == "공유 적합도 50점 (28개 중 2개 점검)"
+    assert sc.label("공유 적합도") == "공유 적합도 +0점 (28개 중 2개 점검)"
 
 
 def test_status_denominator_flags():
     assert Status.PASS.in_denominator and Status.UNKNOWN.in_denominator
     assert not Status.NOT_APPLICABLE.in_denominator and not Status.NOT_CHECKED.in_denominator
+
+
+def test_range_is_minus_100_to_plus_100():
+    assert share_score([R(i, Status.PASS) for i in range(1, 29)]).value == 100
+    assert share_score([R(i, Status.FAIL) for i in range(1, 29)]).value == -100
+
+
+def test_share_points_sum_to_200_and_each_pass_adds_its_points():
+    # 전부 판정했을 때는 -100 + 통과 배점 합 그대로
+    results = [R(i, Status.FAIL if i in (1, 22) else Status.PASS) for i in range(1, 29)]
+    assert share_score(results).value == -100 + (200 - 25 - 2)
+
+
+def test_negative_label_sign():
+    sc = compute([R(1, Status.FAIL), R(13, Status.PASS)], (1, 13))
+    assert sc.label("x").startswith("x -")
