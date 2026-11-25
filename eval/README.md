@@ -14,7 +14,7 @@
 | 05 | 웹앱 | 팀 할 일 보드 | 3 (오탐 함정: 공개용 키 3종) | https://vuln-05-team-todo.vercel.app |
 
 ## ground_truth.csv
-정답지 프로그램 × 점검 항목 27개(CLAUDE.md 표 번호)의 정답.
+정답지 프로그램 × 점검 항목 28개(CLAUDE.md 표 번호)의 정답.
 
 | 열 | 뜻 |
 |---|---|
