@@ -205,3 +205,77 @@ def test_cross_file_dedupe_through_check():
     r = check("https://demo.example/", fetch=pages.__getitem__)
     assert r.status is Status.FAIL
     assert len(r.evidence) == 1 and "x.js" in r.evidence[0]
+
+
+# --- JS 따라가기 (3호에서 발견한 버그: modulepreload·import로 불리는 파일을 못 봄) ---
+
+SITE = "https://demo.example/"
+
+
+def _pages(extra):
+    return {SITE: extra.pop("__html__"), **{SITE + k: v for k, v in extra.items()}}
+
+
+def test_modulepreload_link_is_followed():
+    pages = _pages({
+        "__html__": '<script type="module" src="/assets/main.js"></script>'
+                    '<link rel="modulepreload" crossorigin href="/assets/store.js">',
+        "assets/main.js": "console.log(1)",
+        "assets/store.js": f'const k="{fake_openai()}";',
+    })
+    r = check(SITE, fetch=pages.__getitem__)
+    assert r.status is Status.FAIL and "assets/store.js" in r.evidence[0]
+
+
+def test_static_import_chain_is_followed():
+    pages = _pages({
+        "__html__": '<script type="module" src="/assets/main.js"></script>',
+        "assets/main.js": 'import{a as b}from"./store.js";b();',
+        "assets/store.js": 'import"./deep/config.js";export const a=()=>1;',
+        "assets/deep/config.js": f'export const KEY=`{fake_anthropic()}`;',
+    })
+    r = check(SITE, fetch=pages.__getitem__)
+    assert r.status is Status.FAIL and "deep/config.js" in r.evidence[0]
+
+
+def test_dynamic_import_and_vite_chunk_list_are_followed():
+    pages = _pages({
+        "__html__": '<script type="module" src="/assets/main.js"></script>',
+        "assets/main.js": 'const m=()=>import("./lazy.js");const d=["assets/chunk-a.js"];',
+        "assets/lazy.js": "export default 1",
+        "assets/chunk-a.js": f'var k="{fake_openai_legacy()}"',
+    })
+    r = check(SITE, fetch=pages.__getitem__)
+    assert r.status is Status.FAIL and "chunk-a.js" in r.evidence[0]
+
+
+def test_other_sites_are_never_requested():
+    asked = []
+    pages = _pages({"__html__": '<script src="https://cdn.other.example/lib.js"></script>'
+                                '<script src="/assets/main.js"></script>',
+                    "assets/main.js": "console.log(1)"})
+
+    def fetch(u):
+        asked.append(u)
+        return pages[u]
+
+    r = check(SITE, fetch=fetch)
+    assert r.status is Status.PASS
+    assert all(u.startswith(SITE) for u in asked)
+
+
+def test_import_cycle_terminates():
+    pages = _pages({
+        "__html__": '<script type="module" src="/assets/a.js"></script>',
+        "assets/a.js": 'import"./b.js"',
+        "assets/b.js": 'import"./a.js"',
+    })
+    assert check(SITE, fetch=pages.__getitem__).status is Status.PASS
+
+
+def test_too_many_js_files_is_reported():
+    pages = {SITE: '<script src="/assets/f0.js"></script>'}
+    for i in range(60):
+        pages[f"{SITE}assets/f{i}.js"] = f'import"./f{i + 1}.js"'
+    r = check(SITE, fetch=pages.__getitem__)
+    assert any("50개를 넘어" in e for e in r.evidence)

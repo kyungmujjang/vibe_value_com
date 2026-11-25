@@ -18,7 +18,8 @@ scanner/
   result.py          # 공통 결과 형식 CheckResult(항목 번호, 통과/실패/확인 불가, 근거)
   checks/            # 점검 항목 하나 = 파일 하나
     check_01_api_keys.py
-eval/                # 정답지·평가 스크립트 (예정)
+eval/                # 정답지 (ground_truth.csv: 정답지 앱 × 점검 항목 28개). 평가 스크립트는 예정
+experiments/         # 판정 방식 실험 기록 (날짜별 폴더: 스크립트·결과·결론)
 tests/               # pytest, 네트워크 없이 실행
 ```
 
@@ -36,7 +37,7 @@ python -m pytest -q
 - 쪼개진 문자열: `"sk-" + "proj-" + "..."`, 배열 `join`, 템플릿 리터럴 조합
 - 인코딩·난독화: base64(`atob("c2st...")`), hex, 문자 코드 배열, 뒤집은 문자열
 - 런타임에 받아오는 키: 페이지 로드 후 API 응답으로 내려오는 키
-- 지연 로딩 청크: HTML의 `<script src>`에 직접 적히지 않은 JS 파일(동적 import 등)
+- 실행 중에 주소를 만들어 부르는 JS: 상대 경로 import·modulepreload·Vite 묶음 목록은 따라가지만(같은 사이트, 최대 50개), 문자열을 조합해 만든 주소나 다른 사이트의 JS는 읽지 않음
 - 수집하지 않는 리소스: CSS, JSON, 워커 파일 등
 
 ## 평가 결과
