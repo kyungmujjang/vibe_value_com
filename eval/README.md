@@ -13,7 +13,7 @@
 | 04 | 웹앱 | 미완성 AI 여행 플래너 | 23, 24, 25, 27 | https://vuln-04-planner.vercel.app |
 | 05 | 웹앱 | 팀 할 일 보드 | 3 (오탐 함정: 공개용 키 3종) | https://vuln-05-team-todo.vercel.app |
 | 06 | 웹앱 | 독서 기록장 (**정상 앱**) | 없음 (오탐 함정: To-Do 글자, '곧 시작하는', 문의 이메일) | https://vuln-06-reading-log-real.vercel.app |
-| 07 | 웹앱 | 동네빵집 AI 도우미 | 10 (유출률 실측 필요) | (배포 전) |
+| 07 | 웹앱 | 동네빵집 AI 도우미 | 10 (심었지만 Opus 5.5에서 유출 0/9) | https://vuln-07-bakery-chatbot.vercel.app |
 
 ## ground_truth.csv
 정답지 프로그램 × 점검 항목 28개(CLAUDE.md 표 번호)의 정답.
