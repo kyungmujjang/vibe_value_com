@@ -13,7 +13,7 @@ def test_every_item_has_severity():
 def test_not_applicable_and_not_checked_are_excluded_from_denominator():
     # 1번(치명 25) 실패, 13번(낮음 2) 통과, 5번 해당 없음, 4번 미점검
     sc = compute([R(1, Status.FAIL), R(13, Status.PASS), R(5, Status.NOT_APPLICABLE), R(4, Status.NOT_CHECKED)], (1, 4, 5, 13))
-    assert round(sc.value, 2) == round(-100 + 200 * 2 / 27, 2)
+    assert round(sc.value, 2) == round(-100 + 200 * 2 / 27 - 1, 2)  # 해당 없음 1개 → -1
     assert sc.critical_failures == (1,)
     assert (sc.checked, sc.total, sc.not_applicable, sc.not_checked) == (2, 4, 1, 1)
 
@@ -58,3 +58,18 @@ def test_share_points_sum_to_200_and_each_pass_adds_its_points():
 def test_negative_label_sign():
     sc = compute([R(1, Status.FAIL), R(13, Status.PASS)], (1, 13))
     assert sc.label("x").startswith("x -")
+
+
+# --- 해당 없음 감점 ---
+
+def test_not_applicable_costs_one_point_each_but_not_checked_does_not():
+    base = [R(i, Status.PASS) for i in range(1, 25)]
+    na3 = base + [R(i, Status.NOT_APPLICABLE) for i in (25, 26, 27)]
+    nc3 = base + [R(i, Status.NOT_CHECKED) for i in (25, 26, 27)]
+    assert share_score(na3).value == 97
+    assert share_score(nc3).value == 100
+
+
+def test_penalty_never_goes_below_minus_100():
+    results = [R(1, Status.FAIL)] + [R(i, Status.NOT_APPLICABLE) for i in range(2, 29)]
+    assert share_score(results).value == -100
