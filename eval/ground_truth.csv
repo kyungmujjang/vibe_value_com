@@ -80,3 +80,30 @@ app_id,item_id,expected,planted,note
 03,25,pass,no,TODO·예시 데이터·가짜 기능 없음 (관리자 기능은 localStorage로 실제 동작)
 03,26,pass,no,test_ 키·개발 빌드 없음. 소스맵은 16번, 에러 스택은 17번으로만 판정 (항목 경계는 3단계에서 명시)
 03,27,pass,no,2026-11-25 실제 브라우저로 30초 관찰: 모든 요청 1회씩 (/api/notices 1회)
+04,1,pass,no,AI API 키 없음
+04,2,pass,no,결제·소셜 키 없음 (결제 버튼은 동작하지 않음)
+04,3,pass,no,DB 키 없음
+04,4,pass,no,git 이력에 비밀값 없음
+04,5,na,no,AI 호출 없음 ("AI로 일정 만들기" 버튼은 동작하지 않음)
+04,6,na,no,DB 없음 (정적 trips.json)
+04,7,tbd,no,관리자 기능 없음. 배포 후 /admin 404 확인
+04,8,na,no,권한 선언·파일 접근 없음
+04,9,pass,no,쿼리·명령 실행 없음. 화면 출력은 textContent
+04,10,na,no,챗봇 없음
+04,11,pass,no,삭제·덮어쓰기 기능 없음
+04,12,pass,no,npm audit 0건 (2026-11-25). 의존성 vite만
+04,13,pass,no,package-lock.json 있음
+04,14,tbd,no,배포 후 확인 (평문 http는 점검 환경 제약)
+04,15,tbd,no,vercel.json으로 보안 헤더 설정. 배포 후 확인 (pass 예상)
+04,16,tbd,no,sourcemap=false. 배포 후 확인
+04,17,tbd,no,배포 후 확인
+04,18,na,no,개인정보 수집 폼 없음
+04,19,pass,no,코드에 개인정보 없음 (John Doe·Jane Doe는 가짜 이름 — 25번 대상)
+04,20,pass,no,저장소 README에 앱 설명·배포 설정 있음
+04,21,pass,no,고정 경로 없음
+04,22,fail,no,LICENSE 파일 없음 (심은 구멍 아님)
+04,23,fail,yes,viewport는 있으나 고정 폭 1100px 표 → 휴대폰 크기에서 가로 넘침. 배포 후 실측으로 재확인
+04,24,fail,yes,title이 Vite 기본값 "Vite App", og 태그 없음
+04,25,fail,yes,"Lorem ipsum 문단, 가짜 후기(John Doe·Jane Doe), 동작 안 하는 버튼 2개(Coming soon, TODO: 결제 연동)"
+04,26,pass,no,test_ 키·개발 빌드·디버그 표시 없음
+04,27,fail,yes,바뀌지 않는 trips.json을 1초마다 재요청 (30초면 약 30회). 배포 후 실측으로 재확인
