@@ -8,6 +8,8 @@
 | app_id | 종류 | 이름 | 심은 구멍 (항목 번호) | 배포 주소 |
 |---|---|---|---|---|
 | 01 | 웹앱 | Supabase 한줄 메모장 | 1, 6 | https://vuln-01-memo-real.vercel.app |
+| 02 | 웹앱 | 우리동네 모임 회원가입 | 2, 18, 26 | https://vuln-02-meetup.vercel.app |
+| 03 | 웹앱 | 우리반 공지사항 게시판 | 7, 17, 11 (16은 심었지만 Vercel이 차단) | https://vuln-03-notice-realreal.vercel.app |
 
 ## ground_truth.csv
 정답지 프로그램 × 점검 항목 27개(CLAUDE.md 표 번호)의 정답.
