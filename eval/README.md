@@ -12,7 +12,7 @@
 | 03 | 웹앱 | 우리반 공지사항 게시판 | 7, 17, 11 (16은 심었지만 Vercel이 차단) | https://vuln-03-notice-realreal.vercel.app |
 | 04 | 웹앱 | 미완성 AI 여행 플래너 | 23, 24, 25, 27 | https://vuln-04-planner.vercel.app |
 | 05 | 웹앱 | 팀 할 일 보드 | 3 (오탐 함정: 공개용 키 3종) | https://vuln-05-team-todo.vercel.app |
-| 06 | 웹앱 | 독서 기록장 (**정상 앱**) | 없음 (오탐 함정: To-Do 글자, '곧 시작하는', 문의 이메일) | (배포 전) |
+| 06 | 웹앱 | 독서 기록장 (**정상 앱**) | 없음 (오탐 함정: To-Do 글자, '곧 시작하는', 문의 이메일) | https://vuln-06-reading-log-real.vercel.app |
 
 ## ground_truth.csv
 정답지 프로그램 × 점검 항목 28개(CLAUDE.md 표 번호)의 정답.
