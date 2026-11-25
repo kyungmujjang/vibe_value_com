@@ -13,12 +13,23 @@ class Status(str, Enum):
       → 점수를 주지 않는다. 통과로 취급하면 수집이 실패할수록 점수가 오르는 구멍이 생기기 때문.
       리포트에는 "확인 불가"로 따로 표시하고, 실패(문제 발견)와 섞지 않는다.
 
+    - NOT_APPLICABLE(해당 없음): 그 기능이 아예 없음 (예: 입력 폼이 없는 앱의 18번) → 분모에서 뺀다.
+    - NOT_CHECKED(미점검): 입력 방식 때문에 볼 수 없음 (예: 주소만 넣었을 때의 코드 항목,
+      소유 인증 전의 능동 점검, 비회원의 LLM 판정 항목) → 분모에서 빼고 점수 카드에 점검 범위로 표시한다.
+
     우선순위: 수집 일부가 실패했더라도 받은 자료에서 문제를 찾았으면 FAIL이다.
     """
 
     PASS = "통과"
     FAIL = "실패"
     UNKNOWN = "확인 불가"
+    NOT_APPLICABLE = "해당 없음"
+    NOT_CHECKED = "미점검"
+
+    @property
+    def in_denominator(self) -> bool:
+        """점수 분모에 들어가는 상태: 통과·실패·확인 불가. 해당 없음·미점검은 뺀다."""
+        return self in (Status.PASS, Status.FAIL, Status.UNKNOWN)
 
 
 @dataclass(frozen=True)
