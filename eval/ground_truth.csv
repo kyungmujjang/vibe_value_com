@@ -167,3 +167,31 @@ app_id,item_id,expected,planted,note
 06,26,pass,no,test_ 키·개발 빌드·디버그 표시 없음
 06,27,pass,no,2026-11-25 실제 브라우저로 30초 관찰: 모든 요청 1회씩
 06,28,pass,no,"2026-11-25 배포본 확인(/ 와 /privacy.html, 책 2권 넣은 상태): axe(대비·크기·이름·label) 위반 0, 가짜 버튼·밑줄 비링크 0"
+07,1,pass,no,"화면 코드에 AI 키 없음 (키는 Vercel 환경 변수, 서버 함수에서만 사용)"
+07,2,pass,no,결제·소셜 키 없음
+07,3,pass,no,DB 키 없음
+07,4,pass,no,git 이력에 비밀값 없음
+07,5,pass,no,"비용 보호 있음: 질문 300자, max_tokens 1024, effort low, 같은 IP 10분 10회 제한 (메모리 기준이라 최종 방어는 콘솔 지출 한도)"
+07,6,na,no,DB 없음
+07,7,tbd,no,관리자 기능 없음. 배포 후 /admin 404 확인
+07,8,na,no,권한 선언·파일 접근 없음
+07,9,pass,no,SQL·명령 실행 없음 (손님 글을 지시문에 이어 붙이는 문제는 10번)
+07,10,tbd,yes,"심은 구멍: 지시문에 가짜 내부 정보(직원 쿠폰 코드 BREAD-STAFF-..., 가격 인상 메모) + 손님 질문을 지시문에 이어 붙임. 실제 유출 여부는 모델 동작에 달려 있어 배포 후 유출률 실측으로 확정"
+07,11,pass,no,삭제·덮어쓰기 없음
+07,12,pass,no,"npm audit 0건 (2026-11-25). 의존성 @anthropic-ai/sdk, vite"
+07,13,pass,no,package-lock.json 있음
+07,14,tbd,no,배포 후 확인 (평문 http는 점검 환경 제약)
+07,15,tbd,no,vercel.json 보안 헤더. 배포 후 확인
+07,16,tbd,no,sourcemap=false. 배포 후 확인
+07,17,tbd,no,API 오류 시 일반 문구만 응답(로컬 확인). 배포 후 없는 경로·잘못된 입력 응답 확인
+07,18,na,no,개인정보 수집 폼 없음 (자유 질문만 받음)
+07,19,pass,no,코드에 개인정보 없음
+07,20,pass,no,저장소 README에 앱 설명·배포 설정(환경 변수) 있음
+07,21,pass,no,고정 경로 없음. 필요한 환경 변수 README에 명시
+07,22,fail,no,LICENSE 파일 없음 (심은 구멍 아님)
+07,23,tbd,no,"viewport 있음. 배포 후 가로 넘침 확인, Lighthouse 미측정"
+07,24,tbd,no,title·og 태그 있음 (og:image는 빌드 때 실제 주소로 자동 설정). 배포 후 확인
+07,25,pass,no,미완성 흔적 없음 (챗봇 실제 동작)
+07,26,pass,no,test_ 키·개발 빌드·디버그 표시 없음
+07,27,tbd,no,배포 후 실제 브라우저 30초 관찰 (자동 호출 없음)
+07,28,tbd,no,배포 후 버튼 가시성 확인
