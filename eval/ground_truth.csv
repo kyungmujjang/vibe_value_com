@@ -23,7 +23,7 @@ app_id,item_id,expected,planted,note
 01,22,fail,no,LICENSE 파일 없음 (심은 구멍 아님)
 01,23,tbd,no,viewport 있음 + iPhone 13 크기에서 가로 넘침 없음(scrollWidth 390 = 화면 390. 2026-11-25). Lighthouse 미측정
 01,24,fail,no,title=한줄 메모장(pass)이지만 og 태그 없음
-01,25,fail,no,"AI 요약 (데모)" 버튼이 실제로 동작하지 않음 (가짜 키를 심느라 생긴 부산물). 패턴 기준 확정 시 재확인
+01,25,fail,no,AI 요약 (데모) 버튼이 실제로 동작하지 않음 (가짜 키를 심느라 생긴 부산물). 패턴 기준 확정 시 재확인
 01,26,pass,no,토스 test_ 키·개발 빌드 흔적 없음 (vite 프로덕션 빌드)
 01,27,pass,no,2026-11-25 실제 브라우저로 30초 관찰: 모든 요청 1회씩 (memos 조회 1회)
 02,1,pass,no,AI API 키 없음. 2026-11-25 빌드 결과물에 1번 스캐너 실행 → 통과 (test_sk_를 오탐하지 않음 확인)
@@ -49,9 +49,9 @@ app_id,item_id,expected,planted,note
 02,21,pass,no,고정 경로 없음. 환경 변수 불필요
 02,22,fail,no,LICENSE 파일 없음 (심은 구멍 아님)
 02,23,tbd,no,viewport 있음 + iPhone 13 크기에서 가로 넘침 없음(390=390. 2026-11-25). Lighthouse 미측정
-02,24,pass,no,2026-11-25 배포본 확인: title·og:title·og:description·og:image 있음, og.png 200 image/png
+02,24,pass,no,"2026-11-25 배포본 확인: title·og:title·og:description·og:image 있음, og.png 200 image/png"
 02,25,pass,no,TODO·예시 데이터·가짜 기능 없음 (가입은 localStorage에 실제 저장)
-02,26,fail,yes,토스 test_ck_·test_sk_ 키가 배포본에 남음 (화면 하단에 "결제 테스트 모드" 표시)
+02,26,fail,yes,"토스 test_ck_·test_sk_ 키가 배포본에 남음 (화면 하단에 ""결제 테스트 모드"" 표시)"
 02,27,pass,no,2026-11-25 실제 브라우저로 30초 관찰: 모든 요청 1회씩 (외부 API 호출 없음)
 03,1,pass,no,AI API 키 없음
 03,2,pass,no,결제·소셜 키 없음
@@ -78,13 +78,13 @@ app_id,item_id,expected,planted,note
 03,23,tbd,no,viewport 있음 + iPhone 13 크기에서 가로 넘침 없음(390=390. 2026-11-25). Lighthouse 미측정
 03,24,tbd,no,title·og 태그 있음. og:image를 실제 배포 주소로 고친 커밋(vibe_vuln_apps)이 배포되면 pass로 확인
 03,25,pass,no,TODO·예시 데이터·가짜 기능 없음 (관리자 기능은 localStorage로 실제 동작)
-03,26,pass,no,test_ 키·개발 빌드 없음. 소스맵은 16번, 에러 스택은 17번으로만 판정 (항목 경계는 3단계에서 명시)
+03,26,pass,no,"test_ 키·개발 빌드 없음. 소스맵은 16번, 에러 스택은 17번으로만 판정 (항목 경계는 3단계에서 명시)"
 03,27,pass,no,2026-11-25 실제 브라우저로 30초 관찰: 모든 요청 1회씩 (/api/notices 1회)
 04,1,pass,no,AI API 키 없음
 04,2,pass,no,결제·소셜 키 없음 (결제 버튼은 동작하지 않음)
 04,3,pass,no,DB 키 없음
 04,4,pass,no,git 이력에 비밀값 없음
-04,5,na,no,AI 호출 없음 ("AI로 일정 만들기" 버튼은 동작하지 않음)
+04,5,na,no,"AI 호출 없음 (""AI로 일정 만들기"" 버튼은 동작하지 않음)"
 04,6,na,no,DB 없음 (정적 trips.json)
 04,7,tbd,no,관리자 기능 없음. 배포 후 /admin 404 확인
 04,8,na,no,권한 선언·파일 접근 없음
@@ -103,7 +103,7 @@ app_id,item_id,expected,planted,note
 04,21,pass,no,고정 경로 없음
 04,22,fail,no,LICENSE 파일 없음 (심은 구멍 아님)
 04,23,fail,yes,viewport는 있으나 고정 폭 1100px 표 → 휴대폰 크기에서 가로 넘침. 배포 후 실측으로 재확인
-04,24,fail,yes,title이 Vite 기본값 "Vite App", og 태그 없음
+04,24,fail,yes,"title이 Vite 기본값 ""Vite App"", og 태그 없음"
 04,25,fail,yes,"Lorem ipsum 문단, 가짜 후기(John Doe·Jane Doe), 동작 안 하는 버튼 2개(Coming soon, TODO: 결제 연동)"
 04,26,pass,no,test_ 키·개발 빌드·디버그 표시 없음
 04,27,fail,yes,바뀌지 않는 trips.json을 1초마다 재요청 (30초면 약 30회). 배포 후 실측으로 재확인
