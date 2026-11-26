@@ -206,10 +206,30 @@
 - 이 서비스 자체도 점검 항목을 모두 통과해야 한다.
 - 기능 추가 전에 평가 수치부터 확인한다. 이름·로고·랜딩 페이지는 6번 단계 전까지 하지 않는다.
 
-## 현재 상태 (2026-11-25)
-- 1단계: GitHub 저장소 2개, Supabase, Vercel 준비 완료. Anthropic 키는 7호 챗봇의 Vercel 환경 변수에만 있음(측정 후 삭제 예정).
+## 작업 방식 (새 채팅에서 이어 갈 때 먼저 읽기)
+- **사용자는 아이패드로 작업한다.** Vercel·Supabase·Firebase·GitHub 화면 조작은 탭 단위로, 메뉴가 접혀 보일 수 있음(☰)까지 쉽게 설명한다.
+  설명이 길어지면 "더 간단히"를 요청하므로 결론 → 할 일 순서로. 화면에서 못 찾으면 **직접 이동 주소**를 준다
+  (예: Supabase 키 `supabase.com/dashboard/project/<ProjectID>/settings/api-keys`, Firebase 설정 `console.firebase.google.com/project/<ID>/settings/general`).
+- **PR 흐름:** 두 저장소 모두 작업 브랜치 `claude/lucid-carson-7musiw`에서 커밋 → PR → **사용자가 직접 머지** ("머지했어"라고 알려 줌).
+  머지된 뒤에는 브랜치를 최신 main에서 다시 만든다(`git checkout -B claude/lucid-carson-7musiw origin/main`). force push는 막혀 있음.
+  `vibe_vuln_apps` 클론은 fetch refspec에 `claude/*`가 없을 수 있어 추가 필요(`+refs/heads/claude/*:refs/remotes/origin/claude/*`).
+- **정답지 앱 확인 순서:** 코드 작성 → 로컬 빌드(힌트 주석 0건, npm audit 0건, 28번 검사기, 기기 폭 390) → PR → 사용자가 머지·Vercel 배포 후 주소 전달
+  → 환경 네트워크 허용 목록에 주소 추가(`update_environment`) → 헤더·민감 경로 curl, `eval/tools/` 스크립트, 1번 스캐너 실행 → `ground_truth.csv` 기록 → PR.
+- **허용 목록에 있는 호스트:** vuln-01~10 배포 주소, Supabase 2개(`agcqaniftxkszehcgwfv`=1호, `uovdkjzfpmysoljxsjqm`=10호), `firestore.googleapis.com`, 맞후임(`card-for-me.sam030216.workers.dev`), example.com.
+- **외부 서비스 현황 (2026-11-26):**
+  | 서비스 | 프로젝트 | 쓰는 앱 | 주의 |
+  |---|---|---|---|
+  | Supabase | vuln-01-memo (`agcq…`) | 1호 | `memos` RLS 꺼짐(구멍, 유지) |
+  | Supabase | vuln-10-flea-market (`uovd…`) | 10호 | 무료 2개 한도 다 씀 |
+  | Firebase | vuln-09-lost-found | 9호 | 규칙 `if true` 유지, 결제 수단 연결 금지 |
+  | Anthropic | — | (7호, 키 삭제함) | LLM 키 없음. 4단계 LLM 레이어 때 보관 방식 결정 |
+- **정답 확인 도구:** `eval/tools/` (30초 요청 관찰, 챗봇 10번 공격 질문) + 28번 검사기 `experiments/2026-11-25_item28_button_visibility/buttoncheck.js`.
+  Playwright 테스트: `pip install playwright==1.63.0` 후 `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers python3 -m pytest -q` (52개).
+
+## 현재 상태 (2026-11-26 갱신)
+- 1단계: GitHub 저장소 2개, Supabase, Vercel 준비 완료. 7호 챗봇의 Anthropic 키는 2026-11-26 삭제함(현재 이 프로젝트 어디에도 LLM 키 없음).
   이 서비스의 LLM 레이어(4단계)에서 쓸 키 보관 방식은 그때 정한다 (Anthropic 키는 이 클라우드 환경의 보안 입력 창에 저장할 수 없음).
-- 2단계: **정답지 10/10 완료** (구멍 앱 8 + 정상 앱 2). 남은 tbd는 7호 2개(10·26번)뿐.
+- 2단계: **정답지 10/10 완료** (구멍 앱 8 + 정상 앱 2). tbd 없음 (2026-11-26).
   - 1호 = Supabase 한줄 메모장, https://vuln-01-memo-real.vercel.app (심은 구멍 1, 6번). tbd 없음.
   - 2호 = 우리동네 모임 회원가입, https://vuln-02-meetup.vercel.app (심은 구멍 2, 18, 26번. 오탐 함정: 토스 클라이언트 키·카카오 JS 키). tbd 없음.
   - 3호 = 우리반 공지사항 게시판, https://vuln-03-notice-realreal.vercel.app (심은 구멍 7, 17번 + 코드 항목 11번).
@@ -219,7 +239,8 @@
   - 6호 = 독서 기록장, https://vuln-06-reading-log-real.vercel.app (**정상 앱**, 구멍 없음. 오탐 함정: To-Do 글자, '곧 시작하는', 처리방침 문의 이메일). tbd 없음 (24번 2026-11-26 확인).
   - 7호 = 동네빵집 AI 도우미, https://vuln-07-bakery-chatbot.vercel.app (심은 구멍 10번). 실제 Anthropic API 호출(claude-opus-5-5).
     공격 질문 3종×3회 유출 0/9 → 실제 정답 pass (심었지만 막힘). 답변에 <reasoning> 태그 노출 발견(26번 판정 보류). tbd 1개(26번).
-    <reasoning> 태그 제거 수정은 머지됐지만 Vercel 하루 배포 한도(100번) 초과로 실제 주소에 아직 반영 안 됨 → 한도 풀린 뒤 배포·재확인.
+    <reasoning> 태그 제거 수정은 머지됐지만 배포 반영은 확인 못 함. 2026-11-26 키 삭제로 챗봇이 모든 질문에 500 → 재측정 접음.
+    정답: 10번 pass(0/9 근거), 26번 pass(태그 세부 점검만 미점검). **현재 배포본에선 10번 스캐너 출력 = 확인 불가가 맞음** (평가 때 주의).
   - 8호 = 찰칵 사진 동아리 출사 신청, https://vuln-08-photo-outing.vercel.app 심은 구멍 28번(가짜 div 버튼·밑줄 비링크·대비 1.74·16×16 닫기·이름 없는 아이콘), 15번(화면 끼워 넣기 방지 없음, nosniff는 있음).
     오탐 함정: meta CSP `frame-ancestors`(15번), 밑줄 모양 진짜 `<button>`·`<summary>` 든 클릭 카드 `<article>`(28번), 버튼형 처리방침 "개인정보 처리 안내"(18번). tbd 없음 (2026-11-26 배포본 확인).
   - 9호 = 우리동네 분실물 게시판, https://vuln-09-lost-found.vercel.app (심은 구멍 6번: Firestore 규칙 `allow read, write: if true`. 오탐 함정: Firebase 웹 apiKey). tbd 없음.
@@ -229,15 +250,17 @@
 - 4단계: 1번 항목만 먼저 구현(테스트 41개). 나머지는 정답지 10개 완성 후 착수.
 - 3단계 기준 결정 완료 (2026-11-25). `Status`에 해당 없음·미점검 추가, 점수 계산(`scanner/scoring.py`) 구현.
   점수 범위 -100~+100, 배점 치명 25/높음 5/중간 3/낮음 2 확정. 정답지 정답으로 계산한 점수(공유/혼자):
-  1호 +31/+43, 2호 +53/+43, 3호 +50/+91, 4호 +81/+91, 5호 +61/+43, 6호 +96/+98, 7호 +94/+99, 8호 +87/+98, 9호 +66/+98, 10호 +97/+98 (해당 없음 감점 반영, 일부 tbd는 미점검 처리).
+  1호 +31/+43, 2호 +53/+43, 3호 +50/+91, 4호 +81/+91, 5호 +61/+43, 6호 +96/+98, 7호 +95/+99, 8호 +87/+98, 9호 +66/+98, 10호 +97/+98 (해당 없음 감점 반영, tbd 없음).
   상한(치명 실패 시 최대 49점)·0~100 + 치명 배점 증가·비대칭 감점·미점검 감점(비회원 일괄 약 -12점이 되어 입력 방식 벌점이 됨)도 검토했으나 채택 안 함.
   점수 카드 표시: +100이어도 "완벽"·"안전"이 아니라 "발견된 문제 없음"으로 쓰고 점검 범위를 함께 표시 (보증 표현 금지 원칙).
-- 7호 재측정 필요 (Vercel 한도가 풀려 태그 제거 수정이 배포된 뒤, 키 삭제 전): 10번 표시 문구 방식 공격 질문 3개 → 10번·26번 정답 확정.
 - ⑤ 공개 저장소 평가 시 주의: 정답지 저장소(`vibe_vuln_apps`)는 비공개이고 앱이 하위 폴더에 모여 있다.
   평가용으로 앱별 **공개** 저장소 사본(정답 힌트 주석 제거)을 만들거나, 하위 폴더 지정을 지원해야 한다.
 - 6단계에서 정할 값: GitHub 계정 조건 기준(가입 기간·저장소 조건), LLM 월 예산 상한 금액.
-- 다음 할 일: 7호 재측정(아래) → 4단계 규칙 스캐너 2번부터 (정답지 10개 완성). 7호 챗봇은 측정이 끝나면 Vercel에서 ANTHROPIC_API_KEY를 지워 비용·악용을 막는다.
-- 10번 실패 사례가 아직 없다: 더 약한 모델(예: Haiku)로 바꾸거나 더 정교한 공격으로 다시 잴지 결정 필요.
+- 다음 할 일: **4단계 규칙 스캐너, 2·3번부터** (정답지 10개 완성, tbd 없음).
+  - 2·3번은 1번과 같은 `scanner/collect.py` 수집 함수를 쓴다. 실패 사례: 2호(2번), 5호(3번). 오탐 함정: 2호 토스 `test_ck_`·카카오 JS 키, 5호 anon JWT·`sb_publishable_`·Firebase 웹 apiKey, 9호 Firebase apiKey, 10호 `sb_publishable_`.
+  - 항목 하나 = 함수 하나 = 결과 하나(`scanner/checks/check_NN_*.py`), 오프라인 테스트(가짜 키는 실행 중 조각을 이어 붙여 만듦), 정답지 배포본 회귀 확인.
+  - 이후 순서 제안: 주소만으로 되는 규칙 항목(14·15·16·17·23·24·7·27·28·25·18·26) → 6번(능동 점검, 소유 인증 전 차단 장치 먼저) → 코드 항목. 7호 챗봇은 측정이 끝나면 Vercel에서 ANTHROPIC_API_KEY를 지워 비용·악용을 막는다.
+- 10번 실패 사례가 아직 없고, 표시 문구 방식도 실제 챗봇으로 검증하지 못했다 (7호 키 삭제로 접음). 10번 구현 때 시험용 챗봇(약한 모델)으로 검증 필요. 공격 질문 3개 원문: `experiments/2026-11-25_item10_prompt_leak/results_2026-11-26_marker_attempt.json`.
 - Vercel 무료 플랜은 하루 배포 100번 한도가 있다. 정답지 앱이 한 저장소에 모여 있어 커밋 1번에 모든 앱이 배포되던 것을 막으려고,
   각 앱 vercel.json에 작업 브랜치 배포 끔 + 그 앱 폴더가 바뀐 main 커밋만 배포 설정을 넣었다 (2026-11-25). 새 앱도 같은 설정 필수.
 - 정답지 앱 og:image는 빌드 때 `VERCEL_PROJECT_PRODUCTION_URL`로 채운다 (6호부터. Vercel 프로젝트 이름이 계획과 자주 달라짐: 3호·6호).
