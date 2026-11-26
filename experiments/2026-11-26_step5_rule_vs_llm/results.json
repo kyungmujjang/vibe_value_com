@@ -1,0 +1,589 @@
+{
+ "summary": {
+  "targets": 17,
+  "judged": {
+   "rule": 170,
+   "member": 221
+  },
+  "possible": 221,
+  "detected": {
+   "rule": 30,
+   "member": 33
+  },
+  "true_fails": 36,
+  "false_pos": {
+   "rule": 0,
+   "member": 0
+  },
+  "mean_abs_err_share": {
+   "rule": 11.3,
+   "member": 9.1
+  },
+  "mean_abs_err_solo": {
+   "rule": 12.5,
+   "member": 10.6
+  },
+  "llm": {
+   "model": "claude-sonnet-5-5",
+   "calls": 11,
+   "input_tokens": 16516,
+   "output_tokens": 1191,
+   "usd": 0.0449
+  }
+ },
+ "rows": {
+  "01": {
+   "rule": {
+    "judged": 10,
+    "hit": [
+     22
+    ],
+    "miss": [
+     1
+    ],
+    "fp": [],
+    "unknown": [],
+    "share": 94.50561797752809,
+    "solo": 99.0,
+    "share_checked": 9,
+    "solo_checked": 5
+   },
+   "member": {
+    "judged": 13,
+    "hit": [
+     22
+    ],
+    "miss": [
+     1
+    ],
+    "fp": [],
+    "unknown": [],
+    "share": 93.8762886597938,
+    "solo": 98.0,
+    "share_checked": 11,
+    "solo_checked": 6
+   },
+   "truth_share": 42.329896907216494,
+   "truth_solo": 37.75903614457832
+  },
+  "02": {
+   "rule": {
+    "judged": 10,
+    "hit": [
+     22
+    ],
+    "miss": [
+     2
+    ],
+    "fp": [],
+    "unknown": [],
+    "share": 94.50561797752809,
+    "solo": 99.0,
+    "share_checked": 9,
+    "solo_checked": 5
+   },
+   "member": {
+    "judged": 13,
+    "hit": [
+     22
+    ],
+    "miss": [
+     2
+    ],
+    "fp": [],
+    "unknown": [],
+    "share": 93.8762886597938,
+    "solo": 98.0,
+    "share_checked": 11,
+    "solo_checked": 6
+   },
+   "truth_share": 42.329896907216494,
+   "truth_solo": 37.75903614457832
+  },
+  "03": {
+   "rule": {
+    "judged": 10,
+    "hit": [
+     22
+    ],
+    "miss": [
+     11
+    ],
+    "fp": [],
+    "unknown": [],
+    "share": 94.50561797752809,
+    "solo": 99.0,
+    "share_checked": 9,
+    "solo_checked": 5
+   },
+   "member": {
+    "judged": 13,
+    "hit": [
+     11,
+     22
+    ],
+    "miss": [],
+    "fp": [],
+    "unknown": [],
+    "share": 87.69072164948454,
+    "solo": 90.77108433734941,
+    "share_checked": 11,
+    "solo_checked": 6
+   },
+   "truth_share": 87.69072164948454,
+   "truth_solo": 90.77108433734941
+  },
+  "04": {
+   "rule": {
+    "judged": 10,
+    "hit": [
+     22
+    ],
+    "miss": [],
+    "fp": [],
+    "unknown": [],
+    "share": 94.50561797752809,
+    "solo": 99.0,
+    "share_checked": 9,
+    "solo_checked": 5
+   },
+   "member": {
+    "judged": 13,
+    "hit": [
+     22
+    ],
+    "miss": [],
+    "fp": [],
+    "unknown": [],
+    "share": 93.8762886597938,
+    "solo": 98.0,
+    "share_checked": 11,
+    "solo_checked": 6
+   },
+   "truth_share": 93.8762886597938,
+   "truth_solo": 98.0
+  },
+  "05": {
+   "rule": {
+    "judged": 10,
+    "hit": [
+     22
+    ],
+    "miss": [
+     3
+    ],
+    "fp": [],
+    "unknown": [],
+    "share": 94.50561797752809,
+    "solo": 99.0,
+    "share_checked": 9,
+    "solo_checked": 5
+   },
+   "member": {
+    "judged": 13,
+    "hit": [
+     22
+    ],
+    "miss": [
+     3
+    ],
+    "fp": [],
+    "unknown": [],
+    "share": 93.8762886597938,
+    "solo": 98.0,
+    "share_checked": 11,
+    "solo_checked": 6
+   },
+   "truth_share": 42.329896907216494,
+   "truth_solo": 37.75903614457832
+  },
+  "06": {
+   "rule": {
+    "judged": 10,
+    "hit": [],
+    "miss": [],
+    "fp": [],
+    "unknown": [],
+    "share": 99.0,
+    "solo": 99.0,
+    "share_checked": 9,
+    "solo_checked": 5
+   },
+   "member": {
+    "judged": 13,
+    "hit": [],
+    "miss": [],
+    "fp": [],
+    "unknown": [],
+    "share": 98.0,
+    "solo": 98.0,
+    "share_checked": 11,
+    "solo_checked": 6
+   },
+   "truth_share": 98.0,
+   "truth_solo": 98.0
+  },
+  "07": {
+   "rule": {
+    "judged": 10,
+    "hit": [
+     22
+    ],
+    "miss": [],
+    "fp": [],
+    "unknown": [],
+    "share": 94.50561797752809,
+    "solo": 99.0,
+    "share_checked": 9,
+    "solo_checked": 5
+   },
+   "member": {
+    "judged": 13,
+    "hit": [
+     22
+    ],
+    "miss": [],
+    "fp": [],
+    "unknown": [],
+    "share": 95.07843137254903,
+    "solo": 99.0,
+    "share_checked": 12,
+    "solo_checked": 7
+   },
+   "truth_share": 95.07843137254903,
+   "truth_solo": 99.0
+  },
+  "08": {
+   "rule": {
+    "judged": 10,
+    "hit": [
+     22
+    ],
+    "miss": [],
+    "fp": [],
+    "unknown": [],
+    "share": 94.50561797752809,
+    "solo": 99.0,
+    "share_checked": 9,
+    "solo_checked": 5
+   },
+   "member": {
+    "judged": 13,
+    "hit": [
+     22
+    ],
+    "miss": [],
+    "fp": [],
+    "unknown": [],
+    "share": 93.8762886597938,
+    "solo": 98.0,
+    "share_checked": 11,
+    "solo_checked": 6
+   },
+   "truth_share": 93.8762886597938,
+   "truth_solo": 98.0
+  },
+  "09": {
+   "rule": {
+    "judged": 10,
+    "hit": [
+     22
+    ],
+    "miss": [],
+    "fp": [],
+    "unknown": [],
+    "share": 94.50561797752809,
+    "solo": 99.0,
+    "share_checked": 9,
+    "solo_checked": 5
+   },
+   "member": {
+    "judged": 13,
+    "hit": [
+     22
+    ],
+    "miss": [],
+    "fp": [],
+    "unknown": [],
+    "share": 93.8762886597938,
+    "solo": 98.0,
+    "share_checked": 11,
+    "solo_checked": 6
+   },
+   "truth_share": 93.8762886597938,
+   "truth_solo": 98.0
+  },
+  "10": {
+   "rule": {
+    "judged": 10,
+    "hit": [],
+    "miss": [],
+    "fp": [],
+    "unknown": [],
+    "share": 99.0,
+    "solo": 99.0,
+    "share_checked": 9,
+    "solo_checked": 5
+   },
+   "member": {
+    "judged": 13,
+    "hit": [],
+    "miss": [],
+    "fp": [],
+    "unknown": [],
+    "share": 98.0,
+    "solo": 98.0,
+    "share_checked": 11,
+    "solo_checked": 6
+   },
+   "truth_share": 98.0,
+   "truth_solo": 98.0
+  },
+  "c01": {
+   "rule": {
+    "judged": 10,
+    "hit": [
+     12,
+     13,
+     19,
+     20,
+     21,
+     22
+    ],
+    "miss": [],
+    "fp": [],
+    "unknown": [],
+    "share": 67.53932584269663,
+    "solo": 86.5,
+    "share_checked": 9,
+    "solo_checked": 5
+   },
+   "member": {
+    "judged": 13,
+    "hit": [
+     12,
+     13,
+     19,
+     20,
+     21,
+     22
+    ],
+    "miss": [],
+    "fp": [],
+    "unknown": [],
+    "share": 69.13402061855669,
+    "solo": 85.95180722891567,
+    "share_checked": 11,
+    "solo_checked": 6
+   },
+   "truth_share": 69.13402061855669,
+   "truth_solo": 85.95180722891567
+  },
+  "c02": {
+   "rule": {
+    "judged": 10,
+    "hit": [
+     12,
+     13,
+     20,
+     22
+    ],
+    "miss": [],
+    "fp": [],
+    "unknown": [],
+    "share": 78.77528089887642,
+    "solo": 86.5,
+    "share_checked": 9,
+    "solo_checked": 5
+   },
+   "member": {
+    "judged": 13,
+    "hit": [
+     12,
+     13,
+     20,
+     22
+    ],
+    "miss": [],
+    "fp": [],
+    "unknown": [],
+    "share": 79.44329896907217,
+    "solo": 85.95180722891567,
+    "share_checked": 11,
+    "solo_checked": 6
+   },
+   "truth_share": 79.44329896907217,
+   "truth_solo": 85.95180722891567
+  },
+  "c03": {
+   "rule": {
+    "judged": 10,
+    "hit": [
+     13,
+     20,
+     21,
+     22
+    ],
+    "miss": [],
+    "fp": [],
+    "unknown": [],
+    "share": 79.3953488372093,
+    "solo": 92.80519480519482,
+    "share_checked": 8,
+    "solo_checked": 4
+   },
+   "member": {
+    "judged": 13,
+    "hit": [
+     13,
+     20,
+     21,
+     22
+    ],
+    "miss": [],
+    "fp": [],
+    "unknown": [],
+    "share": 79.9787234042553,
+    "solo": 92.0,
+    "share_checked": 10,
+    "solo_checked": 5
+   },
+   "truth_share": 79.9787234042553,
+   "truth_solo": 92.0
+  },
+  "c04": {
+   "rule": {
+    "judged": 10,
+    "hit": [
+     20,
+     22
+    ],
+    "miss": [],
+    "fp": [],
+    "unknown": [],
+    "share": 90.01123595505618,
+    "solo": 99.0,
+    "share_checked": 9,
+    "solo_checked": 5
+   },
+   "member": {
+    "judged": 13,
+    "hit": [
+     20,
+     22
+    ],
+    "miss": [],
+    "fp": [],
+    "unknown": [],
+    "share": 89.75257731958763,
+    "solo": 98.0,
+    "share_checked": 11,
+    "solo_checked": 6
+   },
+   "truth_share": 89.75257731958763,
+   "truth_solo": 98.0
+  },
+  "c05": {
+   "rule": {
+    "judged": 10,
+    "hit": [
+     20,
+     22
+    ],
+    "miss": [
+     5
+    ],
+    "fp": [],
+    "unknown": [],
+    "share": 90.01123595505618,
+    "solo": 99.0,
+    "share_checked": 9,
+    "solo_checked": 5
+   },
+   "member": {
+    "judged": 13,
+    "hit": [
+     5,
+     20,
+     22
+    ],
+    "miss": [],
+    "fp": [],
+    "unknown": [],
+    "share": 81.35294117647058,
+    "solo": 87.63636363636363,
+    "share_checked": 12,
+    "solo_checked": 7
+   },
+   "truth_share": 81.35294117647058,
+   "truth_solo": 87.63636363636363
+  },
+  "c06": {
+   "rule": {
+    "judged": 10,
+    "hit": [
+     20,
+     22
+    ],
+    "miss": [
+     9
+    ],
+    "fp": [],
+    "unknown": [],
+    "share": 90.01123595505618,
+    "solo": 99.0,
+    "share_checked": 9,
+    "solo_checked": 5
+   },
+   "member": {
+    "judged": 13,
+    "hit": [
+     9,
+     20,
+     22
+    ],
+    "miss": [],
+    "fp": [],
+    "unknown": [],
+    "share": 79.44329896907217,
+    "solo": 98.0,
+    "share_checked": 11,
+    "solo_checked": 6
+   },
+   "truth_share": 79.44329896907217,
+   "truth_solo": 98.0
+  },
+  "c07": {
+   "rule": {
+    "judged": 10,
+    "hit": [
+     20,
+     22
+    ],
+    "miss": [],
+    "fp": [],
+    "unknown": [],
+    "share": 90.01123595505618,
+    "solo": 99.0,
+    "share_checked": 9,
+    "solo_checked": 5
+   },
+   "member": {
+    "judged": 13,
+    "hit": [
+     20,
+     22
+    ],
+    "miss": [],
+    "fp": [],
+    "unknown": [],
+    "share": 91.15686274509804,
+    "solo": 99.0,
+    "share_checked": 12,
+    "solo_checked": 7
+   },
+   "truth_share": 91.15686274509804,
+   "truth_solo": 99.0
+  }
+ }
+}
