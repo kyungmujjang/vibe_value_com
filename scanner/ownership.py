@@ -25,7 +25,7 @@ OPERATOR_HOSTS = frozenset({
     "vuln-10-flea-market.vercel.app",
     # 시험용 봇 (vibe_vuln_apps/test_bots/, 정답지 아님)
     "t-01-weak-chatbot.vercel.app",
-    "t-02-echo-bot.vercel.app",
+    # t02(고정 응답 봇)는 배포하지 않기로 함 (2026-11-26). 배포 안 한 vercel.app 이름은 남이 가져갈 수 있으므로 목록에 넣지 않는다.
 })
 
 _ISSUER = object()
