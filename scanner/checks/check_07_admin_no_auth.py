@@ -51,7 +51,19 @@ def snapshot_on(tab, url: str, status: int) -> Rendered:
     return Rendered(url, status, info["title"], info["text"], info["pw"])
 
 
-def render_on(tab, urls: list[str]) -> list[Rendered]:
+def _status_only(url: str, request=None) -> Rendered:
+    """브라우저가 화면으로 열지 못한 주소(예: Content-Type 없는 404를 파일 다운로드로 받음)는 일반 요청으로 상태만 확인한다.
+    화면이 그려지지 않으므로 관리 화면일 수 없다 → 글자 없이 상태만 남긴다. 이것도 실패하면 0(확인 불가)."""
+    from scanner.http import default_request
+
+    try:
+        resp = (request or default_request)(url)
+        return Rendered(url, resp.status, "", "", False)
+    except Exception:
+        return Rendered(url, 0, "", "", False)
+
+
+def render_on(tab, urls: list[str], request=None) -> list[Rendered]:
     out = []
     for u in urls:
         try:
@@ -59,7 +71,8 @@ def render_on(tab, urls: list[str]) -> list[Rendered]:
             tab.wait_for_timeout(SETTLE_MS)
             out.append(snapshot_on(tab, u, resp.status if resp else 0))
         except Exception:
-            out.append(Rendered(u, 0, "", "", False))
+            # 2026-11-26 맞후임: 없는 경로에 Content-Type 없이 404 → 브라우저가 "Download is starting"으로 실패 → 7번 확인 불가(치명 25점 손실)
+            out.append(_status_only(u, request))
     return out
 
 
