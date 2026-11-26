@@ -301,7 +301,17 @@
   - Supabase 표 이름은 `.from("표")`(Array·Buffer·storage 제외), 공개 키는 같은 ref의 anon JWT 우선 → `sb_publishable_`.
   - Firestore 컬렉션은 압축 후 바뀐 collection 함수 이름을 SDK 정의(`` `collection`,`path` `` 검사)로 찾아 두 번째 인자를 읽음 (9호 `zu(…,\`items\`)`).
   - 설정값만 있고 부르는 표가 없으면 해당 없음(5호). 이름을 변수로 만들어 부르면 놓침. Firebase Realtime Database는 아직 안 봄.
-- 다음 할 일: 10번(챗봇, 시험용 챗봇·LLM 키 필요 → 막힘) 대신 **코드 항목(④ 붙여넣기 규칙 항목 1~3·12·13·19·21번)** 또는 브라우저 점검 합치기.
+- 4단계 코드 입력 규칙 항목 구현 (2026-11-26, 테스트 251개). **비회원 코드 항목 1~3·12·13·19·21번 완료.**
+  - 입력 형식 `scanner/code_input.py`: ④ `from_pasted`(complete=False, 파일 200개·500KB·전체 5MB 상한, NUL·`../` 거절), ⑤·평가 `from_directory`(complete=True, 심볼릭 링크 무시).
+    node_modules·dist·build·.next·이미지 제외, lockfile은 12·13번에만 쓰고 키·개인정보 검사에서 뺌. 실행: `scanner/code_checks.run`.
+  - **④에서는 "없는 파일"을 없다고 단정하지 않음**: 13번 lockfile 안 보이면 확인 불가(⑤면 실패), 21번 의존성 목록 세부는 미점검.
+  - 12번: 직접 의존성만(간접 의존성 grpc 등은 안 봄 — 9호 결정 사항을 이렇게 정함). 없는 이름 = npm·PyPI 404(슬롭스쿼팅),
+    취약점 = 정확한 버전(lockfile 설치 버전·`==`)만 npm audit 일괄 조회·PyPI `vulnerabilities`. 범위 버전은 근거에 "미점검". OSV(api.osv.dev)는 이 환경에서 막혀 안 씀.
+  - 19번: 이메일(예약 도메인·noreply·서비스 계정·git@·파일명@2x 제외), 휴대폰(자리표시 제외), `/Users/이름` 경로. 근거는 가린 값.
+  - 21번: 내 PC 절대 경로 + (⑤만) 외부 패키지를 쓰는데 의존성 목록 없음.
+  - 정답지 앱 소스 회귀 `python3 -m eval.regress_code ../vibe_vuln_apps` → 10개 × 12·13·19·21번 **40/40 일치**. 단 정답이 전부 pass라 실패 탐지는 테스트로만 확인(12번은 실제 저장소로 lodash 4.17.15·requests 2.19.0·없는 이름 탐지 확인).
+  - `vibe_vuln_apps`는 이 세션에 읽기 전용으로 붙여 `/home/user/vibe_vuln_apps`에 받음.
+- 다음 할 일 후보: 코드 항목 실패 정답지(스크립트 정답지 또는 코드 전용 구멍) / 브라우저 점검 합치기 → FastAPI로 감싸기 / 10번(시험용 챗봇·LLM 키 필요).
   보완 후보: 18번 `/signup`·`/register` 등 다른 주소의 폼, 브라우저 점검 한 번으로 합치기(지금 항목마다 브라우저를 따로 띄움, 회귀 약 12분). 새 항목은 `eval/regress.py`의 `URL_CHECKS`에 추가해 회귀 확인.
   - 항목 하나 = 함수 하나 = 결과 하나(`scanner/checks/check_NN_*.py`), 오프라인 테스트(가짜 키는 실행 중 조각을 이어 붙여 만듦), 정답지 배포본 회귀 확인.
   - 이후 순서 제안: 주소만으로 되는 규칙 항목(14·15·16·17·23·24·7·27·28·25·18·26) → 6번(능동 점검, 소유 인증 전 차단 장치 먼저) → 코드 항목. 7호 챗봇은 측정이 끝나면 Vercel에서 ANTHROPIC_API_KEY를 지워 비용·악용을 막는다.
