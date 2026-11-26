@@ -3,7 +3,7 @@
 실행 (저장소 최상위에서, 배포 주소가 네트워크 허용 목록에 있어야 함):
     PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers python3 -m eval.regress [앱번호 ...]
 
-- 앱마다 브라우저 수집을 1번만 하고 모든 항목이 같이 쓴다.
+- 앱마다 키 수집 브라우저 1번 + 화면 점검 브라우저 1번(`scanner.browser_session`)만 띄우고 모든 항목이 같이 쓴다.
 - 정답지는 운영자 본인 앱이므로 소유 인증 증표(`operator_proof`)를 넘겨 능동 점검(16번, 17번 잘못된 입력)까지 돌린다.
 - 정답이 pass/fail인데 스캐너가 확인 불가를 내면 불일치로 센다 (확인 불가는 점수를 받지 못함).
 - 근거에는 마스킹된 값만 나온다.
@@ -34,6 +34,7 @@ from scanner.checks import (
     check_27_request_flood,
     check_28_button_visibility,
 )
+from scanner.browser_session import run_session
 from scanner.collect import collect
 from scanner.ownership import operator_proof
 from scanner.result import Status
@@ -77,7 +78,9 @@ def main(app_ids: list[str]) -> int:
     mismatches = 0
     for app in app_ids or list(APPS):
         url = APPS[app]
-        ctx = {"page": collect(url), "proof": operator_proof(url)}
+        session = run_session(url)  # 브라우저 점검 7개 항목이 같이 씀
+        print(f"   (앱 {app} 브라우저 점검 1회 {session.seconds}초)")
+        ctx = {"page": collect(url), "proof": operator_proof(url), "session": session}
         for mod in URL_CHECKS:
             params = inspect.signature(mod.check).parameters
             r = mod.check(url, **{k: v for k, v in ctx.items() if k in params})

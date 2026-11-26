@@ -13,7 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable, Optional
 
-from scanner.browser import NAV_TIMEOUT_MS, mobile_context
+from scanner.browser import open_page
 from scanner.result import CheckResult, Status
 
 ITEM_ID = 23
@@ -29,19 +29,21 @@ class MobileMeasure:
     device_width: int = DEVICE_WIDTH
 
 
+def measure_mobile_on(ctx, tab, status: int) -> MobileMeasure:
+    """이미 열린 화면에서 읽는다 (합친 브라우저 점검 `scanner.browser_session`이 씀)."""
+    info = tab.evaluate(
+        """() => {
+          const m = document.querySelector('meta[name="viewport" i]');
+          return {viewport: m ? (m.getAttribute('content') || '') : null,
+                  doc: document.documentElement.scrollWidth, screen: screen.width};
+        }"""
+    )
+    return MobileMeasure(status, info["viewport"], int(info["doc"]), int(info["screen"]))
+
+
 def measure_mobile(url: str) -> MobileMeasure:
-    with mobile_context() as ctx:
-        tab = ctx.new_page()
-        main = tab.goto(url, wait_until="load", timeout=NAV_TIMEOUT_MS)
-        tab.wait_for_timeout(SETTLE_MS)
-        info = tab.evaluate(
-            """() => {
-              const m = document.querySelector('meta[name="viewport" i]');
-              return {viewport: m ? (m.getAttribute('content') || '') : null,
-                      doc: document.documentElement.scrollWidth, screen: screen.width};
-            }"""
-        )
-        return MobileMeasure(main.status if main else 0, info["viewport"], int(info["doc"]), int(info["screen"]))
+    with open_page(url, SETTLE_MS) as (ctx, tab, status):
+        return measure_mobile_on(ctx, tab, status)
 
 
 def judge(m: MobileMeasure) -> CheckResult:
@@ -57,7 +59,9 @@ def judge(m: MobileMeasure) -> CheckResult:
     return CheckResult(ITEM_ID, Status.PASS, [f"viewport 있음, 휴대폰 폭 {m.device_width}에서 문서 폭 {m.doc_width}"])
 
 
-def check(url: str, measure: Optional[Callable[[str], MobileMeasure]] = None, **_: object) -> CheckResult:
+def check(url: str, measure: Optional[Callable[[str], MobileMeasure]] = None, session=None, **_: object) -> CheckResult:
+    if session is not None:
+        measure = lambda _u: session.get("mobile")  # noqa: E731
     try:
         m = (measure or measure_mobile)(url)
     except Exception as e:

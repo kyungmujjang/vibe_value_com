@@ -18,7 +18,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Callable, Optional
 
-from scanner.browser import NAV_TIMEOUT_MS, mobile_context
+from scanner.browser import open_page
 from scanner.result import CheckResult, Status
 
 ITEM_ID = 18
@@ -98,18 +98,20 @@ _SCAN_JS = """() => {
 }"""
 
 
-def scan_forms(url: str) -> FormScan:
-    with mobile_context() as ctx:
-        tab = ctx.new_page()
-        resp = tab.goto(url, wait_until="load", timeout=NAV_TIMEOUT_MS)
-        tab.wait_for_timeout(SETTLE_MS)
-        out = FormScan(resp.status if resp else 0)
-        if out.status == 0 or out.status >= 400:
-            return out
-        info = tab.evaluate(_SCAN_JS)
-        out.fields = [Field(**f) for f in info["fields"]]
-        out.controls, out.text = info["controls"], info["text"]
+def scan_forms_on(ctx, tab, status: int) -> FormScan:
+    """이미 열린 화면에서 읽는다 (합친 브라우저 점검 `scanner.browser_session`이 씀)."""
+    out = FormScan(status)
+    if out.status == 0 or out.status >= 400:
         return out
+    info = tab.evaluate(_SCAN_JS)
+    out.fields = [Field(**f) for f in info["fields"]]
+    out.controls, out.text = info["controls"], info["text"]
+    return out
+
+
+def scan_forms(url: str) -> FormScan:
+    with open_page(url, SETTLE_MS) as (ctx, tab, status):
+        return scan_forms_on(ctx, tab, status)
 
 
 def judge(s: FormScan) -> CheckResult:
@@ -126,7 +128,9 @@ def judge(s: FormScan) -> CheckResult:
         f"{collected} — 그런데 '개인정보' 처리방침 링크도, 수집·이용 동의(체크·문구)도 없음"])
 
 
-def check(url: str, scan: Optional[Callable[[str], FormScan]] = None, **_: object) -> CheckResult:
+def check(url: str, scan: Optional[Callable[[str], FormScan]] = None, session=None, **_: object) -> CheckResult:
+    if session is not None:
+        scan = lambda _u: session.get("forms")  # noqa: E731
     try:
         s = (scan or scan_forms)(url)
     except Exception as e:
