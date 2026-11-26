@@ -4,6 +4,7 @@
     PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers python3 -m eval.regress [앱번호 ...]
 
 - 앱마다 브라우저 수집을 1번만 하고 모든 항목이 같이 쓴다.
+- 정답지는 운영자 본인 앱이므로 소유 인증 증표(`operator_proof`)를 넘겨 능동 점검(16번, 17번 잘못된 입력)까지 돌린다.
 - 정답이 pass/fail인데 스캐너가 확인 불가를 내면 불일치로 센다 (확인 불가는 점수를 받지 못함).
 - 근거에는 마스킹된 값만 나온다.
 """
@@ -13,8 +14,19 @@ import csv
 import sys
 from pathlib import Path
 
-from scanner.checks import check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys
+import inspect
+
+from scanner.checks import (
+    check_01_api_keys,
+    check_02_payment_social_keys,
+    check_03_db_admin_keys,
+    check_14_https,
+    check_15_security_headers,
+    check_16_exposed_files,
+    check_17_error_leak,
+)
 from scanner.collect import collect
+from scanner.ownership import operator_proof
 from scanner.result import Status
 
 APPS = {
@@ -29,7 +41,15 @@ APPS = {
     "09": "https://vuln-09-lost-found.vercel.app/",
     "10": "https://vuln-10-flea-market.vercel.app/",
 }
-URL_CHECKS = [check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys]
+URL_CHECKS = [
+    check_01_api_keys,
+    check_02_payment_social_keys,
+    check_03_db_admin_keys,
+    check_14_https,
+    check_15_security_headers,
+    check_16_exposed_files,
+    check_17_error_leak,
+]
 _TO_GT = {Status.PASS: "pass", Status.FAIL: "fail", Status.NOT_APPLICABLE: "na"}
 
 
@@ -38,9 +58,11 @@ def main(app_ids: list[str]) -> int:
     gt = {(r["app_id"], int(r["item_id"])): r["expected"] for r in csv.DictReader(gt_path.open(encoding="utf-8"))}
     mismatches = 0
     for app in app_ids or list(APPS):
-        page = collect(APPS[app])
+        url = APPS[app]
+        ctx = {"page": collect(url), "proof": operator_proof(url)}
         for mod in URL_CHECKS:
-            r = mod.check(APPS[app], page=page)
+            params = inspect.signature(mod.check).parameters
+            r = mod.check(url, **{k: v for k, v in ctx.items() if k in params})
             got = _TO_GT.get(r.status, r.status.value)
             expected = gt[(app, mod.ITEM_ID)]
             ok = got == expected
