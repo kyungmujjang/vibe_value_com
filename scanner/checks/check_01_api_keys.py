@@ -1,7 +1,7 @@
 """점검 항목 1: OpenAI·Anthropic API 키가 HTML/JS에 노출되어 있는지 탐지한다.
 
 - 순수 함수 `scan_texts`는 네트워크 없이 문자열만 검사한다 (테스트 대상).
-- `check`는 URL에서 HTML과 그 페이지가 부르는 같은 사이트의 JS(script src, modulepreload, import)를 받아 `scan_texts`에 넘긴다.
+- `check`는 `scanner.collect`로 모은 같은 사이트의 HTML·JS(실제 브라우저가 받은 것 + 글자로 따라간 것)를 `scan_texts`에 넘긴다.
 - 상태: 키 발견 → 실패 / 키 없음 + 모든 자료 수집 성공 → 통과 /
   키 없음 + HTML이나 JS를 하나라도 못 받음 → 확인 불가.
 - 키 전체 값은 어디에도 저장·출력하지 않는다. 앞 10자 + "..."만 남긴다.
@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import hashlib
 import re
-from typing import Callable, Iterable
-from urllib.parse import urljoin, urlsplit
+from typing import Callable, Iterable, Optional
 
+from scanner.collect import Fetch, PageSources, collect, default_fetch
 from scanner.result import CheckResult, Status
 
 ITEM_ID = 1
@@ -31,14 +31,6 @@ PATTERNS: dict[str, re.Pattern[str]] = {
         _BOUNDARY + r"sk-(?!ant-)(?:(?:proj|svcacct|admin)-)?[A-Za-z0-9_-]{20,}"
     ),
 }
-
-_SCRIPT_SRC = re.compile(r"""<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["']""", re.IGNORECASE)
-_LINK_TAG = re.compile(r"<link\b[^>]*>", re.IGNORECASE)
-_ATTR = re.compile(r"""\b(rel|href|as)\s*=\s*["']([^"']*)["']""", re.IGNORECASE)
-# JS 안에서 다른 JS를 부르는 경로: 상대 경로("./x.js", "../x.js")와 Vite 묶음 목록("assets/x.js").
-# 아무 문자열이나 따라가지 않도록 이 두 형태만 본다.
-_JS_REF = re.compile(r"""["'`]((?:\.{1,2}/|assets/)[^"'`\s]+?\.m?js)["'`]""")
-MAX_JS_FILES = 50  # 한 페이지에서 받을 JS 파일 수 상한 (점검 비용·시간 제한)
 
 
 def mask(secret: str) -> str:
@@ -73,71 +65,25 @@ def scan_texts(sources: Iterable[tuple[str, str]]) -> CheckResult:
     return CheckResult(ITEM_ID, Status.FAIL if evidence else Status.PASS, evidence)
 
 
-def extract_script_srcs(html: str) -> list[str]:
-    """HTML이 직접 부르는 JS: <script src>, <link rel="modulepreload">, <link rel="preload" as="script">."""
-    srcs = _SCRIPT_SRC.findall(html)
-    for tag in _LINK_TAG.findall(html):
-        attrs = {k.lower(): v for k, v in _ATTR.findall(tag)}
-        rel = attrs.get("rel", "").lower().split()
-        if attrs.get("href") and ("modulepreload" in rel or ("preload" in rel and attrs.get("as", "").lower() == "script")):
-            srcs.append(attrs["href"])
-    return srcs
+def check(
+    url: str,
+    fetch: Optional[Fetch] = None,
+    browser: Optional[Callable[[str], PageSources]] = None,
+) -> CheckResult:
+    """URL에서 브라우저로 내려오는 HTML·JS를 모아 검사한다 (`scanner.collect.collect`).
 
-
-def extract_js_imports(js: str) -> list[str]:
-    """JS가 부르는 다른 JS 경로 (import ... from, import(), Vite 묶음 목록)."""
-    return _JS_REF.findall(js)
-
-
-def _resolve_js_ref(ref: str, js_url: str, page_url: str) -> str:
-    # "./x.js"·"../x.js"는 부른 JS 기준, "assets/x.js"(Vite 묶음 목록)는 사이트 루트 기준
-    if ref.startswith("."):
-        return urljoin(js_url, ref)
-    return urljoin(page_url, "/" + ref)
-
-
-def _same_site(a: str, b: str) -> bool:
-    return urlsplit(a).netloc == urlsplit(b).netloc
-
-
-def _default_fetch(url: str) -> str:
-    import requests
-
-    resp = requests.get(url, timeout=10)
-    resp.raise_for_status()
-    return resp.text
-
-
-def check(url: str, fetch: Callable[[str], str] = _default_fetch) -> CheckResult:
-    """URL의 HTML과 외부 JS를 받아 검사한다. fetch는 테스트에서 가짜로 바꿀 수 있다."""
-    try:
-        html = fetch(url)
-    except Exception as e:
-        return CheckResult(ITEM_ID, Status.UNKNOWN, [f"HTML 수집 실패: {url} ({type(e).__name__})"])
-
-    sources: list[tuple[str, str]] = [(url, html)]
-    skipped: list[str] = []
-    # 같은 사이트의 JS만 따라간다 (남의 사이트에는 요청하지 않음). 순서 유지 + 중복 제거.
-    queue = [urljoin(url, src) for src in extract_script_srcs(html)]
-    seen: set[str] = set()
-    while queue and len(seen) < MAX_JS_FILES:
-        js_url = queue.pop(0)
-        if js_url in seen or not _same_site(js_url, url):
-            continue
-        seen.add(js_url)
-        try:
-            js = fetch(js_url)
-        except Exception as e:  # 한 파일 실패가 전체 점검을 멈추지 않게
-            skipped.append(f"JS 수집 실패: {js_url} ({type(e).__name__})")
-            continue
-        sources.append((js_url, js))
-        queue.extend(_resolve_js_ref(ref, js_url, url) for ref in extract_js_imports(js))
-    if queue and len(seen) >= MAX_JS_FILES:
-        skipped.append(f"JS 파일이 {MAX_JS_FILES}개를 넘어 나머지는 점검하지 않음")
-
-    result = scan_texts(sources)
-    if not skipped:
+    - 기본(인자 없음): 실제 브라우저 수집 + 정적 따라가기.
+    - fetch만 넘기면: 브라우저 없이 정적 수집만 (네트워크 없는 테스트용).
+    """
+    if fetch is None and browser is None:
+        page = collect(url)
+    else:
+        page = collect(url, fetch=fetch or default_fetch, browser=browser)
+    if not page.sources:
+        return CheckResult(ITEM_ID, Status.UNKNOWN, page.problems)
+    result = scan_texts(page.sources)
+    if not page.problems:
         return result
     # 받은 자료에서 키를 찾았으면 실패가 확정. 못 찾았으면 못 받은 JS에 있을 수 있으므로 확인 불가.
     status = Status.FAIL if result.status is Status.FAIL else Status.UNKNOWN
-    return CheckResult(ITEM_ID, status, result.evidence + skipped)
+    return CheckResult(ITEM_ID, status, result.evidence + page.problems)
