@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import io
+import json
 import stat
 import zipfile
 from dataclasses import dataclass, field
@@ -30,6 +31,9 @@ MAX_ZIP_BYTES = 20_000_000       # 올린 zip 크기
 MAX_ZIP_ENTRIES = 20_000         # zip 안 항목 수 (node_modules 같은 건 읽지 않고 건너뜀)
 MAX_ZIP_FILES = 1_000            # 실제로 읽는 글자 파일 수
 MAX_ZIP_TEXT_BYTES = 10_000_000  # 읽는 글자 합계
+# 언어 구분 (2026-11-26 .ipynb·.gs 지원): 노트북은 입력 단계에서 Python 코드로 바꾸고, 앱스 스크립트는 JS로 본다.
+PY_EXT = (".py", ".ipynb")
+JS_EXT = (".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".vue", ".svelte", ".html", ".gs")
 BINARY_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf", ".zip", ".woff", ".woff2", ".ttf", ".mp4", ".mp3"}
 
 
@@ -64,6 +68,45 @@ class CodeInput:
         return [f for f in self.files if f.name == name]
 
 
+def notebook_to_code(text: str) -> str:
+    """주피터·코랩 노트북(.ipynb, JSON) → Python 코드 글자.
+    - 코드 칸은 그대로, `!pip`·`%pip` 같은 매직 줄은 주석으로 (Python 규칙이 문법 오류로 오해하지 않게).
+    - 마크다운 칸과 **출력 칸도 주석으로 넣는다**: 노트북은 출력이 남은 채 공유되는 일이 많고, 출력에 찍힌 키도 노출이다.
+    - JSON이 아니면 원문 그대로 (글자 규칙은 그래도 돈다)."""
+    try:
+        nb = json.loads(text)
+        cells = nb["cells"] if isinstance(nb, dict) else None
+    except (ValueError, KeyError, TypeError):
+        return text
+    if not isinstance(cells, list):
+        return text
+
+    def lines(v) -> list[str]:
+        return ("".join(v) if isinstance(v, list) else str(v or "")).splitlines()
+
+    out = []
+    for n, c in enumerate(cells, 1):
+        if not isinstance(c, dict):
+            continue
+        kind = c.get("cell_type")
+        out.append(f"# %% [셀 {n}: {kind}]")
+        if kind == "code":
+            for ln in lines(c.get("source")):
+                out.append("# " + ln if ln.lstrip().startswith(("!", "%")) else ln)
+            for o in c.get("outputs") or []:
+                if not isinstance(o, dict):
+                    continue
+                txt = o.get("text") or (o.get("data") or {}).get("text/plain") or ""
+                out += ["# [출력] " + ln for ln in lines(txt)]
+        else:
+            out += ["# " + ln for ln in lines(c.get("source"))]
+    return "\n".join(out) + "\n"
+
+
+def _normalize(path: str, text: str) -> str:
+    return notebook_to_code(text) if path.lower().endswith(".ipynb") else text
+
+
 def _skip(path: str) -> bool:
     parts = PurePosixPath(path).parts
     return any(p in SKIP_DIRS for p in parts[:-1]) or PurePosixPath(path).suffix.lower() in BINARY_EXT
@@ -89,7 +132,7 @@ def from_pasted(files: list[tuple[str, str]]) -> CodeInput:
         total += size
         if total > MAX_TOTAL_BYTES:
             raise CodeInputError("전체 크기가 너무 큼")
-        out.append(CodeFile(path, text))
+        out.append(CodeFile(path, _normalize(path, text)))
     return CodeInput(out, complete=False, skipped=skipped)
 
 
@@ -108,7 +151,7 @@ def from_directory(root: str | Path) -> CodeInput:
         if b"\x00" in raw:
             skipped.append(rel)
             continue
-        out.append(CodeFile(rel, raw.decode("utf-8", errors="replace")))
+        out.append(CodeFile(rel, _normalize(rel, raw.decode("utf-8", errors="replace"))))
         if len(out) > MAX_FILES:
             raise CodeInputError(f"파일이 너무 많음 (> {MAX_FILES}개)")
     return CodeInput(out, complete=True, skipped=skipped)
@@ -157,7 +200,7 @@ def from_zip(data: bytes) -> CodeInput:
         total += len(raw)
         if total > MAX_ZIP_TEXT_BYTES:
             raise CodeInputError("zip 안 글자 파일 합계가 너무 큼")
-        out.append(CodeFile(path, raw.decode("utf-8", errors="replace")))
+        out.append(CodeFile(path, _normalize(path, raw.decode("utf-8", errors="replace"))))
         if len(out) > MAX_ZIP_FILES:
             raise CodeInputError(f"글자 파일이 너무 많음 (> {MAX_ZIP_FILES}개)")
     return CodeInput(out, complete=True, skipped=skipped)

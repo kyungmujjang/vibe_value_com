@@ -152,8 +152,9 @@ _BULK_DELETE = re.compile(
 _LOOP_DELETE = re.compile(
     r"(?m)^[ \t]*(?:for|async\s+for)\b[^\n]*(?:listdir|glob|iterdir|walk|readdirSync|readdir)[^\n]*\n"
     r"(?:[ \t]+[^\n]*\n){0,3}?[ \t]+[^\n]*(?:os\.remove|os\.unlink|\.unlink\(|unlinkSync|fs\.unlink)")
-_CONFIRM_HINT = re.compile(r"(?i)\binput\s*\(|\bconfirm\s*\(|정말|확인|\by/n\b|\[y/N\]|are you sure|send2trash|휴지통|trash")
-_CODE_EXT = (".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".vue", ".svelte", ".html", ".gs", ".sh", ".ps1")
+_CONFIRM_HINT = re.compile(r"(?i)\binput\s*\(|\bconfirm\s*\(|정말|확인|\by/n\b|\[y/N\]|are you sure|send2trash|휴지통|trash"
+                           r"|ui\.alert\s*\(|msgBox\s*\(|ButtonSet\.YES_NO")  # 앱스 스크립트 확인 대화 상자
+_CODE_EXT = (".py", ".ipynb", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".vue", ".svelte", ".html", ".gs", ".sh", ".ps1")
 
 
 def _code_sources(code: CodeInput) -> list[tuple[str, str]]:
@@ -178,8 +179,8 @@ def _check_11_lite(code: CodeInput) -> CheckResult:
     srcs = _code_sources(code)
     bulk = [p for p, t in srcs if _BULK_DELETE.search(t) or _LOOP_DELETE.search(t)]
     if not bulk:
-        from scanner.llm.snippets import LOCATORS
-        if any(pat.search(t) for _, t in srcs for pat in LOCATORS[11]):
+        from scanner.llm.snippets import locators
+        if any(pat.search(t) for p, t in srcs for pat in locators(11, p)):
             return CheckResult(11, Status.NOT_CHECKED, ["삭제·덮어쓰기 코드가 있어 확인 절차는 정밀 점검에서 판정"])
         return CheckResult(11, Status.PASS, ["삭제·덮어쓰기 코드 없음"])  # 정밀 점검·정답과 같은 기준 (조각 없음 = 통과)
     unconfirmed = [p for p in bulk if not _CONFIRM_HINT.search(dict(srcs)[p])]
