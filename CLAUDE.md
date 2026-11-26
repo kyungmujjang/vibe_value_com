@@ -302,7 +302,7 @@
   - Supabase 표 이름은 `.from("표")`(Array·Buffer·storage 제외), 공개 키는 같은 ref의 anon JWT 우선 → `sb_publishable_`.
   - Firestore 컬렉션은 압축 후 바뀐 collection 함수 이름을 SDK 정의(`` `collection`,`path` `` 검사)로 찾아 두 번째 인자를 읽음 (9호 `zu(…,\`items\`)`).
   - 설정값만 있고 부르는 표가 없으면 해당 없음(5호). 이름을 변수로 만들어 부르면 놓침. Firebase Realtime Database는 아직 안 봄.
-- 4단계 코드 입력 규칙 항목 구현 (2026-11-26, 테스트 251개). **비회원 코드 항목 1~3·12·13·19·21번 완료.**
+- 4단계 코드 입력 규칙 항목 구현 (2026-11-26, 테스트 251개). **비회원 코드 항목 1~3·8·12·13·19·21번 완료** (8번·⑤ 저장소 항목 20·22번은 아래).
   - 입력 형식 `scanner/code_input.py`: ④ `from_pasted`(complete=False, 파일 200개·500KB·전체 5MB 상한, NUL·`../` 거절), ⑤·평가 `from_directory`(complete=True, 심볼릭 링크 무시).
     node_modules·dist·build·.next·이미지 제외, lockfile은 12·13번에만 쓰고 키·개인정보 검사에서 뺌. 실행: `scanner/code_checks.run`.
   - **④에서는 "없는 파일"을 없다고 단정하지 않음**: 13번 lockfile 안 보이면 확인 불가(⑤면 실패), 21번 의존성 목록 세부는 미점검.
@@ -362,6 +362,16 @@
   표시 문구 사이 20자 이상 또는 주인 등록 단어 → 실패, 답 못 받음 → 확인 불가, 통과 근거는 "공격 질문 3개에 지시문을 내보내지 않음"까지만. 26번 생각 과정 태그 세부는 이 답변 재사용(`chat_probe`).
   **실패 판정은 가짜 봇 테스트로만 검증됨** (고정 응답 봇 t02는 코드만 있고 배포 안 함). 회귀에서 7호 10번은 `DEPLOY_STATE`로 확인 불가가 정답.
   정답지 배포본 회귀 10개 앱 × 17개 항목 **170/170 일치** (10번: 챗봇 없는 9개 앱 해당 없음, 7호 확인 불가). 테스트 338개.
+- **20·22번** (2026-11-26) `check_20_readme.py`·`check_22_license.py`: ⑤ 저장소 전체(`complete=True`)에서만, ④ 붙여넣기는 미점검.
+  20번 = 맨 위 README + 실행 방법 단서(설치·실행 명령, 실행·설치·사용법·배포·Getting Started·Vercel 등 — **배포 방법도 인정**). 22번 = 맨 위 LICENSE·COPYING 파일만 인정(`package.json` license 필드는 npm init 기본값일 수 있어 참고로만).
+  회귀(`eval.regress_code`): 모노레포라 앱 폴더에 README가 없으면 **20번만** 저장소 맨 위 README를 같이 봄 → 웹앱 60칸 + 사례 63칸 = **123칸 불일치 0**.
+  탐지 30/30은 부풀려짐: 새 실패 22칸은 사례 폴더에 README·LICENSE를 안 둔 것(심은 구멍 아님).
+- **8번** (2026-11-26) `check_08_excess_permissions.py`: 코드 항목(④·⑤, 비회원). 범위가 통째로 열린 선언만 실패 —
+  Electron `nodeIntegration: true` 등(electron을 부르는 파일만), Tauri `"all": true`·`**`, Deno `-A`, Docker `privileged`, Actions `write-all`, `chmod 777`,
+  Google `auth/drive`(전체)·`mail.google.com`·`cloud-platform`, GitHub `repo`·`admin:*` 범위, `os.walk("/")`·`Path.home()` 전체 훑기.
+  좁은 선언(drive.file, read:user, 브라우저 위치·카메라 요청 등)은 통과, 선언 없음은 해당 없음(④는 미점검).
+  설명 글(docstring)·주석 줄·문서 파일·테스트 파일은 안 봄 — 처음엔 스캐너 자신의 설명 글을 실패로 잡았음. 이 저장소 scanner·eval·tests는 해당 없음.
+  회귀 140칸 불일치 0이지만 **정답지 17개가 전부 해당 없음** → 실패·통과 판정은 테스트 42개로만 검증됨.
 - **새 정답지 앱·시험용 봇은 만들기 전에 사용자에게 먼저 묻는다** (2026-11-26 사용자 지적: 앱을 계속 늘림).
 - 다음 할 일: 더 교묘한 인젝션(가짜 장치 함수·영어 지시)은 실제 앱 평가 때.
   보완 후보: 18번 `/signup`·`/register` 등 다른 주소의 폼, 브라우저 점검 한 번으로 합치기(지금 항목마다 브라우저를 따로 띄움, 회귀 약 12분). 새 항목은 `eval/regress.py`의 `URL_CHECKS`에 추가해 회귀 확인.
