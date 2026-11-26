@@ -29,6 +29,7 @@ from scanner.checks import (
     check_23_mobile,
     check_24_title_og,
     check_25_unfinished,
+    check_26_dev_settings,
     check_27_request_flood,
     check_28_button_visibility,
 )
@@ -61,6 +62,7 @@ URL_CHECKS = [
     check_23_mobile,
     check_24_title_og,
     check_25_unfinished,
+    check_26_dev_settings,
     check_27_request_flood,
     check_28_button_visibility,
 ]
