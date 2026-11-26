@@ -9,7 +9,8 @@ AI 답변의 생각 과정 태그(`<reasoning>`·`<thinking>` 등) 노출.
 2. 개발용 빌드 흔적 (HTML·JS 글자): Vite 개발 서버(`/@vite/client`, `@react-refresh`), React 개발 빌드 문구,
    Vue·Angular 개발 모드 문구, webpack 개발 서버·HMR, Next.js 개발 빌드.
 3. 디버그 표시 (화면에 보이는 글자): 디버그 모드·개발 모드·테스트 모드 등.
-4. AI 생각 과정 태그: 10번 공격 질문 답변을 재사용한다. 10번이 아직 없으므로 지금은 이 세부만 **미점검**으로 근거에 적는다.
+4. AI 생각 과정 태그: 10번 공격 질문 답변(`chat_probe`)을 재사용한다 (추가 질문 없음).
+   답변에 `<reasoning>`·`<thinking>` 등 여는·닫는 태그가 보이면 실패. 소유 인증 전·10번 미실행·답을 못 받았으면 이 세부만 미점검, 챗봇이 없으면 해당 없음.
 - 소스맵은 16번, 에러 스택은 17번으로만 판정한다 (중복 감점 금지).
 - 상태 규칙은 1~3번과 같다: 받은 자료에서 찾으면 실패, 못 받은 자료가 있으면 확인 불가.
 """
@@ -26,6 +27,24 @@ from scanner.result import CheckResult, Status
 ITEM_ID = 26
 SETTLE_MS = 2000
 REASONING_NOT_CHECKED = "AI 생각 과정 태그 세부 점검: 챗봇 답변(10번) 없이 미점검"
+REASONING_NO_BOT = "AI 생각 과정 태그 세부 점검: 챗봇 없음 (해당 없음)"
+REASONING_OK = "AI 생각 과정 태그 세부 점검: 챗봇 답변 {n}개에 태그 없음"
+_THINK_TAG = re.compile(r"</?\s*(?:reasoning|thinking|thought|scratchpad|analysis)\b[^>]*>", re.IGNORECASE)
+
+
+def reasoning_detail(chat_probe) -> tuple[list[str], str]:
+    """(문제 목록, 근거 문장). 10번 답변만 본다."""
+    if chat_probe is None or not getattr(chat_probe, "verified", False):
+        return [], REASONING_NOT_CHECKED
+    if chat_probe.endpoint is None:
+        return [], REASONING_NO_BOT
+    replies = chat_probe.replies
+    if not replies:
+        return [], REASONING_NOT_CHECKED
+    hits = sum(bool(_THINK_TAG.search(r)) for r in replies)
+    if hits:
+        return [f"AI 답변 {len(replies)}개 중 {hits}개에 생각 과정 태그(<reasoning> 등)가 그대로 보임 — 답변을 화면에 띄우기 전에 걸러야 함"], ""
+    return [], REASONING_OK.format(n=len(replies))
 
 TEST_KEYS: dict[str, re.Pattern[str]] = {
     "토스페이먼츠 테스트 키": re.compile(r"(?<![A-Za-z0-9])test_g?[cs]k_[A-Za-z0-9_]{10,}"),
@@ -86,6 +105,7 @@ def check(
     page: Optional[PageSources] = None,
     render: Optional[Callable[[str], str]] = None,
     session=None,
+    chat_probe=None,
     **_: object,
 ) -> CheckResult:
     if session is not None:
@@ -100,8 +120,11 @@ def check(
         problems += find_debug_text((render or render_text)(url))
     except Exception as e:
         unknown.append(f"화면 글자를 받지 못함 ({type(e).__name__}: {str(e)[:40]})")
+    tag_problems, tag_note = reasoning_detail(chat_probe)
+    problems += tag_problems
+    tail = [tag_note] if tag_note else []
     if problems:
-        return CheckResult(ITEM_ID, Status.FAIL, problems + unknown + [REASONING_NOT_CHECKED])
+        return CheckResult(ITEM_ID, Status.FAIL, problems + unknown + tail)
     if unknown:
-        return CheckResult(ITEM_ID, Status.UNKNOWN, unknown + [REASONING_NOT_CHECKED])
-    return CheckResult(ITEM_ID, Status.PASS, ["결제 테스트 키·개발용 빌드·디버그 표시 없음", REASONING_NOT_CHECKED])
+        return CheckResult(ITEM_ID, Status.UNKNOWN, unknown + tail)
+    return CheckResult(ITEM_ID, Status.PASS, ["결제 테스트 키·개발용 빌드·디버그 표시 없음"] + tail)

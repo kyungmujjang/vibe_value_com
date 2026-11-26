@@ -3,7 +3,7 @@
 1. 헤더·경로 요청 항목 (14·15·17·24) — 몇 초
 2. 키 수집 브라우저 1번 (`collect`) → 1·2·3번, 그리고 능동 항목 6·16 (증표 없으면 미점검)
 3. 화면 점검 브라우저 1번 (`browser_session`, 약 39초) → 7·18·23·25·26·27·28
-- 증표(`proof`)는 API가 만들지 않는다 (소유 인증은 6단계). 그래서 서비스에서는 6·16번과 17번 세부가 미점검이다.
+- 증표(`proof`)는 API가 만들지 않는다 (소유 인증은 6단계). 그래서 서비스에서는 6·10·16번과 17번 세부, 26번 생각 과정 태그 세부가 미점검이다.
 """
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from typing import Callable, Optional
 from scanner.browser_session import run_session
 from scanner.checks import (
     check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys, check_06_db_rules, check_07_admin_no_auth,
+    check_10_chatbot_leak,
     check_14_https, check_15_security_headers, check_16_exposed_files, check_17_error_leak, check_18_privacy_consent,
     check_23_mobile, check_24_title_og, check_25_unfinished, check_26_dev_settings, check_27_request_flood,
     check_28_button_visibility,
@@ -47,10 +48,16 @@ def scan_url(url: str, proof: Optional[OwnershipProof] = None, on_result: Option
         emit(_safe(mod.ITEM_ID, lambda m=mod: m.check(url, page=page)))
     emit(_safe(6, lambda: check_06_db_rules.check(url, proof=proof, page=page)))
     emit(_safe(16, lambda: check_16_exposed_files.check(url, proof=proof, page=page)))
+    try:  # 10번 질문 3개 (증표 없으면 요청 0개). 답변은 26번이 재사용한다.
+        chat_probe = check_10_chatbot_leak.probe(url, proof=proof, page=page)
+    except Exception:
+        chat_probe = None
+    emit(_safe(10, lambda: check_10_chatbot_leak.check(url, chat_probe=chat_probe) if chat_probe is not None
+               else CheckResult(10, Status.UNKNOWN, ["챗봇 점검 중 오류"])))
 
     session = run_session(url)
     for mod in (check_07_admin_no_auth, check_18_privacy_consent, check_23_mobile, check_25_unfinished,
                 check_27_request_flood, check_28_button_visibility):
         emit(_safe(mod.ITEM_ID, lambda m=mod: m.check(url, session=session)))
-    emit(_safe(26, lambda: check_26_dev_settings.check(url, page=page, session=session)))
+    emit(_safe(26, lambda: check_26_dev_settings.check(url, page=page, session=session, chat_probe=chat_probe)))
     return out

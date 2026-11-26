@@ -21,8 +21,6 @@ REPO_ITEMS = (4, 20, 22)  # 저장소 단위 (⑤에서만)
 
 def not_checked_reason(item_id: int, mode: str) -> str:
     """이 입력 방식에서 이 항목을 못 보는 이유 (점수 카드의 점검 범위 설명용)."""
-    if item_id == 10:
-        return "아직 점검하지 않는 항목 (챗봇 점검 준비 중)"
     if item_id in LLM_ITEMS:
         return "코드를 LLM으로 판정하는 항목 — 회원 점검에서 제공 예정"
     if mode == "url":
