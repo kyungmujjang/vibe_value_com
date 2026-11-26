@@ -1,6 +1,6 @@
 """LLM 항목(5·9·11번)을 정답지 소스에 돌려 정답과 비교하고 비용을 적는다. **실제 API를 부른다 (돈이 든다).**
 
-실행: ANTHROPIC_API_KEY가 있는 환경에서
+실행: VIBE_ANTHROPIC_API_KEY(또는 ANTHROPIC_API_KEY)가 있는 환경에서
     python3 -m eval.regress_llm [정답지 저장소 경로] [--model claude-haiku-5-5] [--dry-run]
 - `--dry-run`: 모델을 부르지 않고 항목별로 보낼 조각 수·글자 수와 예상 요청 수만 보여 준다.
 - 평가 오염 방지: 정답지 앱 코드의 `[정답지용 구멍 …]` 주석 줄을 지운 사본으로 점검한다 (주석이 정답을 알려 줌, CLAUDE.md).
@@ -65,9 +65,15 @@ def main(argv: list[str]) -> int:
         print(f"예상 요청 {calls}번")
         return 0
 
-    from scanner.llm.anthropic_client import AnthropicJudge
+    from scanner.llm.anthropic_client import AnthropicJudge, MissingKey
 
-    client = CountingClient(AnthropicJudge(model=a.model))
+    try:
+        judge = AnthropicJudge(model=a.model)
+    except MissingKey as e:
+        print(f"키 없음: {e}. 모델을 부르지 않고 끝냅니다 (가짜 결과를 만들지 않음).")
+        return 2
+    print(f"모델 {judge.model}, 주소 {judge.client.base_url}")
+    client = CountingClient(judge)
     ctx = LlmContext(client, monthly=MonthlyBudget(Path(__file__).with_name(".llm_budget_eval.json"), limit_usd=1.0))
     mism = hit = fail_total = fp = 0
     for app, code in targets:
