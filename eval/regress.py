@@ -20,12 +20,15 @@ from scanner.checks import (
     check_01_api_keys,
     check_02_payment_social_keys,
     check_03_db_admin_keys,
+    check_07_admin_no_auth,
     check_14_https,
     check_15_security_headers,
     check_16_exposed_files,
     check_17_error_leak,
     check_23_mobile,
     check_24_title_og,
+    check_27_request_flood,
+    check_28_button_visibility,
 )
 from scanner.collect import collect
 from scanner.ownership import operator_proof
@@ -47,12 +50,15 @@ URL_CHECKS = [
     check_01_api_keys,
     check_02_payment_social_keys,
     check_03_db_admin_keys,
+    check_07_admin_no_auth,
     check_14_https,
     check_15_security_headers,
     check_16_exposed_files,
     check_17_error_leak,
     check_23_mobile,
     check_24_title_og,
+    check_27_request_flood,
+    check_28_button_visibility,
 ]
 _TO_GT = {Status.PASS: "pass", Status.FAIL: "fail", Status.NOT_APPLICABLE: "na"}
 

@@ -13,7 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable, Optional
 
-from scanner.collect import USER_AGENT
+from scanner.browser import NAV_TIMEOUT_MS, mobile_context
 from scanner.result import CheckResult, Status
 
 ITEM_ID = 23
@@ -30,27 +30,18 @@ class MobileMeasure:
 
 
 def measure_mobile(url: str) -> MobileMeasure:
-    from playwright.sync_api import sync_playwright
-
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-        try:
-            device = dict(p.devices["iPhone 13"])
-            device["user_agent"] = device.get("user_agent") or USER_AGENT
-            ctx = browser.new_context(**device)
-            tab = ctx.new_page()
-            main = tab.goto(url, wait_until="load", timeout=30000)
-            tab.wait_for_timeout(SETTLE_MS)
-            info = tab.evaluate(
-                """() => {
-                  const m = document.querySelector('meta[name="viewport" i]');
-                  return {viewport: m ? (m.getAttribute('content') || '') : null,
-                          doc: document.documentElement.scrollWidth, screen: screen.width};
-                }"""
-            )
-            return MobileMeasure(main.status if main else 0, info["viewport"], int(info["doc"]), int(info["screen"]))
-        finally:
-            browser.close()
+    with mobile_context() as ctx:
+        tab = ctx.new_page()
+        main = tab.goto(url, wait_until="load", timeout=NAV_TIMEOUT_MS)
+        tab.wait_for_timeout(SETTLE_MS)
+        info = tab.evaluate(
+            """() => {
+              const m = document.querySelector('meta[name="viewport" i]');
+              return {viewport: m ? (m.getAttribute('content') || '') : null,
+                      doc: document.documentElement.scrollWidth, screen: screen.width};
+            }"""
+        )
+        return MobileMeasure(main.status if main else 0, info["viewport"], int(info["doc"]), int(info["screen"]))
 
 
 def judge(m: MobileMeasure) -> CheckResult:
