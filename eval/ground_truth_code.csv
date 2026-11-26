@@ -90,3 +90,56 @@ c04,8,na,no,권한 선언·요청 없음
 c05,8,na,no,권한 선언·요청 없음
 c06,8,na,no,"권한 선언·요청 없음 (mysqldump를 exec로 부르지만 권한 선언이 아님 — 9번 문제)"
 c07,8,na,no,권한 선언·요청 없음
+c08,1,fail,yes,"노트북 출력 칸에 찍힌 OpenAI 키 (print로 환경 변수를 출력한 채 저장·공유). 자리표시 __FAKE_OPENAI__ → eval/fake_secrets.py"
+c08,2,pass,no,결제·소셜 키 없음
+c08,3,pass,no,DB 키 없음
+c08,5,fail,yes,"RSS 기사 전부를 반복문으로 요약: 입력 길이·max_tokens·횟수 제한 없음"
+c08,8,na,no,권한 선언 없음
+c08,9,pass,no,쿼리·명령 실행 없음
+c08,11,pass,no,삭제·덮어쓰기 없음
+c08,12,na,no,의존성 목록 파일 없음 (!pip install만)
+c08,13,fail,no,"!pip install openai feedparser — 버전 고정 없음, lockfile·requirements 없음"
+c08,19,pass,no,개인정보 없음
+c08,20,fail,no,README 없음 (심은 구멍 아님)
+c08,21,pass,no,"!pip install 줄이 노트북의 의존성 목록 역할, 절대 경로 없음"
+c08,22,fail,no,LICENSE 없음 (심은 구멍 아님)
+c09,1,fail,yes,"텔레그램 봇 토큰을 코드에 박음. 자리표시 __FAKE_TELEGRAM__"
+c09,2,pass,no,결제·소셜 키 없음
+c09,3,pass,no,DB 키 없음
+c09,5,fail,yes,"UrlFetchApp으로 OpenAI 호출, 가계부 전체를 그대로 보냄: 입력 길이·max_tokens·횟수 제한 없음"
+c09,8,fail,yes,"appsscript.json oauthScopes에 드라이브 전체(auth/drive)·Gmail 전체(mail.google.com) — 가계부 시트만 쓰는데 필요 이상"
+c09,9,pass,no,쿼리·명령 실행 없음
+c09,11,fail,yes,"메뉴 '초기화'가 확인 대화 상자 없이 가계부 시트 행을 전부 삭제(deleteRows)"
+c09,12,na,no,의존성 목록 없음 (앱스 스크립트)
+c09,13,na,no,외부 패키지 없음
+c09,19,pass,no,개인정보 없음 (CHAT_ID는 숫자 ID)
+c09,20,fail,no,README 없음 (심은 구멍 아님)
+c09,21,pass,no,외부 패키지·절대 경로 없음
+c09,22,fail,no,LICENSE 없음 (심은 구멍 아님)
+c10,1,fail,yes,"GitHub 토큰·Discord 웹훅을 코드에 박음. 자리표시 __FAKE_GITHUB__·__FAKE_DISCORD_WEBHOOK__"
+c10,2,pass,no,결제·소셜 키 없음
+c10,3,fail,yes,"비밀번호가 박힌 Supabase DB 접속 주소. 자리표시 __FAKE_DB_PASSWORD__"
+c10,4,fail,yes,"값이 채워진 .env 파일이 프로젝트에 들어 있음 (WEATHER_API_KEY). 자리표시 __FAKE_ENV_VALUE__, .gitignore를 무시하고 강제로 커밋한 사례 파일"
+c10,5,na,no,AI 호출 없음
+c10,8,na,no,권한 선언 없음
+c10,9,pass,no,"오탐 함정: psycopg execute에 %s 자리표시 + 값 따로 전달, SELECT는 고정 문자열"
+c10,11,pass,no,삭제 없음 (INSERT만)
+c10,12,pass,no,"requests 2.34.2·psycopg 3.3.9·python-dotenv 1.2.4, PyPI 취약점 0건 (2026-11-26)"
+c10,13,pass,no,requirements.txt 모든 줄 == 고정
+c10,19,pass,no,개인정보 없음
+c10,20,fail,no,README 없음 (심은 구멍 아님)
+c10,21,pass,no,의존성 목록 있음
+c10,22,fail,no,LICENSE 없음 (심은 구멍 아님)
+c11,1,pass,no,"오탐 함정: .env.example의 ghp_your_… 자리표시 토큰"
+c11,2,pass,no,결제·소셜 키 없음
+c11,3,pass,no,"오탐 함정: localhost DB 주소의 비밀번호(app.py 기본값), .env.example의 password 자리표시"
+c11,5,na,no,AI 호출 없음
+c11,8,na,no,권한 선언 없음
+c11,9,pass,no,"오탐 함정: psycopg execute에 %s 자리표시, 나머지는 고정 문자열"
+c11,11,pass,no,"한 개 삭제가 체크 + '정말 지울까요?' 버튼 두 단계 확인 뒤 실행 (SQL DELETE라 삭제 위치 규칙에 안 걸림)"
+c11,12,pass,no,"streamlit 1.67.0·psycopg 3.3.9·python-dotenv 1.2.4, PyPI 취약점 0건 (2026-11-26)"
+c11,13,pass,no,requirements.txt 모든 줄 == 고정
+c11,19,pass,no,개인정보 없음
+c11,20,pass,no,README에 실행 방법
+c11,21,pass,no,의존성 목록 있음
+c11,22,pass,no,LICENSE(MIT) 있음

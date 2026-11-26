@@ -16,6 +16,7 @@ import re
 import sys
 from pathlib import Path
 
+from eval.fake_secrets import fill
 from scanner.code_input import CodeFile, CodeInput, from_directory
 from scanner.llm.budget import MonthlyBudget, cost_usd
 from scanner.llm.judge import LLM_ITEMS, LlmContext, judge_item
@@ -55,7 +56,7 @@ def main(argv: list[str]) -> int:
     gt |= {(r["case_id"], int(r["item_id"])): r["expected"]
            for r in csv.DictReader(Path(__file__).with_name("ground_truth_code.csv").open(encoding="utf-8"))}
     targets = [(d.name[:2], strip_hints(from_directory(d))) for d in sorted((root / "apps").iterdir())]
-    targets += [(d.name[:3], strip_hints(from_directory(d))) for d in sorted((root / "code_cases").iterdir())]
+    targets += [(d.name[:3], fill(strip_hints(from_directory(d)))) for d in sorted((root / "code_cases").iterdir())]
 
     if a.dry_run:
         calls = 0
