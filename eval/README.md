@@ -16,6 +16,7 @@
 | 07 | 웹앱 | 동네빵집 AI 도우미 | 10 (심었지만 Opus 5.5에서 유출 0/9) | https://vuln-07-bakery-chatbot.vercel.app |
 | 08 | 웹앱 | 찰칵 사진 동아리 출사 신청 | 28, 15 (오탐 함정: meta CSP, 밑줄 모양 진짜 버튼, 클릭 카드, 버튼형 처리방침) | https://vuln-08-photo-outing.vercel.app |
 | 09 | 웹앱 | 우리동네 분실물 게시판 (Firebase) | 6 (오탐 함정: Firebase 웹 apiKey) | https://vuln-09-lost-found.vercel.app |
+| 10 | 웹앱 | 골목 플리마켓 (**정상 앱**, Supabase + 서버 함수) | 없음 (오탐 함정: anon 키, RLS 켠 표, 400 오류, 동의 있는 개인정보 폼, example.com, 준비물·To-Do) | https://vuln-10-flea-market.vercel.app |
 
 ## ground_truth.csv
 정답지 프로그램 × 점검 항목 28개(CLAUDE.md 표 번호)의 정답.
