@@ -68,7 +68,7 @@ def main(argv: list[str]) -> int:
     from scanner.llm.anthropic_client import AnthropicJudge
 
     client = CountingClient(AnthropicJudge(model=a.model))
-    ctx = LlmContext(client, monthly=MonthlyBudget(Path(__file__).with_name(".llm_budget_eval.json"), limit_usd=3.0))
+    ctx = LlmContext(client, monthly=MonthlyBudget(Path(__file__).with_name(".llm_budget_eval.json"), limit_usd=1.0))
     mism = hit = fail_total = fp = 0
     for app, code in targets:
         for item in LLM_ITEMS:
