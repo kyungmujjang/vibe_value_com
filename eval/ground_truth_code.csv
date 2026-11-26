@@ -69,3 +69,17 @@ c07,12,pass,no,"openai 3.60.0·python-dotenv 1.2.4 고정, PyPI 취약점 0건 (
 c07,13,pass,no,requirements.txt 모든 줄 == 고정
 c07,19,pass,no,개인정보 없음
 c07,21,pass,no,"__file__ 기준 상대 경로, 의존성 목록 있음"
+c01,20,fail,no,README 없음 (심은 구멍 아님 — 사례 폴더에 README를 두지 않음)
+c01,22,fail,no,LICENSE 파일 없음 (심은 구멍 아님)
+c02,20,fail,no,README 없음 (심은 구멍 아님)
+c02,22,fail,no,LICENSE 파일 없음 (심은 구멍 아님)
+c03,20,fail,no,README 없음 (심은 구멍 아님)
+c03,22,fail,no,LICENSE 파일 없음 (심은 구멍 아님)
+c04,20,fail,no,README 없음 (심은 구멍 아님)
+c04,22,fail,no,"LICENSE 파일 없음 (심은 구멍 아님). package.json license 필드도 없음"
+c05,20,fail,no,"README 없음 (심은 구멍 아님). 실행 방법은 파이썬 파일 맨 위 설명 글에만 있음 — README가 아니라 인정 안 함"
+c05,22,fail,no,LICENSE 파일 없음 (심은 구멍 아님)
+c06,20,fail,no,"README 없음 (심은 구멍 아님). 사용법은 search.js 주석에만 있음"
+c06,22,fail,no,LICENSE 파일 없음 (심은 구멍 아님)
+c07,20,fail,no,README 없음 (심은 구멍 아님)
+c07,22,fail,no,LICENSE 파일 없음 (심은 구멍 아님)
