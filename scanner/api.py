@@ -26,13 +26,15 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import File, UploadFile, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from scanner import code_checks, report
-from scanner.code_input import CodeInputError, MAX_FILE_BYTES, MAX_FILES, MAX_TOTAL_BYTES, from_pasted
+from scanner.code_input import (CodeInputError, MAX_FILE_BYTES, MAX_FILES, MAX_TOTAL_BYTES, MAX_ZIP_BYTES, from_pasted,
+                                from_upload)
+from scanner import quick
 from scanner.netguard import BlockedTarget, check_url
 from scanner.result import CheckResult
 from scanner.url_scan import scan_url
@@ -40,7 +42,7 @@ from scanner.url_scan import scan_url
 MAX_WORKERS = 2
 MAX_PENDING = 10
 JOB_TTL_S = 3600
-MAX_BODY_BYTES = MAX_TOTAL_BYTES + 1_000_000
+MAX_BODY_BYTES = max(MAX_TOTAL_BYTES, MAX_ZIP_BYTES) + 1_000_000  # zip 업로드(20MB)까지
 
 app = FastAPI(title="vibe_value 점검 서버", docs_url="/docs", redoc_url=None)
 _executor = ThreadPoolExecutor(max_workers=MAX_WORKERS)
@@ -156,6 +158,43 @@ def get_scan(job_id: str) -> dict:
     else:
         out["partial"] = report.build(list(job.results), "url")
     return out
+
+
+@app.post("/quick/url")
+def post_quick_url(body: UrlRequest) -> dict:
+    """무료 빠른 점검 (몇 초, LLM 0). 바로 결과를 돌려준다."""
+    url = body.url.strip()
+    if "://" not in url:
+        url = "https://" + url
+    try:
+        check_url(url)
+    except BlockedTarget as e:
+        raise HTTPException(400, str(e))
+    return quick.quick_url(url)
+
+
+@app.post("/quick/upload")
+async def post_quick_upload(file: UploadFile = File(...)) -> dict:
+    """무료 빠른 점검 — 파일 입력 (2026-11-26 결정): zip(프로젝트 전체) 또는 글자 파일 한 장."""
+    data = await file.read(MAX_ZIP_BYTES + 1)
+    try:
+        code = from_upload(file.filename or "upload", data)
+    except CodeInputError as e:
+        raise HTTPException(400, str(e))
+    result = quick.quick_code(code)
+    del code, data
+    return result
+
+
+@app.post("/quick/code")
+def post_quick_code(body: CodeRequest) -> dict:
+    try:
+        code = from_pasted([(f.path, f.text) for f in body.files])
+    except CodeInputError as e:
+        raise HTTPException(400, str(e))
+    result = quick.quick_code(code)
+    del code, body
+    return result
 
 
 @app.post("/scan/code")

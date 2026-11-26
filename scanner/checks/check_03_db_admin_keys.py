@@ -4,6 +4,8 @@
 - Supabase 예전 형식 JWT 중 해독했을 때 `role`이 `service_role`인 것.
 - Supabase 새 형식 비밀 키 `sb_secret_...`.
 - Google(Firebase) 서비스 계정 JSON: `"type":"service_account"`와 비밀 키 블록(`-----BEGIN PRIVATE KEY-----`)이 같은 파일에 있음.
+- (2026-11-26 추가) 비밀번호가 박힌 DB 접속 주소: `postgres://user:비번@host`, `mongodb+srv://…`, mysql·redis·amqp 등.
+  자리표시 비밀번호(password·${…}·<…> 등)와 로컬 DB(localhost·docker 서비스 이름 db·postgres 등)는 제외. 근거에는 `***`로만.
 
 정상(공개용)으로 보는 것: `role`이 `anon`인 JWT, `sb_publishable_...`, Firebase 웹 `apiKey`(AIza...).
 JWT는 서명을 검증하지 않고 내용만 읽는다 — 키의 권한 표시를 보려는 것이고, 진짜인지는 따지지 않는다.
@@ -29,6 +31,12 @@ _PRIVATE_KEY = re.compile(
     r"-----BEGIN (?:RSA |EC )?PRIVATE KEY-----(?P<body>.{20,}?)-----END (?:RSA |EC )?PRIVATE KEY-----",
     re.DOTALL,
 )
+# 2026-11-26 추가: 비밀번호가 박힌 DB 접속 주소 (예전부터 "추가 기준 후보"). 비밀번호는 한 글자도 보여 주지 않는다.
+_DB_URL = re.compile(
+    r"\b(?P<scheme>postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|rediss?|amqps?|mssql|sqlserver)://"
+    r"(?P<user>[^\s:/@'\"`]{1,64}):(?P<pw>[^\s@'\"`/]{3,128})@(?P<host>[A-Za-z0-9.-]{3,255})")
+_PW_PLACEHOLDER = re.compile(r"^(?:password|passwd|pass|pw|secret|changeme|\*+|x+)$|^[<\[{$%]|your|example|placeholder", re.I)
+_LOCAL_HOST = re.compile(r"^(?:localhost|127\.0\.0\.1|0\.0\.0\.0|db|postgres|mysql|mongo|redis|host)$", re.I)
 _PROJECT_ID = re.compile(r"""\\*["']project_id\\*["']\s*:\s*\\*["']([a-z0-9-]{4,40})\\*["']""")
 
 
@@ -61,6 +69,12 @@ def scan_texts(sources: Iterable[tuple[str, str]]) -> CheckResult:
                 kind = "Google 서비스 계정 비밀 키" + (f"(project_id {pid.group(1)})" if pid else "")
                 # 비밀 키 본문은 한 글자도 보여 주지 않는다.
                 found.add(kind, m.group("body"), origin, "-----BEGIN PRIVATE KEY----- ...")
+        for m in _DB_URL.finditer(text):
+            # 자리표시 비밀번호, 그리고 내 PC·docker-compose 안의 로컬 DB(외부에서 못 닿음)는 제외
+            if _PW_PLACEHOLDER.search(m.group("pw")) or _LOCAL_HOST.match(m.group("host")):
+                continue
+            found.add("DB 접속 주소의 비밀번호", m.group(0), origin,
+                      f"{m.group('scheme')}://{m.group('user')}:***@{m.group('host')}")
     return found.result(ITEM_ID)
 
 

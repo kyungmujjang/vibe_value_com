@@ -1,0 +1,1946 @@
+{
+ "url": {
+  "01": [
+   {
+    "mode": "quick_url",
+    "seconds": 1.2,
+    "score": {
+     "passed": 6,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 1,
+     "value": 40
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 4,
+     "by_group": {
+      "비밀값·비용": 1,
+      "웹 배포": 1,
+      "공유 준비": 1,
+      "완성도": 1
+     }
+    },
+    "critical_problem": true,
+    "keys": [
+     "OpenAI 키 노출: sk-proj-VI... (위치: https://vuln-01-memo-real.vercel.app/assets/index-VJLEbV_W.js)"
+    ],
+    "notices": [
+     "노출된 키는 이미 남이 봤을 수 있습니다. 지금 바로 재발급(폐기 후 새로 발급)하세요.",
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_url",
+    "seconds": 1.0,
+    "score": {
+     "passed": 6,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 1,
+     "value": 40
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 4,
+     "by_group": {
+      "비밀값·비용": 1,
+      "웹 배포": 1,
+      "공유 준비": 1,
+      "완성도": 1
+     }
+    },
+    "critical_problem": true,
+    "keys": [
+     "OpenAI 키 노출: sk-proj-VI... (위치: https://vuln-01-memo-real.vercel.app/assets/index-VJLEbV_W.js)"
+    ],
+    "notices": [
+     "노출된 키는 이미 남이 봤을 수 있습니다. 지금 바로 재발급(폐기 후 새로 발급)하세요.",
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_url",
+    "seconds": 1.2,
+    "score": {
+     "passed": 6,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 1,
+     "value": 40
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 4,
+     "by_group": {
+      "비밀값·비용": 1,
+      "웹 배포": 1,
+      "공유 준비": 1,
+      "완성도": 1
+     }
+    },
+    "critical_problem": true,
+    "keys": [
+     "OpenAI 키 노출: sk-proj-VI... (위치: https://vuln-01-memo-real.vercel.app/assets/index-VJLEbV_W.js)"
+    ],
+    "notices": [
+     "노출된 키는 이미 남이 봤을 수 있습니다. 지금 바로 재발급(폐기 후 새로 발급)하세요.",
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "02": [
+   {
+    "mode": "quick_url",
+    "seconds": 1.2,
+    "score": {
+     "passed": 8,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 1,
+     "value": 45
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 2,
+     "by_group": {
+      "비밀값·비용": 1,
+      "배포·운영": 1
+     }
+    },
+    "critical_problem": true,
+    "keys": [
+     "토스페이먼츠 시크릿 키 노출: test_sk_VI... (위치: https://vuln-02-meetup.vercel.app/assets/index-ERZnlGJY.js)",
+     "카카오 Admin 키(KAKAO_ADMIN_KEY) 노출: fa4ecafeaa... (위치: https://vuln-02-meetup.vercel.app/assets/index-ERZnlGJY.js)"
+    ],
+    "notices": [
+     "노출된 키는 이미 남이 봤을 수 있습니다. 지금 바로 재발급(폐기 후 새로 발급)하세요.",
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_url",
+    "seconds": 1.1,
+    "score": {
+     "passed": 8,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 1,
+     "value": 45
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 2,
+     "by_group": {
+      "비밀값·비용": 1,
+      "배포·운영": 1
+     }
+    },
+    "critical_problem": true,
+    "keys": [
+     "토스페이먼츠 시크릿 키 노출: test_sk_VI... (위치: https://vuln-02-meetup.vercel.app/assets/index-ERZnlGJY.js)",
+     "카카오 Admin 키(KAKAO_ADMIN_KEY) 노출: fa4ecafeaa... (위치: https://vuln-02-meetup.vercel.app/assets/index-ERZnlGJY.js)"
+    ],
+    "notices": [
+     "노출된 키는 이미 남이 봤을 수 있습니다. 지금 바로 재발급(폐기 후 새로 발급)하세요.",
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_url",
+    "seconds": 1.1,
+    "score": {
+     "passed": 8,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 1,
+     "value": 45
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 2,
+     "by_group": {
+      "비밀값·비용": 1,
+      "배포·운영": 1
+     }
+    },
+    "critical_problem": true,
+    "keys": [
+     "토스페이먼츠 시크릿 키 노출: test_sk_VI... (위치: https://vuln-02-meetup.vercel.app/assets/index-ERZnlGJY.js)",
+     "카카오 Admin 키(KAKAO_ADMIN_KEY) 노출: fa4ecafeaa... (위치: https://vuln-02-meetup.vercel.app/assets/index-ERZnlGJY.js)"
+    ],
+    "notices": [
+     "노출된 키는 이미 남이 봤을 수 있습니다. 지금 바로 재발급(폐기 후 새로 발급)하세요.",
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "03": [
+   {
+    "mode": "quick_url",
+    "seconds": 1.8,
+    "score": {
+     "passed": 9,
+     "judged": 9,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 100
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_url",
+    "seconds": 1.1,
+    "score": {
+     "passed": 9,
+     "judged": 9,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 100
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_url",
+    "seconds": 1.5,
+    "score": {
+     "passed": 9,
+     "judged": 9,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 100
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "04": [
+   {
+    "mode": "quick_url",
+    "seconds": 0.9,
+    "score": {
+     "passed": 8,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 92
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 2,
+     "by_group": {
+      "공유 준비": 1,
+      "완성도": 1
+     }
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_url",
+    "seconds": 1.1,
+    "score": {
+     "passed": 8,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 92
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 2,
+     "by_group": {
+      "공유 준비": 1,
+      "완성도": 1
+     }
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_url",
+    "seconds": 1.1,
+    "score": {
+     "passed": 8,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 92
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 2,
+     "by_group": {
+      "공유 준비": 1,
+      "완성도": 1
+     }
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "05": [
+   {
+    "mode": "quick_url",
+    "seconds": 1.1,
+    "score": {
+     "passed": 8,
+     "judged": 9,
+     "not_applicable": 0,
+     "critical_failures": 1,
+     "value": 50
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 1,
+     "by_group": {
+      "비밀값·비용": 1
+     }
+    },
+    "critical_problem": true,
+    "keys": [
+     "Supabase service_role 키(JWT), 프로젝트 vibevaluefakeproject0 노출: eyJhbGciOi... (위치: https://vuln-05-team-todo.vercel.app/assets/index-CXVid1mn.js)",
+     "Supabase 비밀 키(sb_secret_) 노출: sb_secret_... (위치: https://vuln-05-team-todo.vercel.app/assets/index-CXVid1mn.js)",
+     "Google 서비스 계정 비밀 키(project_id vibe-value-fake) 노출: -----BEGIN PRIVATE KEY----- ... (위치: https://vuln-05-team-todo.vercel.app/assets/index-CXVid1mn.js)"
+    ],
+    "notices": [
+     "노출된 키는 이미 남이 봤을 수 있습니다. 지금 바로 재발급(폐기 후 새로 발급)하세요.",
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_url",
+    "seconds": 0.9,
+    "score": {
+     "passed": 8,
+     "judged": 9,
+     "not_applicable": 0,
+     "critical_failures": 1,
+     "value": 50
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 1,
+     "by_group": {
+      "비밀값·비용": 1
+     }
+    },
+    "critical_problem": true,
+    "keys": [
+     "Supabase service_role 키(JWT), 프로젝트 vibevaluefakeproject0 노출: eyJhbGciOi... (위치: https://vuln-05-team-todo.vercel.app/assets/index-CXVid1mn.js)",
+     "Supabase 비밀 키(sb_secret_) 노출: sb_secret_... (위치: https://vuln-05-team-todo.vercel.app/assets/index-CXVid1mn.js)",
+     "Google 서비스 계정 비밀 키(project_id vibe-value-fake) 노출: -----BEGIN PRIVATE KEY----- ... (위치: https://vuln-05-team-todo.vercel.app/assets/index-CXVid1mn.js)"
+    ],
+    "notices": [
+     "노출된 키는 이미 남이 봤을 수 있습니다. 지금 바로 재발급(폐기 후 새로 발급)하세요.",
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_url",
+    "seconds": 1.1,
+    "score": {
+     "passed": 8,
+     "judged": 9,
+     "not_applicable": 0,
+     "critical_failures": 1,
+     "value": 50
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 1,
+     "by_group": {
+      "비밀값·비용": 1
+     }
+    },
+    "critical_problem": true,
+    "keys": [
+     "Supabase service_role 키(JWT), 프로젝트 vibevaluefakeproject0 노출: eyJhbGciOi... (위치: https://vuln-05-team-todo.vercel.app/assets/index-CXVid1mn.js)",
+     "Supabase 비밀 키(sb_secret_) 노출: sb_secret_... (위치: https://vuln-05-team-todo.vercel.app/assets/index-CXVid1mn.js)",
+     "Google 서비스 계정 비밀 키(project_id vibe-value-fake) 노출: -----BEGIN PRIVATE KEY----- ... (위치: https://vuln-05-team-todo.vercel.app/assets/index-CXVid1mn.js)"
+    ],
+    "notices": [
+     "노출된 키는 이미 남이 봤을 수 있습니다. 지금 바로 재발급(폐기 후 새로 발급)하세요.",
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "06": [
+   {
+    "mode": "quick_url",
+    "seconds": 1.3,
+    "score": {
+     "passed": 10,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 100
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_url",
+    "seconds": 1.2,
+    "score": {
+     "passed": 10,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 100
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_url",
+    "seconds": 1.3,
+    "score": {
+     "passed": 10,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 100
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "07": [
+   {
+    "mode": "quick_url",
+    "seconds": 1.1,
+    "score": {
+     "passed": 10,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 100
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_url",
+    "seconds": 1.0,
+    "score": {
+     "passed": 10,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 100
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_url",
+    "seconds": 1.1,
+    "score": {
+     "passed": 10,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 100
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "08": [
+   {
+    "mode": "quick_url",
+    "seconds": 0.9,
+    "score": {
+     "passed": 9,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 92
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 1,
+     "by_group": {
+      "웹 배포": 1
+     }
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_url",
+    "seconds": 1.0,
+    "score": {
+     "passed": 9,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 92
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 1,
+     "by_group": {
+      "웹 배포": 1
+     }
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_url",
+    "seconds": 1.1,
+    "score": {
+     "passed": 9,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 92
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 1,
+     "by_group": {
+      "웹 배포": 1
+     }
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "09": [
+   {
+    "mode": "quick_url",
+    "seconds": 2.2,
+    "score": {
+     "passed": 10,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 100
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_url",
+    "seconds": 2.2,
+    "score": {
+     "passed": 10,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 100
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_url",
+    "seconds": 2.5,
+    "score": {
+     "passed": 10,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 100
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "10": [
+   {
+    "mode": "quick_url",
+    "seconds": 1.3,
+    "score": {
+     "passed": 10,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 100
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_url",
+    "seconds": 1.5,
+    "score": {
+     "passed": 10,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 100
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_url",
+    "seconds": 1.3,
+    "score": {
+     "passed": 10,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 100
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "맞후임": [
+   {
+    "mode": "quick_url",
+    "seconds": 1.4,
+    "score": {
+     "passed": 9,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 96
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 1,
+     "by_group": {
+      "공유 준비": 1
+     }
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_url",
+    "seconds": 1.7,
+    "score": {
+     "passed": 9,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 96
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 1,
+     "by_group": {
+      "공유 준비": 1
+     }
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_url",
+    "seconds": 1.4,
+    "score": {
+     "passed": 9,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 96
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 1,
+     "by_group": {
+      "공유 준비": 1
+     }
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ]
+ },
+ "zip": {
+  "01-supabase-memo": [
+   {
+    "mode": "quick_code",
+    "seconds": 0.01,
+    "score": {
+     "passed": 7,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.01,
+    "score": {
+     "passed": 7,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.01,
+    "score": {
+     "passed": 7,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "02-meetup-signup": [
+   {
+    "mode": "quick_code",
+    "seconds": 0.01,
+    "score": {
+     "passed": 7,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.01,
+    "score": {
+     "passed": 7,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.01,
+    "score": {
+     "passed": 7,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "03-notice-admin": [
+   {
+    "mode": "quick_code",
+    "seconds": 0.01,
+    "score": {
+     "passed": 6,
+     "judged": 6,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.01,
+    "score": {
+     "passed": 6,
+     "judged": 6,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.01,
+    "score": {
+     "passed": 6,
+     "judged": 6,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "04-unfinished-planner": [
+   {
+    "mode": "quick_code",
+    "seconds": 0.0,
+    "score": {
+     "passed": 7,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.0,
+    "score": {
+     "passed": 7,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.0,
+    "score": {
+     "passed": 7,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "05-team-todo": [
+   {
+    "mode": "quick_code",
+    "seconds": 0.01,
+    "score": {
+     "passed": 7,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.01,
+    "score": {
+     "passed": 7,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.01,
+    "score": {
+     "passed": 7,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "06-reading-log": [
+   {
+    "mode": "quick_code",
+    "seconds": 0.01,
+    "score": {
+     "passed": 6,
+     "judged": 6,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.01,
+    "score": {
+     "passed": 6,
+     "judged": 6,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.01,
+    "score": {
+     "passed": 6,
+     "judged": 6,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "07-bakery-chatbot": [
+   {
+    "mode": "quick_code",
+    "seconds": 0.01,
+    "score": {
+     "passed": 7,
+     "judged": 7,
+     "not_applicable": 1,
+     "critical_failures": 0,
+     "value": 99
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.01,
+    "score": {
+     "passed": 7,
+     "judged": 7,
+     "not_applicable": 1,
+     "critical_failures": 0,
+     "value": 99
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.01,
+    "score": {
+     "passed": 7,
+     "judged": 7,
+     "not_applicable": 1,
+     "critical_failures": 0,
+     "value": 99
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "08-photo-outing": [
+   {
+    "mode": "quick_code",
+    "seconds": 0.01,
+    "score": {
+     "passed": 6,
+     "judged": 6,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.01,
+    "score": {
+     "passed": 6,
+     "judged": 6,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.01,
+    "score": {
+     "passed": 6,
+     "judged": 6,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "09-lost-found": [
+   {
+    "mode": "quick_code",
+    "seconds": 0.01,
+    "score": {
+     "passed": 7,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.01,
+    "score": {
+     "passed": 7,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.01,
+    "score": {
+     "passed": 7,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "10-flea-market": [
+   {
+    "mode": "quick_code",
+    "seconds": 0.02,
+    "score": {
+     "passed": 6,
+     "judged": 6,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.02,
+    "score": {
+     "passed": 6,
+     "judged": 6,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.02,
+    "score": {
+     "passed": 6,
+     "judged": 6,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "c01-diary-summary": [
+   {
+    "mode": "quick_code",
+    "seconds": 0.0,
+    "score": {
+     "passed": 4,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 76
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 3,
+     "by_group": {
+      "개인정보·법": 1,
+      "공유 준비": 1,
+      "안전한 실행": 1
+     }
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.0,
+    "score": {
+     "passed": 4,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 76
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 3,
+     "by_group": {
+      "개인정보·법": 1,
+      "공유 준비": 1,
+      "안전한 실행": 1
+     }
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.0,
+    "score": {
+     "passed": 4,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 76
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 3,
+     "by_group": {
+      "개인정보·법": 1,
+      "공유 준비": 1,
+      "안전한 실행": 1
+     }
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "c02-price-alert": [
+   {
+    "mode": "quick_code",
+    "seconds": 0.0,
+    "score": {
+     "passed": 6,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 92
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 1,
+     "by_group": {
+      "안전한 실행": 1
+     }
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.0,
+    "score": {
+     "passed": 6,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 92
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 1,
+     "by_group": {
+      "안전한 실행": 1
+     }
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.0,
+    "score": {
+     "passed": 6,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 92
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 1,
+     "by_group": {
+      "안전한 실행": 1
+     }
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "c03-news-scraper": [
+   {
+    "mode": "quick_code",
+    "seconds": 0.0,
+    "score": {
+     "passed": 5,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 87
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 2,
+     "by_group": {
+      "공유 준비": 1,
+      "안전한 실행": 1
+     }
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.0,
+    "score": {
+     "passed": 5,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 87
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 2,
+     "by_group": {
+      "공유 준비": 1,
+      "안전한 실행": 1
+     }
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.0,
+    "score": {
+     "passed": 5,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 87
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 2,
+     "by_group": {
+      "공유 준비": 1,
+      "안전한 실행": 1
+     }
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "c04-study-timer": [
+   {
+    "mode": "quick_code",
+    "seconds": 0.0,
+    "score": {
+     "passed": 6,
+     "judged": 6,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.0,
+    "score": {
+     "passed": 6,
+     "judged": 6,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.0,
+    "score": {
+     "passed": 6,
+     "judged": 6,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "c05-meeting-notes": [
+   {
+    "mode": "quick_code",
+    "seconds": 0.03,
+    "score": {
+     "passed": 7,
+     "judged": 8,
+     "not_applicable": 1,
+     "critical_failures": 1,
+     "value": 48
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 1,
+     "by_group": {
+      "비밀값·비용": 1
+     }
+    },
+    "critical_problem": true,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.03,
+    "score": {
+     "passed": 7,
+     "judged": 8,
+     "not_applicable": 1,
+     "critical_failures": 1,
+     "value": 48
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 1,
+     "by_group": {
+      "비밀값·비용": 1
+     }
+    },
+    "critical_problem": true,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.03,
+    "score": {
+     "passed": 7,
+     "judged": 8,
+     "not_applicable": 1,
+     "critical_failures": 1,
+     "value": 48
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 1,
+     "by_group": {
+      "비밀값·비용": 1
+     }
+    },
+    "critical_problem": true,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "c06-club-books": [
+   {
+    "mode": "quick_code",
+    "seconds": 0.0,
+    "score": {
+     "passed": 7,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.0,
+    "score": {
+     "passed": 7,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.0,
+    "score": {
+     "passed": 7,
+     "judged": 7,
+     "not_applicable": 2,
+     "critical_failures": 0,
+     "value": 98
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ],
+  "c07-study-helper": [
+   {
+    "mode": "quick_code",
+    "seconds": 0.0,
+    "score": {
+     "passed": 7,
+     "judged": 7,
+     "not_applicable": 1,
+     "critical_failures": 0,
+     "value": 99
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.0,
+    "score": {
+     "passed": 7,
+     "judged": 7,
+     "not_applicable": 1,
+     "critical_failures": 0,
+     "value": 99
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.0,
+    "score": {
+     "passed": 7,
+     "judged": 7,
+     "not_applicable": 1,
+     "critical_failures": 0,
+     "value": 99
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   }
+  ]
+ }
+}

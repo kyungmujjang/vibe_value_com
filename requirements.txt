@@ -7,3 +7,4 @@ fastapi==0.165.0  # 점검 서버 (scanner/api.py)
 uvicorn==0.54.0
 httpx==0.28.1  # FastAPI 테스트 클라이언트
 anthropic==2.14.0  # LLM 판정 (scanner/llm, 회원 전용)
+python-multipart==0.0.32  # 파일 업로드 (/quick/upload)

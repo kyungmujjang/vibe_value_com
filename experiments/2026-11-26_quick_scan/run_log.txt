@@ -1,0 +1,29 @@
+01 초 [1.17, 1.08, 1.05] 점수 {'solo': 33, 'share_security': 57, 'quality': None} 3회 같음 {'비밀값·비용': 1, '웹 배포': 1, '공유 준비': 1}
+02 초 [0.99, 1.18, 1.1] 점수 {'solo': 33, 'share_security': 57, 'quality': None} 3회 같음 {'비밀값·비용': 1, '배포·운영': 1}
+03 초 [1.27, 1.38, 1.64] 점수 {'solo': 100, 'share_security': 100, 'quality': None} 3회 같음 {}
+04 초 [0.89, 1.04, 1.0] 점수 {'solo': 100, 'share_security': 100, 'quality': None} 3회 같음 {'공유 준비': 1}
+05 초 [1.05, 0.81, 1.04] 점수 {'solo': 33, 'share_security': 100, 'quality': None} 3회 같음 {'비밀값·비용': 1}
+06 초 [1.21, 1.19, 1.35] 점수 {'solo': 100, 'share_security': 100, 'quality': None} 3회 같음 {}
+07 초 [1.05, 0.85, 1.06] 점수 {'solo': 100, 'share_security': 100, 'quality': None} 3회 같음 {}
+08 초 [0.95, 1.03, 0.92] 점수 {'solo': 100, 'share_security': 57, 'quality': None} 3회 같음 {'웹 배포': 1}
+09 초 [2.41, 2.23, 1.99] 점수 {'solo': 100, 'share_security': 100, 'quality': None} 3회 같음 {}
+10 초 [1.4, 1.44, 1.38] 점수 {'solo': 100, 'share_security': 100, 'quality': None} 3회 같음 {}
+맞후임 초 [1.59, 1.6, 1.48] 점수 {'solo': 100, 'share_security': 100, 'quality': None} 3회 같음 {'공유 준비': 1}
+정답 불일치: 1
+   ('03', 17, 'pass', 'fail', ['요청 2개 응답에 내부 정보 없음', '잘못된 입력 세부 점검: 소유 인증 전이라 API에 요청하지 않음 (미점검)'])
+--- 코드 입력 (⑤처럼 폴더 전체 / ④ 붙여넣기)
+c01 폴더 5ms {'solo': 94, 'share_security': None, 'quality': None} {'안전한 실행': 1, '개인정보·법': 1, '공유 준비': 1}
+c01 붙여넣기 1ms {'solo': 95, 'share_security': None, 'quality': None} {'개인정보·법': 1, '공유 준비': 1}
+c02 폴더 1ms {'solo': 94, 'share_security': None, 'quality': None} {'안전한 실행': 1}
+c02 붙여넣기 1ms {'solo': 95, 'share_security': None, 'quality': None} {}
+c03 폴더 1ms {'solo': 94, 'share_security': None, 'quality': None} {'안전한 실행': 1, '공유 준비': 1}
+c03 붙여넣기 1ms {'solo': 95, 'share_security': None, 'quality': None} {}
+c04 폴더 1ms {'solo': 99, 'share_security': None, 'quality': None} {}
+c04 붙여넣기 1ms {'solo': 100, 'share_security': None, 'quality': None} {}
+c05 폴더 1ms {'solo': 99, 'share_security': None, 'quality': None} {}
+c05 붙여넣기 1ms {'solo': 100, 'share_security': None, 'quality': None} {}
+c06 폴더 2ms {'solo': 99, 'share_security': None, 'quality': None} {}
+c06 붙여넣기 2ms {'solo': 100, 'share_security': None, 'quality': None} {}
+c07 폴더 2ms {'solo': 99, 'share_security': None, 'quality': None} {}
+c07 붙여넣기 2ms {'solo': 100, 'share_security': None, 'quality': None} {}
+코드 정답 불일치: 0

@@ -66,7 +66,7 @@ def same_site(a: str, b: str) -> bool:
     return urlsplit(a).netloc == urlsplit(b).netloc
 
 
-def default_fetch(url: str) -> str:
+def default_fetch(url: str, timeout: float = 10) -> str:
     import requests
 
     from scanner.netguard import check_url
@@ -74,7 +74,7 @@ def default_fetch(url: str) -> str:
     # 이동(3xx)은 직접 따라가며 매번 내부망 검사를 한다 (requests가 알아서 따라가면 검사를 건너뜀)
     for _ in range(5):
         check_url(url)
-        resp = requests.get(url, timeout=10, headers={"User-Agent": USER_AGENT}, allow_redirects=False)
+        resp = requests.get(url, timeout=timeout, headers={"User-Agent": USER_AGENT}, allow_redirects=False)
         if resp.status_code not in (301, 302, 303, 307, 308) or not resp.headers.get("location"):
             break
         url = urljoin(url, resp.headers["location"])
