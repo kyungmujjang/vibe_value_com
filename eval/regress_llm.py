@@ -3,6 +3,7 @@
 실행: VIBE_ANTHROPIC_API_KEY(또는 ANTHROPIC_API_KEY)가 있는 환경에서
     python3 -m eval.regress_llm [정답지 저장소 경로] [--model claude-haiku-5-5] [--dry-run]
 - `--dry-run`: 모델을 부르지 않고 항목별로 보낼 조각 수·글자 수와 예상 요청 수만 보여 준다.
+- 대상: `apps/` 웹앱 10개(정답 `ground_truth.csv`) + `code_cases/` 코드 사례(정답 `ground_truth_code.csv`).
 - 평가 오염 방지: 정답지 앱 코드의 `[정답지용 구멍 …]` 주석 줄을 지운 사본으로 점검한다 (주석이 정답을 알려 줌, CLAUDE.md).
 - 월 예산 파일은 평가용으로 따로 쓴다 (`eval/.llm_budget_eval.json`, 서비스 예산과 섞지 않음).
 - 결과(일치 수·탐지·오탐·토큰·비용)를 experiments/에 기록하는 것은 사람이 한다 (실험마다 날짜·변경점·수치·비용).
@@ -51,7 +52,10 @@ def main(argv: list[str]) -> int:
     root = Path(a.root)
     gt = {(r["app_id"], int(r["item_id"])): r["expected"]
           for r in csv.DictReader(Path(__file__).with_name("ground_truth.csv").open(encoding="utf-8"))}
+    gt |= {(r["case_id"], int(r["item_id"])): r["expected"]
+           for r in csv.DictReader(Path(__file__).with_name("ground_truth_code.csv").open(encoding="utf-8"))}
     targets = [(d.name[:2], strip_hints(from_directory(d))) for d in sorted((root / "apps").iterdir())]
+    targets += [(d.name[:3], strip_hints(from_directory(d))) for d in sorted((root / "code_cases").iterdir())]
 
     if a.dry_run:
         calls = 0
@@ -60,7 +64,7 @@ def main(argv: list[str]) -> int:
                 sns = find_snippets(code, item)
                 ask = [s for s in sns if not s.rule_fail]
                 calls += bool(ask)
-                print(f"앱 {app} 항목 {item:>2}: 조각 {len(sns)}개 (규칙 실패 {len(sns) - len(ask)}), "
+                print(f"대상 {app} 항목 {item:>2}: 조각 {len(sns)}개 (규칙 실패 {len(sns) - len(ask)}), "
                       f"보낼 글자 {sum(len(s.text) for s in ask)}")
         print(f"예상 요청 {calls}번")
         return 0
@@ -84,7 +88,7 @@ def main(argv: list[str]) -> int:
             fail_total += exp == "fail"
             hit += exp == "fail" and got == "fail"
             fp += exp != "fail" and got == "fail"
-            print(f"{'OK' if got == exp else 'XX'} 앱 {app} 항목 {item:>2}: 스캐너 {got} / 정답 {exp}")
+            print(f"{'OK' if got == exp else 'XX'} 대상 {app} 항목 {item:>2}: 스캐너 {got} / 정답 {exp}")
             if got != exp:
                 for e in r.evidence:
                     print(f"      {e}")

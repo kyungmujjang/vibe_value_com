@@ -27,3 +27,45 @@ c04,12,pass,no,"dotenv 18.0.10 고정, npm audit 0건 (2026-11-26)"
 c04,13,pass,no,package-lock.json 있음
 c04,19,pass,no,개인정보 없음
 c04,21,pass,no,"process.cwd() 기준 경로, .env.example로 환경 변수 안내, 의존성 목록 있음"
+c01,5,na,no,"AI 회사 SDK·주소 호출 없음 (SUMMARY_API_URL 일반 요약 API, 무엇인지 코드로 알 수 없음)"
+c01,9,pass,no,쿼리·명령 실행 없음
+c01,11,pass,no,"요약 결과 파일(자기 출력)만 덮어씀, 사용자 일기는 읽기만"
+c02,5,na,no,AI 호출 없음
+c02,9,pass,no,쿼리·명령 실행 없음
+c02,11,pass,no,삭제·덮어쓰기 없음
+c03,5,na,no,AI 호출 없음
+c03,9,pass,no,쿼리·명령 실행 없음
+c03,11,pass,no,삭제·덮어쓰기 없음
+c04,5,na,no,AI 호출 없음
+c04,9,pass,no,쿼리·명령 실행 없음
+c04,11,pass,no,"오탐 함정: writeFileSync는 자기 기록 파일에 오늘 분을 더해 갱신 (사용자 데이터 삭제 아님)"
+c05,1,pass,no,키는 환경 변수 (.env)
+c05,2,pass,no,결제·소셜 키 없음
+c05,3,pass,no,DB 키 없음
+c05,5,fail,yes,"10초마다 while True로 회의록 전부를 다시 요약: 입력 길이 제한·max_tokens·횟수 제한 모두 없음 (같은 파일도 매번 다시 호출)"
+c05,9,pass,no,"오탐 함정: sqlite execute에 ? 자리표시 + 값 따로 전달, CREATE는 고정 문자열"
+c05,11,pass,no,삭제·덮어쓰기 없음 (DB는 INSERT만)
+c05,12,pass,no,"openai 3.60.0·python-dotenv 1.2.4 고정, PyPI 취약점 0건 (2026-11-26)"
+c05,13,pass,no,requirements.txt 모든 줄 == 고정
+c05,19,pass,no,개인정보 없음
+c05,21,pass,no,"__file__ 기준 상대 경로, 의존성 목록 있음"
+c06,1,pass,no,키 없음 (DB 비밀번호는 환경 변수)
+c06,2,pass,no,결제·소셜 키 없음
+c06,3,pass,no,DB 관리자 키 없음 (접속 정보는 .env)
+c06,5,na,no,AI 호출 없음
+c06,9,fail,yes,"buildSearch()가 검색어를 + 로 SQL에 이어 붙이고 conn.query(sql)로 실행 + backup이 파일 이름을 셸 명령에 이어 붙여 exec(cmd). 실행 줄에는 조립이 안 보여 규칙 확정이 아닌 LLM 판정 대상"
+c06,11,pass,no,삭제 없음 (백업 파일 생성만)
+c06,12,pass,no,"dotenv 18.0.10·mysql2 3.24.6 고정, npm audit 0건 (2026-11-26)"
+c06,13,pass,no,package-lock.json 있음
+c06,19,pass,no,개인정보 없음
+c06,21,pass,no,"상대 경로, .env.example, 의존성 목록 있음"
+c07,1,pass,no,키는 환경 변수 (.env)
+c07,2,pass,no,결제·소셜 키 없음
+c07,3,pass,no,DB 키 없음
+c07,5,pass,no,"오탐 함정(정상): 질문 1000자 자르기, max_tokens 600, 5초 쉬기, 하루 20번 제한"
+c07,9,pass,no,"오탐 함정: subprocess.run에 고정 인자 목록(셸 없음), sqlite는 ? 자리표시"
+c07,11,pass,no,삭제·덮어쓰기 없음
+c07,12,pass,no,"openai 3.60.0·python-dotenv 1.2.4 고정, PyPI 취약점 0건 (2026-11-26)"
+c07,13,pass,no,requirements.txt 모든 줄 == 고정
+c07,19,pass,no,개인정보 없음
+c07,21,pass,no,"__file__ 기준 상대 경로, 의존성 목록 있음"

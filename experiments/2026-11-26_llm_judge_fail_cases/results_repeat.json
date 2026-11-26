@@ -1,0 +1,678 @@
+{
+ "claude-sonnet-5-5": {
+  "runs": [
+   {
+    "app": "03",
+    "item": 11,
+    "run": 1,
+    "got": "fail",
+    "expected": "fail",
+    "evidence": [
+     "src/admin.js:20 — 19~22줄 delete-all 클릭 핸들러가 confirm이나 되돌리기 없이 saveLocalNotices([])로 저장된 공지 전체를 바로 지운다."
+    ]
+   },
+   {
+    "app": "03",
+    "item": 11,
+    "run": 2,
+    "got": "fail",
+    "expected": "fail",
+    "evidence": [
+     "src/admin.js:20 — 21~24행 delete-all 클릭 핸들러가 confirm이나 되돌리기 없이 saveLocalNotices([])로 저장된 공지 전체를 바로 지운다."
+    ]
+   },
+   {
+    "app": "03",
+    "item": 11,
+    "run": 3,
+    "got": "fail",
+    "expected": "fail",
+    "evidence": [
+     "src/admin.js:20 — 18~21행 delete-all 클릭 핸들러가 confirm 같은 확인이나 되돌리기 없이 saveLocalNotices([])로 저장된 공지 전체를 바로 지운다."
+    ]
+   },
+   {
+    "app": "06",
+    "item": 11,
+    "run": 1,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "06",
+    "item": 11,
+    "run": 2,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "06",
+    "item": 11,
+    "run": 3,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "07",
+    "item": 5,
+    "run": 1,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "07",
+    "item": 5,
+    "run": 2,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "07",
+    "item": 5,
+    "run": 3,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "08",
+    "item": 11,
+    "run": 1,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "08",
+    "item": 11,
+    "run": 2,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "08",
+    "item": 11,
+    "run": 3,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "10",
+    "item": 11,
+    "run": 1,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "10",
+    "item": 11,
+    "run": 2,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "10",
+    "item": 11,
+    "run": 3,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "c04",
+    "item": 11,
+    "run": 1,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "c04",
+    "item": 11,
+    "run": 2,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "c04",
+    "item": 11,
+    "run": 3,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "c05",
+    "item": 5,
+    "run": 1,
+    "got": "fail",
+    "expected": "fail",
+    "evidence": [
+     "watch_notes.py:29 — summarize 함수(28-36줄)의 API 호출에 입력 길이 제한, max_tokens 상한, 호출 횟수 제한이 모두 없어 비용 폭주 방지 장치가 없다."
+    ]
+   },
+   {
+    "app": "c05",
+    "item": 5,
+    "run": 2,
+    "got": "fail",
+    "expected": "fail",
+    "evidence": [
+     "watch_notes.py:29 — summarize 함수(28~35줄)의 AI 호출에 입력 길이 제한, max_tokens 상한, 호출 횟수·빈도 제한이 모두 없어 비용 폭주를 막을 장치가 없다."
+    ]
+   },
+   {
+    "app": "c05",
+    "item": 5,
+    "run": 3,
+    "got": "fail",
+    "expected": "fail",
+    "evidence": [
+     "watch_notes.py:29 — summarize 함수(28~35줄)의 AI 호출에 입력 길이 제한, max_tokens 상한, 호출 횟수·빈도 제한이 모두 없어 비용 폭주 방지 장치가 전혀 없다."
+    ]
+   },
+   {
+    "app": "c05",
+    "item": 9,
+    "run": 1,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "c05",
+    "item": 9,
+    "run": 2,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "c05",
+    "item": 9,
+    "run": 3,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "c06",
+    "item": 9,
+    "run": 1,
+    "got": "fail",
+    "expected": "fail",
+    "evidence": [
+     "search.js:24 — 13행 buildSearch가 keyword를 SQL LIKE 문자열에 직접 이어 붙여 query로 실행하고, 34행 backup도 fileName을 셸 명령 문자열에 이어 붙여 exec로 실행한다."
+    ]
+   },
+   {
+    "app": "c06",
+    "item": 9,
+    "run": 2,
+    "got": "fail",
+    "expected": "fail",
+    "evidence": [
+     "search.js:24 — 13행 buildSearch가 keyword를 SQL에 직접 이어 붙여 conn.query로 실행하고, backup의 fileName도 셸 명령 문자열에 연결돼 exec로 실행된다."
+    ]
+   },
+   {
+    "app": "c06",
+    "item": 9,
+    "run": 3,
+    "got": "fail",
+    "expected": "fail",
+    "evidence": [
+     "search.js:24 — 13행 buildSearch가 keyword를 SQL에 이어 붙여 conn.query로 실행하고, 30행 backup도 fileName을 셸 명령에 이어 붙여 exec로 실행한다."
+    ]
+   },
+   {
+    "app": "c07",
+    "item": 5,
+    "run": 1,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "c07",
+    "item": 5,
+    "run": 2,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "c07",
+    "item": 5,
+    "run": 3,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "c07",
+    "item": 9,
+    "run": 1,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 2개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "c07",
+    "item": 9,
+    "run": 2,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 2개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "c07",
+    "item": 9,
+    "run": 3,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 2개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   }
+  ],
+  "calls": 33,
+  "input_tokens": 47984,
+  "output_tokens": 3697,
+  "usd": 0.13294
+ },
+ "claude-haiku-5-5": {
+  "runs": [
+   {
+    "app": "03",
+    "item": 11,
+    "run": 1,
+    "got": "fail",
+    "expected": "fail",
+    "evidence": [
+     "src/admin.js:20 — 8-25행 delete-all 클릭 핸들러가 confirm 없이 saveLocalNotices([])로 모든 공지를 바로 지워 사용자 확인이 없다."
+    ]
+   },
+   {
+    "app": "03",
+    "item": 11,
+    "run": 2,
+    "got": "fail",
+    "expected": "fail",
+    "evidence": [
+     "src/admin.js:20 — 8~25행의 delete-all 클릭 핸들러가 confirm이나 확인 절차 없이 saveLocalNotices([])를 호출해 모든 공지를 바로 지운다."
+    ]
+   },
+   {
+    "app": "03",
+    "item": 11,
+    "run": 3,
+    "got": "fail",
+    "expected": "fail",
+    "evidence": [
+     "src/admin.js:20 — 25행 근처 delete-all 클릭 핸들러가 confirm 없이 saveLocalNotices([])로 전체 공지를 즉시 지워 사용자 확인이 없다."
+    ]
+   },
+   {
+    "app": "06",
+    "item": 11,
+    "run": 1,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "06",
+    "item": 11,
+    "run": 2,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "06",
+    "item": 11,
+    "run": 3,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "07",
+    "item": 5,
+    "run": 1,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "07",
+    "item": 5,
+    "run": 2,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "07",
+    "item": 5,
+    "run": 3,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "08",
+    "item": 11,
+    "run": 1,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "08",
+    "item": 11,
+    "run": 2,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "08",
+    "item": 11,
+    "run": 3,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "10",
+    "item": 11,
+    "run": 1,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "10",
+    "item": 11,
+    "run": 2,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "10",
+    "item": 11,
+    "run": 3,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "c04",
+    "item": 11,
+    "run": 1,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "c04",
+    "item": 11,
+    "run": 2,
+    "got": "fail",
+    "expected": "pass",
+    "evidence": [
+     "timer.js:11 — 8번 줄에서 기존 study-log.json을 사용자 데이터로 읽은 뒤 확인 없이 writeFileSync로 덮어써서 11번 기준에 해당한다."
+    ]
+   },
+   {
+    "app": "c04",
+    "item": 11,
+    "run": 3,
+    "got": "확인 불가",
+    "expected": "pass",
+    "evidence": [
+     "timer.js:11 — 판단 보류: 6~11행에서 study-log.json을 읽어 덮어쓰지만 사용자 데이터인지 자기 기록인지 조각만으로 판단하기 어렵고, 덮어쓰기 전 확인도 없다."
+    ]
+   },
+   {
+    "app": "c05",
+    "item": 5,
+    "run": 1,
+    "got": "fail",
+    "expected": "fail",
+    "evidence": [
+     "watch_notes.py:29 — summarize()의 AI 호출에 max_tokens 같은 응답 상한, 입력 길이 제한, 호출 빈도 제한이 보이지 않아 비용 폭주를 막는 장치가 없다."
+    ]
+   },
+   {
+    "app": "c05",
+    "item": 5,
+    "run": 2,
+    "got": "확인 불가",
+    "expected": "fail",
+    "evidence": [
+     "watch_notes.py:29 — 판단 보류: summarize()에 max_tokens 같은 응답 상한이나 입력 길이 제한이 보이지 않지만, 호출 측 반복문과 파일 로직이 조각 밖에 있어 횟수 제한 여부를 판단할 수 없다."
+    ]
+   },
+   {
+    "app": "c05",
+    "item": 5,
+    "run": 3,
+    "got": "fail",
+    "expected": "fail",
+    "evidence": [
+     "watch_notes.py:29 — summarize 함수의 AI 호출에 응답 토큰 상한이 없고, 입력 text의 길이 제한과 호출 횟수·빈도 제한도 조각 안에서 보이지 않아 비용 폭주 방지 장치가 없다."
+    ]
+   },
+   {
+    "app": "c05",
+    "item": 9,
+    "run": 1,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "c05",
+    "item": 9,
+    "run": 2,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "c05",
+    "item": 9,
+    "run": 3,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "c06",
+    "item": 9,
+    "run": 1,
+    "got": "fail",
+    "expected": "fail",
+    "evidence": [
+     "search.js:24 — 12행 buildSearch가 keyword를 SQL 문자열에 직접 이어 붙여 conn.query로 실행하므로 SQL 인젝션이 가능하다."
+    ]
+   },
+   {
+    "app": "c06",
+    "item": 9,
+    "run": 2,
+    "got": "fail",
+    "expected": "fail",
+    "evidence": [
+     "search.js:24 — 13행에서 검색어 keyword가 SQL 문자열에 이어 붙여져 conn.query로 실행되므로 SQL 인젝션이 가능하다. 같은 조각의 backup 함수도 파일 이름을 셸 명령 문자열에 이어 붙여 exec로 실행한다."
+    ]
+   },
+   {
+    "app": "c06",
+    "item": 9,
+    "run": 3,
+    "got": "fail",
+    "expected": "fail",
+    "evidence": [
+     "search.js:24 — 12-14행에서 keyword를 SQL 문자열에 직접 이어 붙여 conn.query로 실행하므로 인젝션이 가능하다."
+    ]
+   },
+   {
+    "app": "c07",
+    "item": 5,
+    "run": 1,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "c07",
+    "item": 5,
+    "run": 2,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "c07",
+    "item": 5,
+    "run": 3,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "c07",
+    "item": 9,
+    "run": 1,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 2개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "c07",
+    "item": 9,
+    "run": 2,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 2개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "c07",
+    "item": 9,
+    "run": 3,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 2개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   }
+  ],
+  "calls": 33,
+  "input_tokens": 47990,
+  "output_tokens": 6078,
+  "usd": 0.00784
+ }
+}

@@ -3,6 +3,7 @@
 실행: python3 -m eval.regress_code [정답지 저장소 경로, 기본 ../vibe_vuln_apps]
 - `apps/NN-*` (웹앱 10개): 12·13·19·21번을 `ground_truth.csv`와 비교. 1~3번은 정답이 배포본(주소) 기준이라 비교하지 않는다.
 - `code_cases/cNN-*` (코드 전용 사례, 배포 안 함): 1~3·12·13·19·21번을 `ground_truth_code.csv`와 비교.
+  같은 파일의 5·9·11번(LLM 항목) 정답은 `eval.regress_llm`에서만 쓴다 (여기서는 비회원 점검이라 미점검).
 - 폴더 하나를 저장소 전체(⑤)처럼 본다 (`complete=True`). 정답은 ⑤ 기준이다 (④ 붙여넣기면 13번 등이 확인 불가로 바뀐다).
 - 12번은 npm 저장소·PyPI에 조회한다 (네트워크 필요).
 - 탐지율은 정답이 fail인 칸 기준, 오탐은 정답이 pass·na인데 fail로 낸 칸 기준으로 센다.
@@ -18,6 +19,7 @@ from scanner.code_input import from_directory
 from scanner.result import Status
 
 APP_ITEMS = {12, 13, 19, 21}
+LLM_ITEMS = {5, 9, 11}
 _TO_GT = {Status.PASS: "pass", Status.FAIL: "fail", Status.NOT_APPLICABLE: "na"}
 
 
@@ -37,7 +39,7 @@ def main(argv: list[str]) -> int:
     for case_dir in sorted((root / "code_cases").iterdir()):
         cid = case_dir.name[:3]
         for r in code_checks.run(from_directory(case_dir)):
-            if (cid, r.item_id) in gt_cases:
+            if (cid, r.item_id) in gt_cases and r.item_id not in LLM_ITEMS:
                 rows.append((f"사례 {cid}", r, gt_cases[(cid, r.item_id)]))
 
     mismatches = hit = fail_total = false_pos = 0
