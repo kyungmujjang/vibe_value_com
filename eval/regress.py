@@ -1,0 +1,56 @@
+"""구현된 점검 항목을 정답지 배포본 10개에 돌려 `ground_truth.csv`와 비교한다 (회귀 확인용).
+
+실행 (저장소 최상위에서, 배포 주소가 네트워크 허용 목록에 있어야 함):
+    PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers python3 -m eval.regress [앱번호 ...]
+
+- 앱마다 브라우저 수집을 1번만 하고 모든 항목이 같이 쓴다.
+- 정답이 pass/fail인데 스캐너가 확인 불가를 내면 불일치로 센다 (확인 불가는 점수를 받지 못함).
+- 근거에는 마스킹된 값만 나온다.
+"""
+from __future__ import annotations
+
+import csv
+import sys
+from pathlib import Path
+
+from scanner.checks import check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys
+from scanner.collect import collect
+from scanner.result import Status
+
+APPS = {
+    "01": "https://vuln-01-memo-real.vercel.app/",
+    "02": "https://vuln-02-meetup.vercel.app/",
+    "03": "https://vuln-03-notice-realreal.vercel.app/",
+    "04": "https://vuln-04-planner.vercel.app/",
+    "05": "https://vuln-05-team-todo.vercel.app/",
+    "06": "https://vuln-06-reading-log-real.vercel.app/",
+    "07": "https://vuln-07-bakery-chatbot.vercel.app/",
+    "08": "https://vuln-08-photo-outing.vercel.app/",
+    "09": "https://vuln-09-lost-found.vercel.app/",
+    "10": "https://vuln-10-flea-market.vercel.app/",
+}
+URL_CHECKS = [check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys]
+_TO_GT = {Status.PASS: "pass", Status.FAIL: "fail", Status.NOT_APPLICABLE: "na"}
+
+
+def main(app_ids: list[str]) -> int:
+    gt_path = Path(__file__).with_name("ground_truth.csv")
+    gt = {(r["app_id"], int(r["item_id"])): r["expected"] for r in csv.DictReader(gt_path.open(encoding="utf-8"))}
+    mismatches = 0
+    for app in app_ids or list(APPS):
+        page = collect(APPS[app])
+        for mod in URL_CHECKS:
+            r = mod.check(APPS[app], page=page)
+            got = _TO_GT.get(r.status, r.status.value)
+            expected = gt[(app, mod.ITEM_ID)]
+            ok = got == expected
+            mismatches += not ok
+            print(f"{'OK' if ok else 'XX'} 앱 {app} 항목 {mod.ITEM_ID:>2}: 스캐너 {got} / 정답 {expected}")
+            for e in r.evidence:
+                print(f"      {e}")
+    print(f"불일치 {mismatches}건")
+    return 1 if mismatches else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
