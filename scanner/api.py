@@ -33,6 +33,7 @@ from pydantic import BaseModel, Field
 
 from scanner import code_checks, report
 from scanner.code_input import CodeInputError, MAX_FILE_BYTES, MAX_FILES, MAX_TOTAL_BYTES, from_pasted
+from scanner import quick
 from scanner.netguard import BlockedTarget, check_url
 from scanner.result import CheckResult
 from scanner.url_scan import scan_url
@@ -156,6 +157,30 @@ def get_scan(job_id: str) -> dict:
     else:
         out["partial"] = report.build(list(job.results), "url")
     return out
+
+
+@app.post("/quick/url")
+def post_quick_url(body: UrlRequest) -> dict:
+    """무료 빠른 점검 (몇 초, LLM 0). 바로 결과를 돌려준다."""
+    url = body.url.strip()
+    if "://" not in url:
+        url = "https://" + url
+    try:
+        check_url(url)
+    except BlockedTarget as e:
+        raise HTTPException(400, str(e))
+    return quick.quick_url(url)
+
+
+@app.post("/quick/code")
+def post_quick_code(body: CodeRequest) -> dict:
+    try:
+        code = from_pasted([(f.path, f.text) for f in body.files])
+    except CodeInputError as e:
+        raise HTTPException(400, str(e))
+    result = quick.quick_code(code)
+    del code, body
+    return result
 
 
 @app.post("/scan/code")

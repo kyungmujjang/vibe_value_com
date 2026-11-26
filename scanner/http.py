@@ -30,7 +30,7 @@ class Response:
 Request = Callable[[str], Response]
 
 
-def default_request(url: str) -> Response:
+def default_request(url: str, timeout: float = 10) -> Response:
     import requests
 
     from scanner.netguard import check_url
@@ -38,7 +38,7 @@ def default_request(url: str) -> Response:
     check_url(url)
 
     resp = requests.get(
-        url, timeout=10, allow_redirects=False, headers={"User-Agent": USER_AGENT}, stream=True
+        url, timeout=timeout, allow_redirects=False, headers={"User-Agent": USER_AGENT}, stream=True
     )
     try:
         raw = resp.raw.read(MAX_BODY, decode_content=True) or b""
