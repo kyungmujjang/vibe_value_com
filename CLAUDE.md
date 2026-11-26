@@ -340,8 +340,10 @@
     9번은 SQL·셸에 f-string·`${}`·`+`·`%`로 끼워 넣는 꼴이면 **규칙 확정 실패**(LLM에 안 보냄, 뒤집기 불가).
   - `judge.py`: 항목당 요청 1번, JSON 스키마 강제(fail/pass/unsure + 한국어 이유). 코드는 무작위 닫는 태그로 감싼 데이터, 코드 속 지시 무시 규칙.
     이유 문장은 생각 태그 제거·키 가림·160자. 조각 없음: 5번 해당 없음, 9·11번 통과(정답지 기준에 맞춤).
-  - `budget.py`: 점검당 입력 6만 토큰, 월 예산(`VIBE_LLM_MONTHLY_USD`, 기본 $5, 지금은 JSON 파일 → 6단계 DB). 상한이면 LLM 항목만 미점검.
+  - `budget.py`: 점검당 입력 6만 토큰, 월 예산(`VIBE_LLM_MONTHLY_USD`, 기본 $1 — 2026-11-26 사용자 결정, 평가용 예산도 $1, 지금은 JSON 파일 → 6단계 DB). 상한이면 LLM 항목만 미점검.
   - `anthropic_client.py`: 기본 `claude-sonnet-5-5`(`VIBE_LLM_MODEL`로 변경), effort low, 서버 대체 모델 `fallbacks: "default"`(보안 코드 분석 거절 대비). 거절·오류는 그 항목 확인 불가.
+  - **키 이름은 `VIBE_ANTHROPIC_API_KEY`** (2026-11-26): 환경에 `ANTHROPIC_API_KEY`로 넣었더니 세션 셸에서 값이 비어 있었음(두 세션에서 확인, 런타임이 `ANTHROPIC_*`를 걸러 내는 것으로 추정).
+    주소는 `https://api.anthropic.com` 고정 — 세션 셸의 `ANTHROPIC_BASE_URL`(실행 환경용)을 따르면 우리 워크스페이스가 아닌 곳으로 감. 키가 없으면 평가 스크립트는 가짜 결과 없이 멈춤.
   - `code_checks.run(code, member=True, llm=LlmContext(...))`만 LLM을 씀. API는 아직 회원이 없어 항상 미점검.
   - **아직 진짜 모델로 한 번도 안 돌림.** `python3 -m eval.regress_llm ../vibe_vuln_apps --dry-run` → 예상 요청 5번(3·6·8·10호 11번, 7호 5번). 키가 있는 새 세션에서 dry-run 없이 실행.
     `[정답지용 구멍]` 주석 줄은 지운 사본으로 보냄. 9번 실패 정답지·5번 실패 정답지가 없음 → 코드 사례 추가 필요.

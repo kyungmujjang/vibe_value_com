@@ -191,3 +191,26 @@ def test_overwrite_style_deletes_are_found(src):
 
 def test_counting_filter_is_not_a_delete():
     assert not find_snippets(code("a.js", "const read = books.filter((b) => b.read).length;"), 11)
+
+
+def test_client_ignores_shell_base_url_and_reads_project_key(monkeypatch):
+    import anthropic
+
+    from scanner.llm import anthropic_client as ac
+
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", "http://127.0.0.1:9/runtime-proxy")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setenv("VIBE_ANTHROPIC_API_KEY", "test-" + "dummy")
+    j = ac.AnthropicJudge(model="claude-sonnet-5-5")
+    assert isinstance(j.client, anthropic.Anthropic)
+    assert str(j.client.base_url).startswith("https://api.anthropic.com")
+    assert j.client.api_key == "test-dummy"
+
+
+def test_missing_key_is_reported_not_faked(monkeypatch):
+    from scanner.llm import anthropic_client as ac
+
+    monkeypatch.delenv("VIBE_ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "  ")
+    with pytest.raises(ac.MissingKey):
+        ac.AnthropicJudge()

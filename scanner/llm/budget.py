@@ -19,7 +19,7 @@ PRICES = {  # 모델 → (입력, 출력) 달러/백만 토큰
     "claude-haiku-5-5": (0.10, 0.50),
     "claude-opus-5-5": (4.00, 20.00),
 }
-MONTHLY_LIMIT_USD = float(os.environ.get("VIBE_LLM_MONTHLY_USD", "5"))
+MONTHLY_LIMIT_USD = float(os.environ.get("VIBE_LLM_MONTHLY_USD", "1"))
 PER_SCAN_INPUT_TOKENS = 60_000  # 점검 1회 입력 토큰 상한 (항목 3개 합)
 _lock = threading.Lock()
 
