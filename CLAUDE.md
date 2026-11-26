@@ -206,7 +206,27 @@
 - 이 서비스 자체도 점검 항목을 모두 통과해야 한다.
 - 기능 추가 전에 평가 수치부터 확인한다. 이름·로고·랜딩 페이지는 6번 단계 전까지 하지 않는다.
 
-## 현재 상태 (2026-11-25)
+## 작업 방식 (새 채팅에서 이어 갈 때 먼저 읽기)
+- **사용자는 아이패드로 작업한다.** Vercel·Supabase·Firebase·GitHub 화면 조작은 탭 단위로, 메뉴가 접혀 보일 수 있음(☰)까지 쉽게 설명한다.
+  설명이 길어지면 "더 간단히"를 요청하므로 결론 → 할 일 순서로. 화면에서 못 찾으면 **직접 이동 주소**를 준다
+  (예: Supabase 키 `supabase.com/dashboard/project/<ProjectID>/settings/api-keys`, Firebase 설정 `console.firebase.google.com/project/<ID>/settings/general`).
+- **PR 흐름:** 두 저장소 모두 작업 브랜치 `claude/lucid-carson-7musiw`에서 커밋 → PR → **사용자가 직접 머지** ("머지했어"라고 알려 줌).
+  머지된 뒤에는 브랜치를 최신 main에서 다시 만든다(`git checkout -B claude/lucid-carson-7musiw origin/main`). force push는 막혀 있음.
+  `vibe_vuln_apps` 클론은 fetch refspec에 `claude/*`가 없을 수 있어 추가 필요(`+refs/heads/claude/*:refs/remotes/origin/claude/*`).
+- **정답지 앱 확인 순서:** 코드 작성 → 로컬 빌드(힌트 주석 0건, npm audit 0건, 28번 검사기, 기기 폭 390) → PR → 사용자가 머지·Vercel 배포 후 주소 전달
+  → 환경 네트워크 허용 목록에 주소 추가(`update_environment`) → 헤더·민감 경로 curl, `eval/tools/` 스크립트, 1번 스캐너 실행 → `ground_truth.csv` 기록 → PR.
+- **허용 목록에 있는 호스트:** vuln-01~10 배포 주소, Supabase 2개(`agcqaniftxkszehcgwfv`=1호, `uovdkjzfpmysoljxsjqm`=10호), `firestore.googleapis.com`, 맞후임(`card-for-me.sam030216.workers.dev`), example.com.
+- **외부 서비스 현황 (2026-11-26):**
+  | 서비스 | 프로젝트 | 쓰는 앱 | 주의 |
+  |---|---|---|---|
+  | Supabase | vuln-01-memo (`agcq…`) | 1호 | `memos` RLS 꺼짐(구멍, 유지) |
+  | Supabase | vuln-10-flea-market (`uovd…`) | 10호 | 무료 2개 한도 다 씀 |
+  | Firebase | vuln-09-lost-found | 9호 | 규칙 `if true` 유지, 결제 수단 연결 금지 |
+  | Anthropic | — | (7호, 키 삭제함) | LLM 키 없음. 4단계 LLM 레이어 때 보관 방식 결정 |
+- **정답 확인 도구:** `eval/tools/` (30초 요청 관찰, 챗봇 10번 공격 질문) + 28번 검사기 `experiments/2026-11-25_item28_button_visibility/buttoncheck.js`.
+  Playwright 테스트: `pip install playwright==1.63.0` 후 `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers python3 -m pytest -q` (52개).
+
+## 현재 상태 (2026-11-26 갱신)
 - 1단계: GitHub 저장소 2개, Supabase, Vercel 준비 완료. 7호 챗봇의 Anthropic 키는 2026-11-26 삭제함(현재 이 프로젝트 어디에도 LLM 키 없음).
   이 서비스의 LLM 레이어(4단계)에서 쓸 키 보관 방식은 그때 정한다 (Anthropic 키는 이 클라우드 환경의 보안 입력 창에 저장할 수 없음).
 - 2단계: **정답지 10/10 완료** (구멍 앱 8 + 정상 앱 2). tbd 없음 (2026-11-26).
@@ -236,7 +256,10 @@
 - ⑤ 공개 저장소 평가 시 주의: 정답지 저장소(`vibe_vuln_apps`)는 비공개이고 앱이 하위 폴더에 모여 있다.
   평가용으로 앱별 **공개** 저장소 사본(정답 힌트 주석 제거)을 만들거나, 하위 폴더 지정을 지원해야 한다.
 - 6단계에서 정할 값: GitHub 계정 조건 기준(가입 기간·저장소 조건), LLM 월 예산 상한 금액.
-- 다음 할 일: 4단계 규칙 스캐너 2번부터 (정답지 10개 완성, tbd 없음). 7호 챗봇은 측정이 끝나면 Vercel에서 ANTHROPIC_API_KEY를 지워 비용·악용을 막는다.
+- 다음 할 일: **4단계 규칙 스캐너, 2·3번부터** (정답지 10개 완성, tbd 없음).
+  - 2·3번은 1번과 같은 `scanner/collect.py` 수집 함수를 쓴다. 실패 사례: 2호(2번), 5호(3번). 오탐 함정: 2호 토스 `test_ck_`·카카오 JS 키, 5호 anon JWT·`sb_publishable_`·Firebase 웹 apiKey, 9호 Firebase apiKey, 10호 `sb_publishable_`.
+  - 항목 하나 = 함수 하나 = 결과 하나(`scanner/checks/check_NN_*.py`), 오프라인 테스트(가짜 키는 실행 중 조각을 이어 붙여 만듦), 정답지 배포본 회귀 확인.
+  - 이후 순서 제안: 주소만으로 되는 규칙 항목(14·15·16·17·23·24·7·27·28·25·18·26) → 6번(능동 점검, 소유 인증 전 차단 장치 먼저) → 코드 항목. 7호 챗봇은 측정이 끝나면 Vercel에서 ANTHROPIC_API_KEY를 지워 비용·악용을 막는다.
 - 10번 실패 사례가 아직 없고, 표시 문구 방식도 실제 챗봇으로 검증하지 못했다 (7호 키 삭제로 접음). 10번 구현 때 시험용 챗봇(약한 모델)으로 검증 필요. 공격 질문 3개 원문: `experiments/2026-11-25_item10_prompt_leak/results_2026-11-26_marker_attempt.json`.
 - Vercel 무료 플랜은 하루 배포 100번 한도가 있다. 정답지 앱이 한 저장소에 모여 있어 커밋 1번에 모든 앱이 배포되던 것을 막으려고,
   각 앱 vercel.json에 작업 브랜치 배포 끔 + 그 앱 폴더가 바뀐 main 커밋만 배포 설정을 넣었다 (2026-11-25). 새 앱도 같은 설정 필수.

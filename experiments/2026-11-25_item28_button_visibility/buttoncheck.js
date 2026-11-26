@@ -8,7 +8,8 @@ const url = process.argv[2];
   const browser = await chromium.launch(url.startsWith('https') && proxy ? { proxy: { server: proxy } } : {});
   const ctx = await browser.newContext({ ...devices['iPhone 13'], bypassCSP: true });
   const page = await ctx.newPage();
-  await page.goto(url, { waitUntil: 'networkidle' });
+  await page.goto(url, { waitUntil: 'load' });
+  await page.waitForTimeout(3000); // networkidle은 실시간 연결(Firestore 등) 앱에서 끝나지 않음 (9호, 2026-11-26)
   await page.addScriptTag({ content: AXE });
   const axe = await page.evaluate(async () => {
     const r = await axe.run(document, { runOnly: { type: 'rule', values: ['color-contrast', 'target-size', 'button-name', 'link-name'] } });
