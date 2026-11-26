@@ -2,3 +2,4 @@ requests>=2.31
 pytest>=8.0
 python-dotenv>=1.0
 playwright==1.63.0
+axe-playwright-python==0.1.9  # 28번: 들어 있는 axe-core(v4.14.0) 파일만 씀
