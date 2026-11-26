@@ -1,9 +1,11 @@
-"""코드 항목(12·13·19·21번)을 정답지 앱 소스 폴더에 돌려 `ground_truth.csv`와 비교한다.
+"""코드 항목을 정답지 소스 폴더에 돌려 정답과 비교한다.
 
-실행: python3 -m eval.regress_code [정답지 저장소 경로, 기본 ../vibe_vuln_apps] [앱번호 ...]
-- 앱 폴더 하나를 저장소 전체(⑤)처럼 본다 (`complete=True`).
+실행: python3 -m eval.regress_code [정답지 저장소 경로, 기본 ../vibe_vuln_apps]
+- `apps/NN-*` (웹앱 10개): 12·13·19·21번을 `ground_truth.csv`와 비교. 1~3번은 정답이 배포본(주소) 기준이라 비교하지 않는다.
+- `code_cases/cNN-*` (코드 전용 사례, 배포 안 함): 1~3·12·13·19·21번을 `ground_truth_code.csv`와 비교.
+- 폴더 하나를 저장소 전체(⑤)처럼 본다 (`complete=True`). 정답은 ⑤ 기준이다 (④ 붙여넣기면 13번 등이 확인 불가로 바뀐다).
 - 12번은 npm 저장소·PyPI에 조회한다 (네트워크 필요).
-- 1~3번은 정답이 배포본(주소) 기준이라 여기서 비교하지 않는다.
+- 탐지율은 정답이 fail인 칸 기준, 오탐은 정답이 pass·na인데 fail로 낸 칸 기준으로 센다.
 """
 from __future__ import annotations
 
@@ -11,34 +13,46 @@ import csv
 import sys
 from pathlib import Path
 
-from scanner.checks import check_12_packages, check_13_lockfile, check_19_personal_info_in_code, check_21_portability
+from scanner import code_checks
 from scanner.code_input import from_directory
 from scanner.result import Status
 
-CODE_CHECKS = [check_12_packages, check_13_lockfile, check_19_personal_info_in_code, check_21_portability]
+APP_ITEMS = {12, 13, 19, 21}
 _TO_GT = {Status.PASS: "pass", Status.FAIL: "fail", Status.NOT_APPLICABLE: "na"}
 
 
+def _load(name: str, key: str) -> dict[tuple[str, int], str]:
+    path = Path(__file__).with_name(name)
+    return {(r[key], int(r["item_id"])): r["expected"] for r in csv.DictReader(path.open(encoding="utf-8"))}
+
+
 def main(argv: list[str]) -> int:
-    root = Path(argv[0]) if argv and not argv[0].isdigit() else Path(__file__).resolve().parents[2] / "vibe_vuln_apps"
-    only = [a for a in argv if a.isdigit()]
-    gt = {(r["app_id"], int(r["item_id"])): r["expected"]
-          for r in csv.DictReader(Path(__file__).with_name("ground_truth.csv").open(encoding="utf-8"))}
-    mismatches = 0
+    root = Path(argv[0]) if argv else Path(__file__).resolve().parents[2] / "vibe_vuln_apps"
+    gt_apps, gt_cases = _load("ground_truth.csv", "app_id"), _load("ground_truth_code.csv", "case_id")
+    rows = []  # (대상, 항목, 스캐너, 정답)
     for app_dir in sorted((root / "apps").iterdir()):
-        app = app_dir.name[:2]
-        if only and app not in only:
-            continue
-        code = from_directory(app_dir)
-        for mod in CODE_CHECKS:
-            r = mod.check(code)
-            got = _TO_GT.get(r.status, r.status.value)
-            ok = got == gt[(app, mod.ITEM_ID)]
-            mismatches += not ok
-            print(f"{'OK' if ok else 'XX'} 앱 {app} 항목 {mod.ITEM_ID}: 스캐너 {got} / 정답 {gt[(app, mod.ITEM_ID)]}")
+        for r in code_checks.run(from_directory(app_dir)):
+            if r.item_id in APP_ITEMS:
+                rows.append((f"앱 {app_dir.name[:2]}", r, gt_apps[(app_dir.name[:2], r.item_id)]))
+    for case_dir in sorted((root / "code_cases").iterdir()):
+        cid = case_dir.name[:3]
+        for r in code_checks.run(from_directory(case_dir)):
+            if (cid, r.item_id) in gt_cases:
+                rows.append((f"사례 {cid}", r, gt_cases[(cid, r.item_id)]))
+
+    mismatches = hit = fail_total = false_pos = 0
+    for who, r, expected in rows:
+        got = _TO_GT.get(r.status, r.status.value)
+        ok = got == expected
+        mismatches += not ok
+        fail_total += expected == "fail"
+        hit += expected == "fail" and got == "fail"
+        false_pos += expected != "fail" and got == "fail"
+        print(f"{'OK' if ok else 'XX'} {who} 항목 {r.item_id:>2}: 스캐너 {got} / 정답 {expected}")
+        if not ok:
             for e in r.evidence:
                 print(f"      {e}")
-    print(f"불일치 {mismatches}건")
+    print(f"칸 {len(rows)}개, 불일치 {mismatches}건, 탐지 {hit}/{fail_total}, 오탐 {false_pos}건")
     return 1 if mismatches else 0
 
 

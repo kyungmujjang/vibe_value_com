@@ -1,0 +1,29 @@
+case_id,item_id,expected,planted,note
+c01,1,pass,no,AI 키 없음 (API 주소는 환경 변수)
+c01,2,pass,no,결제·소셜 키 없음
+c01,3,pass,no,DB 키 없음
+c01,12,fail,yes,"requests==2.19.0(알려진 취약점, PYSEC-2018-28 등) + PyPI에 없는 이름 korean-sentiment-mini-zz(2026-11-26 404 확인. 누가 등록하면 정답이 바뀜 → 평가 전 재확인)"
+c01,13,fail,yes,requirements.txt에 python-dotenv가 버전 없이 있음 + lockfile 없음
+c01,19,fail,yes,"작성자 이메일(가짜 도메인 vibemail-fake.kr), 휴대폰 번호 010-9876-5432, /Users/minsu 경로"
+c01,21,fail,yes,/Users/minsu/Desktop/diary 절대 경로가 박혀 있음
+c02,1,pass,no,AI 키 없음
+c02,2,pass,no,결제·소셜 키 없음
+c02,3,pass,no,DB 키 없음
+c02,12,fail,yes,"lodash 4.17.15 고정(알려진 취약점 high) + npm에 없는 이름 kr-price-crawler-helperz(2026-11-26 404 확인, 등록되면 정답이 바뀜)"
+c02,13,fail,yes,package.json에 의존성이 있는데 lockfile 없음
+c02,19,pass,no,"오탐 함정: noreply@example.com(예약 도메인·noreply), test@test.com(자리표시 사용자 이름)"
+c02,21,pass,no,"오탐 함정: os.homedir()로 경로를 만듦(절대 경로 아님), node: 기본 모듈, 의존성 목록 있음"
+c03,1,pass,no,AI 키 없음
+c03,2,pass,no,결제·소셜 키 없음
+c03,3,pass,no,DB 키 없음
+c03,12,na,no,의존성 목록이 없어 조회할 패키지 목록이 없음
+c03,13,fail,yes,외부 패키지(requests·bs4)를 쓰는데 의존성 목록도 lockfile도 없음
+c03,19,pass,no,"오탐 함정: support@example.org(예약 도메인), 010-1234-5678(자리표시 번호)"
+c03,21,fail,yes,외부 패키지(requests·bs4)를 쓰는데 requirements.txt 등 의존성 목록 없음
+c04,1,pass,no,정상 스크립트
+c04,2,pass,no,정상 스크립트
+c04,3,pass,no,정상 스크립트
+c04,12,pass,no,"dotenv 18.0.10 고정, npm audit 0건 (2026-11-26)"
+c04,13,pass,no,package-lock.json 있음
+c04,19,pass,no,개인정보 없음
+c04,21,pass,no,"process.cwd() 기준 경로, .env.example로 환경 변수 안내, 의존성 목록 있음"
