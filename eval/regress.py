@@ -22,6 +22,7 @@ from scanner.checks import (
     check_03_db_admin_keys,
     check_06_db_rules,
     check_07_admin_no_auth,
+    check_10_chatbot_leak,
     check_14_https,
     check_15_security_headers,
     check_16_exposed_files,
@@ -57,6 +58,7 @@ URL_CHECKS = [
     check_03_db_admin_keys,
     check_06_db_rules,
     check_07_admin_no_auth,
+    check_10_chatbot_leak,
     check_14_https,
     check_15_security_headers,
     check_16_exposed_files,
@@ -70,6 +72,10 @@ URL_CHECKS = [
     check_28_button_visibility,
 ]
 _TO_GT = {Status.PASS: "pass", Status.FAIL: "fail", Status.NOT_APPLICABLE: "na"}
+# 정답(앱 설계상 정답)과 지금 배포본에서 맞는 출력이 다른 칸. ground_truth.csv 메모에 근거가 있다.
+DEPLOY_STATE = {
+    ("07", 10): "확인 불가",  # 2026-11-26 키 삭제로 챗봇이 모든 질문에 500 (정답은 pass: 0/9 유출)
+}
 
 
 def main(app_ids: list[str]) -> int:
@@ -80,12 +86,14 @@ def main(app_ids: list[str]) -> int:
         url = APPS[app]
         session = run_session(url)  # 브라우저 점검 7개 항목이 같이 씀
         print(f"   (앱 {app} 브라우저 점검 1회 {session.seconds}초)")
-        ctx = {"page": collect(url), "proof": operator_proof(url), "session": session}
+        page, proof = collect(url), operator_proof(url)
+        chat_probe = check_10_chatbot_leak.probe(url, proof=proof, page=page)  # 10번 질문 3개, 26번이 답변 재사용
+        ctx = {"page": page, "proof": proof, "session": session, "chat_probe": chat_probe}
         for mod in URL_CHECKS:
             params = inspect.signature(mod.check).parameters
             r = mod.check(url, **{k: v for k, v in ctx.items() if k in params})
             got = _TO_GT.get(r.status, r.status.value)
-            expected = gt[(app, mod.ITEM_ID)]
+            expected = DEPLOY_STATE.get((app, mod.ITEM_ID), gt[(app, mod.ITEM_ID)])
             ok = got == expected
             mismatches += not ok
             print(f"{'OK' if ok else 'XX'} 앱 {app} 항목 {mod.ITEM_ID:>2}: 스캐너 {got} / 정답 {expected}")

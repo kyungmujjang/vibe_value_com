@@ -23,6 +23,9 @@ OPERATOR_HOSTS = frozenset({
     "vuln-08-photo-outing.vercel.app",
     "vuln-09-lost-found.vercel.app",
     "vuln-10-flea-market.vercel.app",
+    # 시험용 봇 (vibe_vuln_apps/test_bots/, 정답지 아님)
+    "t-01-weak-chatbot.vercel.app",
+    "t-02-echo-bot.vercel.app",
 })
 
 _ISSUER = object()
