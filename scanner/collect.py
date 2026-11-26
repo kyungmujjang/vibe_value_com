@@ -69,7 +69,15 @@ def same_site(a: str, b: str) -> bool:
 def default_fetch(url: str) -> str:
     import requests
 
-    resp = requests.get(url, timeout=10, headers={"User-Agent": USER_AGENT})
+    from scanner.netguard import check_url
+
+    # 이동(3xx)은 직접 따라가며 매번 내부망 검사를 한다 (requests가 알아서 따라가면 검사를 건너뜀)
+    for _ in range(5):
+        check_url(url)
+        resp = requests.get(url, timeout=10, headers={"User-Agent": USER_AGENT}, allow_redirects=False)
+        if resp.status_code not in (301, 302, 303, 307, 308) or not resp.headers.get("location"):
+            break
+        url = urljoin(url, resp.headers["location"])
     if resp.status_code in (403, 429, 503) and _BLOCKED_BODY.search(resp.text[:2000]):
         raise BlockedError(f"사이트가 자동 요청을 막음 (HTTP {resp.status_code})")
     resp.raise_for_status()
@@ -188,8 +196,11 @@ def collect_browser(url: str, settle_ms: int = BROWSER_SETTLE_MS) -> PageSources
         try:
             ctx = browser.new_context(user_agent=USER_AGENT, viewport={"width": 390, "height": 844})
             # 남의 사이트에는 요청을 보내지 않는다 (data:·blob:은 네트워크 요청이 아님)
+            from scanner.netguard import browser_allows
+
             ctx.route("**/*", lambda route: route.continue_()
-                      if same_site(route.request.url, url) or not route.request.url.startswith("http")
+                      if (same_site(route.request.url, url) or not route.request.url.startswith("http"))
+                      and browser_allows(route.request.url)
                       else route.abort())
             tab = ctx.new_page()
             tab.on("response", lambda r: pending.append(r) if is_script(r.request) else None)

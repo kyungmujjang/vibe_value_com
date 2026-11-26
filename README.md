@@ -28,6 +28,11 @@ scanner/
     check_23_mobile.py, check_24_title_og.py
     check_25_unfinished.py, check_26_dev_settings.py
     check_27_request_flood.py, check_28_button_visibility.py
+  api.py             # 점검 서버 (FastAPI): 주소 점검 접수·조회, 코드 점검
+  url_scan.py        # 주소 점검 전체 흐름 (빠른 항목부터)
+  report.py          # 결과 → 점수 카드 모양 (28개, 점수 2개, 점검 범위)
+  items.py           # 항목 이름·입력 방식별 미점검 이유
+  netguard.py        # 내부망 요청 막기 (SSRF)
   code_input.py      # 코드 입력 형식 (붙여넣기 / 저장소 폴더), 상한·제외 규칙
   code_checks.py     # 코드 입력에 돌리는 규칙 항목 모음
   browser.py         # 브라우저 점검 공통 설정 (휴대폰 크기, load 후 고정 대기)
@@ -47,6 +52,11 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env   # 값 채우기 (커밋 금지)
 python -m pytest -q
+
+# 점검 서버
+uvicorn scanner.api:app --port 8000   # 문서: http://127.0.0.1:8000/docs
+curl -X POST localhost:8000/scan/url -H 'content-type: application/json' -d '{"url":"https://example.com"}'
+curl localhost:8000/scan/<job_id>
 ```
 
 ## 알려진 한계

@@ -33,6 +33,10 @@ Request = Callable[[str], Response]
 def default_request(url: str) -> Response:
     import requests
 
+    from scanner.netguard import check_url
+
+    check_url(url)
+
     resp = requests.get(
         url, timeout=10, allow_redirects=False, headers={"User-Agent": USER_AGENT}, stream=True
     )

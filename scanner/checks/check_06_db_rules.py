@@ -122,6 +122,10 @@ DbGet = Callable[[str, dict], Response]
 def default_db_get(url: str, headers: dict) -> Response:
     import requests
 
+    from scanner.netguard import check_url
+
+    check_url(url)
+
     r = requests.get(url, headers={"User-Agent": USER_AGENT, **headers}, timeout=10, allow_redirects=False)
     return Response(url, r.status_code, {k.lower(): v for k, v in r.headers.items()}, r.text[:20000])
 
