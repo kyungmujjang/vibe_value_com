@@ -22,7 +22,7 @@ from scanner.checks.check_20_readme import find_readme
 from scanner.code_input import CodeFile, CodeInput, from_directory
 from scanner.result import Status
 
-APP_ITEMS = {12, 13, 19, 20, 21, 22}
+APP_ITEMS = {8, 12, 13, 19, 20, 21, 22}
 LLM_ITEMS = {5, 9, 11}
 _TO_GT = {Status.PASS: "pass", Status.FAIL: "fail", Status.NOT_APPLICABLE: "na"}
 

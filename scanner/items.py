@@ -29,8 +29,6 @@ def not_checked_reason(item_id: int, mode: str) -> str:
     if mode == "code":
         if item_id in REPO_ITEMS:
             return "저장소 단위 항목 — 붙여 넣은 코드로는 볼 수 없음 (GitHub 저장소 연결 시 점검 예정)"
-        if item_id == 8:
-            return "아직 점검하지 않는 항목"
         return "웹 주소 항목 — 코드 붙여넣기로는 볼 수 없음 (배포 주소를 넣으면 점검)"
     return "아직 점검하지 않는 항목"
 

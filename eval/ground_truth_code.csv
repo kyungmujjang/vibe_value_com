@@ -83,3 +83,10 @@ c06,20,fail,no,"README 없음 (심은 구멍 아님). 사용법은 search.js 주
 c06,22,fail,no,LICENSE 파일 없음 (심은 구멍 아님)
 c07,20,fail,no,README 없음 (심은 구멍 아님)
 c07,22,fail,no,LICENSE 파일 없음 (심은 구멍 아님)
+c01,8,na,no,권한 선언·요청 없음
+c02,8,na,no,권한 선언·요청 없음
+c03,8,na,no,권한 선언·요청 없음
+c04,8,na,no,권한 선언·요청 없음
+c05,8,na,no,권한 선언·요청 없음
+c06,8,na,no,"권한 선언·요청 없음 (mysqldump를 exec로 부르지만 권한 선언이 아님 — 9번 문제)"
+c07,8,na,no,권한 선언·요청 없음

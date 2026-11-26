@@ -1,6 +1,6 @@
 """코드 입력(④·⑤)에 돌리는 항목 모음.
 
-- 비회원도 받는 규칙 항목(LLM 없음): 1~3·12·13·19·21번, ⑤ 저장소 전체일 때만 20·22번(④ 붙여넣기는 미점검).
+- 비회원도 받는 규칙 항목(LLM 없음): 1~3·8·12·13·19·21번, ⑤ 저장소 전체일 때만 20·22번(④ 붙여넣기는 미점검).
 - 회원만 받는 LLM 항목: 5·9·11번 (`scanner.llm`). 비회원이거나 LLM 문맥이 없으면 미점검 + "회원은 점검" 안내.
 """
 from __future__ import annotations
@@ -9,6 +9,7 @@ from scanner.checks import (
     check_01_api_keys,
     check_02_payment_social_keys,
     check_03_db_admin_keys,
+    check_08_excess_permissions,
     check_12_packages,
     check_13_lockfile,
     check_19_personal_info_in_code,
@@ -20,7 +21,7 @@ from scanner.code_input import CodeInput
 from scanner.result import CheckResult, Status
 
 KEY_CHECKS = (check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys)
-CODE_CHECKS = (check_12_packages, check_13_lockfile, check_19_personal_info_in_code, check_20_readme, check_21_portability,
+CODE_CHECKS = (check_08_excess_permissions, check_12_packages, check_13_lockfile, check_19_personal_info_in_code, check_20_readme, check_21_portability,
                check_22_license)
 
 
