@@ -103,7 +103,7 @@ def _applies(kind: str, path: str, text: str) -> bool:
 
 
 def _ignored_spans(path: str, text: str) -> list[tuple[int, int]]:
-    return [m.span() for m in _PY_DOC.finditer(text)] if path.endswith(".py") else []
+    return [m.span() for m in _PY_DOC.finditer(text)] if path.endswith((".py", ".ipynb")) else []
 
 
 def _in_comment(text: str, pos: int, spans: list[tuple[int, int]]) -> bool:

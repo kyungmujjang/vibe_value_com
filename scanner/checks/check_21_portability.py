@@ -14,7 +14,7 @@ import sys
 from pathlib import PurePosixPath
 
 from scanner.checks._code_patterns import local_paths
-from scanner.code_input import CodeInput
+from scanner.code_input import JS_EXT, PY_EXT, CodeInput
 from scanner.result import CheckResult, Status
 
 ITEM_ID = 21
@@ -26,11 +26,12 @@ _PY_IMPORT = re.compile(r"^\s*(?:from\s+([A-Za-z_][\w]*)[\w.]*\s+import\b|import
 _NODE_BUILTINS = {"fs", "path", "os", "http", "https", "url", "crypto", "util", "stream", "events", "child_process",
                   "buffer", "assert", "zlib", "net", "tls", "dns", "readline", "querystring", "timers", "worker_threads",
                   "process", "module", "vm", "perf_hooks", "string_decoder", "cluster", "dgram", "v8", "async_hooks"}
-_JS_EXT = (".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".vue", ".svelte", ".html")
+_JS_EXT = JS_EXT  # .gs(구글 앱스 스크립트) 포함
+_PIP_IN_NOTEBOOK = re.compile(r"(?m)^#\s*[!%]\s*pip3?\s+install\b")  # 노트북의 !pip install = 그 노트북의 의존성 목록
 
 
 def external_imports(code: CodeInput) -> list[str]:
-    local_py = {PurePosixPath(f.path).stem for f in code.files if f.path.endswith(".py")}
+    local_py = {PurePosixPath(f.path).stem for f in code.files if f.path.endswith(PY_EXT)}
     local_py |= {PurePosixPath(f.path).parts[0] for f in code.files if len(PurePosixPath(f.path).parts) > 1}
     found = []
     for f in code.files:
@@ -43,7 +44,7 @@ def external_imports(code: CodeInput) -> list[str]:
                 name = "/".join(spec.split("/")[:2]) if spec.startswith("@") else spec.split("/")[0]
                 if name not in _NODE_BUILTINS:
                     found.append(name)
-        elif f.path.endswith(".py"):
+        elif f.path.endswith(PY_EXT):
             for a, b in _PY_IMPORT.findall(f.text):
                 mod = a or b
                 if mod not in sys.stdlib_module_names and mod not in local_py and mod != "__future__":
@@ -63,7 +64,8 @@ def check(code: CodeInput) -> CheckResult:
     problems += [f"내 PC 절대 경로가 박혀 있음: {k} (위치: {', '.join(v)})" for k, v in paths.items()]
 
     ext = external_imports(code)
-    has_list = any(code.find(n) for n in DEP_LISTS)
+    has_list = any(code.find(n) for n in DEP_LISTS) or any(
+        f.path.endswith(".ipynb") and _PIP_IN_NOTEBOOK.search(f.text) for f in code.files)
     if ext and not has_list:
         if code.complete:
             problems.append(f"외부 패키지를 쓰는데({', '.join(ext[:5])}) 의존성 목록(package.json·requirements.txt 등)이 없음")

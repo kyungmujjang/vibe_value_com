@@ -19,7 +19,7 @@ from scanner.code_input import CodeInput
 CONTEXT_LINES = 12
 MAX_SNIPPETS = 6
 MAX_SNIPPET_CHARS = 2500
-CODE_EXT = (".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".py", ".vue", ".svelte", ".html")
+CODE_EXT = (".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".py", ".vue", ".svelte", ".html", ".ipynb", ".gs")
 
 
 @dataclass(frozen=True)
@@ -63,6 +63,18 @@ LOCATORS: dict[int, list[re.Pattern[str]]] = {
                    r"|(?:addEventListener|onclick|onClick)[^\n]{0,60}(?:delete|remove|clear|삭제|지우|초기화)"),
     ],
 }
+
+# 구글 앱스 스크립트(.gs)에만 쓰는 위치 규칙 (2026-11-26). `.clear()` 같은 이름은 JS에서 흔해(map.clear, console.clear)
+# 모든 파일에 쓰면 LLM 비용·무료 11번 오판이 생김 → .gs 파일에서만.
+GS_LOCATORS: dict[int, list[re.Pattern[str]]] = {
+    11: [re.compile(r"\.(?:clear|clearContents|clearContent|deleteRows?|deleteColumns?|deleteSheet|removeFile|removeFolder)\s*\("
+                    r"|\.setTrashed\(\s*true\s*\)")],
+}
+
+
+def locators(item_id: int, path: str) -> list[re.Pattern[str]]:
+    return LOCATORS[item_id] + (GS_LOCATORS.get(item_id, []) if path.endswith(".gs") else [])
+
 
 # 9번: 실행 함수 인자에 입력을 직접 끼워 넣는 꼴이 같은 줄에 보이면 확실한 실패
 _RULE_FAIL_9 = [
@@ -136,9 +148,10 @@ def find_snippets(code: CodeInput, item_id: int) -> list[Snippet]:
         if f.is_lockfile or not f.path.endswith(CODE_EXT):
             continue
         lines = f.text.splitlines()
+        pats = locators(item_id, f.path)
         hits: list[tuple[int, str]] = []
         for i, line in enumerate(lines):
-            if any(p.search(line) for p in LOCATORS[item_id]):
+            if any(p.search(line) for p in pats):
                 hits.append((i, _rule_fail(item_id, line)))
         windows: list[list] = []  # [시작, 끝, 대표 줄, 규칙 실패 이유, 의심 줄 목록]
         for i, why in hits:
