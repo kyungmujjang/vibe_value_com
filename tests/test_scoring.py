@@ -1,6 +1,6 @@
 from scanner.result import CheckResult, Status
-from scanner.scoring import (QUALITY_ITEMS, SECURITY_ITEMS, SEVERITY, SOLO_ITEMS, compute, quality_score, security_score,
-                             solo_summary)
+from scanner.scoring import (QUALITY_ITEMS, SEVERITY, SHARE_SECURITY_ITEMS, SOLO_ITEMS, compute, quality_score,
+                             share_security_score, solo_score)
 
 ALL = tuple(range(1, 29))
 
@@ -28,37 +28,32 @@ def test_unknown_counts_in_denominator_without_points():
 
 
 def test_missing_results_are_not_checked():
-    sc = security_score([R(1, Status.PASS)])
-    assert sc.checked == 1 and sc.not_checked == 20 and sc.value == 100
+    sc = solo_score([R(1, Status.PASS)])
+    assert sc.checked == 1 and sc.not_checked == 9 and sc.value == 100
 
 
-def test_two_scores_split_28_items_by_what_they_look_at():
-    # 2026-11-26: 보안 21개 + 완성도 7개, 겹치지 않음. 혼자 해당 10개는 모두 보안 쪽
-    assert len(SECURITY_ITEMS) == 21 and len(QUALITY_ITEMS) == 7
-    assert sorted(SECURITY_ITEMS + QUALITY_ITEMS) == list(ALL)
-    assert set(SOLO_ITEMS) <= set(SECURITY_ITEMS)
+def test_three_scores_split_28_items():
+    # 2026-11-26: 혼자 쓰기 안전도 10(주) + 공유 보안 11 + 완성도 7, 겹치지 않음
+    assert (len(SOLO_ITEMS), len(SHARE_SECURITY_ITEMS), len(QUALITY_ITEMS)) == (10, 11, 7)
+    assert sorted(SOLO_ITEMS + SHARE_SECURITY_ITEMS + QUALITY_ITEMS) == list(ALL)
 
 
-def test_quality_problem_does_not_touch_security_score():
-    # 맞후임처럼 공유 미리보기(24)·버튼(28)만 실패하면 보안 점수는 그대로
-    res = [R(i, Status.PASS) for i in ALL if i not in (24, 28)] + [R(24, Status.FAIL), R(28, Status.FAIL)]
-    assert security_score(res).value == 100
-    assert round(quality_score(res).value, 1) == round(-100 + 200 * 10 / 14, 1)
-
-
-def test_solo_summary_counts_and_failures():
-    res = [R(1, Status.FAIL), R(12, Status.PASS), R(5, Status.NOT_CHECKED), R(27, Status.UNKNOWN), R(24, Status.FAIL)]
-    assert solo_summary(res) == {"total": 10, "checked": 3, "failed": [1]}
+def test_share_and_quality_problems_do_not_touch_solo_score():
+    # 맞후임처럼 공유 미리보기(24)·버튼(28), 헤더(15)만 실패하면 혼자 쓰기 안전도는 그대로
+    bad = (15, 24, 28)
+    res = [R(i, Status.FAIL if i in bad else Status.PASS) for i in ALL]
+    assert solo_score(res).value == 100
+    assert share_security_score(res).value < 100 and quality_score(res).value < 100
 
 
 def test_no_checked_items_gives_no_score():
     sc = compute([], (1, 2))
-    assert sc.value is None and "점수 없음" in sc.label("보안 점수")
+    assert sc.value is None and "점수 없음" in sc.label("혼자 쓰기 안전도")
 
 
 def test_label_shows_coverage():
-    sc = security_score([R(1, Status.PASS), R(6, Status.FAIL)])
-    assert sc.label("보안 점수") == "보안 점수 +0점 (21개 중 2개 점검)"
+    sc = solo_score([R(1, Status.PASS), R(11, Status.FAIL)])
+    assert sc.label("혼자 쓰기 안전도") == "혼자 쓰기 안전도 +79점 (10개 중 2개 점검)"
 
 
 def test_status_denominator_flags():
