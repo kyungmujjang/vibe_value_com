@@ -33,6 +33,11 @@
 - 탐지율은 `planted=yes`만이 아니라 `expected=fail` 전체 기준으로 계산한다.
 - 점수 계산 시 `na`는 분모에서 뺀다 (CLAUDE.md 점수 체계 원칙).
 
+## ground_truth_code.csv
+코드 전용 사례(`vibe_vuln_apps/code_cases/cNN-*`, 배포 안 함) × 코드 항목(1~3·12·13·19·21번)의 정답. 열은 `case_id`만 다르고 ground_truth.csv와 같다.
+정답은 ⑤ 저장소 전체 기준이다 (④ 붙여넣기는 lockfile 등을 안 붙여 넣었을 수 있어 13번이 확인 불가로 바뀐다).
+회귀: `python3 -m eval.regress_code ../vibe_vuln_apps` (웹앱 소스 12·13·19·21번 + 사례 전 항목, 탐지·오탐 수 출력).
+
 ## 예정
 - 평가 스크립트: 탐지율, 오탐율, 재현성(같은 프로그램 5회 점검 시 점수 차이 3점 이내)
 - 실험 기록: 날짜 · 변경점 · 수치 · 비용

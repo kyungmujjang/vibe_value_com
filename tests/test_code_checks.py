@@ -72,6 +72,12 @@ def test_13_no_dependencies_is_not_applicable():
     assert c13.check(repo([("index.html", "<p>hi</p>"), ("package.json", '{"name":"x"}')])).status is Status.NOT_APPLICABLE
 
 
+def test_13_external_imports_without_any_list_fail_in_repo_unknown_in_paste():
+    files = [("scrape.py", "import requests\nfrom bs4 import BeautifulSoup\n")]
+    assert c13.check(repo(files)).status is Status.FAIL
+    assert c13.check(from_pasted(files)).status is Status.UNKNOWN
+
+
 # --- 19번 ---
 
 @pytest.mark.parametrize("text", [

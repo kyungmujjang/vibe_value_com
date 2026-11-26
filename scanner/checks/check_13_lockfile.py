@@ -1,7 +1,8 @@
 """점검 항목 13: 라이브러리 버전 미고정.
 
 실패 조건 (CLAUDE.md): lockfile 없음.
-- 의존성 목록(package.json의 dependencies·devDependencies, requirements.txt 등)이 없으면 해당 없음.
+- 의존성 목록(package.json의 dependencies·devDependencies, requirements.txt 등)이 없을 때:
+  코드가 외부 패키지를 부르면(21번과 같은 판정) lockfile도 없는 것이므로 ⑤에서는 실패(④에서는 확인 불가), 안 부르면 해당 없음.
 - npm: package-lock.json·yarn.lock·pnpm-lock.yaml·bun.lock(b) 중 하나.
 - Python: poetry.lock·Pipfile.lock·uv.lock, 또는 requirements.txt의 모든 줄이 `==`로 고정돼 있으면 고정된 것으로 본다.
 - ④ 붙여넣기에서 lockfile이 안 보이면 **확인 불가** (안 붙여 넣었을 수 있음). ⑤ 저장소 전체에서 없으면 실패.
@@ -65,7 +66,15 @@ def check(code: CodeInput) -> CheckResult:
         why = "Python 의존성 버전이 고정되지 않음" + (f" ({', '.join(unpinned[:3])})" if unpinned else " (lockfile 없음)")
         results.append(("Python", lock, why))
     if not results:
-        return CheckResult(ITEM_ID, Status.NOT_APPLICABLE, ["의존성 목록 없음"])
+        from scanner.checks.check_21_portability import external_imports
+
+        ext = external_imports(code)
+        if not ext:
+            return CheckResult(ITEM_ID, Status.NOT_APPLICABLE, ["의존성 목록 없음, 외부 패키지도 쓰지 않음"])
+        why = f"외부 패키지를 쓰는데({', '.join(ext[:5])}) 의존성 목록도 lockfile도 없음"
+        if not code.complete:
+            return CheckResult(ITEM_ID, Status.UNKNOWN, [why, "붙여 넣은 파일에 의존성 목록이 없음 — 있다면 같이 넣어 주세요"])
+        return CheckResult(ITEM_ID, Status.FAIL, [why])
     missing = [why for _, lock, why in results if not lock]
     if not missing:
         return CheckResult(ITEM_ID, Status.PASS, [f"{kind}: {lock}" for kind, lock, _ in results])
