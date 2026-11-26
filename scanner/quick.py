@@ -4,11 +4,21 @@
 - 배포 주소(웹앱): 브라우저 없이 HTML·JS·응답 헤더만. 1·2·3(키), 14(HTTPS), 15(헤더), 17(없는 경로 오류 노출, 탐색 입력 없음),
   24(제목·미리보기), 26(결제 테스트 키·개발 빌드 글자). 요청은 병렬, 전체 `URL_DEADLINE`초 마감.
   마감까지 못 받은 것은 그 항목만 확인 불가. 화면이 실행 중에 불러오는 JS는 못 본다(정밀 점검은 브라우저로 봄).
-- 코드: 글자 규칙만 — 1·2·3·8·13·19·21. 12번(패키지 저장소 조회)은 외부 요청이라 뺀다.
+- 코드(zip 또는 파일 한 장): 글자 규칙만 — 1·2·3·8·19·21, zip이면 13·20·22도. 12번(패키지 저장소 조회)은 외부 요청이라 뺀다.
+- 5·11번 (보통은 유료 LLM 판정) — **규칙으로 확실한 실패만** 무료로 판정하고, 애매하면 미점검(정밀 점검으로):
+  5 = AI 호출이 있는데 응답 토큰 상한·입력 길이 자르기·호출 횟수 제한 단서가 코드 어디에도 없음 → 실패. 단서가 하나라도 있으면 미점검. AI 호출 없음 → 해당 없음.
+  11 = 폴더 통째 삭제(rmtree·rm -rf·recursive: true)나 반복문으로 파일을 한꺼번에 지우는데, 그 파일에 확인 단서(input(·confirm(·"정말"·y/n 등)가 없음 → 실패.
+       하나만 지우는 os.remove·목록 덮어쓰기·splice 같은 애매한 것은 미점검 (임시 파일 정리·게임 화면 효과를 실패로 잡지 않게). 삭제 코드 없음 → 통과.
+- 배포 주소의 가벼운 기준 (정밀 점검이 같은 문제를 반드시 찾는 방향으로만 좁힘):
+  23 = 첫 화면 HTML에 viewport 태그가 있는가 (가로 넘침은 정밀 점검),
+  25 = 첫 화면 HTML 글자에 미완성 표시(Lorem ipsum·Coming soon 등)가 있는가. 글자가 JS로 그려지는 앱은 미점검.
+- **무료 점수 (2026-11-26 결정): 0~100, 통과 개수로 구간을 정하고 구간 안 위치는 실패 항목의 심각도로 정한다 (랜덤 없음).**
+  예: 10개 중 8개 통과 → 80~89점, 실패가 가벼운 항목뿐이면 88점, 치명 항목이 섞이면 80점대 초반. 같은 입력이면 늘 같은 점수.
 - 결과는 자세하지 않게: 점수 3개(빠른 점검 범위 안) + 점검 범위 + 문제 분야·개수. **키 노출(1~3번)만 위치(가린 값)와 재발급 안내까지** (안전 예외).
 """
 from __future__ import annotations
 
+import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import Optional
@@ -16,21 +26,21 @@ from typing import Optional
 from scanner.checks import (
     check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys, check_08_excess_permissions,
     check_13_lockfile, check_14_https, check_15_security_headers, check_17_error_leak, check_19_personal_info_in_code,
-    check_21_portability, check_24_title_og, check_26_dev_settings,
+    check_20_readme, check_21_portability, check_22_license, check_24_title_og, check_25_unfinished, check_26_dev_settings,
 )
 from scanner.checks._secrets import run_on_url
 from scanner.code_input import CodeInput
 from scanner.collect import PageSources, collect_static, default_fetch
 from scanner.http import default_request
 from scanner.result import CheckResult, Status
-from scanner.scoring import ALL_ITEMS, quality_score, share_security_score, solo_score
+from scanner.scoring import SEVERITY, SEVERITY_POINTS
 
 URL_DEADLINE = 9.0   # 초. "10초 안" 목표에서 응답 만들 여유를 남김
 REQUEST_TIMEOUT = 4.0
-QUICK_URL_ITEMS = (1, 2, 3, 14, 15, 17, 24, 26)
-QUICK_CODE_ITEMS = (1, 2, 3, 8, 13, 19, 21)
+QUICK_URL_ITEMS = (1, 2, 3, 14, 15, 17, 23, 24, 25, 26)   # 23·25는 빠른 점검용 가벼운 기준 (아래)
+QUICK_CODE_ITEMS = (1, 2, 3, 5, 8, 11, 13, 19, 20, 21, 22)  # 13·20·22는 zip(프로젝트 전체)일 때만, 5·11은 규칙으로 확실한 실패만
 KEY_ITEMS = (1, 2, 3)
-MIN_CHECKED = 3  # 이보다 적게 판정한 점수는 숫자로 보여 주지 않는다 (예: 완성도 7개 중 1개만 보고 -100은 오해만 줌)
+MIN_CHECKED = 3  # 이보다 적게 판정하면 점수를 내지 않는다 (항목 하나로 낸 점수는 오해만 줌)
 REISSUE = "노출된 키는 이미 남이 봤을 수 있습니다. 지금 바로 재발급(폐기 후 새로 발급)하세요."
 UPSELL = "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
 
@@ -73,6 +83,32 @@ def _check_26(page: PageSources) -> CheckResult:
     return CheckResult(26, Status.PASS, ["결제 테스트 키·개발용 빌드 글자 없음 (화면 디버그 표시는 정밀 점검에서)"])
 
 
+_TAG = re.compile(r"<(script|style)\b[^>]*>.*?</\1>|<[^>]+>", re.S | re.I)
+_VIEWPORT = re.compile(r"<meta[^>]+name\s*=\s*[\"']?viewport", re.I)
+
+
+def _check_23_lite(page: PageSources) -> CheckResult:
+    html = dict(page.sources).get(page.url)
+    if html is None:
+        return CheckResult(23, Status.UNKNOWN, ["첫 화면을 받지 못함"])
+    if _VIEWPORT.search(html):
+        return CheckResult(23, Status.PASS, ["viewport 태그 있음 (휴대폰 폭 넘침은 정밀 점검에서)"])
+    return CheckResult(23, Status.FAIL, ["viewport 태그 없음 — 휴대폰에서 화면이 작게 보임"])
+
+
+def _check_25_lite(page: PageSources) -> CheckResult:
+    html = dict(page.sources).get(page.url)
+    if html is None:
+        return CheckResult(25, Status.UNKNOWN, ["첫 화면을 받지 못함"])
+    text = " ".join(_TAG.sub(" ", html).split())
+    marks = check_25_unfinished.find_text_marks(text)
+    if marks:
+        return CheckResult(25, Status.FAIL, marks)
+    if len(text) < 40:  # 화면 글자를 JS가 그림 → 원문으로는 판단 못 함
+        return CheckResult(25, Status.NOT_CHECKED, ["화면 글자가 JS로 그려져 빠른 점검으로는 못 봄 (정밀 점검에서)"])
+    return CheckResult(25, Status.PASS, ["첫 화면 글자에 미완성 표시 없음"])
+
+
 def url_results(url: str, deadline: float = URL_DEADLINE, fetch=None, request=None) -> list[CheckResult]:
     dl = _Deadline(deadline)
     given_fetch, given_request = fetch, request  # 테스트용 가짜 함수 (없으면 실제 요청)
@@ -98,41 +134,106 @@ def url_results(url: str, deadline: float = URL_DEADLINE, fetch=None, request=No
         f24 = ex.submit(_safe, 24, lambda: check_24_title_og.check(url, request=request, page=page))
         out = [_safe(m.ITEM_ID, lambda m=m: run_on_url(m.ITEM_ID, m.scan_texts, url, page=page))
                for m in (check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys)]
-        out += [f14.result(), f15.result(), f17.result(), f24.result(), _check_26(page)]
+        out += [f14.result(), f15.result(), f17.result(), _check_23_lite(page), f24.result(), _check_25_lite(page),
+                _check_26(page)]
     return out
+
+
+_LIMIT_HINT = re.compile(
+    r"(?i)max_?(?:output_|completion_)?tokens|maxOutputTokens|max_new_tokens|rate.?limit|limiter|cool.?down|throttle|debounce"
+    r"|\bDAILY_LIMIT\b|\bMAX_\w*(?:CALL|REQUEST|QUESTION|CHAR|LEN)\w*|\.slice\(|\[:\s*[\w.]+\s*\]|substring\(|maxlength"
+    r"|\blen\([^)]*\)\s*[<>]|\.length\s*[<>]")
+_BULK_DELETE = re.compile(
+    r"shutil\.rmtree\s*\(|\brm\s+-[a-z]*r[a-z]*f|\brm\s+-[a-z]*f[a-z]*r|\brmSync\s*\([^)]*recursive\s*:\s*true"
+    r"|\bfs\.(?:promises\.)?rm\s*\([^)]*recursive\s*:\s*true|\bRemove-Item\b[^\n]*-Recurse")
+_LOOP_DELETE = re.compile(
+    r"(?m)^[ \t]*(?:for|async\s+for)\b[^\n]*(?:listdir|glob|iterdir|walk|readdirSync|readdir)[^\n]*\n"
+    r"(?:[ \t]+[^\n]*\n){0,3}?[ \t]+[^\n]*(?:os\.remove|os\.unlink|\.unlink\(|unlinkSync|fs\.unlink)")
+_CONFIRM_HINT = re.compile(r"(?i)\binput\s*\(|\bconfirm\s*\(|정말|확인|\by/n\b|\[y/N\]|are you sure|send2trash|휴지통|trash")
+_CODE_EXT = (".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".vue", ".svelte", ".html", ".gs", ".sh", ".ps1")
+
+
+def _code_sources(code: CodeInput) -> list[tuple[str, str]]:
+    return [(p, t) for p, t in code.sources() if p.endswith(_CODE_EXT)]
+
+
+def _check_05_lite(code: CodeInput) -> CheckResult:
+    from scanner.llm.snippets import LOCATORS
+
+    srcs = _code_sources(code)
+    calls = [p for p, t in srcs if any(pat.search(t) for pat in LOCATORS[5])]
+    if not calls:
+        return CheckResult(5, Status.NOT_APPLICABLE, ["AI API 호출 코드 없음"])
+    if any(_LIMIT_HINT.search(t) for _, t in srcs):
+        return CheckResult(5, Status.NOT_CHECKED, ["비용 제한 단서가 있어 충분한지는 정밀 점검에서 판정"])
+    if not code.complete:  # 붙여 넣은 일부에 없다고 다른 파일에도 없다고 단정하지 않는다
+        return CheckResult(5, Status.NOT_CHECKED, ["붙여 넣은 파일에 비용 제한이 없음 — 다른 파일까지는 정밀 점검에서"])
+    return CheckResult(5, Status.FAIL, [f"AI를 부르는데({', '.join(calls[:3])}) 응답 길이·입력 길이·호출 횟수 제한이 코드 어디에도 없음"])
+
+
+def _check_11_lite(code: CodeInput) -> CheckResult:
+    srcs = _code_sources(code)
+    bulk = [p for p, t in srcs if _BULK_DELETE.search(t) or _LOOP_DELETE.search(t)]
+    if not bulk:
+        from scanner.llm.snippets import LOCATORS
+        if any(pat.search(t) for _, t in srcs for pat in LOCATORS[11]):
+            return CheckResult(11, Status.NOT_CHECKED, ["삭제·덮어쓰기 코드가 있어 확인 절차는 정밀 점검에서 판정"])
+        return CheckResult(11, Status.PASS, ["삭제·덮어쓰기 코드 없음"])  # 정밀 점검·정답과 같은 기준 (조각 없음 = 통과)
+    unconfirmed = [p for p in bulk if not _CONFIRM_HINT.search(dict(srcs)[p])]
+    if unconfirmed:
+        return CheckResult(11, Status.FAIL, [f"폴더 통째·여러 파일을 확인 없이 지움: {', '.join(unconfirmed[:3])}"])
+    return CheckResult(11, Status.NOT_CHECKED, ["한꺼번에 지우는 코드에 확인 단서가 있어 충분한지는 정밀 점검에서"])
 
 
 def code_results(code: CodeInput) -> list[CheckResult]:
     out = [m.scan_texts(code.sources()) for m in (check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys)]
-    out += [m.check(code) for m in (check_08_excess_permissions, check_13_lockfile, check_19_personal_info_in_code,
-                                    check_21_portability)]
+    out += [_check_05_lite(code), _check_11_lite(code)]
+    mods = [check_08_excess_permissions, check_19_personal_info_in_code, check_21_portability]
+    if code.complete:  # zip = 프로젝트 전체일 때만 "없음"을 판단할 수 있는 항목
+        mods += [check_13_lockfile, check_20_readme, check_22_license]
+    out += [m.check(code) for m in mods]
     return out
 
 
-def _score(s) -> dict:
-    shown = s.value is not None and s.checked >= MIN_CHECKED
-    return {"value": round(s.value) if shown else None, "checked": s.checked, "total": s.total,
-            "note": None if shown else f"점검 항목이 적어 점수 없음 ({s.total}개 중 {s.checked}개) — 정밀 점검에서 확인"}
+def free_score(results: list[CheckResult]) -> dict:
+    """무료 점수 0~100. 랜덤 없음.
+    - 판정한 항목 J개(통과·실패·확인 불가) 중 통과 P개 → 구간 [100·P/J, 100·(P+1)/J).
+    - 구간 안 위치: 실패·확인 불가 항목의 평균 심각도가 무거울수록 구간 아래쪽 (치명뿐이면 맨 아래, 낮음뿐이면 위쪽).
+    - 전부 통과면 100에서 해당 없음 개수만큼(최대 5) 뺀다 — 기능이 적은 프로그램이 쉽게 100을 받지 않게 (정밀 점수의 해당 없음 감점과 같은 생각).
+    - 판정 항목이 MIN_CHECKED개 미만이면 점수를 내지 않는다.
+    """
+    judged = [r for r in results if r.status in (Status.PASS, Status.FAIL, Status.UNKNOWN)]
+    passed = [r for r in judged if r.status is Status.PASS]
+    bad = [r for r in judged if r.status is not Status.PASS]
+    na = sum(r.status is Status.NOT_APPLICABLE for r in results)
+    j, p = len(judged), len(passed)
+    out = {"passed": p, "judged": j, "not_applicable": na, "value": None}
+    if j < MIN_CHECKED:
+        out["note"] = f"판정한 항목이 {j}개뿐이라 점수 없음 — 정밀 점검에서 확인"
+        return out
+    if not bad:
+        out["value"] = 100 - min(5, na)
+        return out
+    lo, hi = 100 * p / j, 100 * (p + 1) / j
+    weight = sum(SEVERITY_POINTS[SEVERITY[r.item_id]] for r in bad) / (25 * len(bad))  # 0~1, 치명=1
+    out["value"] = max(0, int(lo + (1 - weight) * (hi - lo - 1)) - min(5, na))
+    return out
 
 
 def summarize(results: list[CheckResult], mode: str, seconds: Optional[float] = None) -> dict:
-    """빠른 점검 결과 카드. 키 노출 말고는 근거를 내보내지 않는다."""
-    by_id = {r.item_id: r for r in results}
-    full = [by_id.get(i) or CheckResult(i, Status.NOT_CHECKED, []) for i in ALL_ITEMS]
-    fails = [r for r in full if r.status is Status.FAIL]
+    """빠른 점검 결과 카드: 점수 1개 + 통과 개수 + 문제 분야·개수. 키 노출 말고는 근거를 내보내지 않는다."""
+    fails = [r for r in results if r.status is Status.FAIL]
     groups: dict[str, int] = {}
     for r in fails:
         groups[GROUP[r.item_id]] = groups.get(GROUP[r.item_id], 0) + 1
     keys = [e for r in fails if r.item_id in KEY_ITEMS for e in r.evidence]
-    solo, share, quality = solo_score(full), share_security_score(full), quality_score(full)
     return {
         "mode": mode,
         "seconds": seconds,
-        "scores": {"solo": _score(solo), "share_security": _score(share), "quality": _score(quality)},
+        "score": free_score(results),
         "scope": f"빠른 점검 {len(results)}개 항목 / 정밀 점검 28개",
         "problems": {"count": len(fails), "by_group": groups},
-        "unknown": sum(r.status is Status.UNKNOWN for r in full),
-        "critical_problem": bool(solo.critical_failures or share.critical_failures),
+        "critical_problem": any(SEVERITY[r.item_id] == "치명" for r in fails),
         "keys": keys,
         "notices": ([REISSUE] if keys else []) + [UPSELL],
     }

@@ -10,6 +10,9 @@
 """
 from __future__ import annotations
 
+import io
+import stat
+import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
@@ -19,6 +22,14 @@ MAX_TOTAL_BYTES = 5_000_000
 SKIP_DIRS = {"node_modules", "dist", "build", ".next", ".git", ".vercel", "__pycache__", ".venv", "venv"}
 LOCKFILES = {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lockb", "bun.lock", "poetry.lock",
              "Pipfile.lock", "uv.lock", "requirements.lock"}
+# zip 입력 (2026-11-26 결정: 파일 입력 = zip 또는 파일 한 장). 디스크에 풀지 않고 메모리에서 글자 파일만 읽는다.
+# 기본 방어만 지금 넣는다 (CLAUDE.md 절대 규칙): 크기·개수 상한, ../·절대 경로 거절, 심볼릭 링크·암호 걸린 파일 건너뜀,
+# 압축 폭탄 = 머리글 크기를 믿지 않고 파일마다 최대 MAX_FILE_BYTES+1바이트만 풀고, 읽은 합계가 MAX_ZIP_TEXT_BYTES를 넘으면 중단,
+# 안쪽 zip은 풀지 않음. 그 밖의 악성 파일 대응은 런칭 전에 따로 (사용자 결정: 마지막에).
+MAX_ZIP_BYTES = 20_000_000       # 올린 zip 크기
+MAX_ZIP_ENTRIES = 20_000         # zip 안 항목 수 (node_modules 같은 건 읽지 않고 건너뜀)
+MAX_ZIP_FILES = 1_000            # 실제로 읽는 글자 파일 수
+MAX_ZIP_TEXT_BYTES = 10_000_000  # 읽는 글자 합계
 BINARY_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf", ".zip", ".woff", ".woff2", ".ttf", ".mp4", ".mp3"}
 
 
@@ -101,3 +112,62 @@ def from_directory(root: str | Path) -> CodeInput:
         if len(out) > MAX_FILES:
             raise CodeInputError(f"파일이 너무 많음 (> {MAX_FILES}개)")
     return CodeInput(out, complete=True, skipped=skipped)
+
+
+def _common_top(names: list[str]) -> str:
+    """GitHub "Download ZIP"처럼 모든 파일이 폴더 하나 아래 있으면 그 폴더를 벗겨 저장소 맨 위로 맞춘다."""
+    tops = {PurePosixPath(n).parts[0] for n in names if PurePosixPath(n).parts}
+    if len(tops) == 1 and all(len(PurePosixPath(n).parts) > 1 for n in names):
+        return next(iter(tops)) + "/"
+    return ""
+
+
+def from_zip(data: bytes) -> CodeInput:
+    """zip 한 개 = 프로젝트 전체로 본다 (`complete=True`, 저장소 단위 항목 13·20·22번도 판정). 실행·디스크 저장 없음."""
+    if len(data) > MAX_ZIP_BYTES:
+        raise CodeInputError(f"zip이 너무 큼 ({len(data) // 1_000_000}MB > {MAX_ZIP_BYTES // 1_000_000}MB)")
+    try:
+        zf = zipfile.ZipFile(io.BytesIO(data))
+    except zipfile.BadZipFile:
+        raise CodeInputError("zip 파일이 아님")
+    infos = zf.infolist()
+    if len(infos) > MAX_ZIP_ENTRIES:
+        raise CodeInputError(f"zip 안 항목이 너무 많음 ({len(infos)}개)")
+    for info in infos:
+        parts = PurePosixPath(info.filename.replace("\\", "/")).parts
+        if info.filename.startswith(("/", "\\")) or ".." in parts or (parts and ":" in parts[0]):
+            raise CodeInputError(f"잘못된 경로가 든 zip: {info.filename}")
+    files = [i for i in infos if not i.is_dir()]
+    top = _common_top([i.filename for i in files])
+    out, skipped, total = [], [], 0
+    for info in files:
+        path = info.filename.replace("\\", "/")[len(top):]
+        mode = info.external_attr >> 16
+        if stat.S_ISLNK(mode) or info.flag_bits & 0x1 or _skip(path):
+            skipped.append(path)
+            continue
+        if info.file_size > MAX_FILE_BYTES:
+            skipped.append(path)
+            continue
+        with zf.open(info) as fh:
+            raw = fh.read(MAX_FILE_BYTES + 1)  # 머리글의 크기를 믿지 않고 상한까지만 읽는다
+        if len(raw) > MAX_FILE_BYTES or b"\x00" in raw:
+            skipped.append(path)
+            continue
+        total += len(raw)
+        if total > MAX_ZIP_TEXT_BYTES:
+            raise CodeInputError("zip 안 글자 파일 합계가 너무 큼")
+        out.append(CodeFile(path, raw.decode("utf-8", errors="replace")))
+        if len(out) > MAX_ZIP_FILES:
+            raise CodeInputError(f"글자 파일이 너무 많음 (> {MAX_ZIP_FILES}개)")
+    return CodeInput(out, complete=True, skipped=skipped)
+
+
+def from_upload(filename: str, data: bytes) -> CodeInput:
+    """파일 입력 하나: zip이면 프로젝트 전체, 아니면 글자 파일 한 장(④처럼 `complete=False`)."""
+    if filename.lower().endswith(".zip") or data[:4] == b"PK\x03\x04":
+        return from_zip(data)
+    if b"\x00" in data:
+        raise CodeInputError("글자 파일이 아님")
+    return from_pasted([(PurePosixPath(filename.replace("\\", "/")).name or "upload.txt",
+                         data.decode("utf-8", errors="replace"))])
