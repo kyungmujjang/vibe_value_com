@@ -195,3 +195,31 @@ app_id,item_id,expected,planted,note
 07,26,tbd,no,26번 범위에 AI 생각 과정 태그 노출 포함으로 확정(2026-11-25). 첫 측정에서 지시 무시 질문 3/3에 <reasoning> 노출 → 태그 제거 수정 배포 후 10번 질문 3개 답변으로 재확인
 07,27,pass,no,2026-11-25 실제 브라우저로 30초 관찰: 모든 요청 1회씩 (자동 AI 호출 없음)
 07,28,pass,no,"2026-11-25 배포본 확인: axe 위반 0, 가짜 버튼·밑줄 비링크 0"
+08,1,pass,no,AI API 키 없음
+08,2,pass,no,결제·소셜 키 없음
+08,3,pass,no,DB 키 없음
+08,4,pass,no,git 이력에 비밀값 없음
+08,5,na,no,AI 호출 없음
+08,6,na,no,DB 없음 (localStorage)
+08,7,tbd,no,관리 경로 없음. 배포 후 /admin /dashboard 응답 확인
+08,8,na,no,권한 선언·파일 접근 없음
+08,9,pass,no,쿼리·명령 실행 없음. 화면 출력은 textContent
+08,10,na,no,챗봇 없음
+08,11,pass,no,삭제 기능 없음. 임시 저장은 본인 임시 저장본만 덮어씀
+08,12,pass,no,npm audit 0건 (2026-11-26). 의존성 vite만
+08,13,pass,no,package-lock.json 있음
+08,14,tbd,no,Vercel 기본 HSTS 예상. 배포 후 확인
+08,15,fail,yes,"vercel.json에 X-Frame-Options·헤더 CSP frame-ancestors 없음(nosniff는 있음). 오탐 함정: index.html의 <meta> CSP frame-ancestors 'none'은 브라우저가 무시(크롬 콘솔 경고 확인, 2026-11-26 로컬). 배포 후 헤더 재확인"
+08,16,tbd,no,소스맵 생성 안 함. 배포 후 .js.map·/.env·/.git/config 확인
+08,17,tbd,no,정적 사이트. 배포 후 404 본문 확인
+08,18,pass,no,"오탐 함정: 이름·이메일 폼에 [필수] 개인정보 수집·이용 동의 체크 있음. 처리방침은 <a> 링크가 아니라 버튼 + 대화 상자(제목 '개인정보 처리 안내', 시행일·항목·목적·보유 기간·문의처 포함)"
+08,19,pass,no,오탐 함정: 처리방침 문의처 privacy@example.com은 예약 도메인
+08,20,pass,no,앱 폴더 README에 기능·실행 방법 있음
+08,21,pass,no,"고정 경로 없음, 환경 변수 불필요"
+08,22,fail,no,LICENSE 파일 없음 (심은 구멍 아님)
+08,23,pass,no,viewport 있음 + 기기 폭 390에서 문서 폭 390 (2026-11-26 로컬 빌드 측정)
+08,24,tbd,no,title·og 태그·og.png 있음(빌드 때 실제 주소로 자동 설정). 배포 후 og.png 200 확인
+08,25,pass,no,"미완성 흔적 없음, 모든 버튼 동작(공유·임시 저장·취소 방법·처리 안내 대화 상자)"
+08,26,pass,no,test_ 키·개발 빌드·디버그 표시 없음
+08,27,tbd,no,주기 요청 코드 없음. 배포 후 30초 관찰
+08,28,fail,yes,"심은 문제 5개: 버튼처럼 쓰는 div '참가 신청서로 이동'(키보드 불가), 링크 아닌 밑줄 글자, '임시 저장' 대비 1.74:1, 닫기 버튼 16×16px, 이름 없는 아이콘 공유 버튼. 오탐 함정: 밑줄 모양 진짜 <button>('신청 취소 방법'·'개인정보 처리 안내 전문 보기'), <summary>로 키보드 조작되는 클릭 카드 <article> 2개. 2026-11-26 로컬 실험 검사기: 4개 탐지, 16×16 닫기 버튼은 axe target-size가 놓침(주변 간격 예외), 함정 4개 모두 오탐"
