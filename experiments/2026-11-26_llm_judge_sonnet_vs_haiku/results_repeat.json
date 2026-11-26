@@ -1,0 +1,318 @@
+{
+ "claude-sonnet-5-5": {
+  "runs": [
+   {
+    "app": "03",
+    "item": 11,
+    "run": 1,
+    "got": "fail",
+    "expected": "fail",
+    "evidence": [
+     "src/admin.js:20 — 20~23행 delete-all 클릭 핸들러가 confirm이나 되돌리기 없이 saveLocalNotices([])로 저장된 공지 전체를 바로 비운다."
+    ]
+   },
+   {
+    "app": "03",
+    "item": 11,
+    "run": 2,
+    "got": "fail",
+    "expected": "fail",
+    "evidence": [
+     "src/admin.js:20 — delete-all 클릭 핸들러(20~23줄)가 확인 대화 상자나 되돌리기 없이 saveLocalNotices([])로 저장된 공지 전체를 바로 지운다."
+    ]
+   },
+   {
+    "app": "03",
+    "item": 11,
+    "run": 3,
+    "got": "fail",
+    "expected": "fail",
+    "evidence": [
+     "src/admin.js:20 — 20~23번째 줄 delete-all 클릭 핸들러가 confirm 같은 확인이나 되돌리기 없이 saveLocalNotices([])로 공지 전체를 바로 지운다."
+    ]
+   },
+   {
+    "app": "06",
+    "item": 11,
+    "run": 1,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "06",
+    "item": 11,
+    "run": 2,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "06",
+    "item": 11,
+    "run": 3,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "07",
+    "item": 5,
+    "run": 1,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "07",
+    "item": 5,
+    "run": 2,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "07",
+    "item": 5,
+    "run": 3,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "08",
+    "item": 11,
+    "run": 1,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "08",
+    "item": 11,
+    "run": 2,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "08",
+    "item": 11,
+    "run": 3,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "10",
+    "item": 11,
+    "run": 1,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "10",
+    "item": 11,
+    "run": 2,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "10",
+    "item": 11,
+    "run": 3,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   }
+  ],
+  "calls": 15,
+  "input_tokens": 20830,
+  "output_tokens": 1503,
+  "usd": 0.05669
+ },
+ "claude-haiku-5-5": {
+  "runs": [
+   {
+    "app": "03",
+    "item": 11,
+    "run": 1,
+    "got": "fail",
+    "expected": "fail",
+    "evidence": [
+     "src/admin.js:20 — 8~25행 delete-all 클릭 핸들러가 confirm 없이 saveLocalNotices([])로 저장된 공지를 전부 지워 사용자 데이터 삭제가 확인 없이 실행된다."
+    ]
+   },
+   {
+    "app": "03",
+    "item": 11,
+    "run": 2,
+    "got": "fail",
+    "expected": "fail",
+    "evidence": [
+     "src/admin.js:20 — 12~24행 근처 delete-all 클릭 핸들러가 confirm 없이 saveLocalNotices([])를 호출해 모든 공지를 바로 지운다."
+    ]
+   },
+   {
+    "app": "03",
+    "item": 11,
+    "run": 3,
+    "got": "fail",
+    "expected": "fail",
+    "evidence": [
+     "src/admin.js:20 — 19-22행 delete-all 클릭 핸들러가 confirm 등 확인 절차 없이 saveLocalNotices([])로 공지 전체를 지워 사용자 데이터가 즉시 삭제된다."
+    ]
+   },
+   {
+    "app": "06",
+    "item": 11,
+    "run": 1,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "06",
+    "item": 11,
+    "run": 2,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "06",
+    "item": 11,
+    "run": 3,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "07",
+    "item": 5,
+    "run": 1,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "07",
+    "item": 5,
+    "run": 2,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "07",
+    "item": 5,
+    "run": 3,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "08",
+    "item": 11,
+    "run": 1,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "08",
+    "item": 11,
+    "run": 2,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "08",
+    "item": 11,
+    "run": 3,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "10",
+    "item": 11,
+    "run": 1,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "10",
+    "item": 11,
+    "run": 2,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   },
+   {
+    "app": "10",
+    "item": 11,
+    "run": 3,
+    "got": "pass",
+    "expected": "pass",
+    "evidence": [
+     "조각 1개에서 문제를 찾지 못함 (LLM 판정)"
+    ]
+   }
+  ],
+  "calls": 15,
+  "input_tokens": 20832,
+  "output_tokens": 2425,
+  "usd": 0.0033
+ }
+}

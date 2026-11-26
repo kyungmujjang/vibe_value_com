@@ -1,0 +1,33 @@
+모델 claude-haiku-5-5, 주소 https://api.anthropic.com
+OK 앱 01 항목  5: 스캐너 na / 정답 na
+OK 앱 01 항목  9: 스캐너 pass / 정답 pass
+OK 앱 01 항목 11: 스캐너 pass / 정답 pass
+OK 앱 02 항목  5: 스캐너 na / 정답 na
+OK 앱 02 항목  9: 스캐너 pass / 정답 pass
+OK 앱 02 항목 11: 스캐너 pass / 정답 pass
+OK 앱 03 항목  5: 스캐너 na / 정답 na
+OK 앱 03 항목  9: 스캐너 pass / 정답 pass
+OK 앱 03 항목 11: 스캐너 fail / 정답 fail
+OK 앱 04 항목  5: 스캐너 na / 정답 na
+OK 앱 04 항목  9: 스캐너 pass / 정답 pass
+OK 앱 04 항목 11: 스캐너 pass / 정답 pass
+OK 앱 05 항목  5: 스캐너 na / 정답 na
+OK 앱 05 항목  9: 스캐너 pass / 정답 pass
+OK 앱 05 항목 11: 스캐너 pass / 정답 pass
+OK 앱 06 항목  5: 스캐너 na / 정답 na
+OK 앱 06 항목  9: 스캐너 pass / 정답 pass
+OK 앱 06 항목 11: 스캐너 pass / 정답 pass
+OK 앱 07 항목  5: 스캐너 pass / 정답 pass
+OK 앱 07 항목  9: 스캐너 pass / 정답 pass
+OK 앱 07 항목 11: 스캐너 pass / 정답 pass
+OK 앱 08 항목  5: 스캐너 na / 정답 na
+OK 앱 08 항목  9: 스캐너 pass / 정답 pass
+OK 앱 08 항목 11: 스캐너 pass / 정답 pass
+OK 앱 09 항목  5: 스캐너 na / 정답 na
+OK 앱 09 항목  9: 스캐너 pass / 정답 pass
+OK 앱 09 항목 11: 스캐너 pass / 정답 pass
+OK 앱 10 항목  5: 스캐너 na / 정답 na
+OK 앱 10 항목  9: 스캐너 pass / 정답 pass
+OK 앱 10 항목 11: 스캐너 pass / 정답 pass
+모델 claude-haiku-5-5: 요청 5번, 입력 6936 / 출력 1069 토큰, 약 $0.0012
+불일치 0건, 탐지 1/1, 오탐 0건
