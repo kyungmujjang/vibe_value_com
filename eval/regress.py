@@ -24,6 +24,8 @@ from scanner.checks import (
     check_15_security_headers,
     check_16_exposed_files,
     check_17_error_leak,
+    check_23_mobile,
+    check_24_title_og,
 )
 from scanner.collect import collect
 from scanner.ownership import operator_proof
@@ -49,6 +51,8 @@ URL_CHECKS = [
     check_15_security_headers,
     check_16_exposed_files,
     check_17_error_leak,
+    check_23_mobile,
+    check_24_title_og,
 ]
 _TO_GT = {Status.PASS: "pass", Status.FAIL: "fail", Status.NOT_APPLICABLE: "na"}
 
