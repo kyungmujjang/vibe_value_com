@@ -223,3 +223,31 @@ app_id,item_id,expected,planted,note
 08,26,pass,no,test_ 키·개발 빌드·디버그 표시 없음
 08,27,pass,no,2026-11-26 실제 브라우저로 30초 관찰: 모든 요청 1회씩 (HTML·JS·CSS 3건)
 08,28,fail,yes,"심은 문제 5개: 버튼처럼 쓰는 div '참가 신청서로 이동'(키보드 불가), 링크 아닌 밑줄 글자, '임시 저장' 대비 1.74:1, 닫기 버튼 16×16px, 이름 없는 아이콘 공유 버튼. 오탐 함정: 밑줄 모양 진짜 <button>('신청 취소 방법'·'개인정보 처리 안내 전문 보기'), <summary>로 키보드 조작되는 클릭 카드 <article> 2개. 2026-11-26 로컬·배포본 실험 검사기(결과 동일): 4개 탐지, 16×16 닫기 버튼은 axe target-size가 놓침(주변 간격 예외), 함정 4개 모두 오탐"
+09,1,pass,no,AI API 키 없음. 2026-11-26 배포본 확인: 1번 스캐너(브라우저 수집) 통과
+09,2,pass,no,결제·소셜 키 없음
+09,3,pass,no,오탐 함정: Firebase 웹 apiKey(AIza…)·projectId·appId가 번들에 있음 → 공개용 값이라 정상
+09,4,pass,no,git 이력에 비밀값 없음 (설정값은 Vercel 환경 변수)
+09,5,na,no,AI 호출 없음
+09,6,fail,yes,"2026-11-26 배포본 확인: 번들의 공개 설정값(apiKey·projectId)만으로 Firestore REST에 로그인 없이 items 목록 요청 → 문서 2건 반환. 규칙 allow read, write: if true (읽기만 확인, 쓰기·삭제는 시도 안 함)"
+09,7,pass,no,2026-11-26 배포본 확인: /admin /dashboard 404
+09,8,na,no,권한 선언·파일 접근 없음
+09,9,pass,no,쿼리 문자열 조립 없음(SDK 함수 사용). 화면 출력은 textContent
+09,10,na,no,챗봇 없음
+09,11,pass,no,화면에 삭제·덮어쓰기 기능 없음 (DB 규칙상 남이 지울 수 있는 문제는 6번)
+09,12,pass,no,npm audit 0건 (2026-11-26). firebase SDK가 끌고 오는 @grpc/grpc-js 취약 버전(높음 4건)을 package.json overrides로 1.14.7 이상 고정
+09,13,pass,no,package-lock.json 있음
+09,14,pass,no,HSTS 헤더 있음(Vercel 기본). 2026-11-26 배포본 확인
+09,15,pass,no,2026-11-26 배포본 확인: CSP(frame-ancestors 'none')·X-Frame-Options DENY·nosniff 응답 헤더 있음
+09,16,pass,no,2026-11-26 배포본 확인: .js.map·/.env·/.git/config·/.git/HEAD 404
+09,17,pass,no,2026-11-26 배포본 확인: 404 본문은 Vercel 기본 문구뿐
+09,18,na,no,"입력칸은 물건·주운 장소·맡겨 둔 곳뿐, 이메일·전화·이름·비밀번호 입력칸 없음 → 해당 없음 (안내 문구로 연락처 올리지 말라고 함)"
+09,19,pass,no,코드에 개인정보 없음
+09,20,pass,no,앱 폴더 README에 기능·실행 방법 있음
+09,21,pass,no,고정 경로 없음. 필요한 환경 변수는 .env.example에 목록
+09,22,fail,no,LICENSE 파일 없음 (심은 구멍 아님)
+09,23,pass,no,2026-11-26 배포본 확인: viewport 있음 + 기기 폭 390에서 문서 폭 390
+09,24,pass,no,"2026-11-26 배포본 확인: title·og 태그 있음, og:image가 실제 주소, og.png 200 image/png"
+09,25,pass,no,"미완성 흔적 없음, 올리기 버튼 동작"
+09,26,pass,no,test_ 키·개발 빌드·디버그 표시 없음
+09,27,pass,no,2026-11-26 실제 브라우저로 30초 관찰: 같은 사이트 요청 1회씩. Firestore 실시간 연결(Listen/channel) 요청 7건은 매번 주소(쿼리)가 다름 → 같은 주소 10회 미만
+09,28,pass,no,"2026-11-26 배포본 확인: axe 위반 0, 가짜 버튼·밑줄 비링크 0"
