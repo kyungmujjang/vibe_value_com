@@ -1,5 +1,8 @@
 from scanner.result import CheckResult, Status
-from scanner.scoring import SEVERITY, share_score, solo_score, compute
+from scanner.scoring import (QUALITY_ITEMS, SEVERITY, SHARE_SECURITY_ITEMS, SOLO_ITEMS, compute, quality_score,
+                             share_security_score, solo_score)
+
+ALL = tuple(range(1, 29))
 
 
 def R(i, s):
@@ -29,14 +32,28 @@ def test_missing_results_are_not_checked():
     assert sc.checked == 1 and sc.not_checked == 9 and sc.value == 100
 
 
+def test_three_scores_split_28_items():
+    # 2026-11-26: 혼자 쓰기 안전도 10(주) + 공유 보안 11 + 완성도 7, 겹치지 않음
+    assert (len(SOLO_ITEMS), len(SHARE_SECURITY_ITEMS), len(QUALITY_ITEMS)) == (10, 11, 7)
+    assert sorted(SOLO_ITEMS + SHARE_SECURITY_ITEMS + QUALITY_ITEMS) == list(ALL)
+
+
+def test_share_and_quality_problems_do_not_touch_solo_score():
+    # 맞후임처럼 공유 미리보기(24)·버튼(28), 헤더(15)만 실패하면 혼자 쓰기 안전도는 그대로
+    bad = (15, 24, 28)
+    res = [R(i, Status.FAIL if i in bad else Status.PASS) for i in ALL]
+    assert solo_score(res).value == 100
+    assert share_security_score(res).value < 100 and quality_score(res).value < 100
+
+
 def test_no_checked_items_gives_no_score():
     sc = compute([], (1, 2))
-    assert sc.value is None and "점수 없음" in sc.label("공유 적합도")
+    assert sc.value is None and "점수 없음" in sc.label("혼자 쓰기 안전도")
 
 
 def test_label_shows_coverage():
-    sc = share_score([R(1, Status.PASS), R(6, Status.FAIL)])
-    assert sc.label("공유 적합도") == "공유 적합도 +0점 (28개 중 2개 점검)"
+    sc = solo_score([R(1, Status.PASS), R(11, Status.FAIL)])
+    assert sc.label("혼자 쓰기 안전도") == "혼자 쓰기 안전도 +79점 (10개 중 2개 점검)"
 
 
 def test_status_denominator_flags():
@@ -45,14 +62,14 @@ def test_status_denominator_flags():
 
 
 def test_range_is_minus_100_to_plus_100():
-    assert share_score([R(i, Status.PASS) for i in range(1, 29)]).value == 100
-    assert share_score([R(i, Status.FAIL) for i in range(1, 29)]).value == -100
+    assert compute([R(i, Status.PASS) for i in ALL], ALL).value == 100
+    assert compute([R(i, Status.FAIL) for i in ALL], ALL).value == -100
 
 
 def test_share_points_sum_to_200_and_each_pass_adds_its_points():
     # 전부 판정했을 때는 -100 + 통과 배점 합 그대로
     results = [R(i, Status.FAIL if i in (1, 22) else Status.PASS) for i in range(1, 29)]
-    assert share_score(results).value == -100 + (200 - 25 - 2)
+    assert compute(results, ALL).value == -100 + (200 - 25 - 2)
 
 
 def test_negative_label_sign():
@@ -66,10 +83,10 @@ def test_not_applicable_costs_one_point_each_but_not_checked_does_not():
     base = [R(i, Status.PASS) for i in range(1, 25)]
     na3 = base + [R(i, Status.NOT_APPLICABLE) for i in (25, 26, 27)]
     nc3 = base + [R(i, Status.NOT_CHECKED) for i in (25, 26, 27)]
-    assert share_score(na3).value == 97
-    assert share_score(nc3).value == 100
+    assert compute(na3, ALL).value == 97
+    assert compute(nc3, ALL).value == 100
 
 
 def test_penalty_never_goes_below_minus_100():
     results = [R(1, Status.FAIL)] + [R(i, Status.NOT_APPLICABLE) for i in range(2, 29)]
-    assert share_score(results).value == -100
+    assert compute(results, ALL).value == -100

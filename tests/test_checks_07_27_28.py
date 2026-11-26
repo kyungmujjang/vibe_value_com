@@ -143,3 +143,21 @@ def test_07_real_browser(site, monkeypatch):
     monkeypatch.setattr(c07, "ADMIN_PATHS", ("/admin.html", "/nope"))
     r = c07.check(site)
     assert r.status is Status.FAIL and "/admin.html" in r.evidence[0]
+
+
+def test_07_browser_download_error_falls_back_to_status():
+    # 맞후임(2026-11-26): 없는 경로가 Content-Type 없이 404 → 브라우저가 다운로드로 받아 goto 실패 → 확인 불가로 나오던 문제
+    from scanner.checks import check_07_admin_no_auth as c07
+    from scanner.http import Response
+
+    class Tab:
+        def goto(self, *a, **k):
+            raise RuntimeError("Page.goto: Download is starting")
+
+    got = c07.render_on(Tab(), ["https://demo.example/admin"], request=lambda u: Response(u, 404, {}, ""))
+    assert got[0].status == 404 and got[0].text == ""
+
+    def broken(u):
+        raise OSError("down")
+
+    assert c07.render_on(Tab(), ["https://demo.example/admin"], request=broken)[0].status == 0

@@ -1,13 +1,17 @@
-"""점수 계산: CLAUDE.md "점검 항목" 표의 심각도·혼자/공유 구분을 그대로 옮긴 것.
+"""점수 계산: CLAUDE.md "점검 항목" 표의 심각도·분야를 그대로 옮긴 것.
 
+점수 세 개 (2026-11-26 재결정 — 서비스의 주 대상은 **혼자 작업용으로 만든 바이브 코딩 프로그램**):
+  - **혼자 쓰기 안전도** (`SOLO_ITEMS`, 10개, 주 점수): 키 노출·git 기록·AI 비용·권한·확인 없는 삭제·패키지·요청 폭주 — 혼자 써도 내 돈·내 파일이 위험한 것.
+  - **공유 보안** (`SHARE_SECURITY_ITEMS`, 11개, 부가): 남이 쓰거나 볼 때 생기는 위험 — DB 열림·관리자·인젝션·챗봇·HTTPS·헤더·민감 파일·에러·개인정보·개발 설정.
+  - **완성도** (`QUALITY_ITEMS`, 7개, 부가): README·다른 PC 실행·라이선스·모바일·공유 미리보기·미완성 흔적·버튼.
+  - 경과: 처음엔 혼자 쓰기 안전도 + 공유 적합도(28개 전부) → 공유 점수에 보안·디자인이 섞여 의미 불명(맞후임 실점검)
+    → 같은 날 보안(21)+완성도(7)로 바꿨다가 혼자 쓰기 점수가 사라져 서비스 취지와 어긋남 → 지금 구조.
 점수 범위 -100 ~ +100 (2026-11-25 확정): -100에서 시작해 통과한 항목의 배점만큼 올라간다.
-  점수 = -100 + 200 × (통과 항목 배점 합 ÷ 판정한 항목 배점 합)
-  공유 적합도 28개 배점 합이 정확히 200이라 전부 판정하면 "통과 배점을 그대로 더한다"와 같다.
-  해당 없음·미점검이 있거나(혼자 점수는 원래 합이 99) 하면 비율로 환산한다.
+  점수 = -100 + 200 × (통과 항목 배점 합 ÷ 판정한 항목 배점 합). 해당 없음·미점검은 분모에서 뺀다 (비율로 환산).
 해당 없음·미점검은 분모에서 빼고, 대신 점검 범위를 함께 돌려준다 (점수만 보여 주면 적게 점검한 쪽이 부풀려 보임).
 해당 없음 감점 (2026-11-25 결정): 해당 없음 항목 1개당 1점을 뺀다 (최저 -100).
   기능이 적은 앱이 "문제없음 = +100"을 쉽게 받지 않게 하려는 것. 미점검(입력 방식 때문에 못 본 항목)은 감점하지 않는다.
-한계: 평균 방식이라 치명 구멍이 있어도 플러스 점수가 나온다(정답지 1호: 치명 2개 실패 +35).
+한계: 평균 방식이라 치명 구멍이 있어도 플러스 점수가 나온다 (치명 항목은 모두 보안 점수 쪽).
   → 화면에서는 critical_failures로 "치명 문제 있음" 표시를 반드시 같이 보여 준다.
 """
 from __future__ import annotations
@@ -17,7 +21,7 @@ from typing import Iterable
 
 from scanner.result import CheckResult, Status
 
-SEVERITY_POINTS = {"치명": 25, "높음": 5, "중간": 3, "낮음": 2}  # 공유 28개 합 = 200
+SEVERITY_POINTS = {"치명": 25, "높음": 5, "중간": 3, "낮음": 2}  # 28개 합 = 200
 
 # 항목 번호 → 심각도 (2026-11-25 확정)
 SEVERITY = {
@@ -29,11 +33,13 @@ SEVERITY = {
 NA_PENALTY = 1  # 해당 없음 1개당 감점
 
 ALL_ITEMS = tuple(range(1, 29))
-SOLO_ITEMS = (1, 2, 3, 4, 5, 8, 11, 12, 13, 27)  # "혼자 쓰기 안전도"에 들어가는 항목
-SHARE_ITEMS = ALL_ITEMS                          # "공유 적합도"는 전체
+SOLO_ITEMS = (1, 2, 3, 4, 5, 8, 11, 12, 13, 27)                 # 혼자 쓰기 안전도 (주 점수)
+SHARE_SECURITY_ITEMS = (6, 7, 9, 10, 14, 15, 16, 17, 18, 19, 26)  # 공유 보안 (부가)
+QUALITY_ITEMS = (20, 21, 22, 23, 24, 25, 28)                     # 완성도 (부가)
 
 assert set(SEVERITY) == set(ALL_ITEMS), "모든 항목에 심각도가 있어야 한다"
-assert sum(SEVERITY_POINTS[SEVERITY[i]] for i in SHARE_ITEMS) == 200, "공유 적합도 배점 합은 200"
+assert sorted(SOLO_ITEMS + SHARE_SECURITY_ITEMS + QUALITY_ITEMS) == list(ALL_ITEMS), "세 점수가 28개를 겹치지 않게 나눈다"
+assert sum(SEVERITY_POINTS[SEVERITY[i]] for i in ALL_ITEMS) == 200
 
 
 @dataclass(frozen=True)
@@ -79,5 +85,9 @@ def solo_score(results: Iterable[CheckResult]) -> Score:
     return compute(list(results), SOLO_ITEMS)
 
 
-def share_score(results: Iterable[CheckResult]) -> Score:
-    return compute(list(results), SHARE_ITEMS)
+def share_security_score(results: Iterable[CheckResult]) -> Score:
+    return compute(list(results), SHARE_SECURITY_ITEMS)
+
+
+def quality_score(results: Iterable[CheckResult]) -> Score:
+    return compute(list(results), QUALITY_ITEMS)
