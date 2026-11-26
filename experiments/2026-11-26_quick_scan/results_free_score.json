@@ -3,7 +3,7 @@
   "01": [
    {
     "mode": "quick_url",
-    "seconds": 1.3,
+    "seconds": 1.2,
     "score": {
      "passed": 6,
      "judged": 10,
@@ -32,7 +32,7 @@
    },
    {
     "mode": "quick_url",
-    "seconds": 1.2,
+    "seconds": 1.0,
     "score": {
      "passed": 6,
      "judged": 10,
@@ -120,7 +120,7 @@
    },
    {
     "mode": "quick_url",
-    "seconds": 1.9,
+    "seconds": 1.1,
     "score": {
      "passed": 8,
      "judged": 10,
@@ -148,7 +148,7 @@
    },
    {
     "mode": "quick_url",
-    "seconds": 1.2,
+    "seconds": 1.1,
     "score": {
      "passed": 8,
      "judged": 10,
@@ -178,7 +178,7 @@
   "03": [
    {
     "mode": "quick_url",
-    "seconds": 1.4,
+    "seconds": 1.8,
     "score": {
      "passed": 9,
      "judged": 9,
@@ -199,7 +199,7 @@
    },
    {
     "mode": "quick_url",
-    "seconds": 1.3,
+    "seconds": 1.1,
     "score": {
      "passed": 9,
      "judged": 9,
@@ -220,7 +220,7 @@
    },
    {
     "mode": "quick_url",
-    "seconds": 1.2,
+    "seconds": 1.5,
     "score": {
      "passed": 9,
      "judged": 9,
@@ -243,7 +243,7 @@
   "04": [
    {
     "mode": "quick_url",
-    "seconds": 1.1,
+    "seconds": 0.9,
     "score": {
      "passed": 8,
      "judged": 10,
@@ -291,7 +291,7 @@
    },
    {
     "mode": "quick_url",
-    "seconds": 1.0,
+    "seconds": 1.1,
     "score": {
      "passed": 8,
      "judged": 10,
@@ -345,7 +345,7 @@
    },
    {
     "mode": "quick_url",
-    "seconds": 1.0,
+    "seconds": 0.9,
     "score": {
      "passed": 8,
      "judged": 9,
@@ -373,7 +373,7 @@
    },
    {
     "mode": "quick_url",
-    "seconds": 1.2,
+    "seconds": 1.1,
     "score": {
      "passed": 8,
      "judged": 9,
@@ -403,7 +403,28 @@
   "06": [
    {
     "mode": "quick_url",
-    "seconds": 1.5,
+    "seconds": 1.3,
+    "score": {
+     "passed": 10,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 100
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_url",
+    "seconds": 1.2,
     "score": {
      "passed": 10,
      "judged": 10,
@@ -442,33 +463,12 @@
     "notices": [
      "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
     ]
-   },
-   {
-    "mode": "quick_url",
-    "seconds": 1.4,
-    "score": {
-     "passed": 10,
-     "judged": 10,
-     "not_applicable": 0,
-     "critical_failures": 0,
-     "value": 100
-    },
-    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
-    "problems": {
-     "count": 0,
-     "by_group": {}
-    },
-    "critical_problem": false,
-    "keys": [],
-    "notices": [
-     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
-    ]
    }
   ],
   "07": [
    {
     "mode": "quick_url",
-    "seconds": 0.9,
+    "seconds": 1.1,
     "score": {
      "passed": 10,
      "judged": 10,
@@ -533,7 +533,7 @@
   "08": [
    {
     "mode": "quick_url",
-    "seconds": 1.0,
+    "seconds": 0.9,
     "score": {
      "passed": 9,
      "judged": 10,
@@ -556,7 +556,7 @@
    },
    {
     "mode": "quick_url",
-    "seconds": 1.1,
+    "seconds": 1.0,
     "score": {
      "passed": 9,
      "judged": 10,
@@ -604,7 +604,7 @@
   "09": [
    {
     "mode": "quick_url",
-    "seconds": 2.1,
+    "seconds": 2.2,
     "score": {
      "passed": 10,
      "judged": 10,
@@ -646,7 +646,7 @@
    },
    {
     "mode": "quick_url",
-    "seconds": 2.0,
+    "seconds": 2.5,
     "score": {
      "passed": 10,
      "judged": 10,
@@ -667,6 +667,27 @@
    }
   ],
   "10": [
+   {
+    "mode": "quick_url",
+    "seconds": 1.3,
+    "score": {
+     "passed": 10,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 100
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 0,
+     "by_group": {}
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
    {
     "mode": "quick_url",
     "seconds": 1.5,
@@ -690,28 +711,7 @@
    },
    {
     "mode": "quick_url",
-    "seconds": 1.6,
-    "score": {
-     "passed": 10,
-     "judged": 10,
-     "not_applicable": 0,
-     "critical_failures": 0,
-     "value": 100
-    },
-    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
-    "problems": {
-     "count": 0,
-     "by_group": {}
-    },
-    "critical_problem": false,
-    "keys": [],
-    "notices": [
-     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
-    ]
-   },
-   {
-    "mode": "quick_url",
-    "seconds": 1.4,
+    "seconds": 1.3,
     "score": {
      "passed": 10,
      "judged": 10,
@@ -734,30 +734,7 @@
   "맞후임": [
    {
     "mode": "quick_url",
-    "seconds": 1.7,
-    "score": {
-     "passed": 9,
-     "judged": 10,
-     "not_applicable": 0,
-     "critical_failures": 0,
-     "value": 96
-    },
-    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
-    "problems": {
-     "count": 1,
-     "by_group": {
-      "공유 준비": 1
-     }
-    },
-    "critical_problem": false,
-    "keys": [],
-    "notices": [
-     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
-    ]
-   },
-   {
-    "mode": "quick_url",
-    "seconds": 1.6,
+    "seconds": 1.4,
     "score": {
      "passed": 9,
      "judged": 10,
@@ -781,6 +758,29 @@
    {
     "mode": "quick_url",
     "seconds": 1.7,
+    "score": {
+     "passed": 9,
+     "judged": 10,
+     "not_applicable": 0,
+     "critical_failures": 0,
+     "value": 96
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 1,
+     "by_group": {
+      "공유 준비": 1
+     }
+    },
+    "critical_problem": false,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_url",
+    "seconds": 1.4,
     "score": {
      "passed": 9,
      "judged": 10,
@@ -815,7 +815,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -836,7 +836,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -857,7 +857,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -880,7 +880,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -901,7 +901,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -922,7 +922,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -945,7 +945,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -966,7 +966,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -987,7 +987,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1010,7 +1010,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1031,7 +1031,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1052,7 +1052,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1075,7 +1075,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1096,7 +1096,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1117,7 +1117,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1140,7 +1140,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1161,7 +1161,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1182,7 +1182,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1205,7 +1205,7 @@
      "critical_failures": 0,
      "value": 99
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1226,7 +1226,7 @@
      "critical_failures": 0,
      "value": 99
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1247,7 +1247,7 @@
      "critical_failures": 0,
      "value": 99
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1270,7 +1270,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1291,7 +1291,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1312,7 +1312,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1335,7 +1335,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1356,7 +1356,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1377,7 +1377,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1392,7 +1392,7 @@
   "10-flea-market": [
    {
     "mode": "quick_code",
-    "seconds": 0.01,
+    "seconds": 0.02,
     "score": {
      "passed": 6,
      "judged": 6,
@@ -1400,7 +1400,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1421,7 +1421,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1434,7 +1434,7 @@
    },
    {
     "mode": "quick_code",
-    "seconds": 0.01,
+    "seconds": 0.02,
     "score": {
      "passed": 6,
      "judged": 6,
@@ -1442,7 +1442,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1465,7 +1465,7 @@
      "critical_failures": 0,
      "value": 76
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 3,
      "by_group": {
@@ -1490,7 +1490,7 @@
      "critical_failures": 0,
      "value": 76
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 3,
      "by_group": {
@@ -1515,7 +1515,7 @@
      "critical_failures": 0,
      "value": 76
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 3,
      "by_group": {
@@ -1542,7 +1542,7 @@
      "critical_failures": 0,
      "value": 92
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 1,
      "by_group": {
@@ -1565,7 +1565,7 @@
      "critical_failures": 0,
      "value": 92
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 1,
      "by_group": {
@@ -1580,7 +1580,7 @@
    },
    {
     "mode": "quick_code",
-    "seconds": 0.01,
+    "seconds": 0.0,
     "score": {
      "passed": 6,
      "judged": 7,
@@ -1588,7 +1588,7 @@
      "critical_failures": 0,
      "value": 92
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 1,
      "by_group": {
@@ -1613,7 +1613,7 @@
      "critical_failures": 0,
      "value": 87
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 2,
      "by_group": {
@@ -1637,7 +1637,7 @@
      "critical_failures": 0,
      "value": 87
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 2,
      "by_group": {
@@ -1661,7 +1661,7 @@
      "critical_failures": 0,
      "value": 87
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 2,
      "by_group": {
@@ -1687,7 +1687,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1708,7 +1708,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1729,7 +1729,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1749,40 +1749,17 @@
      "passed": 7,
      "judged": 8,
      "not_applicable": 1,
-     "critical_failures": 0,
-     "value": 85
+     "critical_failures": 1,
+     "value": 48
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 1,
      "by_group": {
       "비밀값·비용": 1
      }
     },
-    "critical_problem": false,
-    "keys": [],
-    "notices": [
-     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
-    ]
-   },
-   {
-    "mode": "quick_code",
-    "seconds": 0.02,
-    "score": {
-     "passed": 7,
-     "judged": 8,
-     "not_applicable": 1,
-     "critical_failures": 0,
-     "value": 85
-    },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
-    "problems": {
-     "count": 1,
-     "by_group": {
-      "비밀값·비용": 1
-     }
-    },
-    "critical_problem": false,
+    "critical_problem": true,
     "keys": [],
     "notices": [
      "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
@@ -1795,17 +1772,40 @@
      "passed": 7,
      "judged": 8,
      "not_applicable": 1,
-     "critical_failures": 0,
-     "value": 85
+     "critical_failures": 1,
+     "value": 48
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 1,
      "by_group": {
       "비밀값·비용": 1
      }
     },
-    "critical_problem": false,
+    "critical_problem": true,
+    "keys": [],
+    "notices": [
+     "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+    ]
+   },
+   {
+    "mode": "quick_code",
+    "seconds": 0.03,
+    "score": {
+     "passed": 7,
+     "judged": 8,
+     "not_applicable": 1,
+     "critical_failures": 1,
+     "value": 48
+    },
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
+    "problems": {
+     "count": 1,
+     "by_group": {
+      "비밀값·비용": 1
+     }
+    },
+    "critical_problem": true,
     "keys": [],
     "notices": [
      "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
@@ -1823,7 +1823,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1844,7 +1844,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1865,7 +1865,7 @@
      "critical_failures": 0,
      "value": 98
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1888,7 +1888,7 @@
      "critical_failures": 0,
      "value": 99
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1909,7 +1909,7 @@
      "critical_failures": 0,
      "value": 99
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}
@@ -1930,7 +1930,7 @@
      "critical_failures": 0,
      "value": 99
     },
-    "scope": "빠른 점검 9개 항목 / 정밀 점검 28개",
+    "scope": "빠른 점검 10개 항목 / 정밀 점검 28개",
     "problems": {
      "count": 0,
      "by_group": {}

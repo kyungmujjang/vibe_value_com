@@ -21,12 +21,12 @@ from typing import Iterable
 
 from scanner.result import CheckResult, Status
 
-SEVERITY_POINTS = {"치명": 25, "높음": 5, "중간": 3, "낮음": 2}  # 28개 합 = 200
+SEVERITY_POINTS = {"치명": 25, "높음": 5, "중간": 3, "낮음": 2}  # 28개 합 = 220 (5번 치명 승격 후. 점수는 비율이라 합은 상관없음)
 
 # 항목 번호 → 심각도 (2026-11-25 확정)
 SEVERITY = {
-    **{i: "치명" for i in (1, 2, 3, 6, 7)},
-    **{i: "높음" for i in (4, 5, 9, 10, 16, 17, 18)},
+    **{i: "치명" for i in (1, 2, 3, 5, 6, 7)},   # 5번(AI 비용 폭탄) 높음 → 치명 (2026-11-26: 혼자 작업용이 주 대상)
+    **{i: "높음" for i in (4, 9, 10, 16, 17, 18)},
     **{i: "중간" for i in (8, 11, 12, 14, 15, 19, 26, 27)},
     **{i: "낮음" for i in (13, 20, 21, 22, 23, 24, 25, 28)},
 }
@@ -39,7 +39,6 @@ QUALITY_ITEMS = (20, 21, 22, 23, 24, 25, 28)                     # 완성도 (�
 
 assert set(SEVERITY) == set(ALL_ITEMS), "모든 항목에 심각도가 있어야 한다"
 assert sorted(SOLO_ITEMS + SHARE_SECURITY_ITEMS + QUALITY_ITEMS) == list(ALL_ITEMS), "세 점수가 28개를 겹치지 않게 나눈다"
-assert sum(SEVERITY_POINTS[SEVERITY[i]] for i in ALL_ITEMS) == 200
 
 
 @dataclass(frozen=True)

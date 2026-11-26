@@ -24,7 +24,7 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Optional
 
 from scanner.checks import (
-    check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys, check_08_excess_permissions,
+    check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys, check_04_secret_files, check_08_excess_permissions,
     check_13_lockfile, check_14_https, check_15_security_headers, check_17_error_leak, check_19_personal_info_in_code,
     check_21_portability, check_24_title_og, check_25_unfinished, check_26_dev_settings,
 )
@@ -38,11 +38,11 @@ from scanner.scoring import SEVERITY
 URL_DEADLINE = 9.0   # 초. "10초 안" 목표에서 응답 만들 여유를 남김
 REQUEST_TIMEOUT = 4.0
 QUICK_URL_ITEMS = (1, 2, 3, 14, 15, 17, 23, 24, 25, 26)   # 23·25는 빠른 점검용 가벼운 기준 (아래)
-QUICK_CODE_ITEMS = (1, 2, 3, 5, 8, 11, 13, 19, 21)  # 13은 zip(프로젝트 전체)일 때만, 5·11은 규칙으로 확실한 실패만
+QUICK_CODE_ITEMS = (1, 2, 3, 4, 5, 8, 11, 13, 19, 21)  # 4 = 값이 채워진 .env 파일 (2026-11-26)  # 13은 zip(프로젝트 전체)일 때만, 5·11은 규칙으로 확실한 실패만
 # 20(README)·22(LICENSE)는 무료에서 뺌 (2026-11-26 사용자 결정): 거의 모든 zip에서 깎여 혼자 작업용 점수를 좌우했음. 정밀 점검에는 남음.
 FREE_WEIGHT = {"치명": 4, "높음": 3, "중간": 2, "낮음": 1}  # 무료 점수 가중치 (정밀 점수의 25·5·3·2보다 완만)
 CRITICAL_FACTOR = 0.6  # 치명 실패 1개마다 곱함
-KEY_ITEMS = (1, 2, 3)
+KEY_ITEMS = (1, 2, 3, 4)  # 키 노출·.env 파일은 무료에서도 위치와 재발급 안내까지 (안전 예외)
 MIN_CHECKED = 3  # 이보다 적게 판정하면 점수를 내지 않는다 (항목 하나로 낸 점수는 오해만 줌)
 REISSUE = "노출된 키는 이미 남이 봤을 수 있습니다. 지금 바로 재발급(폐기 후 새로 발급)하세요."
 UPSELL = "정밀 점검은 28개 항목을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
@@ -191,7 +191,7 @@ def _check_11_lite(code: CodeInput) -> CheckResult:
 def code_results(code: CodeInput) -> list[CheckResult]:
     out = [m.scan_texts(code.sources()) for m in (check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys)]
     out += [_check_05_lite(code), _check_11_lite(code)]
-    mods = [check_08_excess_permissions, check_19_personal_info_in_code, check_21_portability]
+    mods = [check_04_secret_files, check_08_excess_permissions, check_19_personal_info_in_code, check_21_portability]
     if code.complete:  # zip = 프로젝트 전체일 때만 "없음"을 판단할 수 있는 항목
         mods += [check_13_lockfile]
     out += [m.check(code) for m in mods]

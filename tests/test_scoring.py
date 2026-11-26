@@ -66,10 +66,10 @@ def test_range_is_minus_100_to_plus_100():
     assert compute([R(i, Status.FAIL) for i in ALL], ALL).value == -100
 
 
-def test_share_points_sum_to_200_and_each_pass_adds_its_points():
-    # 전부 판정했을 때는 -100 + 통과 배점 합 그대로
+def test_score_is_ratio_of_passed_points():
+    # 28개 배점 합 220 (2026-11-26 5번 치명 승격 후). 점수 = -100 + 200 × 통과 배점 ÷ 판정 배점
     results = [R(i, Status.FAIL if i in (1, 22) else Status.PASS) for i in range(1, 29)]
-    assert compute(results, ALL).value == -100 + (200 - 25 - 2)
+    assert round(compute(results, ALL).value, 6) == round(-100 + 200 * (220 - 25 - 2) / 220, 6)
 
 
 def test_negative_label_sign():

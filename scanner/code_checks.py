@@ -9,6 +9,7 @@ from scanner.checks import (
     check_01_api_keys,
     check_02_payment_social_keys,
     check_03_db_admin_keys,
+    check_04_secret_files,
     check_08_excess_permissions,
     check_12_packages,
     check_13_lockfile,
@@ -21,7 +22,7 @@ from scanner.code_input import CodeInput
 from scanner.result import CheckResult, Status
 
 KEY_CHECKS = (check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys)
-CODE_CHECKS = (check_08_excess_permissions, check_12_packages, check_13_lockfile, check_19_personal_info_in_code, check_20_readme, check_21_portability,
+CODE_CHECKS = (check_04_secret_files, check_08_excess_permissions, check_12_packages, check_13_lockfile, check_19_personal_info_in_code, check_20_readme, check_21_portability,
                check_22_license)
 
 
