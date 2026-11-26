@@ -223,6 +223,7 @@
   | Supabase | vuln-10-flea-market (`uovd…`) | 10호 | 무료 2개 한도 다 씀 |
   | Firebase | vuln-09-lost-found | 9호 | 규칙 `if true` 유지, 결제 수단 연결 금지 |
   | Anthropic | 워크스페이스 `mk-dev-vibe-com` | 이 서비스 LLM 판정 | 키는 클라우드 환경 `vibe-value`의 환경 변수에만. 월 한도 설정 |
+- **개발 보고서 `docs/개발보고서.md`** (2026-11-26 작성): 프로젝트 전체 설명(용어·점수 계산·항목 현황·구조·AI 사용처·평가·리스크). 작업을 마치면 해당 섹션을 갱신하고, PR 이력·평가 결과 표에는 새 줄을 위에 더한다.
 - **정답 확인 도구:** `eval/tools/` (30초 요청 관찰, 챗봇 10번 공격 질문) + 28번 검사기 `experiments/2026-11-25_item28_button_visibility/buttoncheck.js`.
   Playwright 테스트: `pip install playwright==1.63.0` 후 `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers python3 -m pytest -q` (52개).
 
