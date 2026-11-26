@@ -233,3 +233,31 @@ def test_every_hit_line_stays_inside_some_snippet():
     sns = find_snippets(code("a.js", body), 9)
     for k in range(5):
         assert any(f"db.query(sql{k});" in s.text for s in sns), k
+
+
+@pytest.mark.parametrize("raw, want", [
+    ("13행 buildSearch가 keyword를 이어 붙여 26행 conn.query로 실행한다.", "buildSearch가 keyword를 이어 붙여 conn.query로 실행한다."),
+    ("summarize 함수(28-36줄)의 호출에 제한이 없다.", "summarize 함수의 호출에 제한이 없다."),
+    ("summarize()의 create 호출(약 29행)에 제한이 없다.", "summarize()의 create 호출에 제한이 없다."),
+    ("25행 근처 delete-all 핸들러가 지운다.", "delete-all 핸들러가 지운다."),
+    ("하루 20번 제한과 600토큰 상한이 있다.", "하루 20번 제한과 600토큰 상한이 있다."),
+])
+def test_model_line_numbers_are_removed_from_reason(raw, want):
+    # 모델이 쓴 줄 번호는 조각 기준·파일 기준이 섞여 자주 틀림 (LLM 실측 2026-11-26) → 위치는 Snippet.where로만
+    assert clean_reason(raw) == want
+
+
+def test_where_lists_every_hit_line_in_a_merged_snippet():
+    src = "\n".join([
+        "function build(k) {", "  return \"SELECT * FROM t WHERE a='\" + k + \"'\";", "}",
+        "async function find(k) {", "  const [rows] = await conn.query(build(k));", "  return rows;", "}",
+        "function backup(name) {", "  const cmd = 'dump > ' + name;", "  exec(cmd, () => {});", "}",
+    ])
+    (sn,) = find_snippets(code("a.js", src), 9)
+    assert sn.where == "a.js:5, 10"
+
+
+def test_multi_line_call_is_one_location():
+    src = "a = 1\ncur.execute(\n  sql,\n)\ncur.execute(\n  sql2,\n)\n"
+    (sn,) = find_snippets(code("a.py", src), 9)
+    assert sn.where == "a.py:2"

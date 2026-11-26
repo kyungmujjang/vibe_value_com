@@ -32,6 +32,12 @@ class Snippet:
     hit_line: int
     rule_fail: bool = False  # 규칙만으로 확실한 실패 (LLM에 보내지 않음)
     rule_note: str = ""
+    hit_lines: tuple[int, ...] = ()  # 조각 안의 의심 줄 전부 (합친 조각은 여러 개). 비면 hit_line 하나
+
+    @property
+    def where(self) -> str:
+        """리포트에 쓰는 위치. 줄 번호는 모델이 아니라 규칙이 찾은 줄로만 적는다 (모델이 쓴 줄 번호는 자주 틀림)."""
+        return f"{self.path}:{', '.join(map(str, self.hit_lines or (self.hit_line,)))}"
 
 
 LOCATORS: dict[int, list[re.Pattern[str]]] = {
@@ -93,6 +99,7 @@ def _rule_fail(item_id: int, line: str) -> str:
 
 
 MAX_LINE_CHARS = 400
+HIT_GAP = 3  # 의심 줄이 이만큼 이내로 붙어 있으면 위치 표시는 첫 줄 하나로
 
 
 def _fit(lines: list[str], s: int, e: int, hit: int) -> tuple[int, int, str]:
@@ -133,7 +140,7 @@ def find_snippets(code: CodeInput, item_id: int) -> list[Snippet]:
         for i, line in enumerate(lines):
             if any(p.search(line) for p in LOCATORS[item_id]):
                 hits.append((i, _rule_fail(item_id, line)))
-        windows: list[list] = []  # [시작, 끝, 대표 줄, 규칙 실패 이유]
+        windows: list[list] = []  # [시작, 끝, 대표 줄, 규칙 실패 이유, 의심 줄 목록]
         for i, why in hits:
             s, e = max(0, i - CONTEXT_LINES), min(len(lines), i + CONTEXT_LINES + 1)
             # 합친 조각이 글자 상한을 넘으면 합치지 않는다 (_fit이 대표 줄만 지키므로 다른 의심 줄이 잘릴 수 있음)
@@ -141,11 +148,14 @@ def find_snippets(code: CodeInput, item_id: int) -> list[Snippet]:
                     and sum(min(len(t), MAX_LINE_CHARS) + 1 for t in lines[windows[-1][0]:max(windows[-1][1], e)])
                     <= MAX_SNIPPET_CHARS):
                 windows[-1][1] = max(windows[-1][1], e)
+                if i - windows[-1][4][-1] > HIT_GAP:  # 바로 이어진 줄(여러 줄짜리 호출)은 하나로 셈
+                    windows[-1][4].append(i)
             else:
-                windows.append([s, e, i, why])
-        for s, e, i, why in windows:
+                windows.append([s, e, i, why, [i]])
+        for s, e, i, why, hit_idx in windows:
             s, e, text = _fit(lines, s, e, i)
-            out.append(Snippet(item_id, f.path, s + 1, e, text, i + 1, bool(why), why))
+            shown = tuple(k + 1 for k in hit_idx if s <= k < e)
+            out.append(Snippet(item_id, f.path, s + 1, e, text, i + 1, bool(why), why, shown))
     # 규칙 실패 조각을 앞에 두고 상한까지
     out.sort(key=lambda sn: (not sn.rule_fail, sn.path, sn.start))
     return out[:MAX_SNIPPETS]
