@@ -40,21 +40,37 @@ class Rendered:
 Render = Callable[[list[str]], list[Rendered]]
 
 
-def render_pages(urls: list[str]) -> list[Rendered]:
+_RENDER_JS = """() => ({title: document.title,
+    text: (document.body && document.body.innerText || '').trim(),
+    pw: !!document.querySelector('input[type=password]')})"""
+
+
+def snapshot_on(tab, url: str, status: int) -> Rendered:
+    """지금 열려 있는 화면을 Rendered로 (합친 브라우저 점검이 첫 화면에 씀)."""
+    info = tab.evaluate(_RENDER_JS)
+    return Rendered(url, status, info["title"], info["text"], info["pw"])
+
+
+def render_on(tab, urls: list[str]) -> list[Rendered]:
     out = []
-    with mobile_context() as ctx:
-        tab = ctx.new_page()
-        for u in urls:
-            try:
-                resp = tab.goto(u, wait_until="load", timeout=NAV_TIMEOUT_MS)
-                tab.wait_for_timeout(SETTLE_MS)
-                info = tab.evaluate("""() => ({title: document.title,
-                    text: (document.body && document.body.innerText || '').trim(),
-                    pw: !!document.querySelector('input[type=password]')})""")
-                out.append(Rendered(u, resp.status if resp else 0, info["title"], info["text"], info["pw"]))
-            except Exception:
-                out.append(Rendered(u, 0, "", "", False))
+    for u in urls:
+        try:
+            resp = tab.goto(u, wait_until="load", timeout=NAV_TIMEOUT_MS)
+            tab.wait_for_timeout(SETTLE_MS)
+            out.append(snapshot_on(tab, u, resp.status if resp else 0))
+        except Exception:
+            out.append(Rendered(u, 0, "", "", False))
     return out
+
+
+def render_pages(urls: list[str]) -> list[Rendered]:
+    with mobile_context() as ctx:
+        return render_on(ctx.new_page(), urls)
+
+
+def admin_urls(url: str) -> list[str]:
+    p = urlsplit(url)
+    return [f"{p.scheme}://{p.netloc}{path}" for path in ADMIN_PATHS]
 
 
 def looks_like_admin(page: Rendered, home: Rendered) -> bool:
@@ -66,10 +82,10 @@ def looks_like_admin(page: Rendered, home: Rendered) -> bool:
     return bool(_ADMIN_CUE.search(head))
 
 
-def check(url: str, render: Optional[Render] = None, **_: object) -> CheckResult:
-    p = urlsplit(url)
-    base = f"{p.scheme}://{p.netloc}"
-    targets = [url] + [base + path for path in ADMIN_PATHS]
+def check(url: str, render: Optional[Render] = None, session=None, **_: object) -> CheckResult:
+    targets = [url] + admin_urls(url)
+    if session is not None:
+        render = lambda _urls: session.get("admin")  # noqa: E731  (첫 화면 + 관리 경로, 같은 순서)
     try:
         pages = (render or render_pages)(targets)
     except Exception as e:

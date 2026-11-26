@@ -22,7 +22,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Callable, Optional
 
-from scanner.browser import NAV_TIMEOUT_MS, mobile_context
+from scanner.browser import open_page
 from scanner.result import CheckResult, Status
 
 ITEM_ID = 25
@@ -146,72 +146,74 @@ _BUTTON_INFO_JS = """function() {
 }"""
 
 
-def scan_page(url: str) -> PageScan:
-    with mobile_context() as ctx:
-        tab = ctx.new_page()
-        resp = tab.goto(url, wait_until="load", timeout=NAV_TIMEOUT_MS)
-        tab.wait_for_timeout(SETTLE_MS)
-        out = PageScan(resp.status if resp else 0)
-        if out.status == 0 or out.status >= 400:
-            return out
-        out.text = tab.evaluate("() => (document.body && document.body.innerText) || ''")
-        cdp = ctx.new_cdp_session(tab)
-        # HTML 안 <script>는 위치(줄·칸)가 HTML 기준으로 오므로 스크립트 시작 위치를 빼야 한다.
-        starts: dict[str, tuple[int, int]] = {}
-        cdp.on("Debugger.scriptParsed", lambda e: starts.__setitem__(e["scriptId"], (e["startLine"], e["startColumn"])))
-        cdp.send("Runtime.enable")
-        cdp.send("Debugger.enable")
-        sources: dict[str, list[str]] = {}
-
-        def code_of(listener) -> str:
-            h = listener.get("handler")
-            if h and h.get("objectId"):
-                r = cdp.send("Runtime.callFunctionOn", {"objectId": h["objectId"], "returnByValue": True,
-                                                        "functionDeclaration": "function(){return String(this)}"})
-                return r["result"].get("value", "?")
-            sid = listener.get("scriptId")
-            if sid:
-                if sid not in sources:
-                    sources[sid] = cdp.send("Debugger.getScriptSource", {"scriptId": sid})["scriptSource"].split("\n")
-                lines = sources[sid]
-                sl, sc = starts.get(sid, (0, 0))
-                ln = listener["lineNumber"] - sl
-                col = listener["columnNumber"] - (sc if ln == 0 else 0)
-                line = lines[ln] if 0 <= ln < len(lines) else ""
-                return cut_function(line[max(col, 0): max(col, 0) + 2000])
-            return "?"
-
-        def listeners(object_id: str, types: tuple[str, ...], depth: int = 0) -> list[dict]:
-            ls = cdp.send("DOMDebugger.getEventListeners",
-                          {"objectId": object_id, "depth": depth, "objectGroup": "item25"})["listeners"]
-            return [l for l in ls if l["type"] in types]
-
-        res = cdp.send("Runtime.evaluate", {"expression":
-            "Array.from(document.querySelectorAll('button, input[type=submit], input[type=button], [role=button]'))"})
-        props = cdp.send("Runtime.getProperties", {"objectId": res["result"]["objectId"], "ownProperties": True})
-        for p in [p for p in props["result"] if p["name"].isdigit()][:MAX_BUTTONS]:
-            oid = p["value"]["objectId"]
-            info = cdp.send("Runtime.callFunctionOn", {"objectId": oid, "returnByValue": True,
-                                                       "functionDeclaration": _BUTTON_INFO_JS})["result"]["value"]
-            if not info["visible"]:
-                continue
-            handlers: list[str] = []
-            if not info["reactManaged"]:
-                handlers += [code_of(l) for l in listeners(oid, CLICKISH)]
-            if info["isSubmit"]:
-                form = cdp.send("Runtime.callFunctionOn", {"objectId": oid,
-                                                           "functionDeclaration": "function(){return this.form}"})["result"]
-                handlers += [code_of(l) for l in listeners(form["objectId"], ("submit",))]
-            handlers += [h for h in (info["reactOnClick"], info["reactOnSubmit"]) if h]
-            delegated = False
-            if not info["reactManaged"] and not handlers:
-                anc = cdp.send("Runtime.callFunctionOn", {"objectId": oid, "functionDeclaration":
-                    "function(){const a=[];let e=this.parentElement;while(e){a.push(e);e=e.parentElement}a.push(document);a.push(window);return a}"})["result"]
-                aprops = cdp.send("Runtime.getProperties", {"objectId": anc["objectId"], "ownProperties": True})
-                delegated = any(listeners(ap["value"]["objectId"], CLICKISH)
-                                for ap in aprops["result"] if ap["name"].isdigit())
-            out.buttons.append(ButtonInfo(info["label"], handlers, info["native"], delegated))
+def scan_page_on(ctx, tab, status: int) -> PageScan:
+    """이미 열린 화면에서 읽는다 (합친 브라우저 점검 `scanner.browser_session`이 씀)."""
+    out = PageScan(status)
+    if out.status == 0 or out.status >= 400:
         return out
+    out.text = tab.evaluate("() => (document.body && document.body.innerText) || ''")
+    cdp = ctx.new_cdp_session(tab)
+    # HTML 안 <script>는 위치(줄·칸)가 HTML 기준으로 오므로 스크립트 시작 위치를 빼야 한다.
+    starts: dict[str, tuple[int, int]] = {}
+    cdp.on("Debugger.scriptParsed", lambda e: starts.__setitem__(e["scriptId"], (e["startLine"], e["startColumn"])))
+    cdp.send("Runtime.enable")
+    cdp.send("Debugger.enable")
+    sources: dict[str, list[str]] = {}
+
+    def code_of(listener) -> str:
+        h = listener.get("handler")
+        if h and h.get("objectId"):
+            r = cdp.send("Runtime.callFunctionOn", {"objectId": h["objectId"], "returnByValue": True,
+                                                    "functionDeclaration": "function(){return String(this)}"})
+            return r["result"].get("value", "?")
+        sid = listener.get("scriptId")
+        if sid:
+            if sid not in sources:
+                sources[sid] = cdp.send("Debugger.getScriptSource", {"scriptId": sid})["scriptSource"].split("\n")
+            lines = sources[sid]
+            sl, sc = starts.get(sid, (0, 0))
+            ln = listener["lineNumber"] - sl
+            col = listener["columnNumber"] - (sc if ln == 0 else 0)
+            line = lines[ln] if 0 <= ln < len(lines) else ""
+            return cut_function(line[max(col, 0): max(col, 0) + 2000])
+        return "?"
+
+    def listeners(object_id: str, types: tuple[str, ...], depth: int = 0) -> list[dict]:
+        ls = cdp.send("DOMDebugger.getEventListeners",
+                      {"objectId": object_id, "depth": depth, "objectGroup": "item25"})["listeners"]
+        return [l for l in ls if l["type"] in types]
+
+    res = cdp.send("Runtime.evaluate", {"expression":
+        "Array.from(document.querySelectorAll('button, input[type=submit], input[type=button], [role=button]'))"})
+    props = cdp.send("Runtime.getProperties", {"objectId": res["result"]["objectId"], "ownProperties": True})
+    for p in [p for p in props["result"] if p["name"].isdigit()][:MAX_BUTTONS]:
+        oid = p["value"]["objectId"]
+        info = cdp.send("Runtime.callFunctionOn", {"objectId": oid, "returnByValue": True,
+                                                   "functionDeclaration": _BUTTON_INFO_JS})["result"]["value"]
+        if not info["visible"]:
+            continue
+        handlers: list[str] = []
+        if not info["reactManaged"]:
+            handlers += [code_of(l) for l in listeners(oid, CLICKISH)]
+        if info["isSubmit"]:
+            form = cdp.send("Runtime.callFunctionOn", {"objectId": oid,
+                                                       "functionDeclaration": "function(){return this.form}"})["result"]
+            handlers += [code_of(l) for l in listeners(form["objectId"], ("submit",))]
+        handlers += [h for h in (info["reactOnClick"], info["reactOnSubmit"]) if h]
+        delegated = False
+        if not info["reactManaged"] and not handlers:
+            anc = cdp.send("Runtime.callFunctionOn", {"objectId": oid, "functionDeclaration":
+                "function(){const a=[];let e=this.parentElement;while(e){a.push(e);e=e.parentElement}a.push(document);a.push(window);return a}"})["result"]
+            aprops = cdp.send("Runtime.getProperties", {"objectId": anc["objectId"], "ownProperties": True})
+            delegated = any(listeners(ap["value"]["objectId"], CLICKISH)
+                            for ap in aprops["result"] if ap["name"].isdigit())
+        out.buttons.append(ButtonInfo(info["label"], handlers, info["native"], delegated))
+    return out
+
+
+def scan_page(url: str) -> PageScan:
+    with open_page(url, SETTLE_MS) as (ctx, tab, status):
+        return scan_page_on(ctx, tab, status)
 
 
 def judge(s: PageScan) -> CheckResult:
@@ -229,7 +231,9 @@ def judge(s: PageScan) -> CheckResult:
     return CheckResult(ITEM_ID, Status.PASS, [f"미완성 글자 없음, 버튼 {len(s.buttons)}개 모두 처리 함수 있음 (첫 화면)"])
 
 
-def check(url: str, scan: Optional[Callable[[str], PageScan]] = None, **_: object) -> CheckResult:
+def check(url: str, scan: Optional[Callable[[str], PageScan]] = None, session=None, **_: object) -> CheckResult:
+    if session is not None:
+        scan = lambda _u: session.get("unfinished")  # noqa: E731
     try:
         s = (scan or scan_page)(url)
     except Exception as e:

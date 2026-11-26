@@ -54,7 +54,9 @@ def judge(obs: Observation) -> CheckResult:
     return CheckResult(ITEM_ID, Status.PASS, [f"30초 동안 요청 {len(obs.requests)}건, 같은 주소 최대 {most}회"])
 
 
-def check(url: str, watch: Optional[Callable[[str], Observation]] = None, **_: object) -> CheckResult:
+def check(url: str, watch: Optional[Callable[[str], Observation]] = None, session=None, **_: object) -> CheckResult:
+    if session is not None:
+        watch = lambda _u: session.get("requests")  # noqa: E731
     try:
         obs = (watch or observe)(url)
     except Exception as e:

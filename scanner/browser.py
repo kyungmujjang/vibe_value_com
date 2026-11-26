@@ -27,3 +27,13 @@ def mobile_context(bypass_csp: bool = False) -> Iterator[object]:
             yield browser.new_context(**device, bypass_csp=bypass_csp)
         finally:
             browser.close()
+
+
+@contextmanager
+def open_page(url: str, settle_ms: int, bypass_csp: bool = False) -> Iterator[tuple[object, object, int]]:
+    """휴대폰 크기로 열고 `load` 뒤 settle_ms 기다린다. (ctx, tab, 첫 화면 HTTP 상태)를 넘긴다 (응답 없음 = 0)."""
+    with mobile_context(bypass_csp=bypass_csp) as ctx:
+        tab = ctx.new_page()
+        resp = tab.goto(url, wait_until="load", timeout=NAV_TIMEOUT_MS)
+        tab.wait_for_timeout(settle_ms)
+        yield ctx, tab, (resp.status if resp else 0)

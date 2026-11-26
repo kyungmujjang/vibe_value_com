@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from importlib import resources
 from typing import Callable, Optional
 
-from scanner.browser import NAV_TIMEOUT_MS, mobile_context
+from scanner.browser import open_page
 from scanner.result import CheckResult, Status
 
 ITEM_ID = 28
@@ -87,24 +87,26 @@ _ELEMENT_JS = """function(KEYBOARD, TAGS) {
 }"""
 
 
-def scan_buttons(url: str) -> ButtonScan:
-    with mobile_context(bypass_csp=True) as ctx:
-        tab = ctx.new_page()
-        resp = tab.goto(url, wait_until="load", timeout=NAV_TIMEOUT_MS)
-        tab.wait_for_timeout(SETTLE_MS)
-        out = ButtonScan(resp.status if resp else 0)
-        if out.status == 0 or out.status >= 400:
-            return out
-        basic = tab.evaluate(_PAGE_JS, [BUTTONISH, MIN_SIZE])
-        out.underlined, out.too_small = basic["underlined"], basic["small"]
-        tab.add_script_tag(content=_axe_source())
-        for v in tab.evaluate(_AXE_JS, [AXE_RULES, BUTTONISH]):
-            if v["rule"] == "color-contrast":
-                out.low_contrast.append(f"{v['text']} (대비 {v['why']})" if v["why"] else v["text"])
-            else:
-                out.no_name.append(v["text"])
-        out.fake_buttons = _fake_buttons(ctx, tab)
+def scan_buttons_on(ctx, tab, status: int) -> ButtonScan:
+    """이미 열린 화면에서 읽는다 (합친 브라우저 점검 `scanner.browser_session`이 씀). CSP 우회 모드로 연 화면이어야 axe가 들어간다."""
+    out = ButtonScan(status)
+    if out.status == 0 or out.status >= 400:
+        return out
+    basic = tab.evaluate(_PAGE_JS, [BUTTONISH, MIN_SIZE])
+    out.underlined, out.too_small = basic["underlined"], basic["small"]
+    tab.add_script_tag(content=_axe_source())
+    for v in tab.evaluate(_AXE_JS, [AXE_RULES, BUTTONISH]):
+        if v["rule"] == "color-contrast":
+            out.low_contrast.append(f"{v['text']} (대비 {v['why']})" if v["why"] else v["text"])
+        else:
+            out.no_name.append(v["text"])
+    out.fake_buttons = _fake_buttons(ctx, tab)
     return out
+
+
+def scan_buttons(url: str) -> ButtonScan:
+    with open_page(url, SETTLE_MS, bypass_csp=True) as (ctx, tab, status):
+        return scan_buttons_on(ctx, tab, status)
 
 
 def _fake_buttons(ctx, tab) -> list[str]:
@@ -142,7 +144,9 @@ def judge(s: ButtonScan) -> CheckResult:
     return CheckResult(ITEM_ID, Status.PASS, ["버튼 문제 5종을 찾지 못함 (첫 화면)"])
 
 
-def check(url: str, scan: Optional[Callable[[str], ButtonScan]] = None, **_: object) -> CheckResult:
+def check(url: str, scan: Optional[Callable[[str], ButtonScan]] = None, session=None, **_: object) -> CheckResult:
+    if session is not None:
+        scan = lambda _u: session.get("buttons")  # noqa: E731
     try:
         s = (scan or scan_buttons)(url)
     except Exception as e:

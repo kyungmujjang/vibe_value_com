@@ -85,8 +85,11 @@ def check(
     url: str,
     page: Optional[PageSources] = None,
     render: Optional[Callable[[str], str]] = None,
+    session=None,
     **_: object,
 ) -> CheckResult:
+    if session is not None:
+        render = lambda _u: session.get("text")  # noqa: E731
     if page is None:
         page = collect(url)
     problems = scan_sources(page.sources)
