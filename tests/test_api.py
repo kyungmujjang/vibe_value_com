@@ -46,11 +46,13 @@ def test_url_scan_job_flow(monkeypatch):
     rep = body["report"]
     assert body["url"] == "https://vuln-01-memo-real.vercel.app"
     assert len(rep["items"]) == 28
-    assert rep["critical_problem"] is True and rep["scores"]["share"]["critical_failures"] == [1]
+    assert rep["critical_problem"] is True and rep["scores"]["security"]["critical_failures"] == [1]
     assert any("재발급" in n for n in rep["notices"])
     item12 = next(i for i in rep["items"] if i["id"] == 12)
     assert item12["status"] == "미점검" and "코드" in item12["evidence"][0]
-    assert rep["scores"]["share"]["checked"] == 2 and rep["scores"]["share"]["total"] == 28
+    assert rep["scores"]["security"]["checked"] == 2 and rep["scores"]["security"]["total"] == 21
+    assert rep["scores"]["quality"]["checked"] == 0 and rep["scores"]["quality"]["value"] is None  # 완성도 항목은 이 가짜 점검에 없음
+    assert rep["solo"] == {"total": 10, "checked": 1, "failed": [1]}  # 혼자 해당 10개 중 1번만 판정됨
 
 
 def test_internal_url_is_rejected(monkeypatch):
