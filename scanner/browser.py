@@ -11,6 +11,7 @@ from contextlib import contextmanager
 from typing import Iterator
 
 from scanner.collect import USER_AGENT
+from scanner.netguard import browser_allows
 
 NAV_TIMEOUT_MS = 30000
 
@@ -24,7 +25,10 @@ def mobile_context(bypass_csp: bool = False) -> Iterator[object]:
         try:
             device = dict(p.devices["iPhone 13"])
             device["user_agent"] = device.get("user_agent") or USER_AGENT
-            yield browser.new_context(**device, bypass_csp=bypass_csp)
+            ctx = browser.new_context(**device, bypass_csp=bypass_csp)
+            # 페이지 안 자원이 내부망을 가리키면 막는다 (SSRF 방지, scanner.netguard)
+            ctx.route("**/*", lambda route: route.continue_() if browser_allows(route.request.url) else route.abort())
+            yield ctx
         finally:
             browser.close()
 

@@ -93,7 +93,7 @@ def test_cloudflare_block_is_reported_as_blocked(monkeypatch):
 
     sent = {}
 
-    def fake_get(url, timeout, headers):
+    def fake_get(url, timeout, headers, allow_redirects=True):
         sent.update(headers)
         return _Resp(403, "error code: 1010\n")
 
