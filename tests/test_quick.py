@@ -56,24 +56,37 @@ def R(i, s):
     return CheckResult(i, s, [])
 
 
+ITEMS10 = (1, 2, 3, 14, 15, 17, 23, 24, 26, 28)  # 가중치 합 4·3 + 2+2+3+1+1+2+1 = 24
+
+
 @pytest.mark.parametrize("fails, want", [
-    ((24, 28), 88),   # 10개 중 8개 통과, 낮음 2개 실패 → 80점대 위쪽
-    ((1, 24), 84),    # 치명 1 + 낮음 1 → 가운데
-    ((1, 2), 80),     # 치명 2 → 구간 맨 아래
+    ((24, 28), 92),   # 낮음 2개 실패: 22/24
+    ((15, 26), 83),   # 중간 2개: 20/24
+    ((1,), 50),       # 키 노출(치명) 1개: 20/24 × 0.6
+    ((1, 2), 24),     # 치명 2개: 16/24 × 0.36
 ])
-def test_free_score_band_and_severity(fails, want):
-    items = (1, 2, 3, 14, 15, 17, 23, 24, 26, 28)
-    res = [R(i, Status.FAIL if i in fails else Status.PASS) for i in items]
+def test_free_score_weights(fails, want):
+    res = [R(i, Status.FAIL if i in fails else Status.PASS) for i in ITEMS10]
     assert quick.free_score(res)["value"] == want
 
 
+def test_key_leak_scores_far_below_cosmetic_problems():
+    one_key = [R(i, Status.FAIL if i == 1 else Status.PASS) for i in ITEMS10]
+    many_cosmetic = [R(i, Status.FAIL if i in (23, 24, 28) else Status.PASS) for i in ITEMS10]
+    assert quick.free_score(one_key)["value"] < 60 < quick.free_score(many_cosmetic)["value"]
+
+
 def test_free_score_is_monotone_and_deterministic():
-    items = (1, 2, 3, 8, 13, 19, 20, 21, 22, 24)
+    items = (1, 2, 3, 5, 8, 11, 13, 19, 21, 24)
     prev = -1
     for n_fail in range(10, -1, -1):  # 고칠수록 점수가 오른다
         res = [R(i, Status.FAIL if k < n_fail else Status.PASS) for k, i in enumerate(items)]
         v = quick.free_score(res)["value"]
-        assert v == quick.free_score(res)["value"] and v > prev
+        assert v == quick.free_score(res)["value"]
+        crit_left = sum(1 for k, i in enumerate(items) if k < n_fail and i in (1, 2, 3))
+        assert v >= prev  # 고쳐서 내려가는 일은 없음
+        if crit_left == 0:
+            assert v > prev  # 치명 문제가 없으면 하나 고칠 때마다 오름 (치명이 여러 개 남은 바닥권은 반올림으로 같을 수 있음)
         prev = v
 
 
@@ -100,7 +113,7 @@ def test_code_quick_items_and_no_network(monkeypatch):
     assert {r.item_id for r in res} <= set(quick.QUICK_CODE_ITEMS)
     card = quick.summarize(res, "quick_code")
     assert card["score"]["value"] is not None and card["keys"]
-    assert {r.item_id for r in res}.isdisjoint({13, 20, 22})  # 파일 한 장이면 저장소 단위 항목은 안 봄
+    assert {r.item_id for r in res}.isdisjoint({13, 20, 22})  # 파일 한 장이면 저장소 단위 항목은 안 봄, 20·22는 무료에서 뺌
 
 
 def test_quick_api_endpoints(monkeypatch):
@@ -127,7 +140,7 @@ def test_zip_upload_is_whole_project_and_strips_top_folder():
                                         ("app-main/node_modules/a/index.js", "x"), ("app-main/logo.png", "PNG")]))
     assert code.complete and sorted(f.path for f in code.files) == ["README.md", "main.py", "requirements.txt"]
     res = {r.item_id: r.status for r in quick.code_results(code)}
-    assert res[20] is Status.PASS and res[22] is Status.FAIL and res[13] is Status.PASS
+    assert res[13] is Status.PASS and 20 not in res and 22 not in res  # README·LICENSE는 무료 점수에서 뺌
 
 
 @pytest.mark.parametrize("entries, why", [

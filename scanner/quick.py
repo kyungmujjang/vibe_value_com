@@ -4,7 +4,7 @@
 - 배포 주소(웹앱): 브라우저 없이 HTML·JS·응답 헤더만. 1·2·3(키), 14(HTTPS), 15(헤더), 17(없는 경로 오류 노출, 탐색 입력 없음),
   24(제목·미리보기), 26(결제 테스트 키·개발 빌드 글자). 요청은 병렬, 전체 `URL_DEADLINE`초 마감.
   마감까지 못 받은 것은 그 항목만 확인 불가. 화면이 실행 중에 불러오는 JS는 못 본다(정밀 점검은 브라우저로 봄).
-- 코드(zip 또는 파일 한 장): 글자 규칙만 — 1·2·3·8·19·21, zip이면 13·20·22도. 12번(패키지 저장소 조회)은 외부 요청이라 뺀다.
+- 코드(zip 또는 파일 한 장): 글자 규칙만 — 1·2·3·5·8·11·19·21, zip이면 13도. 20·22(README·LICENSE)는 무료에서 뺌. 12번(패키지 저장소 조회)은 외부 요청이라 뺀다.
 - 5·11번 (보통은 유료 LLM 판정) — **규칙으로 확실한 실패만** 무료로 판정하고, 애매하면 미점검(정밀 점검으로):
   5 = AI 호출이 있는데 응답 토큰 상한·입력 길이 자르기·호출 횟수 제한 단서가 코드 어디에도 없음 → 실패. 단서가 하나라도 있으면 미점검. AI 호출 없음 → 해당 없음.
   11 = 폴더 통째 삭제(rmtree·rm -rf·recursive: true)나 반복문으로 파일을 한꺼번에 지우는데, 그 파일에 확인 단서(input(·confirm(·"정말"·y/n 등)가 없음 → 실패.
@@ -12,8 +12,8 @@
 - 배포 주소의 가벼운 기준 (정밀 점검이 같은 문제를 반드시 찾는 방향으로만 좁힘):
   23 = 첫 화면 HTML에 viewport 태그가 있는가 (가로 넘침은 정밀 점검),
   25 = 첫 화면 HTML 글자에 미완성 표시(Lorem ipsum·Coming soon 등)가 있는가. 글자가 JS로 그려지는 앱은 미점검.
-- **무료 점수 (2026-11-26 결정): 0~100, 통과 개수로 구간을 정하고 구간 안 위치는 실패 항목의 심각도로 정한다 (랜덤 없음).**
-  예: 10개 중 8개 통과 → 80~89점, 실패가 가벼운 항목뿐이면 88점, 치명 항목이 섞이면 80점대 초반. 같은 입력이면 늘 같은 점수.
+- **무료 점수 (2026-11-26 결정): 0~100, 랜덤 없음.** 심각도 가중치(치명 4·높음 3·중간 2·낮음 1)로 통과 비율을 내고,
+  치명 실패 1개마다 ×0.6, 해당 없음 1개마다 −1(최대 5). 같은 입력이면 늘 같은 점수, 무엇을 고쳐도 점수는 오른다.
 - 결과는 자세하지 않게: 점수 3개(빠른 점검 범위 안) + 점검 범위 + 문제 분야·개수. **키 노출(1~3번)만 위치(가린 값)와 재발급 안내까지** (안전 예외).
 """
 from __future__ import annotations
@@ -26,19 +26,22 @@ from typing import Optional
 from scanner.checks import (
     check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys, check_08_excess_permissions,
     check_13_lockfile, check_14_https, check_15_security_headers, check_17_error_leak, check_19_personal_info_in_code,
-    check_20_readme, check_21_portability, check_22_license, check_24_title_og, check_25_unfinished, check_26_dev_settings,
+    check_21_portability, check_24_title_og, check_25_unfinished, check_26_dev_settings,
 )
 from scanner.checks._secrets import run_on_url
 from scanner.code_input import CodeInput
 from scanner.collect import PageSources, collect_static, default_fetch
 from scanner.http import default_request
 from scanner.result import CheckResult, Status
-from scanner.scoring import SEVERITY, SEVERITY_POINTS
+from scanner.scoring import SEVERITY
 
 URL_DEADLINE = 9.0   # 초. "10초 안" 목표에서 응답 만들 여유를 남김
 REQUEST_TIMEOUT = 4.0
 QUICK_URL_ITEMS = (1, 2, 3, 14, 15, 17, 23, 24, 25, 26)   # 23·25는 빠른 점검용 가벼운 기준 (아래)
-QUICK_CODE_ITEMS = (1, 2, 3, 5, 8, 11, 13, 19, 20, 21, 22)  # 13·20·22는 zip(프로젝트 전체)일 때만, 5·11은 규칙으로 확실한 실패만
+QUICK_CODE_ITEMS = (1, 2, 3, 5, 8, 11, 13, 19, 21)  # 13은 zip(프로젝트 전체)일 때만, 5·11은 규칙으로 확실한 실패만
+# 20(README)·22(LICENSE)는 무료에서 뺌 (2026-11-26 사용자 결정): 거의 모든 zip에서 깎여 혼자 작업용 점수를 좌우했음. 정밀 점검에는 남음.
+FREE_WEIGHT = {"치명": 4, "높음": 3, "중간": 2, "낮음": 1}  # 무료 점수 가중치 (정밀 점수의 25·5·3·2보다 완만)
+CRITICAL_FACTOR = 0.6  # 치명 실패 1개마다 곱함
 KEY_ITEMS = (1, 2, 3)
 MIN_CHECKED = 3  # 이보다 적게 판정하면 점수를 내지 않는다 (항목 하나로 낸 점수는 오해만 줌)
 REISSUE = "노출된 키는 이미 남이 봤을 수 있습니다. 지금 바로 재발급(폐기 후 새로 발급)하세요."
@@ -190,33 +193,31 @@ def code_results(code: CodeInput) -> list[CheckResult]:
     out += [_check_05_lite(code), _check_11_lite(code)]
     mods = [check_08_excess_permissions, check_19_personal_info_in_code, check_21_portability]
     if code.complete:  # zip = 프로젝트 전체일 때만 "없음"을 판단할 수 있는 항목
-        mods += [check_13_lockfile, check_20_readme, check_22_license]
+        mods += [check_13_lockfile]
     out += [m.check(code) for m in mods]
     return out
 
 
 def free_score(results: list[CheckResult]) -> dict:
-    """무료 점수 0~100. 랜덤 없음.
-    - 판정한 항목 J개(통과·실패·확인 불가) 중 통과 P개 → 구간 [100·P/J, 100·(P+1)/J).
-    - 구간 안 위치: 실패·확인 불가 항목의 평균 심각도가 무거울수록 구간 아래쪽 (치명뿐이면 맨 아래, 낮음뿐이면 위쪽).
-    - 전부 통과면 100에서 해당 없음 개수만큼(최대 5) 뺀다 — 기능이 적은 프로그램이 쉽게 100을 받지 않게 (정밀 점수의 해당 없음 감점과 같은 생각).
+    """무료 점수 0~100. 랜덤 없음 (2026-11-26).
+    - 판정 항목(통과·실패·확인 불가)의 심각도 가중치 합 중 통과한 가중치 비율 × 100.
+      처음엔 "통과 개수 구간 + 구간 안 위치는 심각도"였는데, 키 노출(치명) 하나가 공유 미리보기(낮음) 하나와 같은 한 칸이라
+      키가 노출된 앱이 66~88점이 나왔음 → 가중치로 바꿈.
+    - 치명 실패 1개마다 ×0.6: 위를 자르는 상한이 아니라 곱셈이라 다른 문제를 고쳐도 점수가 계속 오른다.
+    - 해당 없음 1개마다 −1 (최대 5): 기능이 적은 프로그램이 쉽게 100을 받지 않게.
     - 판정 항목이 MIN_CHECKED개 미만이면 점수를 내지 않는다.
     """
     judged = [r for r in results if r.status in (Status.PASS, Status.FAIL, Status.UNKNOWN)]
-    passed = [r for r in judged if r.status is Status.PASS]
-    bad = [r for r in judged if r.status is not Status.PASS]
     na = sum(r.status is Status.NOT_APPLICABLE for r in results)
-    j, p = len(judged), len(passed)
-    out = {"passed": p, "judged": j, "not_applicable": na, "value": None}
-    if j < MIN_CHECKED:
-        out["note"] = f"판정한 항목이 {j}개뿐이라 점수 없음 — 정밀 점검에서 확인"
+    crit = sum(r.status is Status.FAIL and SEVERITY[r.item_id] == "치명" for r in results)
+    out = {"passed": sum(r.status is Status.PASS for r in judged), "judged": len(judged), "not_applicable": na,
+           "critical_failures": crit, "value": None}
+    if len(judged) < MIN_CHECKED:
+        out["note"] = f"판정한 항목이 {len(judged)}개뿐이라 점수 없음 — 정밀 점검에서 확인"
         return out
-    if not bad:
-        out["value"] = 100 - min(5, na)
-        return out
-    lo, hi = 100 * p / j, 100 * (p + 1) / j
-    weight = sum(SEVERITY_POINTS[SEVERITY[r.item_id]] for r in bad) / (25 * len(bad))  # 0~1, 치명=1
-    out["value"] = max(0, int(lo + (1 - weight) * (hi - lo - 1)) - min(5, na))
+    w = lambda r: FREE_WEIGHT[SEVERITY[r.item_id]]  # noqa: E731
+    ratio = sum(w(r) for r in judged if r.status is Status.PASS) / sum(w(r) for r in judged)
+    out["value"] = max(0, round(100 * ratio * CRITICAL_FACTOR ** crit) - min(5, na))
     return out
 
 
