@@ -32,6 +32,7 @@ scanner/
   url_scan.py        # 주소 점검 전체 흐름 (빠른 항목부터)
   report.py          # 결과 → 점수 카드 모양 (28개, 점수 2개, 점검 범위)
   items.py           # 항목 이름·입력 방식별 미점검 이유
+  llm/               # 회원 전용 LLM 판정 (5·9·11번): 조각 자르기, 데이터로 감싸기, 예산 상한
   netguard.py        # 내부망 요청 막기 (SSRF)
   code_input.py      # 코드 입력 형식 (붙여넣기 / 저장소 폴더), 상한·제외 규칙
   code_checks.py     # 코드 입력에 돌리는 규칙 항목 모음
@@ -41,6 +42,7 @@ scanner/
   ownership.py       # 소유 인증 증표. 없으면 능동 점검(6번, 16번, 17번 잘못된 입력)은 요청을 보내지 않음
 eval/                # 정답지 (ground_truth.csv: 정답지 앱 × 점검 항목 28개)
   regress.py         # 주소 항목을 정답지 배포본에 돌려 정답과 비교
+  regress_llm.py     # LLM 항목 평가 (실제 API 호출, --dry-run 가능)
   regress_code.py    # 코드 항목을 정답지 앱 소스 폴더에 돌려 정답과 비교
 experiments/         # 판정 방식 실험 기록 (날짜별 폴더: 스크립트·결과·결론)
 tests/               # pytest, 네트워크 없이 실행

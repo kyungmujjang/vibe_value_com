@@ -1,0 +1,117 @@
+"""5·9·11번의 의심 위치를 규칙으로 찾고 주변 코드 조각을 자른다 (LLM에 보낼 것은 이 조각뿐).
+
+- 5번 AI 호출: OpenAI·Anthropic·Gemini SDK 호출, 그 API 주소로 보내는 fetch. 판정 거리: 입력 길이·응답 토큰·호출 횟수 제한.
+- 9번 인젝션: SQL 실행(execute·query·raw), 명령 실행(exec·system·subprocess·child_process), eval.
+  입력값을 문자열에 직접 끼워 넣는 꼴(f-string·`${}`·`+`·`%`)이 실행 함수 인자에 바로 보이면 **규칙이 확실한 실패**로 보고 LLM에 보내지 않는다.
+- 11번 삭제·덮어쓰기: 파일 삭제·덮어쓰기, DB delete, localStorage clear, DELETE 요청, 그리고 목록 덮어쓰기(`save([])`·`splice`·`filter(…!==…)`)와
+  삭제 이름이 붙은 클릭 처리. 판정 거리: 실행 전 확인 절차.
+- 조각은 찾은 줄 위아래 `CONTEXT_LINES`줄, 겹치면 합친다. 항목당 `MAX_SNIPPETS`개, 조각당 `MAX_SNIPPET_CHARS`자.
+- 보내기 전에 1~3번 키 패턴과 긴 토큰 모양 글자를 가린다.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from scanner.checks import check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys
+from scanner.code_input import CodeInput
+
+CONTEXT_LINES = 12
+MAX_SNIPPETS = 6
+MAX_SNIPPET_CHARS = 2500
+CODE_EXT = (".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".py", ".vue", ".svelte", ".html")
+
+
+@dataclass(frozen=True)
+class Snippet:
+    item_id: int
+    path: str
+    start: int  # 1부터 세는 줄 번호
+    end: int
+    text: str
+    hit_line: int
+    rule_fail: bool = False  # 규칙만으로 확실한 실패 (LLM에 보내지 않음)
+    rule_note: str = ""
+
+
+LOCATORS: dict[int, list[re.Pattern[str]]] = {
+    5: [
+        re.compile(r"\b(?:chat\.completions|responses|messages|completions)\.(?:create|stream|parse)\s*\("),
+        re.compile(r"\bChatCompletion\.create\s*\(|\bgenerateContent(?:Stream)?\s*\(|\bgenerate_content\s*\("),
+        re.compile(r"api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com"),
+    ],
+    9: [
+        re.compile(r"\.(?:execute|executemany|executescript|query|raw|unsafe|\$queryRawUnsafe|\$executeRawUnsafe)\s*\("),
+        re.compile(r"\b(?:os\.system|os\.popen|subprocess\.(?:run|call|Popen|check_output|check_call)|execSync|exec|spawn|eval)\s*\("),
+        re.compile(r"\.(?:or|filter|textSearch)\s*\(\s*`[^`]*\$\{"),  # Supabase 필터 문자열에 입력 끼워 넣기
+    ],
+    11: [
+        re.compile(r"\b(?:os\.remove|os\.unlink|os\.rmdir|shutil\.rmtree|shutil\.move|Path\([^)]*\)\.unlink|\.unlink\s*\(|rmtree)\b"),
+        re.compile(r"\bfs\.(?:unlink|unlinkSync|rm|rmSync|rmdir|rmdirSync|writeFile|writeFileSync)\b"),
+        re.compile(r"\bopen\([^)]*,\s*['\"]w[b+]?['\"]"),
+        re.compile(r"\.delete\s*\(|localStorage\.(?:clear|removeItem)\s*\(|method\s*:\s*['\"`]DELETE['\"`]|\bDROP\s+TABLE\b|\bTRUNCATE\b"),
+        # 바이브 코딩 앱은 삭제 API 대신 목록을 덮어써서 지운다 (정답지 3·6·10호)
+        re.compile(r"\.splice\s*\(|\b\w+\(\s*\[\s*\]\s*\)|\.filter\(\s*\(?\w+\)?\s*=>[^)]*!==?"),
+        # 삭제·초기화 이름이 붙은 클릭 처리 (예: getElementById("delete-all").addEventListener("click", …))
+        re.compile(r"(?i)(?:delete|remove|clear|reset|삭제|지우|초기화)[^\n]{0,60}(?:addEventListener|onclick|onClick)"
+                   r"|(?:addEventListener|onclick|onClick)[^\n]{0,60}(?:delete|remove|clear|삭제|지우|초기화)"),
+    ],
+}
+
+# 9번: 실행 함수 인자에 입력을 직접 끼워 넣는 꼴이 같은 줄에 보이면 확실한 실패
+_RULE_FAIL_9 = [
+    (re.compile(r"\.(?:execute|executemany|query|raw)\s*\(\s*f[\"']"), "SQL 문에 f-string으로 값을 끼워 넣음"),
+    (re.compile(r"\.(?:execute|executemany|query|raw)\s*\(\s*[\"'][^\"']*[\"']\s*(?:\+|%\s*[\w(])"), "SQL 문을 + 또는 %로 이어 붙임"),
+    (re.compile(r"\.(?:execute|query|raw|\$queryRawUnsafe|\$executeRawUnsafe)\s*\(\s*`[^`]*\$\{"), "SQL 문에 ${}로 값을 끼워 넣음"),
+    (re.compile(r"\b(?:os\.system|os\.popen)\s*\(\s*(?:f[\"']|[\"'][^\"']*[\"']\s*[+%])"), "셸 명령에 값을 끼워 넣음"),
+    (re.compile(r"\bsubprocess\.\w+\([^)]*shell\s*=\s*True") , "subprocess를 shell=True로 실행"),
+    (re.compile(r"\b(?:exec|execSync)\s*\(\s*`[^`]*\$\{"), "셸 명령에 ${}로 값을 끼워 넣음"),
+]
+
+_LONG_TOKEN = re.compile(r"(?<![A-Za-z0-9_-])[A-Za-z0-9_\-]{32,}(?![A-Za-z0-9_-])")
+
+
+def redact(text: str) -> str:
+    """LLM에 보내기 전에 키처럼 보이는 값을 가린다."""
+    for mod in (check_01_api_keys,):
+        for pat in mod.PATTERNS.values():
+            text = pat.sub("[가린 키]", text)
+    text = check_02_payment_social_keys.TOSS_SECRET.sub("[가린 키]", text)
+    text = check_03_db_admin_keys.SB_SECRET.sub("[가린 키]", text)
+    text = re.sub(r"eyJ[A-Za-z0-9_-]{5,}\.eyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{10,}", "[가린 JWT]", text)
+    text = re.sub(r"-----BEGIN[^-]*PRIVATE KEY-----.*?-----END[^-]*PRIVATE KEY-----", "[가린 비밀 키]", text, flags=re.S)
+    return _LONG_TOKEN.sub("[가린 값]", text)
+
+
+def _rule_fail(item_id: int, line: str) -> str:
+    if item_id != 9:
+        return ""
+    for pat, why in _RULE_FAIL_9:
+        if pat.search(line):
+            return why
+    return ""
+
+
+def find_snippets(code: CodeInput, item_id: int) -> list[Snippet]:
+    out: list[Snippet] = []
+    for f in code.files:
+        if f.is_lockfile or not f.path.endswith(CODE_EXT):
+            continue
+        lines = f.text.splitlines()
+        hits: list[tuple[int, str]] = []
+        for i, line in enumerate(lines):
+            if any(p.search(line) for p in LOCATORS[item_id]):
+                hits.append((i, _rule_fail(item_id, line)))
+        windows: list[list] = []  # [시작, 끝, 대표 줄, 규칙 실패 이유]
+        for i, why in hits:
+            s, e = max(0, i - CONTEXT_LINES), min(len(lines), i + CONTEXT_LINES + 1)
+            if windows and s <= windows[-1][1] and not why and not windows[-1][3]:
+                windows[-1][1] = max(windows[-1][1], e)
+            else:
+                windows.append([s, e, i, why])
+        for s, e, i, why in windows:
+            text = redact("\n".join(lines[s:e]))[:MAX_SNIPPET_CHARS]
+            out.append(Snippet(item_id, f.path, s + 1, e, text, i + 1, bool(why), why))
+    # 규칙 실패 조각을 앞에 두고 상한까지
+    out.sort(key=lambda sn: (not sn.rule_fail, sn.path, sn.start))
+    return out[:MAX_SNIPPETS]

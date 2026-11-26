@@ -6,3 +6,4 @@ axe-playwright-python==0.1.9  # 28번: 들어 있는 axe-core(v4.14.0) 파일만
 fastapi==0.165.0  # 점검 서버 (scanner/api.py)
 uvicorn==0.54.0
 httpx==0.28.1  # FastAPI 테스트 클라이언트
+anthropic==2.14.0  # LLM 판정 (scanner/llm, 회원 전용)

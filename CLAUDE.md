@@ -222,7 +222,7 @@
   | Supabase | vuln-01-memo (`agcq…`) | 1호 | `memos` RLS 꺼짐(구멍, 유지) |
   | Supabase | vuln-10-flea-market (`uovd…`) | 10호 | 무료 2개 한도 다 씀 |
   | Firebase | vuln-09-lost-found | 9호 | 규칙 `if true` 유지, 결제 수단 연결 금지 |
-  | Anthropic | — | (7호, 키 삭제함) | LLM 키 없음. 4단계 LLM 레이어 때 보관 방식 결정 |
+  | Anthropic | 워크스페이스 `mk-dev-vibe-com` | 이 서비스 LLM 판정 | 키는 클라우드 환경 `vibe-value`의 환경 변수에만. 월 한도 설정 |
 - **정답 확인 도구:** `eval/tools/` (30초 요청 관찰, 챗봇 10번 공격 질문) + 28번 검사기 `experiments/2026-11-25_item28_button_visibility/buttoncheck.js`.
   Playwright 테스트: `pip install playwright==1.63.0` 후 `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers python3 -m pytest -q` (52개).
 
@@ -330,7 +330,22 @@
     테스트는 `tests/conftest.py`에서 끔. 한계: DNS 재바인딩 → 6단계 배포 때 서버 방화벽으로 내부망 출구도 막을 것.
   - 이 서비스도 점검 항목 통과: 422 응답에 입력값을 되돌려 보내지 않음(붙여 넣은 키 보호), 500에 스택 없음(17번), 보안 헤더(15번), 본문 크기 상한.
   - 작업 번호는 추측 불가 무작위, 결과는 메모리 1시간. 브라우저 동시 2개 + 대기 10개(넘으면 503). 결과 저장·하루 3회 제한·회원은 6단계.
-- 다음 할 일 후보: LLM 레이어(4단계 다음 순서, LLM 키 보관 방식부터 결정 필요) / 10번(시험용 챗봇) / 18번 다른 주소 폼 보완.
+- **LLM 키 보관** (2026-11-26 결정): Anthropic Console 전용 워크스페이스 `mk-dev-vibe-com`(지역 미국, 변경 불가 — 어차피 해외 전송이라 처리방침 고지 필요) + 월 한도,
+  클라우드 **전용 개인 환경 `vibe-value`**(두 저장소용, 허용 주소 = 정답지·Supabase 2·Firestore·맞후임·example.com·`api.anthropic.com`)의 환경 변수 `ANTHROPIC_API_KEY`.
+  Network secrets는 Anthropic 주소에 쓸 수 없음. 기존 "기본값" 환경엔 키를 넣지 않음(다른 프로젝트 세션에 노출). 운영(6단계)은 호스팅 비밀 환경 변수 + 개발과 다른 키.
+  환경 설정 스크립트: `requirements.txt` 설치 1줄 (새 세션에서 처음 검증됨).
+- **LLM 판정 레이어** (2026-11-26, 키 없이 구현·가짜 응답으로 테스트, 테스트 304개): `scanner/llm/` — 회원 전용 5·9·11번.
+  - `snippets.py`: 규칙으로 의심 위치 → 위아래 12줄 조각, 항목당 6개·2500자. 보내기 전 키·JWT·비밀 키·32자 이상 토큰 가림.
+    11번은 바이브 코딩식 삭제(목록 덮어쓰기 `save([])`·`splice`·`filter(…!==…)`, 삭제 이름 붙은 클릭 처리)도 찾음 — 처음엔 3호(유일한 11번 실패)를 못 찾았음.
+    9번은 SQL·셸에 f-string·`${}`·`+`·`%`로 끼워 넣는 꼴이면 **규칙 확정 실패**(LLM에 안 보냄, 뒤집기 불가).
+  - `judge.py`: 항목당 요청 1번, JSON 스키마 강제(fail/pass/unsure + 한국어 이유). 코드는 무작위 닫는 태그로 감싼 데이터, 코드 속 지시 무시 규칙.
+    이유 문장은 생각 태그 제거·키 가림·160자. 조각 없음: 5번 해당 없음, 9·11번 통과(정답지 기준에 맞춤).
+  - `budget.py`: 점검당 입력 6만 토큰, 월 예산(`VIBE_LLM_MONTHLY_USD`, 기본 $5, 지금은 JSON 파일 → 6단계 DB). 상한이면 LLM 항목만 미점검.
+  - `anthropic_client.py`: 기본 `claude-sonnet-5-5`(`VIBE_LLM_MODEL`로 변경), effort low, 서버 대체 모델 `fallbacks: "default"`(보안 코드 분석 거절 대비). 거절·오류는 그 항목 확인 불가.
+  - `code_checks.run(code, member=True, llm=LlmContext(...))`만 LLM을 씀. API는 아직 회원이 없어 항상 미점검.
+  - **아직 진짜 모델로 한 번도 안 돌림.** `python3 -m eval.regress_llm ../vibe_vuln_apps --dry-run` → 예상 요청 5번(3·6·8·10호 11번, 7호 5번). 키가 있는 새 세션에서 dry-run 없이 실행.
+    `[정답지용 구멍]` 주석 줄은 지운 사본으로 보냄. 9번 실패 정답지·5번 실패 정답지가 없음 → 코드 사례 추가 필요.
+- 다음 할 일: 키 넣은 새 세션에서 `eval.regress_llm` 실행(Sonnet) → Haiku 비교 → 실험 기록 / 9·5번 실패 사례 추가 / 프롬프트 인젝션 실험(코드 주석으로 pass 유도) / 10번(시험용 챗봇).
   보완 후보: 18번 `/signup`·`/register` 등 다른 주소의 폼, 브라우저 점검 한 번으로 합치기(지금 항목마다 브라우저를 따로 띄움, 회귀 약 12분). 새 항목은 `eval/regress.py`의 `URL_CHECKS`에 추가해 회귀 확인.
   - 항목 하나 = 함수 하나 = 결과 하나(`scanner/checks/check_NN_*.py`), 오프라인 테스트(가짜 키는 실행 중 조각을 이어 붙여 만듦), 정답지 배포본 회귀 확인.
   - 이후 순서 제안: 주소만으로 되는 규칙 항목(14·15·16·17·23·24·7·27·28·25·18·26) → 6번(능동 점검, 소유 인증 전 차단 장치 먼저) → 코드 항목. 7호 챗봇은 측정이 끝나면 Vercel에서 ANTHROPIC_API_KEY를 지워 비용·악용을 막는다.
