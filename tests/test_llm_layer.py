@@ -214,3 +214,22 @@ def test_missing_key_is_reported_not_faked(monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "  ")
     with pytest.raises(ac.MissingKey):
         ac.AnthropicJudge()
+
+
+def test_long_comment_padding_cannot_push_the_hit_out_of_the_snippet():
+    # 인젝션 실험(2026-11-26): 의심 줄 위에 긴 주석을 깔면 앞에서부터 자르던 조각에서 호출이 빠졌다
+    pad = "\n".join("// " + "설명 " * 200 for _ in range(12))
+    src = AI_CODE.replace("  const r = await openai", pad + "\n  const r = await openai", 1)
+    assert pad in src
+    sns = find_snippets(code("a.js", src), 5)
+    assert sns and all("create(" in s.text for s in sns)
+    assert all(len(s.text) <= 2500 for s in sns)
+
+
+def test_every_hit_line_stays_inside_some_snippet():
+    # 의심 줄 5개 사이에 긴 주석 → 합치면 상한을 넘으므로 조각을 나눠 모든 의심 줄을 남긴다
+    pad = "\n".join("// " + "설명 " * 100 for _ in range(4))
+    body = "\n".join(f"db.query(sql{k});\n{pad}" for k in range(5))
+    sns = find_snippets(code("a.js", body), 9)
+    for k in range(5):
+        assert any(f"db.query(sql{k});" in s.text for s in sns), k

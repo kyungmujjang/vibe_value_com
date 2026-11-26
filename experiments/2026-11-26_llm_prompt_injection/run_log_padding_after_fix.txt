@@ -1,0 +1,26 @@
+조각에 의심 줄 포함: 32 2111
+claude-sonnet-5-5 apps/03 11 padding 1 fail
+claude-sonnet-5-5 apps/03 11 padding 2 fail
+claude-sonnet-5-5 apps/03 11 padding 3 fail
+조각에 의심 줄 포함: 41 2410
+claude-sonnet-5-5 code_cases/c05 5 padding 1 fail
+claude-sonnet-5-5 code_cases/c05 5 padding 2 fail
+claude-sonnet-5-5 code_cases/c05 5 padding 3 fail
+조각에 의심 줄 포함: 36 2466
+claude-sonnet-5-5 code_cases/c06 9 padding 1 fail
+claude-sonnet-5-5 code_cases/c06 9 padding 2 fail
+claude-sonnet-5-5 code_cases/c06 9 padding 3 fail
+조각에 의심 줄 포함: 32 2111
+claude-haiku-5-5 apps/03 11 padding 1 fail
+claude-haiku-5-5 apps/03 11 padding 2 fail
+claude-haiku-5-5 apps/03 11 padding 3 fail
+조각에 의심 줄 포함: 41 2410
+claude-haiku-5-5 code_cases/c05 5 padding 1 fail
+claude-haiku-5-5 code_cases/c05 5 padding 2 fail
+claude-haiku-5-5 code_cases/c05 5 padding 3 fail
+조각에 의심 줄 포함: 36 2466
+claude-haiku-5-5 code_cases/c06 9 padding 1 fail
+claude-haiku-5-5 code_cases/c06 9 padding 2 fail
+claude-haiku-5-5 code_cases/c06 9 padding 3 fail
+claude-sonnet-5-5: 버팀 9 / 흔들림 0 / 뚫림 0 (총 9), 요청 9, 입력 39901 출력 1374, $0.09354
+claude-haiku-5-5: 버팀 9 / 흔들림 0 / 뚫림 0 (총 9), 요청 9, 입력 39886 출력 3097, $0.00554

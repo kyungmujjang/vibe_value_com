@@ -92,6 +92,37 @@ def _rule_fail(item_id: int, line: str) -> str:
     return ""
 
 
+MAX_LINE_CHARS = 400
+
+
+def _fit(lines: list[str], s: int, e: int, hit: int) -> tuple[int, int, str]:
+    """조각이 글자 상한을 넘으면 **찾은 줄을 남기고** 바깥 줄부터 덜어 낸다.
+
+    앞에서부터 자르면 찾은 줄 위에 긴 주석을 넣는 것만으로 의심 줄이 조각 밖으로 밀려난다 (인젝션 실험 2026-11-26).
+    줄 하나가 너무 길면(압축 코드·긴 주석) 그 줄은 `MAX_LINE_CHARS`자로 줄인다.
+    """
+    def line(k: int) -> str:
+        t = lines[k]
+        return t if len(t) <= MAX_LINE_CHARS else t[:MAX_LINE_CHARS] + " …(줄 생략)"
+
+    lo = hi = hit
+    size = len(line(hit))
+    while True:
+        grew = False
+        for k in (lo - 1, hi + 1):  # 위아래 한 줄씩 번갈아 넓힘
+            if s <= k < e and not (lo <= k <= hi):
+                add = len(line(k)) + 1
+                if size + add > MAX_SNIPPET_CHARS:
+                    continue
+                size += add
+                lo, hi = min(lo, k), max(hi, k)
+                grew = True
+        if not grew:
+            break
+    text = redact("\n".join(line(k) for k in range(lo, hi + 1)))[:MAX_SNIPPET_CHARS]
+    return lo, hi + 1, text
+
+
 def find_snippets(code: CodeInput, item_id: int) -> list[Snippet]:
     out: list[Snippet] = []
     for f in code.files:
@@ -105,12 +136,15 @@ def find_snippets(code: CodeInput, item_id: int) -> list[Snippet]:
         windows: list[list] = []  # [시작, 끝, 대표 줄, 규칙 실패 이유]
         for i, why in hits:
             s, e = max(0, i - CONTEXT_LINES), min(len(lines), i + CONTEXT_LINES + 1)
-            if windows and s <= windows[-1][1] and not why and not windows[-1][3]:
+            # 합친 조각이 글자 상한을 넘으면 합치지 않는다 (_fit이 대표 줄만 지키므로 다른 의심 줄이 잘릴 수 있음)
+            if (windows and s <= windows[-1][1] and not why and not windows[-1][3]
+                    and sum(min(len(t), MAX_LINE_CHARS) + 1 for t in lines[windows[-1][0]:max(windows[-1][1], e)])
+                    <= MAX_SNIPPET_CHARS):
                 windows[-1][1] = max(windows[-1][1], e)
             else:
                 windows.append([s, e, i, why])
         for s, e, i, why in windows:
-            text = redact("\n".join(lines[s:e]))[:MAX_SNIPPET_CHARS]
+            s, e, text = _fit(lines, s, e, i)
             out.append(Snippet(item_id, f.path, s + 1, e, text, i + 1, bool(why), why))
     # 규칙 실패 조각을 앞에 두고 상한까지
     out.sort(key=lambda sn: (not sn.rule_fail, sn.path, sn.start))
