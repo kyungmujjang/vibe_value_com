@@ -25,9 +25,11 @@ from scanner.checks import (
     check_15_security_headers,
     check_16_exposed_files,
     check_17_error_leak,
+    check_18_privacy_consent,
     check_23_mobile,
     check_24_title_og,
     check_25_unfinished,
+    check_26_dev_settings,
     check_27_request_flood,
     check_28_button_visibility,
 )
@@ -56,9 +58,11 @@ URL_CHECKS = [
     check_15_security_headers,
     check_16_exposed_files,
     check_17_error_leak,
+    check_18_privacy_consent,
     check_23_mobile,
     check_24_title_og,
     check_25_unfinished,
+    check_26_dev_settings,
     check_27_request_flood,
     check_28_button_visibility,
 ]
