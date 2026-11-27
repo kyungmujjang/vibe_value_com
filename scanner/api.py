@@ -29,12 +29,11 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Optional
 
-from fastapi import File, UploadFile, FastAPI, HTTPException, Request
-from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi import File, UploadFile, FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from scanner import code_checks, guide, report
+from scanner.api_common import harden
 from scanner.code_input import (CodeInputError, MAX_FILE_BYTES, MAX_FILES, MAX_TOTAL_BYTES, MAX_ZIP_BYTES, from_pasted,
                                 from_upload)
 from scanner import quick
@@ -47,7 +46,8 @@ MAX_PENDING = 10
 JOB_TTL_S = 3600
 MAX_BODY_BYTES = max(MAX_TOTAL_BYTES, MAX_ZIP_BYTES) + 1_000_000  # zip 업로드(20MB)까지
 
-app = FastAPI(title="vibe_value 점검 서버", docs_url="/docs", redoc_url=None)
+app = FastAPI(title="VIBEL 점검 서버", docs_url="/docs", redoc_url=None)
+harden(app, MAX_BODY_BYTES)
 _executor = ThreadPoolExecutor(max_workers=MAX_WORKERS)
 _lock = threading.Lock()
 
@@ -76,32 +76,6 @@ class CodeFileIn(BaseModel):
 
 class CodeRequest(BaseModel):
     files: list[CodeFileIn] = Field(min_length=1, max_length=MAX_FILES)
-
-
-@app.middleware("http")
-async def _guard(request: Request, call_next):
-    length = request.headers.get("content-length")
-    if length and length.isdigit() and int(length) > MAX_BODY_BYTES:
-        return JSONResponse({"detail": "요청이 너무 큽니다"}, status_code=413)
-    response = await call_next(request)
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["X-Frame-Options"] = "DENY"
-    response.headers["Content-Security-Policy"] = "frame-ancestors 'none'"
-    response.headers["Referrer-Policy"] = "no-referrer"
-    response.headers["Cache-Control"] = "no-store"
-    return response
-
-
-@app.exception_handler(RequestValidationError)
-async def _validation(_request: Request, exc: RequestValidationError):
-    # 입력값(붙여 넣은 코드에 진짜 키가 있을 수 있음)을 응답에 담지 않는다
-    fields = sorted({".".join(str(p) for p in e.get("loc", ())[1:]) or "body" for e in exc.errors()})
-    return JSONResponse({"detail": "입력 형식이 맞지 않습니다", "fields": fields}, status_code=422)
-
-
-@app.exception_handler(Exception)
-async def _unexpected(_request: Request, exc: Exception):
-    return JSONResponse({"detail": "점검 서버 오류"}, status_code=500)
 
 
 def _cleanup() -> None:
