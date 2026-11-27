@@ -101,10 +101,11 @@ def cut_function(text: str) -> str:
 
 def judge_handlers(handlers: list[str]) -> Optional[str]:
     """버튼 하나의 처리 함수 목록 → 문제 설명 (문제 없으면 None)."""
+    # 사실만 쓴다 (2026-11-27): 장식용 버튼일 수 있어 "미완성"이라 단정하지 않음 (ridm.ai 채팅 미리보기 속 버튼)
     if not handlers:
-        return "처리 함수 없음"
+        return "눌러도 아무 일이 없음 (처리 함수 없음)"
     if all(EMPTY_FN.match(h) for h in handlers):
-        return "처리 함수가 비어 있음"
+        return "눌러도 아무 일이 없음 (처리 함수가 비어 있음)"
     real = [h for h in handlers if not EMPTY_FN.match(h)]
     if len(real) == 1:
         m = _ALERT_ONLY.match(real[0].strip())
@@ -225,7 +226,7 @@ def judge(s: PageScan) -> CheckResult:
             continue
         why = judge_handlers(b.handlers)
         if why:
-            problems.append(f"버튼 {b.label!r}: {why}")
+            problems.append(f"버튼 {b.label!r}: {why}" if b.label.strip() else f"글자 없는 버튼(아이콘): {why}")
     if problems:
         return CheckResult(ITEM_ID, Status.FAIL, problems)
     return CheckResult(ITEM_ID, Status.PASS, [f"미완성 글자 없음, 버튼 {len(s.buttons)}개 모두 처리 함수 있음 (첫 화면)"])

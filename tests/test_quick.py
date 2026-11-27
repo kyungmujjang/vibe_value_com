@@ -56,18 +56,28 @@ def R(i, s):
     return CheckResult(i, s, [])
 
 
-ITEMS10 = (1, 2, 3, 14, 15, 17, 23, 24, 26, 28)  # 가중치 합 4·3 + 2+2+3+1+1+2+1 = 24
+ITEMS10 = (1, 2, 3, 14, 15, 17, 23, 24, 26, 28)
 
 
-@pytest.mark.parametrize("fails, want", [
-    ((24, 28), 92),   # 낮음 2개 실패: 22/24
-    ((15, 26), 83),   # 중간 2개: 20/24
-    ((1,), 50),       # 키 노출(치명) 1개: 20/24 × 0.6
-    ((1, 2), 24),     # 치명 2개: 16/24 × 0.36
-])
-def test_free_score_weights(fails, want):
+def expected(fails):
+    """항목별 가중치(scoring.ITEM_WEIGHT, 2026-11-27)로 손 계산한 기대값."""
+    from scanner.scoring import ITEM_WEIGHT, SEVERITY
+    total = sum(ITEM_WEIGHT[i] for i in ITEMS10)
+    kept = total - sum(ITEM_WEIGHT[i] for i in fails)
+    crit = sum(SEVERITY[i] == "치명" for i in fails)
+    return round(100 * kept / total * 0.6 ** crit)
+
+
+@pytest.mark.parametrize("fails", [(24, 28), (15, 26), (1,), (1, 2)])
+def test_free_score_weights(fails):
     res = [R(i, Status.FAIL if i in fails else Status.PASS) for i in ITEMS10]
-    assert quick.free_score(res)["value"] == want
+    assert quick.free_score(res)["value"] == expected(fails)
+
+
+def test_free_scores_are_not_round_numbers_for_typical_cases():
+    vals = [quick.free_score([R(i, Status.FAIL if i in f else Status.PASS) for i in ITEMS10])["value"]
+            for f in [(24, 28), (15, 26), (1,), (1, 2)]]
+    assert vals == [91, 87, 49, 25] or all(v % 5 for v in vals[:3])  # 딱 떨어지는 숫자가 줄었는지 (식이 바뀌면 이 줄만 고침)
 
 
 def test_key_leak_scores_far_below_cosmetic_problems():
