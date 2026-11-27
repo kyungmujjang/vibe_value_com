@@ -1,6 +1,9 @@
 """점검 서버 (FastAPI). 실행: `uvicorn scanner.api:app` (개발: `--reload`).
 
 엔드포인트
+무료 빠른 점검 (놓치기 쉬운 10가지, 몇 초, AI 없음 — `scanner.quick`)
+- `POST /quick/url` {"url"} · `POST /quick/upload` (zip 또는 파일 한 장) · `POST /quick/code` {"files"} → 200 점수 0~100 + 문제 분야·개수
+정밀 점검 (유료 예정, 지금은 결제·AI 판정 연결 전 — 결과에 설명·수정 프롬프트 `guide`)
 - `POST /scan/url` {"url": "..."} → 202 {"job_id"} : 배포 주소 점검(약 45초)을 접수한다.
 - `GET /scan/{job_id}` → 진행 상태 + 지금까지 나온 결과(빠른 항목부터 채워짐) + 다 끝나면 점수 카드 결과.
 - `POST /scan/code` {"files": [{"path", "text"}]} → 200 점수 카드 결과 : 코드 붙여넣기(④) 점검. 몇 초라 바로 돌려준다.
@@ -15,7 +18,7 @@
 - 작업 번호는 추측할 수 없는 무작위 값. 결과는 메모리에 1시간만 둔다 (결과 저장 DB는 6단계).
 - 브라우저 동시 실행은 `MAX_WORKERS`개, 대기는 `MAX_PENDING`개까지 (넘으면 503).
 
-아직 없는 것 (6단계): 하루 3회 제한(IP), 회원·LLM, 결과 저장, 소유 인증.
+아직 없는 것 (6단계): 하루 제한(IP), 유료 정밀 점검의 결제·AI 판정 연결, 결과 저장, 소유 인증.
 """
 from __future__ import annotations
 

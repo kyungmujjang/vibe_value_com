@@ -146,12 +146,12 @@ def test_rule_fail_kept_when_budget_runs_out(ctx):
     assert r.status is Status.FAIL and any("미점검" in e for e in r.evidence)
 
 
-# --- 회원 구분 ---
+# --- 무료·유료 구분 ---
 
-def test_member_gets_llm_items_non_member_does_not(ctx):
+def test_paid_gets_llm_items_free_does_not(ctx):
     files = code("a.js", AI_CODE + DELETE_JS)
     client = FakeClient()
-    res = {r.item_id: r for r in code_checks.run(files, member=True, llm=ctx(client))}
+    res = {r.item_id: r for r in code_checks.run(files, paid=True, llm=ctx(client))}
     assert res[5].status is Status.PASS and res[11].status is Status.PASS and res[9].status is Status.PASS
     assert len(client.calls) == 2  # 9번은 조각이 없어 LLM을 부르지 않음
     res = {r.item_id: r for r in code_checks.run(files)}

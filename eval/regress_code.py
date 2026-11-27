@@ -3,7 +3,7 @@
 실행: python3 -m eval.regress_code [정답지 저장소 경로, 기본 ../vibe_vuln_apps]
 - `apps/NN-*` (웹앱 10개): 12·13·19·21번을 `ground_truth.csv`와 비교. 1~3번은 정답이 배포본(주소) 기준이라 비교하지 않는다.
 - `code_cases/cNN-*` (코드 전용 사례, 배포 안 함): 1~3·12·13·19·21번을 `ground_truth_code.csv`와 비교.
-  같은 파일의 5·9·11번(LLM 항목) 정답은 `eval.regress_llm`에서만 쓴다 (여기서는 비회원 점검이라 미점검).
+  같은 파일의 5·9·11번(LLM 항목) 정답은 `eval.regress_llm`에서만 쓴다 (여기서는 AI 없이 돌려 미점검).
 - 폴더 하나를 저장소 전체(⑤)처럼 본다 (`complete=True`).
   웹앱은 한 저장소(모노레포)의 하위 폴더라서, 앱 폴더에 README가 없으면 **20번만** 저장소 맨 위 README.md를 같이 넣어 판정한다
   (정답 `ground_truth.csv` 20번이 "저장소 README에 설명·배포 설정 있음"으로 적혀 있음). LICENSE는 저장소 맨 위에도 없어 넣을 것이 없다. 정답은 ⑤ 기준이다 (④ 붙여넣기면 13번 등이 확인 불가로 바뀐다).

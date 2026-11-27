@@ -1,9 +1,9 @@
-"""5단계: 규칙만(비회원) vs 규칙+LLM(회원) 비교. **실제 API를 부른다 (Sonnet, 1회 약 $0.05).**
+"""5단계: 규칙만(무료 수준) vs 규칙+LLM(유료 정밀) 비교. **실제 API를 부른다 (Sonnet, 1회 약 $0.05).**
 
 실행: python3 -m eval.compare_llm [정답지 저장소 경로] [--model …] [--out 결과.json]
 - 대상: 웹앱 10개(`apps/`) + 코드 사례 7개(`code_cases/`)를 ⑤ 저장소 전체처럼 (`complete=True`). 정답지 힌트 주석은 지운 사본.
   웹앱은 모노레포라 앱 폴더에 README가 없으면 20번만 저장소 맨 위 README로 판정 (`eval.regress_code`와 같음).
-- 같은 입력에 `code_checks.run(member=False)`와 `run(member=True, llm=…)`를 돌려 비교:
+- 같은 입력에 `code_checks.run(paid=False)`와 `run(paid=True, llm=…)` (결과 파일 키는 예전 이름 rule·member 그대로)를 돌려 비교:
   ① 점검한 코드 항목 수 ② 정답 대비 탐지·오탐 ③ 점수(혼자 쓰기 안전도·공유 보안, 2026-11-26 재정의 — 그 전 결과 파일은 공유·혼자)와 "정답으로 계산한 코드 항목 점수"와의 차이.
 - 정답: 웹앱 `ground_truth.csv`, 사례 `ground_truth_code.csv`. 코드 항목만 본다 (주소 항목은 이 입력으로 못 봄).
 - 4번(git 기록)은 구현 전이라 두 등급 모두 미점검 → 비교에서 빠진다.
@@ -100,7 +100,7 @@ def main(argv: list[str]) -> int:
     for name, code, alt in targets(Path(a.root)):
         ctx = LlmContext(client, monthly=MonthlyBudget(Path(__file__).with_name(".llm_budget_eval.json"), limit_usd=1.0))
         rule = tally(name, run(code, alt), gt)
-        member = tally(name, run(code, alt, member=True, llm=ctx), gt)
+        member = tally(name, run(code, alt, paid=True, llm=ctx), gt)
         ts, tl = truth_score(name, gt)
         rows[name] = {"rule": rule, "member": member, "truth_solo": ts, "truth_share_security": tl}
         f = lambda v: "  -  " if v is None else f"{v:+5.0f}"  # noqa: E731
