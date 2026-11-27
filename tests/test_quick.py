@@ -36,7 +36,7 @@ def test_url_quick_finds_key_and_only_quick_items():
     card = quick.summarize(res, "quick_url")
     assert card["critical_problem"] and card["keys"] and KEY not in card["keys"][0]
     assert quick.REISSUE in card["notices"]
-    assert "빠른 점검 10개 항목" in card["scope"]
+    assert "10가지 중 5가지" in card["scope"]
     assert 0 <= card["score"]["value"] < 100
 
 
@@ -100,8 +100,8 @@ def test_deadline_turns_slow_items_into_unknown_not_pass():
     t = time.monotonic()
     res = {r.item_id: r for r in quick.url_results(SITE, deadline=0.6, fetch=fetch, request=request)}
     assert time.monotonic() - t < 3
-    # 첫 화면(0.4초)은 받았지만 JS는 마감에 걸림 → 키·개발 설정은 "없음"이 아니라 확인 불가
-    for i in (1, 2, 3, 26):
+    # 첫 화면(0.4초)은 받았지만 JS는 마감에 걸림 → 키는 "없음"이 아니라 확인 불가
+    for i in (1, 2, 3):
         assert res[i].status is Status.UNKNOWN, (i, res[i])
 
 
@@ -140,7 +140,7 @@ def test_zip_upload_is_whole_project_and_strips_top_folder():
                                         ("app-main/node_modules/a/index.js", "x"), ("app-main/logo.png", "PNG")]))
     assert code.complete and sorted(f.path for f in code.files) == ["README.md", "main.py", "requirements.txt"]
     res = {r.item_id: r.status for r in quick.code_results(code)}
-    assert res[13] is Status.PASS and 20 not in res and 22 not in res  # README·LICENSE는 무료 점수에서 뺌
+    assert set(res) <= set(quick.FREE_ITEMS) and not {13, 20, 22} & set(res)  # 무료 10가지만 (2026-11-27)
 
 
 @pytest.mark.parametrize("entries, why", [

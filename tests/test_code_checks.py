@@ -47,7 +47,7 @@ def test_run_includes_key_checks_on_pasted_code():
     results = code_checks.run(from_pasted([("app.py", f'OPENAI_API_KEY = "{key}"')]))
     assert results[0].item_id == 1 and results[0].status is Status.FAIL
     assert key not in " ".join(results[0].evidence)
-    assert [r.item_id for r in results] == [1, 2, 3, 4, 8, 12, 13, 19, 20, 21, 22, 5, 9, 11]
+    assert [r.item_id for r in results] == [1, 2, 3, 4, 8, 12, 13, 19, 20, 21, 22, 30, 5, 9, 11]
     assert all(r.status is Status.NOT_CHECKED for r in results[-3:])  # 비회원은 LLM 항목 미점검
 
 

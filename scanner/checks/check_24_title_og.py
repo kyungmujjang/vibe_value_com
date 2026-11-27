@@ -90,3 +90,22 @@ def check(
     if unknown:
         return CheckResult(ITEM_ID, Status.UNKNOWN, [unknown] + notes)
     return CheckResult(ITEM_ID, Status.PASS, [f"제목 {title!r}, og:title·og:image 있음"] + notes)
+
+
+def check_html(html: str, where: str = "") -> CheckResult:
+    """요청 없이 HTML 글자만: 기본 제목·og:title·og:image가 있는가 (코드 입력의 HTML 파일, 2026-11-27).
+    og 이미지가 실제로 열리는지는 배포 주소 점검에서만 본다."""
+    title, og = parse_head(html)
+    at = f" ({where})" if where else ""
+    problems = []
+    if title is None:
+        problems.append(f"<title> 없음{at}")
+    elif title.lower() in DEFAULT_TITLES:
+        problems.append(f"제목이 기본값: {title!r}{at}")
+    if not og.get("og:title"):
+        problems.append("og:title 없음 (공유 미리보기 제목)")
+    if not og.get("og:image"):
+        problems.append("og:image 없음 (공유 미리보기 이미지)")
+    if problems:
+        return CheckResult(ITEM_ID, Status.FAIL, problems)
+    return CheckResult(ITEM_ID, Status.PASS, [f"제목 {title!r}, og:title·og:image 있음{at} — 이미지가 열리는지는 배포 주소 점검에서"])

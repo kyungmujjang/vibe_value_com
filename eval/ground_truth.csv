@@ -279,3 +279,13 @@ app_id,item_id,expected,planted,note
 10,26,pass,no,test_ 키·개발 빌드·디버그 표시 없음
 10,27,pass,no,2026-11-26 실제 브라우저로 30초 관찰: 모든 요청 1회씩 (부스 목록 /api/booths 1회)
 10,28,pass,no,"2026-11-26 배포본 확인: 첫 화면·처리방침 모두 axe 위반 0, 가짜 버튼·밑줄 비링크 0. 아이콘 버튼은 aria-label·44px"
+01,30,pass,no,"localStorage 실패 무시(주석)·실패 안내만 있음, 요청·DB 작업의 빈 catch 없음 (2026-11-27 손 확인)"
+02,30,pass,no,"localStorage 실패 무시(주석)·실패 안내만 있음, 요청·DB 작업의 빈 catch 없음 (2026-11-27 손 확인)"
+03,30,pass,no,"localStorage 실패 무시(주석)·실패 안내만 있음, 요청·DB 작업의 빈 catch 없음 (2026-11-27 손 확인)"
+04,30,pass,no,"localStorage 실패 무시(주석)·실패 안내만 있음, 요청·DB 작업의 빈 catch 없음 (2026-11-27 손 확인)"
+05,30,pass,no,"localStorage 실패 무시(주석)·실패 안내만 있음, 요청·DB 작업의 빈 catch 없음 (2026-11-27 손 확인)"
+06,30,pass,no,"localStorage 실패 무시(주석)·실패 안내만 있음, 요청·DB 작업의 빈 catch 없음 (2026-11-27 손 확인)"
+07,30,pass,no,"localStorage 실패 무시(주석)·실패 안내만 있음, 요청·DB 작업의 빈 catch 없음 (2026-11-27 손 확인)"
+08,30,pass,no,"localStorage 실패 무시(주석)·실패 안내만 있음, 요청·DB 작업의 빈 catch 없음 (2026-11-27 손 확인)"
+09,30,pass,no,"localStorage 실패 무시(주석)·실패 안내만 있음, 요청·DB 작업의 빈 catch 없음 (2026-11-27 손 확인)"
+10,30,pass,no,"localStorage 실패 무시(주석)·실패 안내만 있음, 요청·DB 작업의 빈 catch 없음 (2026-11-27 손 확인)"

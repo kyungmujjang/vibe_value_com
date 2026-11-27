@@ -19,7 +19,7 @@ from urllib.parse import urlparse
 
 from scanner.items import NAMES
 from scanner.result import CheckResult, Status
-from scanner.scoring import SEVERITY
+from scanner.scoring import ALL_ITEMS, SEVERITY
 
 SEVERITY_ORDER = {"치명": 0, "높음": 1, "중간": 2, "낮음": 3}
 MAX_EVIDENCE_LINES = 5
@@ -156,9 +156,13 @@ GUIDES: dict[int, Guide] = {
               (),
               "클릭되는 div·span은 <button>(이동이면 <a>)으로 바꾸고, 버튼 글자 대비는 4.5:1 이상, 크기는 24×24px 이상으로, "
               "글자 없는 아이콘 버튼에는 aria-label을 넣어 줘. 링크가 아닌 글자의 밑줄은 없애 줘."),
+    30: Guide("요청·파일·DB 작업이 실패해도 아무 표시 없이 넘어가면, 며칠째 저장·전송이 안 되고 있어도 모릅니다.",
+              (),
+              "아래 위치의 비어 있는 except·catch에서 실패를 그냥 넘기지 말고, 무엇이 실패했는지 화면이나 로그에 남겨 줘. "
+              "다시 시도해도 되는 작업이면 몇 번만 다시 시도하고, 그래도 안 되면 사용자에게 알려 줘. 넓은 except Exception 대신 예상되는 오류만 잡아 줘."),
 }
 
-assert set(GUIDES) == set(range(1, 29)), "28개 항목 모두 안내가 있어야 한다"
+assert set(GUIDES) == set(ALL_ITEMS), "모든 항목에 안내가 있어야 한다"
 
 # 배포 위치별 헤더 넣는 법 (14·15·16번 프롬프트 뒤에 붙임)
 PLATFORM_HINTS = {
