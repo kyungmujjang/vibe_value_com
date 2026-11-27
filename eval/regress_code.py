@@ -16,6 +16,7 @@ import csv
 import sys
 from pathlib import Path
 
+from eval.fake_secrets import fill
 from scanner import code_checks
 from scanner.checks import check_20_readme
 from scanner.checks.check_20_readme import find_readme
@@ -49,7 +50,7 @@ def main(argv: list[str]) -> int:
                 rows.append((f"앱 {app_dir.name[:2]}", r, gt_apps[(app_dir.name[:2], r.item_id)]))
     for case_dir in sorted((root / "code_cases").iterdir()):
         cid = case_dir.name[:3]
-        for r in code_checks.run(from_directory(case_dir)):
+        for r in code_checks.run(fill(from_directory(case_dir))):  # 자리표시 → 가짜 비밀값 (eval/fake_secrets.py)
             if (cid, r.item_id) in gt_cases and r.item_id not in LLM_ITEMS:
                 rows.append((f"사례 {cid}", r, gt_cases[(cid, r.item_id)]))
 

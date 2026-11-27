@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 from eval.regress_llm import CountingClient, strip_hints
+from eval.fake_secrets import fill
 from scanner import code_checks
 from scanner.checks import check_20_readme
 from scanner.code_input import CodeFile, CodeInput, from_directory
@@ -48,7 +49,7 @@ def targets(root: Path) -> list[tuple[str, CodeInput, CodeInput | None]]:
             alt = CodeInput(code.files + [CodeFile("README.md", readme.read_text(encoding="utf-8"))], code.complete, code.skipped)
         out.append((d.name[:2], code, alt))
     for d in sorted((root / "code_cases").iterdir()):
-        out.append((d.name[:3], strip_hints(from_directory(d)), None))
+        out.append((d.name[:3], fill(strip_hints(from_directory(d))), None))
     return out
 
 
