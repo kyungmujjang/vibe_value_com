@@ -293,7 +293,7 @@ VIBEL은 바이브 코딩으로 프로그램을 만드는 사람들의 커뮤니
   | 서비스 | 프로젝트 | 쓰는 앱 | 주의 |
   |---|---|---|---|
   | Supabase | vuln-10-flea-market (`uovd…`) | **1호·10호** | 1호 `memos` RLS 꺼짐(구멍, 유지) + 10호 `market_sellers` RLS 켬. 2026-11-27 1호 표를 옮겨 옴 — 6번 점검은 앱 코드에 적힌 표만 조회해 섞이지 않음 (회귀로 확인) |
-  | Supabase | **VIBEL** (서울, 2026-11-27 생성) | VIBEL 서비스 | 새 표 RLS 자동 켬·새 표 API 자동 권한 끔. 구조 `web/supabase/schema.sql` — 브라우저는 읽기만(열 단위 권한), 쓰기는 서버 secret 키만. 옛 1호 프로젝트 `agcq…`는 삭제 |
+  | Supabase | **VIBEL** `pwdqiuqabjvdnqdochsh` (서울, 2026-11-27 생성, 허용 목록 추가) | VIBEL 서비스 | 새 표 RLS 자동 켬·새 표 API 자동 권한 끔. 구조 `web/supabase/schema.sql` — 브라우저는 읽기만(열 단위 권한), 쓰기는 서버 secret 키만. 옛 1호 프로젝트 `agcq…`는 삭제 |
   | Firebase | vuln-09-lost-found | 9호 | 규칙 `if true` 유지, 결제 수단 연결 금지 |
   | Anthropic | 워크스페이스 `mk-dev-vibe-com` | 이 서비스 LLM 판정 | 키는 클라우드 환경 `vibe-value`의 환경 변수에만. 월 한도 설정 |
 - **개발 보고서 `docs/개발보고서.md`** (2026-11-26 작성): 프로젝트 전체 설명(용어·점수 계산·항목 현황·구조·AI 사용처·평가·리스크). 작업을 마치면 해당 섹션을 갱신하고, PR 이력·평가 결과 표에는 새 줄을 위에 더한다.
