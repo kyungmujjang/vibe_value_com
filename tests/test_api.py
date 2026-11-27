@@ -45,7 +45,7 @@ def test_url_scan_job_flow(monkeypatch):
     body = wait_done(job_id)
     rep = body["report"]
     assert body["url"] == "https://vuln-01-memo-real.vercel.app"
-    assert len(rep["items"]) == 28
+    assert len(rep["items"]) == 29  # 28개 + 30번 (29번은 구현 예정)
     assert rep["critical_problem"] is True and rep["scores"]["solo"]["critical_failures"] == [1]
     assert any("재발급" in n for n in rep["notices"])
     item12 = next(i for i in rep["items"] if i["id"] == 12)

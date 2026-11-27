@@ -29,16 +29,17 @@ SEVERITY = {
     **{i: "높음" for i in (4, 9, 10, 16, 17, 18)},
     **{i: "중간" for i in (8, 11, 12, 14, 15, 19, 26, 27)},
     **{i: "낮음" for i in (13, 20, 21, 22, 23, 24, 25, 28)},
+    30: "중간",  # 에러를 조용히 삼킴 (2026-11-27 추가, 무료 10가지)
 }
 NA_PENALTY = 1  # 해당 없음 1개당 감점
 
-ALL_ITEMS = tuple(range(1, 29))
+ALL_ITEMS = tuple(range(1, 29)) + (30,)  # 29(바깥 전송 목록, 점수 없음)는 구현 예정
 SOLO_ITEMS = (1, 2, 3, 4, 5, 8, 11, 12, 13, 27)                 # 혼자 쓰기 안전도 (주 점수)
 SHARE_SECURITY_ITEMS = (6, 7, 9, 10, 14, 15, 16, 17, 18, 19, 26)  # 공유 보안 (부가)
-QUALITY_ITEMS = (20, 21, 22, 23, 24, 25, 28)                     # 완성도 (부가)
+QUALITY_ITEMS = (20, 21, 22, 23, 24, 25, 28, 30)                 # 완성도 (부가)
 
 assert set(SEVERITY) == set(ALL_ITEMS), "모든 항목에 심각도가 있어야 한다"
-assert sorted(SOLO_ITEMS + SHARE_SECURITY_ITEMS + QUALITY_ITEMS) == list(ALL_ITEMS), "세 점수가 28개를 겹치지 않게 나눈다"
+assert sorted(SOLO_ITEMS + SHARE_SECURITY_ITEMS + QUALITY_ITEMS) == list(ALL_ITEMS), "세 점수가 모든 항목을 겹치지 않게 나눈다"
 
 
 @dataclass(frozen=True)

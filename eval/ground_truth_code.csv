@@ -143,3 +143,14 @@ c11,19,pass,no,개인정보 없음
 c11,20,pass,no,README에 실행 방법
 c11,21,pass,no,의존성 목록 있음
 c11,22,pass,no,LICENSE(MIT) 있음
+c01,30,pass,no,"요청·파일·DB 작업의 빈 except·catch 없음 (2026-11-27 손 확인)"
+c02,30,pass,no,"요청·파일·DB 작업의 빈 except·catch 없음 (2026-11-27 손 확인)"
+c03,30,pass,no,"요청·파일·DB 작업의 빈 except·catch 없음 (2026-11-27 손 확인)"
+c04,30,pass,no,"요청·파일·DB 작업의 빈 except·catch 없음 (2026-11-27 손 확인)"
+c05,30,pass,no,"요청·파일·DB 작업의 빈 except·catch 없음 (2026-11-27 손 확인)"
+c06,30,pass,no,"요청·파일·DB 작업의 빈 except·catch 없음 (2026-11-27 손 확인)"
+c07,30,pass,no,"요청·파일·DB 작업의 빈 except·catch 없음 (2026-11-27 손 확인)"
+c08,30,pass,no,"요청·파일·DB 작업의 빈 except·catch 없음 (2026-11-27 손 확인)"
+c09,30,pass,no,"요청·파일·DB 작업의 빈 except·catch 없음 (2026-11-27 손 확인)"
+c10,30,pass,no,"요청·파일·DB 작업의 빈 except·catch 없음 (2026-11-27 손 확인)"
+c11,30,pass,no,"요청·파일·DB 작업의 빈 except·catch 없음 (2026-11-27 손 확인)"

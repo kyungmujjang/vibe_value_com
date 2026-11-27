@@ -26,7 +26,7 @@ from scanner.llm.judge import LlmContext
 from scanner.result import CheckResult, Status
 from scanner.scoring import share_security_score, solo_score
 
-CODE_ITEMS = (1, 2, 3, 5, 8, 9, 11, 12, 13, 19, 20, 21, 22)
+CODE_ITEMS = (1, 2, 3, 5, 8, 9, 11, 12, 13, 19, 20, 21, 22, 30)
 _GT = {"pass": Status.PASS, "fail": Status.FAIL, "na": Status.NOT_APPLICABLE}
 
 

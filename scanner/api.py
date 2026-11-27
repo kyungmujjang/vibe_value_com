@@ -31,7 +31,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from scanner import code_checks, report
+from scanner import code_checks, guide, report
 from scanner.code_input import (CodeInputError, MAX_FILE_BYTES, MAX_FILES, MAX_TOTAL_BYTES, MAX_ZIP_BYTES, from_pasted,
                                 from_upload)
 from scanner import quick
@@ -113,7 +113,7 @@ def _run(job_id: str) -> None:
     job.status = "running"
     try:
         scan_url(job.url, proof=None, on_result=job.results.append)
-        job.report = report.build(job.results, "url")
+        job.report = report.build(job.results, "url", guide=True, platform=guide.detect_platform(url=job.url))
         job.status = "done"
     except Exception as e:
         job.status, job.error = "error", type(e).__name__
@@ -203,6 +203,7 @@ def post_scan_code(body: CodeRequest) -> dict:
         code = from_pasted([(f.path, f.text) for f in body.files])
     except CodeInputError as e:
         raise HTTPException(400, str(e))
-    result = report.build(code_checks.run(code), "code")
+    result = report.build(code_checks.run(code), "code", guide=True,
+                          platform=guide.detect_platform(paths=[f.path for f in code.files]))
     del code, body  # 원문을 오래 들고 있지 않는다
     return result

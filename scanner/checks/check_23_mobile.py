@@ -10,6 +10,7 @@
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Callable, Optional
 
@@ -67,3 +68,15 @@ def check(url: str, measure: Optional[Callable[[str], MobileMeasure]] = None, se
     except Exception as e:
         return CheckResult(ITEM_ID, Status.UNKNOWN, [f"브라우저로 열기 실패 ({type(e).__name__})"])
     return judge(m)
+
+
+_VIEWPORT = re.compile(r"<meta[^>]+name\s*=\s*[\"']?viewport", re.IGNORECASE)
+
+
+def check_html(html: str, where: str = "") -> CheckResult:
+    """브라우저 없이 HTML 글자만: viewport 태그가 있는가 (무료 빠른 점검·코드 입력의 HTML 파일, 2026-11-27).
+    휴대폰 폭 넘침은 배포 주소의 정밀 점검에서만 잰다 → 여기서 통과해도 정밀 점검에서 실패할 수 있다(반대는 없음)."""
+    at = f" ({where})" if where else ""
+    if _VIEWPORT.search(html):
+        return CheckResult(ITEM_ID, Status.PASS, [f"viewport 태그 있음{at} — 휴대폰 폭 넘침은 배포 주소 정밀 점검에서"])
+    return CheckResult(ITEM_ID, Status.FAIL, [f"viewport 태그 없음{at} — 휴대폰에서 화면이 작게 보임"])

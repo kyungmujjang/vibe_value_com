@@ -17,13 +17,14 @@ from scanner.checks import (
     check_20_readme,
     check_21_portability,
     check_22_license,
+    check_30_swallowed_errors,
 )
 from scanner.code_input import CodeInput
 from scanner.result import CheckResult, Status
 
 KEY_CHECKS = (check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys)
 CODE_CHECKS = (check_04_secret_files, check_08_excess_permissions, check_12_packages, check_13_lockfile, check_19_personal_info_in_code, check_20_readme, check_21_portability,
-               check_22_license)
+               check_22_license, check_30_swallowed_errors)
 
 
 MEMBER_ONLY = "회원 점검 항목 (규칙이 찾은 코드 조각을 LLM으로 판정) — GitHub 로그인 회원은 점검"
@@ -37,6 +38,9 @@ def run(code: CodeInput, member: bool = False, llm=None, **kw) -> list[CheckResu
             results.append(mod.check(code, http_json=kw["http_json"]))
         else:
             results.append(mod.check(code))
+    from scanner.quick import html_results  # 화면 HTML 파일의 23·24 (무료와 같은 함수)
+
+    results += html_results(code)
     if member and llm is not None:
         from scanner.llm.judge import judge_all
 

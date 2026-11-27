@@ -2,7 +2,7 @@ from scanner.result import CheckResult, Status
 from scanner.scoring import (QUALITY_ITEMS, SEVERITY, SHARE_SECURITY_ITEMS, SOLO_ITEMS, compute, quality_score,
                              share_security_score, solo_score)
 
-ALL = tuple(range(1, 29))
+ALL = tuple(range(1, 29)) + (30,)  # 2026-11-27 30번 추가
 
 
 def R(i, s):
@@ -10,7 +10,7 @@ def R(i, s):
 
 
 def test_every_item_has_severity():
-    assert set(SEVERITY) == set(range(1, 29))
+    assert set(SEVERITY) == set(range(1, 29)) | {30}
 
 
 def test_not_applicable_and_not_checked_are_excluded_from_denominator():
@@ -32,9 +32,9 @@ def test_missing_results_are_not_checked():
     assert sc.checked == 1 and sc.not_checked == 9 and sc.value == 100
 
 
-def test_three_scores_split_28_items():
-    # 2026-11-26: 혼자 쓰기 안전도 10(주) + 공유 보안 11 + 완성도 7, 겹치지 않음
-    assert (len(SOLO_ITEMS), len(SHARE_SECURITY_ITEMS), len(QUALITY_ITEMS)) == (10, 11, 7)
+def test_three_scores_split_all_items():
+    # 2026-11-26: 혼자 쓰기 안전도 10(주) + 공유 보안 11 + 완성도 7, 겹치지 않음. 2026-11-27 완성도에 30번(에러 삼키기)
+    assert (len(SOLO_ITEMS), len(SHARE_SECURITY_ITEMS), len(QUALITY_ITEMS)) == (10, 11, 8)
     assert sorted(SOLO_ITEMS + SHARE_SECURITY_ITEMS + QUALITY_ITEMS) == list(ALL)
 
 
@@ -67,9 +67,9 @@ def test_range_is_minus_100_to_plus_100():
 
 
 def test_score_is_ratio_of_passed_points():
-    # 28개 배점 합 220 (2026-11-26 5번 치명 승격 후). 점수 = -100 + 200 × 통과 배점 ÷ 판정 배점
-    results = [R(i, Status.FAIL if i in (1, 22) else Status.PASS) for i in range(1, 29)]
-    assert round(compute(results, ALL).value, 6) == round(-100 + 200 * (220 - 25 - 2) / 220, 6)
+    # 배점 합 223 (28개 220 + 30번 중간 3). 점수 = -100 + 200 × 통과 배점 ÷ 판정 배점
+    results = [R(i, Status.FAIL if i in (1, 22) else Status.PASS) for i in ALL]
+    assert round(compute(results, ALL).value, 6) == round(-100 + 200 * (223 - 25 - 2) / 223, 6)
 
 
 def test_negative_label_sign():
