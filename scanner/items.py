@@ -1,5 +1,5 @@
 """점검 항목(28개 + 2026-11-27 30번)의 이름과, 입력 방식별로 지금 점검할 수 있는 항목 (CLAUDE.md "점검 항목" 표)."""
-from scanner.scoring import SEVERITY, SOLO_ITEMS
+from scanner.scoring import SECURITY_ITEMS, SEVERITY
 
 NAMES = {
     1: "AI·개발 서비스 키 노출", 2: "결제·소셜 로그인 비밀 키 노출", 3: "DB 관리자 키 노출", 4: "비밀값이 git 기록·.env 파일에 남음",
@@ -32,4 +32,4 @@ def not_checked_reason(item_id: int, mode: str) -> str:
 
 def describe(item_id: int) -> dict:
     """정보 항목(29번)은 심각도가 없다 (점수에 안 들어감)."""
-    return {"id": item_id, "name": NAMES[item_id], "severity": SEVERITY.get(item_id, "정보"), "solo": item_id in SOLO_ITEMS}
+    return {"id": item_id, "name": NAMES[item_id], "severity": SEVERITY.get(item_id, "정보"), "area": "보안" if item_id in SECURITY_ITEMS else "완성도" if SEVERITY.get(item_id) else "정보"}
