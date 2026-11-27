@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { currentUser } from "@/lib/auth";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,7 +11,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const me = await currentUser();
   return (
     <html lang="ko">
       <head>
@@ -31,7 +33,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/?tab=question">질문</Link>
               <Link href="/score">점수 내기</Link>
             </nav>
-            <Link href="/login" className="login">로그인</Link>
+            {me ? (
+              <form action="/auth/logout" method="post" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <span className="login">{me.nickname ?? "닉네임 없음"}</span>
+                <button type="submit" className="login" style={{ background: "none", border: "none", cursor: "pointer", font: "inherit", fontSize: 13 }}>로그아웃</button>
+              </form>
+            ) : (
+              <Link href="/login" className="login">로그인</Link>
+            )}
           </div>
         </header>
         {children}
