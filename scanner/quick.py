@@ -149,9 +149,25 @@ def _check_05_lite(code: CodeInput) -> CheckResult:
     return CheckResult(5, Status.FAIL, [f"AI를 부르는데({', '.join(calls[:3])}) 응답 길이·입력 길이·호출 횟수 제한이 코드 어디에도 없음"])
 
 
+_RM_TARGET = re.compile(r"(?:shutil\.rmtree|\brmSync|\bfs\.(?:promises\.)?rm)\s*\(\s*([\w.$\[\]\"'/ -]+?)\s*[,)]")
+_MKDIR = re.compile(r"(?:mkdirSync|\bfs\.(?:promises\.)?mkdir|os\.makedirs|\.mkdir)\s*\(\s*([^,)]*)")
+
+
+def _only_regenerates(text: str) -> bool:
+    """폴더를 통째로 지운 뒤 같은 파일에서 그 폴더를 다시 만드는 것뿐인가 (빌드·내려받기 도구가 자기 결과 폴더를 새로 만드는 꼴).
+    2026-11-27 맞후임 tools/vendor_fonts.js: `fs.rmSync(OUT, …); fs.mkdirSync(path.join(OUT, "files"), …)` — 사용자 데이터가 아님."""
+    if _LOOP_DELETE.search(text) or re.search(r"\brm\s+-[a-z]*r|Remove-Item\b[^\n]*-Recurse", text):
+        return False
+    targets = [m.group(1).strip() for m in _RM_TARGET.finditer(text)]
+    if not targets:
+        return False
+    made = " ".join(m.group(1) for m in _MKDIR.finditer(text))
+    return all(t and re.search(rf"(?<![\w.]){re.escape(t)}(?![\w])", made) for t in targets)
+
+
 def _check_11_lite(code: CodeInput) -> CheckResult:
     srcs = _code_sources(code)
-    bulk = [p for p, t in srcs if _BULK_DELETE.search(t) or _LOOP_DELETE.search(t)]
+    bulk = [p for p, t in srcs if (_BULK_DELETE.search(t) or _LOOP_DELETE.search(t)) and not _only_regenerates(t)]
     if not bulk:
         from scanner.llm.snippets import locators
         if any(pat.search(t) for p, t in srcs for pat in locators(11, p)):

@@ -48,7 +48,9 @@ LOCATORS: dict[int, list[re.Pattern[str]]] = {
     ],
     9: [
         re.compile(r"\.(?:execute|executemany|executescript|query|raw|unsafe|\$queryRawUnsafe|\$executeRawUnsafe)\s*\("),
-        re.compile(r"\b(?:os\.system|os\.popen|subprocess\.(?:run|call|Popen|check_output|check_call)|execSync|exec|spawn|eval)\s*\("),
+        # exec는 맨 exec(…)·child_process.exec(…)만. `re.exec(…)`(정규식)는 명령 실행이 아님 (2026-11-27 맞후임 parse.js)
+        re.compile(r"\b(?:os\.system|os\.popen|subprocess\.(?:run|call|Popen|check_output|check_call)|execSync|spawn|eval)\s*\("
+                   r"|(?<![.\w])exec\s*\(|\b(?:child_process|cp)\.exec\s*\("),
         re.compile(r"\.(?:or|filter|textSearch)\s*\(\s*`[^`]*\$\{"),  # Supabase 필터 문자열에 입력 끼워 넣기
     ],
     11: [

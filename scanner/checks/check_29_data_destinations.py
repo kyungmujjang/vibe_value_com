@@ -69,7 +69,8 @@ _ENV_DEST = re.compile(r"""(?:os\.environ(?:\.get)?\(?\[?|os\.getenv\(|process\.
 
 _URL = re.compile(r"https?://([A-Za-z0-9.-]+\.[A-Za-z]{2,})(?::\d+)?")
 _NET_LINE = re.compile(r"\bfetch\(|\brequests\.\w+\(|\bhttpx\.|\burlopen\(|\baxios\b|\bUrlFetchApp\.|\bWebSocket\(|\bEventSource\(|"
-                       r"\bcreateClient\(|\.(?:post|get|put|patch|delete|request)\(\s*['\"`]https?://|webhook|\b(?:BASE_|API_)?URL\b|endpoint|api_?url", re.I)
+                       r"\bcreateClient\(|\.(?:post|get|put|patch|delete|request)\(\s*['\"`]https?://|webhook|\b(?:BASE|API)_URL\b|baseURL|endpoint|api_?url", re.I)
+# 맨 "url" 낱말은 뺌 (2026-11-27 맞후임: `url:"https://…"` 안내 링크 13곳을 보내는 곳으로 셈 — 누르는 링크지 데이터를 보내는 곳이 아님)
 _COMMENT = re.compile(r"^\s*(?:#|//|\*|/\*|<!--)")
 _RESERVED = re.compile(r"(?:^|\.)(?:localhost|example\.(?:com|org|net)|example|test|invalid|local)$", re.I)
 
