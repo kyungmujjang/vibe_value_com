@@ -1,0 +1,21 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { createProfile, currentUser } from "@/lib/auth";
+import { checkNickname, sameOrigin } from "@/lib/session";
+
+export async function POST(req: NextRequest) {
+  if (!sameOrigin(req.headers.get("origin"), req.headers.get("host"))) return NextResponse.json({ error: "잘못된 요청" }, { status: 403 });
+  const me = await currentUser();
+  if (!me) return NextResponse.json({ error: "로그인 필요" }, { status: 401 });
+  if (me.nickname) return NextResponse.json({ error: "이미 정함" }, { status: 409 });
+  const body = await req.json().catch(() => ({}));
+  const nick = checkNickname((body as { nickname?: unknown }).nickname);
+  if (!nick.ok) return NextResponse.json({ error: nick.error }, { status: 400 });
+  try {
+    const r = await createProfile(me.id, nick.value);
+    if (r === "taken") return NextResponse.json({ error: "이미 있는 닉네임" }, { status: 409 });
+    if (r === "error") return NextResponse.json({ error: "저장 실패" }, { status: 503 });
+  } catch {
+    return NextResponse.json({ error: "저장 실패" }, { status: 503 });
+  }
+  return NextResponse.json({ ok: true });
+}

@@ -1,0 +1,54 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { checkNickname, isProvider, jwtExp, makePkce, needsRefresh, safeNext, sameOrigin } from "./session.ts";
+
+test("PKCE: challenge = sha256(verifier) base64url", () => {
+  const { verifier, challenge } = makePkce();
+  assert.match(verifier, /^[A-Za-z0-9_-]{43}$/);
+  const want = createHash("sha256").update(verifier).digest("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  assert.equal(challenge, want);
+  assert.notEqual(makePkce().verifier, verifier);
+});
+
+test("돌아갈 곳은 우리 사이트 안 경로만", () => {
+  assert.equal(safeNext("/write"), "/write");
+  for (const bad of ["https://evil.com", "//evil.com", "/\\evil.com", "/auth/callback", "/a\r\nSet-Cookie: x", 3, undefined])
+    assert.equal(safeNext(bad), "/");
+});
+
+test("공급자는 세 개만", () => {
+  assert.ok(isProvider("github") && isProvider("kakao") && isProvider("google"));
+  assert.ok(!isProvider("naver") && !isProvider("__proto__") && !isProvider("toString"));
+});
+
+test("토큰 만료 확인 (서명 검사는 Supabase가)", () => {
+  const tok = (exp: number) => `x.${Buffer.from(JSON.stringify({ exp })).toString("base64url")}.y`;
+  assert.equal(jwtExp(tok(123)), 123);
+  assert.equal(jwtExp("garbage"), 0);
+  assert.equal(needsRefresh(tok(1000), 900), false);
+  assert.equal(needsRefresh(tok(1000), 950), true);
+  assert.equal(needsRefresh(undefined), true);
+});
+
+test("닉네임 규칙", () => {
+  assert.deepEqual(checkNickname(" 냥코딩 "), { ok: true, value: "냥코딩" });
+  for (const bad of ["a", "가".repeat(13), "냥 코딩", "운영자1", "ㅇㅇ", "<b>", 5]) assert.equal(checkNickname(bad).ok, false, String(bad));
+});
+
+test("POST는 같은 사이트에서 온 것만", () => {
+  assert.ok(sameOrigin("https://vibel.kr", "vibel.kr"));
+  assert.ok(!sameOrigin("https://evil.com", "vibel.kr"));
+  assert.ok(!sameOrigin(null, "vibel.kr"));
+  assert.ok(!sameOrigin("not a url", "vibel.kr"));
+});
+
+import { validatePost } from "./post.ts";
+test("글 검사: 말머리·제목·내용, [점수]는 일반 글쓰기에서 막힘", () => {
+  assert.deepEqual(validatePost({ head: "질문", title: "  RLS  켜면 ​안 써짐 ", body: "a\r\nb" }),
+    { ok: true, value: { head: "질문", title: "RLS 켜면 안 써짐", body: "a\nb" } });
+  assert.equal(validatePost({ head: "점수", title: "t", body: "b" }).ok, false);
+  assert.equal(validatePost({ head: "잡담", title: "", body: "b" }).ok, false);
+  assert.equal(validatePost({ head: "잡담", title: "가".repeat(81), body: "b" }).ok, false);
+  assert.equal(validatePost({ head: "잡담", title: "t", body: "가".repeat(10001) }).ok, false);
+});
