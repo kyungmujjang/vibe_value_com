@@ -13,6 +13,15 @@ export const SCOPES: Record<Provider, string> = {
   google: "openid email",
 };
 
+/** 로그인 켜기 스위치 (서버 환경 변수 LOGIN_ENABLED=1). 꺼져 있으면 로그인·글쓰기 화면과 주소가 모두 닫힘.
+ *  2026-11-28 사용자 결정: 처리방침 연락처 등 준비 전까지 로그인 숨김. */
+export const loginEnabled = () => process.env.LOGIN_ENABLED === "1";
+
+/** 로그인이 꺼져 있을 때 닫는 주소. */
+export function isLoginPath(path: string): boolean {
+  return /^\/(login|write|onboarding|auth)(\/|$)/.test(path) || /^\/api\/(posts|profile)(\/|$)/.test(path);
+}
+
 export const COOKIE = { access: "vb_at", refresh: "vb_rt", pkce: "vb_pkce" } as const;
 
 export function isProvider(p: unknown): p is Provider {

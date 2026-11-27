@@ -112,3 +112,31 @@ drop policy if exists "지운 댓글 빼고 읽기" on public.comments;
 create policy "지운 댓글 빼고 읽기" on public.comments for select to anon, authenticated using (deleted_at is null);
 
 -- insert·update·delete 정책은 일부러 없음 → 브라우저에서는 쓸 수 없고, 서버의 secret 키만 씀 (RLS를 우회하는 키라 서버 환경 변수에만 둠).
+
+-- ── 하루 이용 횟수 제한 (2026-11-28) ─────────────────────────────
+-- 무료 점수 내기 IP당 하루 3번. 서버리스는 서버마다 메모리가 따로라 DB에서 센다.
+-- key = 용도 + IP 해시(HMAC). 원본 IP는 넣지 않음. 이틀 지난 줄은 부를 때마다 지움(처리방침 2번).
+create table if not exists public.rate_limits (
+  key   text not null check (char_length(key) <= 128),
+  day   date not null,
+  count int  not null default 0,
+  primary key (key, day)
+);
+alter table public.rate_limits enable row level security;
+revoke all on public.rate_limits from anon, authenticated;
+grant select, insert, update, delete on public.rate_limits to service_role;
+
+create or replace function public.bump_limit(p_key text, p_limit int) returns boolean
+language plpgsql security invoker set search_path = public as $$
+declare
+  d date := (now() at time zone 'Asia/Seoul')::date;
+  c int;
+begin
+  delete from public.rate_limits where day < d - 1;
+  insert into public.rate_limits as r (key, day, count) values (p_key, d, 1)
+    on conflict (key, day) do update set count = r.count + 1
+    returning r.count into c;
+  return c <= p_limit;
+end $$;
+revoke all on function public.bump_limit(text, int) from public, anon, authenticated;
+grant execute on function public.bump_limit(text, int) to service_role;

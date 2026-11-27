@@ -112,8 +112,7 @@ export default function Karaoke({ result, loading }: { result: QuickResult | nul
                 <p className="k-groups">고칠 것 {result.problems.count}개 · {Object.entries(result.problems.by_group).map(([g, c]) => `${g} ${c}`).join(" · ")}</p>
               )}
               <div className="k-btns">
-                <Link href="/login?next=/write" className="btn yellow">점수 글 올리기</Link>
-                <Link href="/" className="btn ghost">게시판</Link>
+                <Link href="/" className="btn yellow">게시판</Link>
               </div>
               <p className="k-note">문제 못 찾음 ≠ 안전 보증</p>
             </div>
