@@ -1,0 +1,49 @@
+import type { Metadata, Viewport } from "next";
+import Link from "next/link";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "VIBEL",
+  description: "바이브 코딩 커뮤니티 · 바이브 코딩할 때 놓치기 쉬운 18가지, 몇 초 만에 점수",
+  openGraph: { title: "VIBEL", description: "바이브 코딩 커뮤니티 · 내 프로그램 점수 내기", type: "website" },
+};
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="ko">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&family=Orbitron:wght@900&display=swap"
+        />
+      </head>
+      <body>
+        <header className="top">
+          <div className="wrap">
+            <Link href="/" className="logo">VIBEL</Link>
+            <nav className="nav" aria-label="게시판">
+              <Link href="/">메인</Link>
+              <Link href="/?tab=score">점수판</Link>
+              <Link href="/?tab=question">질문</Link>
+              <Link href="/score">점수 내기</Link>
+            </nav>
+            <Link href="/login" className="login">로그인</Link>
+          </div>
+        </header>
+        {children}
+        <footer className="foot">
+          <div className="wrap">
+            <Link href="/terms">이용약관</Link>
+            <Link href="/privacy"><b>개인정보처리방침</b></Link>
+            <Link href="/rules">운영원칙</Link>
+            <span>© VIBEL</span>
+          </div>
+        </footer>
+      </body>
+    </html>
+  );
+}

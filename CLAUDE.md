@@ -518,6 +518,12 @@ VIBEL은 바이브 코딩으로 프로그램을 만드는 사람들의 커뮤니
 - **6단계 시작: VIBEL DB 구조** (2026-11-27) `web/supabase/schema.sql`: profiles(닉네임만)·score_cards(점수·분야별 개수만)·posts(회원만, [점수] 말머리는 점수 카드 필수)·comments(회원 또는 비회원: 닉네임·IP 앞자리·비밀번호 해시·IP 해시)·votes.
   **실측 (2026-11-27, 공개 키):** 허용 열만 읽힘(`select=id,title` 200), 비밀번호 해시 열·votes 읽기 401, posts·comments·votes insert·update·profiles delete 전부 401 `42501`. → 화면 코드는 `select=*` 대신 **열 이름을 적어** 읽어야 함(`*`는 안 준 열 때문에 401).
   RLS 전부 켬. anon·authenticated에는 **읽기만, 필요한 열만** (비밀번호·IP 해시 열과 votes는 안 줌). insert·update·delete 정책 없음 → 쓰기는 전부 서버(캡차·연속 작성 제한·링크 차단·주인 인증 확인 후 secret 키).
+- **6단계 웹 첫 화면** (2026-11-27) `web/` (Next.js 16, React 19 — next 15는 postcss 취약점이 있어 16으로, npm audit 0): 게시판 목록(`/`, 탭 전체·개념글·점수판·질문)·글 보기(`/p/[id]`, 점수 카드·댓글)·점수 내기(`/score`, 노래방 결과)·`/api/comments`·`/api/score`.
+  - DB는 라이브러리 없이 REST 직접 호출(`web/lib/db.ts`, 읽기=공개 키+열 이름, 쓰기=`SUPABASE_SECRET_KEY` 서버 전용). 무료 점검은 `SCANNER_URL`의 `/quick/*`로 넘기고, 결과에 항목 이름·상태(`items`, 근거 없음)를 더해 노래방 가사로 씀.
+  - 비회원 댓글 검사(`web/lib/comment.ts`): 링크 금지·예약 닉네임·비밀번호 scrypt 해시·IP 앞 두 자리·IP HMAC 해시(`IP_HASH_SALT`). 사람 확인 Turnstile(`TURNSTILE_SECRET_KEY` — 실제 서비스에서 없으면 막음), 15초 1번(메모리) + 10분 10개(DB). 무료 점수 IP당 하루 3번(메모리 — 서버가 여러 대면 DB로 옮길 것).
+  - 보안 헤더(X-Frame-Options DENY·nosniff·HSTS·Referrer·Permissions), 소스맵 안 내보냄, `X-Powered-By` 끔. 테스트 `npm test`(Node 내장 테스트, 11개).
+  - 로컬 실행 주의(이 클라우드 환경만): Node fetch가 프록시를 안 따라서 `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt`를 줘야 Supabase에 닿음. 저장소 `.gitignore`의 `lib/`(파이썬 틀) 때문에 `!web/lib/` 예외를 넣음.
+  - 아직 없음: 로그인(GitHub·카카오·구글)·글쓰기·추천·소유 인증·`/login`·`/write`·약관 페이지(링크만 있음), Vercel 배포.
 - **새 정답지 앱·시험용 봇은 만들기 전에 사용자에게 먼저 묻는다** (2026-11-26 사용자 지적: 앱을 계속 늘림).
 - **다음 할 일 (2026-11-26 주 대상·이용 등급 재결정 후 우선순위):**
   0. ~~무료 빠른 점검~~ (2026-11-26 완료: `scanner/quick.py`, API `/quick/url`·`/quick/upload`·`/quick/code`).

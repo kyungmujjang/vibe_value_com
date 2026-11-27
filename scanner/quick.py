@@ -259,6 +259,9 @@ def summarize(results: list[CheckResult], mode: str, seconds: Optional[float] = 
         "score": free_score(results),
         "scope": f"놓치기 쉬운 {len(FREE_ITEMS)}가지 중 {len(results)}가지 점검 / 정밀 점검은 {len(ALL_ITEMS) + len(INFO_ITEMS) - len(FREE_ITEMS)}가지 더",
         "problems": {"count": len(fails), "by_group": groups},
+        # 노래방 "가사" (2026-11-27 웹 화면): 점검한 항목 이름과 상태만 — 근거는 안 넣음 (키 노출 근거는 위 keys로만)
+        "items": [{"id": r.item_id, "title": FREE_TITLES.get(r.item_id, ""), "status": r.status.name.lower()}
+                  for r in sorted(results, key=lambda r: FREE_ITEMS.index(r.item_id) if r.item_id in FREE_ITEMS else 99)],
         "critical_problem": any(SEVERITY[r.item_id] == "치명" for r in fails),
         "keys": keys,
         "notices": ([REISSUE] if keys else []) + [UPSELL],

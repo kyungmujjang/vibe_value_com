@@ -1,0 +1,46 @@
+// 비회원 댓글 쓰기. 순서: 크기 → 형식 → 사람 확인 → 연속 작성 제한(메모리 + DB) → 저장.
+// 요청 본문은 로그에 남기지 않는다. 오류 응답에 입력값을 되돌려 보내지 않는다.
+import { NextResponse, type NextRequest } from "next/server";
+import { clientIp, hashIp, hashPassword, ipPrefix, validateAnonComment } from "@/lib/comment";
+import { getPost, insertAnonComment, recentCommentCount } from "@/lib/db";
+import { allow, verifyHuman } from "@/lib/guard";
+
+const MAX_REQUEST = 4_000;
+const SALT = process.env.IP_HASH_SALT || "";
+
+function fail(status: number, error: string) {
+  return NextResponse.json({ error }, { status });
+}
+
+export async function POST(req: NextRequest) {
+  if (!SALT && process.env.NODE_ENV === "production") return fail(503, "서버 설정 없음");
+  const raw = await req.text();
+  if (raw.length > MAX_REQUEST) return fail(413, "너무 김");
+  let data: Record<string, unknown>;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return fail(400, "잘못된 요청");
+  }
+  const postId = Number(data.postId);
+  if (!Number.isSafeInteger(postId) || postId <= 0) return fail(400, "잘못된 글");
+  const v = validateAnonComment(data);
+  if (!v.ok) return fail(400, v.error);
+
+  const ip = clientIp((n) => req.headers.get(n));
+  const ipHash = hashIp(ip || "unknown", SALT || "dev-salt");
+  if (!allow(`c:${ipHash}`, 1, 15_000)) return fail(429, "잠시 뒤 다시 (15초)");
+  if (!(await verifyHuman(data.captcha, ip))) return fail(403, "사람 확인 실패");
+
+  try {
+    if (!(await getPost(postId))) return fail(404, "없는 글"); // 지운 글에는 안 달림
+    const since = new Date(Date.now() - 10 * 60_000).toISOString();
+    if ((await recentCommentCount(ipHash, since)) >= 10) return fail(429, "댓글 너무 많음 (10분에 10개)");
+    await insertAnonComment({
+      postId, nick: v.value.nick, ipPrefix: ipPrefix(ip), pwHash: hashPassword(v.value.password), ipHash, body: v.value.body,
+    });
+  } catch {
+    return fail(503, "등록 실패");
+  }
+  return NextResponse.json({ ok: true });
+}

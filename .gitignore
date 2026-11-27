@@ -227,3 +227,11 @@ __marimo__/
 eval/.llm_budget*.json
 node_modules/
 .next/
+
+# 웹 (VIBEL) 로컬 환경 변수 — 비밀값이 들어갈 수 있음
+.env*.local
+web/.next/
+web/node_modules/
+web/next-env.d.ts
+web/tsconfig.tsbuildinfo
+!web/lib/

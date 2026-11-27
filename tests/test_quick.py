@@ -261,3 +261,11 @@ def test_free_card_marks_held_score():
     res = [R(1, Status.UNKNOWN), R(2, Status.UNKNOWN), R(3, Status.UNKNOWN), R(23, Status.PASS), R(24, Status.PASS)]
     s = quick.free_score(res)
     assert s["value"] is None and s.get("held") and "보류" in s["note"]
+
+
+def test_summary_items_are_titles_and_statuses_only():
+    fetch, request = fake_net()
+    card = quick.summarize(quick.url_results(SITE, fetch=fetch, request=request), "quick_url")
+    assert [i["id"] for i in card["items"]] == [i for i in quick.FREE_ITEMS if i in quick.QUICK_URL_ITEMS]
+    assert all(set(i) == {"id", "title", "status"} for i in card["items"])
+    assert KEY not in str(card["items"])
