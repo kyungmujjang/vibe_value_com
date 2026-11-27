@@ -257,7 +257,7 @@
 - **정답지 앱 확인 순서:** 코드 작성 → 로컬 빌드(힌트 주석 0건, npm audit 0건, 28번 검사기, 기기 폭 390) → PR → 사용자가 머지·Vercel 배포 후 주소 전달
   → 환경 네트워크 허용 목록에 주소 추가(`update_environment`) → 헤더·민감 경로 curl, `eval/tools/` 스크립트, 1번 스캐너 실행 → `ground_truth.csv` 기록 → PR.
 - **허용 목록에 있는 호스트:** vuln-01~10 배포 주소, Supabase 2개(`agcqaniftxkszehcgwfv`=1호, `uovdkjzfpmysoljxsjqm`=10호), `firestore.googleapis.com`, 맞후임(`card-for-me.sam030216.workers.dev`), example.com, `api.anthropic.com`, t01 챗봇,
-  **실제 앱(주인 허락, 2026-11-27): `eoltype.vercel.app`, `ridm.ai`, `www.ridm.ai`**.
+  **실제 앱(주인 허락, 2026-11-27): `eoltype.vercel.app`, `ridm.ai`, `jaram.ai`, `liferedux.ai`, `enghelper.com`, `atelierlaunch.kr` (+ 각 www)**.
 - **외부 서비스 현황 (2026-11-26):**
   | 서비스 | 프로젝트 | 쓰는 앱 | 주의 |
   |---|---|---|---|
@@ -454,6 +454,10 @@
   **자작 정답지 회귀로는 안 보이던 버그가 실제 앱 2개 만에 나옴 → 실제 앱 재측정 계속 필요.**
 - **실제 앱 후속 (2026-11-27, 사용자 "추천대로")**: 28번은 `click` 리스너(·React onClick)만 "누르는 요소"로 봄 — 넘기는 카드의 pointerdown/up은 제외(eoltype 오탐).
   25번 문구는 사실만: "눌러도 아무 일이 없음 (처리 함수 없음)", 글자 없는 버튼은 "글자 없는 버튼(아이콘)" (장식용일 수 있어 미완성이라 단정 안 함).
+- **실제 앱 재측정 2차** (2026-11-27, 주인 허락) `experiments/2026-11-27_real_apps_batch2/`: jaram·liferedux·enghelper·atelierlaunch.
+  버그 2개 수정 — JS 수집 상한 50 → 150(묶지 않은 ES 모듈 97개 앱이 키 확인 불가 → 14점), 키 수집 브라우저는 `load` + networkidle 최대 8초(요청이 안 잦아드는 사이트에서 열기 실패).
+  **점수 보류 `scoring.UNKNOWN_HOLD`**: 확인 불가 가중치가 판정의 30% 이상이면 숫자 대신 "점수 보류"(올리지 않으므로 원칙과 맞음). 찾은 문제 15·28번 손 확인 오탐 0.
+  실제 앱 6개 누적 스캐너 버그 4개 — 전부 자작 정답지로는 안 보이던 것. 코드 입력 실제 사례는 아직 0개.
 - **점수 공개 모션 시안** (2026-11-27, 사용자 요청): 캔버스 "점수 카드 설계"의 `ScoreReveal` 아트보드 — 1부터 빠르게 올라가다 끝에서 느려지며 딱 멈춤(ease-out, 1.4초) + 살짝 튕김,
   이어 빨간 색연필 질감 밑줄 2개를 그어 줌(SVG 노이즈 필터). 움직임 줄이기 설정이면 바로 최종 값. 6단계 웹 화면에서 이 시안을 옮겨 씀.
 - **새 정답지 앱·시험용 봇은 만들기 전에 사용자에게 먼저 묻는다** (2026-11-26 사용자 지적: 앱을 계속 늘림).

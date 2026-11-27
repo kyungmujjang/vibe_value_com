@@ -27,7 +27,8 @@ USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
-MAX_JS_FILES = 50  # 반드시 받아야 하는 JS(HTML·import가 가리키는 것) 상한
+MAX_JS_FILES = 150  # 반드시 받아야 하는 JS 상한 (2026-11-27 50 → 150: 묶지 않은 ES 모듈 97개 앱 atelierlaunch.kr에서 키 항목이 확인 불가)
+NETWORKIDLE_MS = 8000  # 브라우저 수집에서 요청이 잦아들기를 기다리는 최대 시간
 FETCH_WORKERS = 6  # 한 사이트에 동시에 받는 파일 수 (일반 브라우저와 비슷하게)
 MAX_OPTIONAL_FILES = 20  # 글자 속 "js/x.js" 같은 추정 경로 상한 (없으면 조용히 넘어감)
 BROWSER_SETTLE_MS = 3000  # 요청이 잦아든 뒤 더 기다리는 시간 (늦게 부르는 JS 대비)
@@ -228,11 +229,18 @@ def collect_browser(url: str, settle_ms: int = BROWSER_SETTLE_MS) -> PageSources
             tab.on("response", lambda r: pending.append(r) if is_script(r.request) else None)
             tab.on("requestfailed", lambda r: failed.append(r.url)
                    if is_script(r) and same_site(r.url, url) else None)
+            # 화면이 열리면(load) 시작하고, 요청이 잦아들기(networkidle)는 최대 NETWORKIDLE_MS만 기다린다.
+            # 실시간 연결·주기 요청이 있는 사이트는 networkidle에 도달하지 않음 (9호 Firestore, 2026-11-27 atelierlaunch.kr:
+            # 전에는 networkidle 30초 시간 초과 = 열기 실패 → 키 항목 확인 불가)
             try:
-                main = tab.goto(url, wait_until="networkidle", timeout=30000)
+                main = tab.goto(url, wait_until="load", timeout=30000)
             except Exception as e:
                 page_src.problems.append(f"브라우저로 열기 실패: {url} ({type(e).__name__})")
                 return page_src
+            try:
+                tab.wait_for_load_state("networkidle", timeout=NETWORKIDLE_MS)
+            except Exception:
+                pass  # 계속 요청하는 사이트 — 아래 고정 대기 후 지금까지 받은 것으로 진행
             tab.wait_for_timeout(settle_ms)
             if main is None or main.status >= 400:
                 status = main.status if main else "응답 없음"

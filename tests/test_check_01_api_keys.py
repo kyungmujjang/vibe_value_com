@@ -275,7 +275,8 @@ def test_import_cycle_terminates():
 
 def test_too_many_js_files_is_reported():
     pages = {SITE: '<script src="/assets/f0.js"></script>'}
-    for i in range(60):
+    from scanner.collect import MAX_JS_FILES
+    for i in range(MAX_JS_FILES + 10):
         pages[f"{SITE}assets/f{i}.js"] = f'import"./f{i + 1}.js"'
     r = check(SITE, fetch=pages.__getitem__)
-    assert any("50개를 넘어" in e for e in r.evidence)
+    assert any(f"{MAX_JS_FILES}개를 넘어" in e for e in r.evidence)

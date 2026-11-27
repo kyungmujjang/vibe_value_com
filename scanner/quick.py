@@ -190,7 +190,10 @@ def free_score(results: list[CheckResult]) -> dict:
     sc = compute(results, [r.item_id for r in results])
     out = {"passed": sc.passed, "judged": sc.checked, "not_applicable": sc.not_applicable,
            "critical_failures": len(sc.critical_failures), "value": sc.value}
-    if sc.value is None:
+    if sc.held:
+        out["held"] = True
+        out["note"] = "일부 항목을 시간 안에 다 확인하지 못해 점수를 보류했어요 — 찾은 문제는 아래에 그대로 보여 드려요"
+    elif sc.value is None:
         out["note"] = f"판정한 항목이 {sc.checked}개뿐이라 점수 없음 — 정밀 점검에서 확인"
     return out
 
