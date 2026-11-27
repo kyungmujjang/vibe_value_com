@@ -23,8 +23,8 @@ def test_not_applicable_and_not_checked_are_excluded_from_denominator():
 
 
 def test_unknown_counts_in_denominator_without_points():
-    sc = compute([R(1, Status.PASS), R(2, Status.UNKNOWN), R(13, Status.PASS)], (1, 2, 13))
-    assert sc.value == round(100 * (4.4 + 1.2) / (4.4 + 4.2 + 1.2))  # 항목별 가중치 (ITEM_WEIGHT)
+    sc = compute([R(1, Status.PASS), R(2, Status.PASS), R(13, Status.UNKNOWN)], (1, 2, 13))
+    assert sc.value == round(100 * (4.4 + 4.2) / (4.4 + 4.2 + 1.2))  # 항목별 가중치, 확인 불가 12% (보류 기준 30% 미만)
     assert sc.critical_failures == ()  # 확인 불가는 실패가 아님
 
 
@@ -114,3 +114,23 @@ def test_not_applicable_costs_one_point_each_capped_at_5_but_not_checked_does_no
 def test_never_below_zero():
     results = [R(i, Status.FAIL) for i in (1, 2, 3)] + [R(i, Status.NOT_APPLICABLE) for i in range(4, 29)]
     assert compute(results, ALL).value == 0
+
+
+# --- 확인 불가가 많으면 점수 보류 (2026-11-27, ridm.ai 7점·atelierlaunch.kr 14점 실측) ---
+
+def test_many_unknown_holds_score_instead_of_low_number():
+    res = [R(1, Status.UNKNOWN), R(2, Status.UNKNOWN), R(3, Status.UNKNOWN), R(13, Status.PASS), R(12, Status.PASS)]
+    sc = compute(res, (1, 2, 3, 12, 13))
+    assert sc.held and sc.value is None and "보류" in sc.label("x")
+
+
+def test_few_unknown_still_scores_and_never_higher_than_all_pass():
+    res = [R(1, Status.PASS), R(2, Status.PASS), R(3, Status.PASS), R(13, Status.UNKNOWN)]
+    sc = compute(res, (1, 2, 3, 13))
+    assert not sc.held and sc.value < 100  # 확인 불가는 점수를 주지 않음 (원칙 그대로)
+
+
+def test_hold_never_raises_score_when_failures_exist():
+    # 실패가 있어도 확인 불가가 많으면 숫자 대신 보류 — 실패는 문제 목록에 그대로 나온다
+    res = [R(1, Status.FAIL), R(2, Status.UNKNOWN), R(3, Status.UNKNOWN), R(13, Status.PASS)]
+    assert compute(res, (1, 2, 3, 13)).held

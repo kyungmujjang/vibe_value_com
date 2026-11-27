@@ -27,7 +27,7 @@ USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
-MAX_JS_FILES = 50  # 반드시 받아야 하는 JS(HTML·import가 가리키는 것) 상한
+MAX_JS_FILES = 150  # 반드시 받아야 하는 JS 상한 (2026-11-27 50 → 150: 묶지 않은 ES 모듈 97개 앱 atelierlaunch.kr에서 키 항목이 확인 불가)
 FETCH_WORKERS = 6  # 한 사이트에 동시에 받는 파일 수 (일반 브라우저와 비슷하게)
 MAX_OPTIONAL_FILES = 20  # 글자 속 "js/x.js" 같은 추정 경로 상한 (없으면 조용히 넘어감)
 BROWSER_SETTLE_MS = 3000  # 요청이 잦아든 뒤 더 기다리는 시간 (늦게 부르는 JS 대비)

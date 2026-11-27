@@ -28,6 +28,9 @@ CRITICAL_FACTOR = 0.6   # 치명 항목 실패 1개마다 곱한다 (위를 자�
 NA_PENALTY = 1          # 해당 없음 1개당 감점 (기능이 적은 프로그램이 쉽게 100을 받지 않게)
 NA_PENALTY_MAX = 5
 MIN_CHECKED = 3         # 판정한 항목이 이보다 적으면 점수를 내지 않는다 (항목 하나로 낸 점수는 오해만 줌)
+UNKNOWN_HOLD = 0.3      # 확인 불가 가중치가 판정 가중치의 이 비율 이상이면 점수 보류 (2026-11-27)
+# 확인 불가는 점수를 주지 않는다(수집이 실패할수록 점수가 오르면 안 됨). 그런데 많으면 문제 0개인 앱이 7점·14점처럼 나옴
+# (ridm.ai·atelierlaunch.kr 실측). 보류는 점수를 올리지 않으므로 원칙과 맞고, 낮은 숫자로 오해시키지도 않는다.
 
 # 항목 번호 → 심각도 (2026-11-25 확정)
 SEVERITY = {
@@ -70,9 +73,10 @@ class Score:
     not_checked: int
     critical_failures: tuple[int, ...] = ()  # 실패한 치명 항목 번호 (화면의 "치명 문제 있음" 표시용)
     passed: int = 0
+    held: bool = False   # 확인 불가가 많아 점수를 보류함 (value는 None)
 
     def label(self, name: str) -> str:
-        shown = "점수 없음" if self.value is None else f"{self.value}점"
+        shown = "점수 보류 (확인 못 한 항목이 많음)" if self.held else "점수 없음" if self.value is None else f"{self.value}점"
         return f"{name} {shown} ({self.total}개 중 {self.checked}개 점검)"
 
 
@@ -82,7 +86,7 @@ def compute(results: Iterable[CheckResult], items: Iterable[int]) -> Score:
     무료 빠른 점검(`quick.free_score`)도 이 함수를 쓴다 → 무료·유료 점수가 같은 식 (무료는 항목이 적을 뿐)."""
     items = tuple(items)
     by_id = {r.item_id: r.status for r in results}
-    earned = possible = 0
+    earned = possible = unknown_w = 0
     checked = na = nc = passed = 0
     critical_failed: list[int] = []
     for i in items:
@@ -99,13 +103,16 @@ def compute(results: Iterable[CheckResult], items: Iterable[int]) -> Score:
         if status is Status.PASS:
             earned += w
             passed += 1
+        elif status is Status.UNKNOWN:
+            unknown_w += w
         elif status is Status.FAIL and SEVERITY[i] == "치명":
             critical_failed.append(i)
     value = None
-    if checked >= MIN_CHECKED:
+    held = checked >= MIN_CHECKED and unknown_w >= UNKNOWN_HOLD * possible
+    if checked >= MIN_CHECKED and not held:
         raw = 100 * earned / possible * CRITICAL_FACTOR ** len(critical_failed)
         value = max(0, round(raw) - min(NA_PENALTY_MAX, NA_PENALTY * na))
-    return Score(value, checked, len(items), na, nc, tuple(critical_failed), passed)
+    return Score(value, checked, len(items), na, nc, tuple(critical_failed), passed, held)
 
 
 def solo_score(results: Iterable[CheckResult]) -> Score:

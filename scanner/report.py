@@ -23,7 +23,7 @@ def _score(s: Score) -> dict:
     return {
         "value": None if s.value is None else round(s.value),
         "checked": s.checked, "total": s.total, "not_applicable": s.not_applicable, "not_checked": s.not_checked,
-        "critical_failures": list(s.critical_failures),
+        "critical_failures": list(s.critical_failures), "held": s.held,
         "label": s.label("").strip(),
     }
 

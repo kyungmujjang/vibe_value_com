@@ -255,3 +255,9 @@ def test_05_lite_pasted_part_is_not_a_certain_fail():
 ])
 def test_11_lite(text, want):
     assert quick._check_11_lite(repo(("tool.py" if "(" in text else "x.js", text))).status is want
+
+
+def test_free_card_marks_held_score():
+    res = [R(1, Status.UNKNOWN), R(2, Status.UNKNOWN), R(3, Status.UNKNOWN), R(23, Status.PASS), R(24, Status.PASS)]
+    s = quick.free_score(res)
+    assert s["value"] is None and s.get("held") and "보류" in s["note"]
