@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "개인정보처리방침 · VIBEL" };
 
-// 실제로 하는 처리만 적는다. 처리가 바뀌면(정밀 점검의 AI 판정, 사람 확인 도구 등) 이 문서를 먼저 고치고 시행일을 바꾼다.
+// 실제로 하는 처리만 적는다. 처리가 바뀌면(정밀 점검의 AI 판정 등) 이 문서를 먼저 고치고 9번 변경 이력에 적는다.
 // 보호책임자 연락처는 저장소에 적지 않고 서버 환경 변수 CONTACT_EMAIL로 받는다.
 const EFFECTIVE = "2026년 11월 28일";
 
@@ -23,7 +23,7 @@ export default function Privacy() {
             <tr><td>회원 (GitHub 로그인)</td><td>GitHub 계정 번호·아이디·이름·프로필 사진 주소·이메일</td><td>회원 확인, 로그인 유지, 부정 이용 방지</td></tr>
             <tr><td>회원 (카카오·구글 로그인, 제공 예정)</td><td>카카오: 회원 번호·닉네임 / 구글: 계정 번호·이름·프로필 사진 주소·이메일</td><td>같음</td></tr>
             <tr><td>회원 공통</td><td>VIBEL 닉네임, 작성한 글·댓글, 가입·로그인 시각, 로그인 때의 접속 IP</td><td>게시판 운영, 보안 사고 확인</td></tr>
-            <tr><td>비회원 댓글</td><td>닉네임, 비밀번호(복원할 수 없는 해시로만 저장), IP 앞 두 자리(댓글에 공개), IP 해시</td><td>댓글 수정·삭제 본인 확인, 도배·광고 방지</td></tr>
+            <tr><td>비회원 댓글</td><td>닉네임, 비밀번호(복원할 수 없는 해시로만 저장), IP 앞 두 자리(댓글에 공개), IP 해시, 사람 확인 결과(Cloudflare Turnstile이 접속 IP·브라우저 정보로 판단)</td><td>댓글 수정·삭제 본인 확인, 자동 도배·광고 방지</td></tr>
             <tr><td>점수 내기 (가입 없이)</td><td>점검할 배포 주소 또는 붙여 넣은 코드, IP 해시</td><td>점검 실행, 하루 이용 횟수 제한</td></tr>
             <tr><td>자동 수집</td><td>접속 IP, 브라우저 정보, 요청 주소·시각 (호스팅 업체의 접속 기록)</td><td>서비스 운영, 장애·공격 대응</td></tr>
           </tbody>
@@ -55,6 +55,7 @@ export default function Privacy() {
           <tbody>
             <tr><td>Supabase, Inc. (미국)</td><td>DB·로그인</td><td>1번의 회원·댓글 정보, 로그인 기록</td><td>대한민국(서울) 서버 · 2번 기간까지</td></tr>
             <tr><td>Vercel Inc. (미국)</td><td>웹사이트·서버 실행</td><td>접속 기록, 점수 내기에 넣은 주소·코드(점검 중에만)</td><td>서울 서버에서 실행, 접속 기록은 미국 등 · 업체 기본 보관 기간</td></tr>
+            <tr><td>Cloudflare, Inc. (미국)</td><td>비회원 댓글의 사람 확인(Turnstile)</td><td>접속 IP, 브라우저·기기 정보 (댓글 쓸 때만)</td><td>미국 등 · Cloudflare 정책에 따름 (VIBEL은 확인 결과만 받고 저장 안 함)</td></tr>
             <tr><td>Google LLC (미국)</td><td>글꼴 제공(Google Fonts)</td><td>접속 IP, 브라우저 정보</td><td>Google 정책에 따름</td></tr>
           </tbody>
         </table>
@@ -100,7 +101,7 @@ export default function Privacy() {
 
         <h2>9. 변경</h2>
         <p>이 방침을 바꾸면 시행 7일 전(이용자에게 불리한 변경은 30일 전)부터 이 화면에 알립니다.</p>
-        <ul><li>{EFFECTIVE}: 처음 시행</li></ul>
+        <ul><li>2026년 11월 28일: 비회원 댓글 사람 확인(Cloudflare Turnstile) 추가 — 위탁·국외 이전 표에 Cloudflare</li><li>{EFFECTIVE}: 처음 시행</li></ul>
 
         <p className="small"><Link href="/terms">이용약관</Link> · <Link href="/rules">운영원칙</Link></p>
       </main>
