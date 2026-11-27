@@ -38,6 +38,8 @@ KNOWN = {
     "google-analytics.com": "분석·광고", "googletagmanager.com": "분석·광고", "clarity.ms": "분석·광고",
     "doubleclick.net": "분석·광고", "facebook.net": "분석·광고", "hotjar.com": "분석·광고", "mixpanel.com": "분석·광고",
     "amplitude.com": "분석·광고", "posthog.com": "분석·광고", "sentry.io": "분석·광고",
+    "cloudflareinsights.com": "분석·광고", "vercel-insights.com": "분석·광고", "plausible.io": "분석·광고",
+    "wcs.naver.net": "분석·광고", "analytics.google.com": "분석·광고",
     "fonts.googleapis.com": "글꼴·라이브러리", "fonts.gstatic.com": "글꼴·라이브러리", "cdn.jsdelivr.net": "글꼴·라이브러리",
     "unpkg.com": "글꼴·라이브러리", "cdnjs.cloudflare.com": "글꼴·라이브러리",
     "api.tosspayments.com": "결제", "api.iamport.kr": "결제", "api.portone.io": "결제", "api.stripe.com": "결제",

@@ -15,6 +15,8 @@
 """
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
+
 import re
 from dataclasses import dataclass, field
 from typing import Callable, Optional
@@ -26,6 +28,7 @@ USER_AGENT = (
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
 MAX_JS_FILES = 50  # 반드시 받아야 하는 JS(HTML·import가 가리키는 것) 상한
+FETCH_WORKERS = 6  # 한 사이트에 동시에 받는 파일 수 (일반 브라우저와 비슷하게)
 MAX_OPTIONAL_FILES = 20  # 글자 속 "js/x.js" 같은 추정 경로 상한 (없으면 조용히 넘어감)
 BROWSER_SETTLE_MS = 3000  # 요청이 잦아든 뒤 더 기다리는 시간 (늦게 부르는 JS 대비)
 
@@ -81,7 +84,12 @@ def default_fetch(url: str, timeout: float = 10) -> str:
     if resp.status_code in (403, 429, 503) and _BLOCKED_BODY.search(resp.text[:2000]):
         raise BlockedError(f"사이트가 자동 요청을 막음 (HTTP {resp.status_code})")
     resp.raise_for_status()
-    return resp.text
+    from scanner.http import body_encoding
+
+    try:
+        return resp.content.decode(body_encoding(resp.headers.get("content-type", ""), resp.content), errors="replace")
+    except LookupError:
+        return resp.content.decode("utf-8", errors="replace")
 
 
 def _reason(e: Exception) -> str:
@@ -134,36 +142,50 @@ def follow_static(page: PageSources, fetch: Fetch) -> PageSources:
         scan(origin, text)
 
     seen = {u for u, _ in page.sources}
+
+    def take(queue: list[str], room: int) -> list[str]:
+        batch: list[str] = []
+        while queue and len(batch) < room:
+            js_url = queue.pop(0)
+            if js_url in seen or not same_site(js_url, url):
+                continue
+            seen.add(js_url)
+            batch.append(js_url)
+        return batch
+
+    def get_all(batch: list[str]) -> list[tuple[str, Optional[str], Optional[Exception]]]:
+        """한 단계에서 찾은 파일을 동시에 받는다 (브라우저처럼 한 사이트에 최대 FETCH_WORKERS개).
+        결과는 찾은 순서대로 돌려준다 → 같은 사이트면 같은 순서(재현성). 2026-11-27: 화면을 27개로 나눈 앱(ridm.ai)을
+        하나씩 받다가 무료 점검 9초 마감에 걸려 키 항목이 전부 확인 불가 → 점수 7점이 나왔음."""
+        def one(u: str):
+            try:
+                return u, fetch(u), None
+            except Exception as e:  # 한 파일 실패가 전체 점검을 멈추지 않게
+                return u, None, e
+        if len(batch) == 1:
+            return [one(batch[0])]
+        with ThreadPoolExecutor(max_workers=FETCH_WORKERS) as ex:
+            return list(ex.map(one, batch))
+
     fetched_required = 0
     while required and fetched_required < MAX_JS_FILES:
-        js_url = required.pop(0)
-        if js_url in seen or not same_site(js_url, url):
-            continue
-        seen.add(js_url)
-        fetched_required += 1
-        try:
-            js = fetch(js_url)
-        except Exception as e:  # 한 파일 실패가 전체 점검을 멈추지 않게
-            page.problems.append(f"JS 수집 실패: {js_url} ({_reason(e)})")
-            continue
-        page.add(js_url, js)
-        scan(js_url, js)
-    if required and fetched_required >= MAX_JS_FILES:
+        batch = take(required, MAX_JS_FILES - fetched_required)
+        if not batch:
+            break
+        fetched_required += len(batch)
+        for js_url, js, err in get_all(batch):
+            if err is not None:
+                page.problems.append(f"JS 수집 실패: {js_url} ({_reason(err)})")
+                continue
+            page.add(js_url, js)
+            scan(js_url, js)
+    if required and fetched_required >= MAX_JS_FILES and any(u not in seen and same_site(u, url) for u in required):
         page.problems.append(f"JS 파일이 {MAX_JS_FILES}개를 넘어 나머지는 점검하지 않음")
 
-    fetched_optional = 0
-    while optional and fetched_optional < MAX_OPTIONAL_FILES:
-        js_url = optional.pop(0)
-        if js_url in seen or not same_site(js_url, url):
-            continue
-        seen.add(js_url)
-        fetched_optional += 1
-        try:
-            js = fetch(js_url)
-        except Exception:
-            continue  # 추정 경로라 없을 수 있음
-        # SPA는 없는 주소에도 첫 화면 HTML을 돌려준다 → JS가 아니면 버린다
-        if js.lstrip()[:1] == "<":
+    batch = take(optional, MAX_OPTIONAL_FILES)
+    for js_url, js, err in get_all(batch) if batch else []:
+        # 추정 경로라 없을 수 있음. SPA는 없는 주소에도 첫 화면 HTML을 돌려준다 → JS가 아니면 버린다
+        if err is not None or js.lstrip()[:1] == "<":
             continue
         page.add(js_url, js)
     return page

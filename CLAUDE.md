@@ -255,7 +255,8 @@
   `vibe_vuln_apps` 클론은 fetch refspec에 `claude/*`가 없을 수 있어 추가 필요(`+refs/heads/claude/*:refs/remotes/origin/claude/*`).
 - **정답지 앱 확인 순서:** 코드 작성 → 로컬 빌드(힌트 주석 0건, npm audit 0건, 28번 검사기, 기기 폭 390) → PR → 사용자가 머지·Vercel 배포 후 주소 전달
   → 환경 네트워크 허용 목록에 주소 추가(`update_environment`) → 헤더·민감 경로 curl, `eval/tools/` 스크립트, 1번 스캐너 실행 → `ground_truth.csv` 기록 → PR.
-- **허용 목록에 있는 호스트:** vuln-01~10 배포 주소, Supabase 2개(`agcqaniftxkszehcgwfv`=1호, `uovdkjzfpmysoljxsjqm`=10호), `firestore.googleapis.com`, 맞후임(`card-for-me.sam030216.workers.dev`), example.com.
+- **허용 목록에 있는 호스트:** vuln-01~10 배포 주소, Supabase 2개(`agcqaniftxkszehcgwfv`=1호, `uovdkjzfpmysoljxsjqm`=10호), `firestore.googleapis.com`, 맞후임(`card-for-me.sam030216.workers.dev`), example.com, `api.anthropic.com`, t01 챗봇,
+  **실제 앱(주인 허락, 2026-11-27): `eoltype.vercel.app`, `ridm.ai`, `www.ridm.ai`**.
 - **외부 서비스 현황 (2026-11-26):**
   | 서비스 | 프로젝트 | 쓰는 앱 | 주의 |
   |---|---|---|---|
@@ -445,6 +446,11 @@
     보증 표현·코드 블록·코드 줄 번호·키 모양·길이 검사에 걸리면 버리고 기본판. **줄 번호를 지우지 않는 이유: 시트 "100행"·"3줄 요약"이 깨짐(실측).**
   - Sonnet 실측 6칸 × 2회: 검사 통과 12/12, 파일 이름·고칠 방향 12/12, 지어낸 이름 0, $0.10. API에는 아직 회원이 없어 맞춤판은 연결 안 함(함수만).
   - 한계: 비개발자가 실제로 붙여 넣어 고쳐지는지 안 잼(베타에서). 18번 문구는 법률 자문 아님 표시 필요. 평가 예산 2026-11 $0.86/$1 사용.
+- **실제 앱 재측정 eoltype·ridm.ai** (2026-11-27, 주인 허락, 증표 없이) `experiments/2026-11-27_real_apps_eoltype_ridm/`:
+  **스캐너 버그 2개 발견·수정** — ① 화면을 JS 27개로 나눈 앱을 하나씩 받다가 무료 9초 마감 → 키 항목 확인 불가 → 문제 0개인데 7점
+  (`collect.follow_static` 단계별 동시 받기 최대 6개, 순서 고정 → 100점·4초) ② 헤더에 charset 없으면 한글 깨짐(`http.body_encoding`: 헤더 → meta → UTF-8).
+  찾은 문제: 둘 다 15번(맞음), ridm 28번(맞음)·25번(채팅 미리보기 속 처리 없는 버튼 — 규칙상 맞음, 의도일 수 있음), eoltype 28번(드래그 카드의 pointerdown/up을 클릭으로 봄 — 애매).
+  **자작 정답지 회귀로는 안 보이던 버그가 실제 앱 2개 만에 나옴 → 실제 앱 재측정 계속 필요.**
 - **새 정답지 앱·시험용 봇은 만들기 전에 사용자에게 먼저 묻는다** (2026-11-26 사용자 지적: 앱을 계속 늘림).
 - **다음 할 일 (2026-11-26 주 대상·이용 등급 재결정 후 우선순위):**
   0. ~~무료 빠른 점검~~ (2026-11-26 완료: `scanner/quick.py`, API `/quick/url`·`/quick/upload`·`/quick/code`).
