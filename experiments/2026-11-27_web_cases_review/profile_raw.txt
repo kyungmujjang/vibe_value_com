@@ -1,0 +1,52 @@
+===== https://eoltype.vercel.app/
+ 서버: Vercel | HSTS: True | XFO: None | nosniff: None | CSP: 
+ 제목: 얼굴값 · 나는 무슨 상일까 | og:title True og:image True | HTML 181 KB | JS 파일 0 합 181 KB
+ 기술: [] | 기능 단서: ['카카오', '결제', '분석']
+ /api 경로: []
+ 코드 속 바깥 주소: ['eoltype.vercel.app', 'lucide.dev', 'www.youtube.com']
+===== https://ridm.ai/landing
+ 서버: cloudflare | HSTS: True | XFO: None | nosniff: None | CSP: 
+ 제목: 리듬AI - RIDM | og:title True og:image True | HTML 2 KB | JS 파일 26 합 930 KB
+ 기술: ['Vite', 'React'] | 기능 단서: ['로그인', '결제', '분석', '폼']
+ /api 경로: ['/api/pg/docs', '/api/pg/friends/invitable', '/api/pg/projects', '/api/pg/projects/', '/api/pg/projects/mine']
+ 코드 속 바깥 주소: ['api.ridm.ai', 'apps.ridm.ai', 'billing.float.do', 'cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'console.float.do', 'fixed-cemetery-1b4.notion.site', 'float.do', 'fonts.googleapis.com', 'i.ytimg.com', 'react.dev', 'reactrouter.com']
+===== https://jaram.ai/
+ 서버: cloudflare | HSTS: False | XFO: None | nosniff: None | CSP: 
+ 제목: 자람동화 — 육아노트가 동화가 돼요 | og:title True og:image True | HTML 3 KB | JS 파일 2 합 213 KB
+ 기술: ['Vite'] | 기능 단서: ['로그인', '카카오', '결제', 'AI 호출']
+ /api 경로: ['/api/v1/babybook', '/api/v1/life-sim']
+ 코드 속 바깥 주소: ['fonts.googleapis.com', 'fonts.gstatic.com', 'jaram.ai']
+===== https://liferedux.ai/
+ 서버: cloudflare | HSTS: False | XFO: None | nosniff: None | CSP: 
+ 제목: 미리삶 – 내 인생이 2회차라면? | og:title True og:image True | HTML 2 KB | JS 파일 1 합 334 KB
+ 기술: ['Vite'] | 기능 단서: ['로그인', '구글 로그인', '결제', 'AI 호출']
+ /api 경로: ['/api/v1/life-sim']
+ 코드 속 바깥 주소: ['appleid.cdn-apple.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com', 'forelife.ai', 'js.tosspayments.com', 'liferedux.ai', 'www.facebook.com', 'www.instagram.com', 'www.linkedin.com', 'www.threads.com']
+===== https://enghelper.com/
+ 서버: cloudflare | HSTS: True | XFO: SAMEORIGIN | nosniff: nosniff | CSP: frame-src 'self' https://api.enghelper.com; frame-ancestors 
+ 제목: Eng-Helper — English correction keyboard & writing assistant | og:title True og:image True | HTML 44 KB | JS 파일 2 합 88 KB
+ 기술: [] | 기능 단서: []
+ /api 경로: []
+ 코드 속 바깥 주소: ['aitooltrek.com', 'api.enghelper.com', 'apps.apple.com', 'cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'dang.ai', 'enghelper.com', 'float.do', 'openhunts.com', 'play.google.com', 'schema.org', 'startupfa.me']
+===== https://atelierlaunch.kr/residents/
+ 서버: cloudflare | HSTS: True | XFO: DENY | nosniff: nosniff | CSP: default-src 'self'; script-src 'self' https://waffleweb.co/s
+ 제목: 가상 주민 | Atelier Launch | og:title True og:image True | HTML 19 KB | JS 파일 96 합 848 KB
+ 기술: ['Cloudflare Turnstile'] | 기능 단서: ['로그인', '카카오', '결제', '폼']
+ /api 경로: ['/api/auth/sign-in/social', '/api/auth/sign-out', '/api/events', '/api/feedback', '/api/login/options', '/api/notices', '/api/projects/', '/api/resident-runs']
+ 코드 속 바깥 주소: ['atelierlaunch.kr', 'challenges.cloudflare.com', 'schema.org', 'waffleweb.co', 'www.threads.net', 'x.com', 'yourapp.com']
+===== https://eoltype.vercel.app/
+  하드코딩 이메일: 10건 ['vi***@gmail.com']
+===== https://ridm.ai/landing
+  localhost·개발 주소: 2건 ['http://localhost']
+  VITE_ 환경변수명: 1건 ['VITE_API_BASE_URL']
+  console.log: 170건 ['console.log(']
+  하드코딩 이메일: 1건 ['su***@ridm.ai']
+===== https://jaram.ai/
+  console.log: 1건 ['console.log(']
+  하드코딩 이메일: 1건 ['co***@float.do']
+===== https://liferedux.ai/
+  하드코딩 이메일: 6건 ['co***@float.do']
+===== https://enghelper.com/
+  console.log: 1건 ['console.log(']
+  하드코딩 이메일: 2건 ['co***@float.do']
+===== https://atelierlaunch.kr/residents/
