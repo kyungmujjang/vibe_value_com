@@ -62,3 +62,10 @@ def test_no_browser_or_ai_libraries():
     code = "import sys, scanner.quick_api; print([m for m in sys.modules if m.split('.')[0] in ('playwright','anthropic','axe_playwright_python')])"
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout.strip()
     assert out == "[]"
+
+
+def test_json_says_utf8_so_korean_is_not_broken():
+    r = client.post("/quick/url", json={"url": "https://example.com"})
+    assert r.status_code == 401 and r.headers["content-type"] == "application/json; charset=utf-8"
+    assert r.json() == {"detail": "허용되지 않은 요청"}
+    assert client.get("/health").headers["content-type"] == "application/json; charset=utf-8"

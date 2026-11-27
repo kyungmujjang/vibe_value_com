@@ -28,12 +28,14 @@ def harden(app: FastAPI, max_body: int) -> None:
     async def _guard(request: Request, call_next):
         length = request.headers.get("content-length")
         if length and length.isdigit() and int(length) > max_body:
-            response = JSONResponse({"detail": "요청이 너무 큽니다"}, status_code=413)
+            response = JSONResponse({"detail": "요청이 너무 큼"}, status_code=413)
         elif request.url.path not in OPEN_PATHS and not token_ok(
                 request.headers.get(TOKEN_HEADER), os.environ.get("VIBE_SCANNER_TOKEN")):
             response = JSONResponse({"detail": "허용되지 않은 요청"}, status_code=401)
         else:
             response = await call_next(request)
+        if response.headers.get("content-type") == "application/json":  # 한글이 깨지지 않게 (아이패드 브라우저에서 확인)
+            response.headers["content-type"] = "application/json; charset=utf-8"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Content-Security-Policy"] = "frame-ancestors 'none'"
@@ -45,7 +47,7 @@ def harden(app: FastAPI, max_body: int) -> None:
     async def _validation(_request: Request, exc: RequestValidationError):
         # 입력값(붙여 넣은 코드에 진짜 키가 있을 수 있음)을 응답에 담지 않는다
         fields = sorted({".".join(str(p) for p in e.get("loc", ())[1:]) or "body" for e in exc.errors()})
-        return JSONResponse({"detail": "입력 형식이 맞지 않습니다", "fields": fields}, status_code=422)
+        return JSONResponse({"detail": "입력 형식이 맞지 않음", "fields": fields}, status_code=422)
 
     @app.exception_handler(Exception)
     async def _unexpected(_request: Request, exc: Exception):
