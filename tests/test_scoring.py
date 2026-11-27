@@ -14,22 +14,27 @@ def test_every_item_has_severity():
 
 
 def test_not_applicable_and_not_checked_are_excluded_from_denominator():
-    # 1번(치명 25) 실패, 13번(낮음 2) 통과, 5번 해당 없음, 4번 미점검
-    sc = compute([R(1, Status.FAIL), R(13, Status.PASS), R(5, Status.NOT_APPLICABLE), R(4, Status.NOT_CHECKED)], (1, 4, 5, 13))
-    assert round(sc.value, 2) == round(-100 + 200 * 2 / 27 - 1, 2)  # 해당 없음 1개 → -1
+    # 2026-11-27 0~100 식: 1번(치명 4) 실패, 13번(낮음 1)·12번(중간 2) 통과, 5번 해당 없음, 4번 미점검
+    sc = compute([R(1, Status.FAIL), R(13, Status.PASS), R(12, Status.PASS), R(5, Status.NOT_APPLICABLE), R(4, Status.NOT_CHECKED)],
+                 (1, 4, 5, 12, 13))
+    assert sc.value == round(100 * 3 / 7 * 0.6) - 1  # 치명 실패 ×0.6, 해당 없음 1개 −1
     assert sc.critical_failures == (1,)
-    assert (sc.checked, sc.total, sc.not_applicable, sc.not_checked) == (2, 4, 1, 1)
+    assert (sc.checked, sc.total, sc.not_applicable, sc.not_checked) == (3, 5, 1, 1)
 
 
 def test_unknown_counts_in_denominator_without_points():
-    sc = compute([R(1, Status.PASS), R(2, Status.UNKNOWN)], (1, 2))
-    assert sc.value == 0  # 50% 통과 → -100 + 100
+    sc = compute([R(1, Status.PASS), R(2, Status.UNKNOWN), R(13, Status.PASS)], (1, 2, 13))
+    assert sc.value == round(100 * 5 / 9)
     assert sc.critical_failures == ()  # 확인 불가는 실패가 아님
 
 
 def test_missing_results_are_not_checked():
-    sc = solo_score([R(1, Status.PASS)])
-    assert sc.checked == 1 and sc.not_checked == 9 and sc.value == 100
+    sc = solo_score([R(1, Status.PASS), R(2, Status.PASS), R(3, Status.PASS)])
+    assert sc.checked == 3 and sc.not_checked == 7 and sc.value == 100
+
+
+def test_fewer_than_three_judged_gives_no_score():
+    assert solo_score([R(1, Status.PASS), R(2, Status.PASS)]).value is None
 
 
 def test_three_scores_split_all_items():
@@ -52,8 +57,8 @@ def test_no_checked_items_gives_no_score():
 
 
 def test_label_shows_coverage():
-    sc = solo_score([R(1, Status.PASS), R(11, Status.FAIL)])
-    assert sc.label("혼자 쓰기 안전도") == "혼자 쓰기 안전도 +79점 (10개 중 2개 점검)"
+    sc = solo_score([R(1, Status.PASS), R(11, Status.FAIL), R(12, Status.PASS)])
+    assert sc.label("혼자 쓰기 안전도") == "혼자 쓰기 안전도 67점 (10개 중 3개 점검)"  # (4+2)/(4+3+2), 11번은 높음(3)
 
 
 def test_status_denominator_flags():
@@ -61,32 +66,42 @@ def test_status_denominator_flags():
     assert not Status.NOT_APPLICABLE.in_denominator and not Status.NOT_CHECKED.in_denominator
 
 
-def test_range_is_minus_100_to_plus_100():
+def test_range_is_0_to_100():
     assert compute([R(i, Status.PASS) for i in ALL], ALL).value == 100
-    assert compute([R(i, Status.FAIL) for i in ALL], ALL).value == -100
+    assert compute([R(i, Status.FAIL) for i in ALL], ALL).value == 0
 
 
-def test_score_is_ratio_of_passed_points():
-    # 배점 합 223 (28개 220 + 30번 중간 3). 점수 = -100 + 200 × 통과 배점 ÷ 판정 배점
+def test_score_is_weighted_ratio_times_critical_factor():
+    # 가중치 합 69 = 치명 6×4 + 높음 7×3 + 중간 8×2 + 낮음 8×1. 1번(치명)·22번(낮음) 실패
     results = [R(i, Status.FAIL if i in (1, 22) else Status.PASS) for i in ALL]
-    assert round(compute(results, ALL).value, 6) == round(-100 + 200 * (223 - 25 - 2) / 223, 6)
+    assert compute(results, ALL).value == round(100 * (69 - 4 - 1) / 69 * 0.6)
 
 
-def test_negative_label_sign():
-    sc = compute([R(1, Status.FAIL), R(13, Status.PASS)], (1, 13))
-    assert sc.label("x").startswith("x -")
+def test_item_11_is_high_since_2026_11_27():
+    assert SEVERITY[11] == "높음"
+
+
+def test_fixing_any_failure_never_lowers_score():
+    base = {i: Status.FAIL if i % 3 == 0 or i in (1, 5) else Status.PASS for i in ALL}
+    before = compute([R(i, s) for i, s in base.items()], ALL).value
+    for i, s in base.items():
+        if s is Status.FAIL:
+            fixed = {**base, i: Status.PASS}
+            assert compute([R(k, v) for k, v in fixed.items()], ALL).value >= before, i
 
 
 # --- 해당 없음 감점 ---
 
-def test_not_applicable_costs_one_point_each_but_not_checked_does_not():
-    base = [R(i, Status.PASS) for i in range(1, 25)]
+def test_not_applicable_costs_one_point_each_capped_at_5_but_not_checked_does_not():
+    base = [R(i, Status.PASS) for i in range(1, 21)]
     na3 = base + [R(i, Status.NOT_APPLICABLE) for i in (25, 26, 27)]
     nc3 = base + [R(i, Status.NOT_CHECKED) for i in (25, 26, 27)]
+    na7 = base + [R(i, Status.NOT_APPLICABLE) for i in range(21, 28)]
     assert compute(na3, ALL).value == 97
     assert compute(nc3, ALL).value == 100
+    assert compute(na7, ALL).value == 95
 
 
-def test_penalty_never_goes_below_minus_100():
-    results = [R(1, Status.FAIL)] + [R(i, Status.NOT_APPLICABLE) for i in range(2, 29)]
-    assert compute(results, ALL).value == -100
+def test_never_below_zero():
+    results = [R(i, Status.FAIL) for i in (1, 2, 3)] + [R(i, Status.NOT_APPLICABLE) for i in range(4, 29)]
+    assert compute(results, ALL).value == 0

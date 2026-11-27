@@ -6,6 +6,7 @@
   - **완성도** (`QUALITY_ITEMS`, 7개, 부가): README·다른 PC 실행·라이선스·모바일·공유 미리보기·미완성 흔적·버튼.
   - 경과: 처음엔 혼자 쓰기 안전도 + 공유 적합도(28개 전부) → 공유 점수에 보안·디자인이 섞여 의미 불명(맞후임 실점검)
     → 같은 날 보안(21)+완성도(7)로 바꿨다가 혼자 쓰기 점수가 사라져 서비스 취지와 어긋남 → 지금 구조.
+**2026-11-27 재결정: 점수 범위 0~100, 무료 빠른 점검과 같은 식** (아래 `compute`). 아래 -100~+100 설명은 그 전 기록.
 점수 범위 -100 ~ +100 (2026-11-25 확정): -100에서 시작해 통과한 항목의 배점만큼 올라간다.
   점수 = -100 + 200 × (통과 항목 배점 합 ÷ 판정한 항목 배점 합). 해당 없음·미점검은 분모에서 뺀다 (비율로 환산).
 해당 없음·미점검은 분모에서 빼고, 대신 점검 범위를 함께 돌려준다 (점수만 보여 주면 적게 점검한 쪽이 부풀려 보임).
@@ -21,17 +22,21 @@ from typing import Iterable
 
 from scanner.result import CheckResult, Status
 
-SEVERITY_POINTS = {"치명": 25, "높음": 5, "중간": 3, "낮음": 2}  # 28개 합 = 220 (5번 치명 승격 후. 점수는 비율이라 합은 상관없음)
+# 점수 식 (2026-11-27 사용자 결정: 유료도 무료와 같은 0~100, 같은 식). 전에는 유료만 -100~+100 · 배점 25/5/3/2였다.
+WEIGHT = {"치명": 4, "높음": 3, "중간": 2, "낮음": 1}  # 통과 비율을 낼 때의 가중치
+CRITICAL_FACTOR = 0.6   # 치명 항목 실패 1개마다 곱한다 (위를 자르는 상한이 아니라 곱셈 → 무엇을 고쳐도 점수가 오른다)
+NA_PENALTY = 1          # 해당 없음 1개당 감점 (기능이 적은 프로그램이 쉽게 100을 받지 않게)
+NA_PENALTY_MAX = 5
+MIN_CHECKED = 3         # 판정한 항목이 이보다 적으면 점수를 내지 않는다 (항목 하나로 낸 점수는 오해만 줌)
 
 # 항목 번호 → 심각도 (2026-11-25 확정)
 SEVERITY = {
     **{i: "치명" for i in (1, 2, 3, 5, 6, 7)},   # 5번(AI 비용 폭탄) 높음 → 치명 (2026-11-26: 혼자 작업용이 주 대상)
-    **{i: "높음" for i in (4, 9, 10, 16, 17, 18)},
-    **{i: "중간" for i in (8, 11, 12, 14, 15, 19, 26, 27)},
+    **{i: "높음" for i in (4, 9, 10, 11, 16, 17, 18)},  # 11번(확인 없는 삭제) 중간 → 높음 (2026-11-27 사용자 결정)
+    **{i: "중간" for i in (8, 12, 14, 15, 19, 26, 27)},
     **{i: "낮음" for i in (13, 20, 21, 22, 23, 24, 25, 28)},
     30: "중간",  # 에러를 조용히 삼킴 (2026-11-27 추가, 무료 10가지)
 }
-NA_PENALTY = 1  # 해당 없음 1개당 감점
 
 ALL_ITEMS = tuple(range(1, 29)) + (30,)  # 점수를 매기는 항목
 INFO_ITEMS = (29,)  # 점수 없이 보여 주기만 (29번 바깥으로 보내는 곳, 2026-11-27)
@@ -45,41 +50,49 @@ assert sorted(SOLO_ITEMS + SHARE_SECURITY_ITEMS + QUALITY_ITEMS) == list(ALL_ITE
 
 @dataclass(frozen=True)
 class Score:
-    value: float | None  # -100~+100. 분모가 0이면 None (점검한 항목이 없음)
+    value: int | None  # 0~100. 판정한 항목이 MIN_CHECKED개 미만이면 None
     checked: int         # 통과·실패·확인 불가 (실제로 판정한 항목 수)
     total: int           # 이 점수에 속한 전체 항목 수
     not_applicable: int
     not_checked: int
     critical_failures: tuple[int, ...] = ()  # 실패한 치명 항목 번호 (화면의 "치명 문제 있음" 표시용)
+    passed: int = 0
 
     def label(self, name: str) -> str:
-        shown = "점수 없음" if self.value is None else f"{round(self.value):+d}점"
+        shown = "점수 없음" if self.value is None else f"{self.value}점"
         return f"{name} {shown} ({self.total}개 중 {self.checked}개 점검)"
 
 
 def compute(results: Iterable[CheckResult], items: Iterable[int]) -> Score:
+    """0~100 = 100 × (통과 항목 가중치 합 ÷ 판정 항목 가중치 합) × 0.6^(치명 실패 수) − 해당 없음 수(최대 5), 반올림, 최저 0.
+    판정 = 통과·실패·확인 불가 (확인 불가는 점수를 주지 않음). 해당 없음·미점검은 분모에서 뺀다.
+    무료 빠른 점검(`quick.free_score`)도 이 함수를 쓴다 → 무료·유료 점수가 같은 식 (무료는 항목이 적을 뿐)."""
     items = tuple(items)
     by_id = {r.item_id: r.status for r in results}
     earned = possible = 0
-    checked = na = nc = 0
+    checked = na = nc = passed = 0
     critical_failed: list[int] = []
     for i in items:
         status = by_id.get(i, Status.NOT_CHECKED)  # 결과가 없는 항목은 미점검
         if status is Status.NOT_APPLICABLE:
             na += 1
             continue
-        if status is Status.NOT_CHECKED:
+        if status in (Status.NOT_CHECKED, Status.INFO):
             nc += 1
             continue
         checked += 1
-        pts = SEVERITY_POINTS[SEVERITY[i]]
-        possible += pts
+        w = WEIGHT[SEVERITY[i]]
+        possible += w
         if status is Status.PASS:
-            earned += pts
+            earned += w
+            passed += 1
         elif status is Status.FAIL and SEVERITY[i] == "치명":
             critical_failed.append(i)
-    value = None if possible == 0 else max(-100.0, -100 + 200 * earned / possible - NA_PENALTY * na)
-    return Score(value, checked, len(items), na, nc, tuple(critical_failed))
+    value = None
+    if checked >= MIN_CHECKED:
+        raw = 100 * earned / possible * CRITICAL_FACTOR ** len(critical_failed)
+        value = max(0, round(raw) - min(NA_PENALTY_MAX, NA_PENALTY * na))
+    return Score(value, checked, len(items), na, nc, tuple(critical_failed), passed)
 
 
 def solo_score(results: Iterable[CheckResult]) -> Score:

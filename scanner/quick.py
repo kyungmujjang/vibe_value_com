@@ -38,7 +38,7 @@ from scanner.code_input import CodeInput
 from scanner.collect import PageSources, collect_static, default_fetch
 from scanner.http import default_request
 from scanner.result import CheckResult, Status
-from scanner.scoring import SEVERITY
+from scanner.scoring import SEVERITY, compute
 
 URL_DEADLINE = 9.0   # 초. "10초 안" 목표에서 응답 만들 여유를 남김
 REQUEST_TIMEOUT = 4.0
@@ -54,10 +54,7 @@ FREE_TITLES = {
 QUICK_URL_ITEMS = (1, 2, 3, 23, 24)                      # 23 = viewport 태그만 (넘침은 정밀 점검)
 QUICK_CODE_ITEMS = (1, 2, 3, 4, 5, 11, 19, 30, 23, 24)  # 23·24는 화면 HTML 파일이 있을 때만, 5·11은 규칙으로 확실한 실패만
 assert set(QUICK_URL_ITEMS) | set(QUICK_CODE_ITEMS) == set(FREE_ITEMS) == set(FREE_TITLES)
-FREE_WEIGHT = {"치명": 4, "높음": 3, "중간": 2, "낮음": 1}  # 무료 점수 가중치 (정밀 점수의 25·5·3·2보다 완만)
-CRITICAL_FACTOR = 0.6  # 치명 실패 1개마다 곱함
 KEY_ITEMS = (1, 2, 3, 4)  # 키 노출·.env 파일은 무료에서도 위치와 재발급 안내까지 (안전 예외)
-MIN_CHECKED = 3  # 이보다 적게 판정하면 점수를 내지 않는다 (항목 하나로 낸 점수는 오해만 줌)
 REISSUE = "노출된 키는 이미 남이 봤을 수 있습니다. 지금 바로 재발급(폐기 후 새로 발급)하세요."
 UPSELL = "정밀 점검은 20가지를 더 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
 
@@ -184,25 +181,17 @@ def code_results(code: CodeInput) -> list[CheckResult]:
 
 
 def free_score(results: list[CheckResult]) -> dict:
-    """무료 점수 0~100. 랜덤 없음 (2026-11-26).
-    - 판정 항목(통과·실패·확인 불가)의 심각도 가중치 합 중 통과한 가중치 비율 × 100.
+    """무료 점수 0~100, 랜덤 없음. **유료 정밀 점검과 같은 식** (`scoring.compute`, 2026-11-27) — 무료는 항목이 적을 뿐.
+    - 판정 항목(통과·실패·확인 불가)의 심각도 가중치(치명 4·높음 3·중간 2·낮음 1) 합 중 통과한 비율 × 100.
       처음엔 "통과 개수 구간 + 구간 안 위치는 심각도"였는데, 키 노출(치명) 하나가 공유 미리보기(낮음) 하나와 같은 한 칸이라
-      키가 노출된 앱이 66~88점이 나왔음 → 가중치로 바꿈.
-    - 치명 실패 1개마다 ×0.6: 위를 자르는 상한이 아니라 곱셈이라 다른 문제를 고쳐도 점수가 계속 오른다.
-    - 해당 없음 1개마다 −1 (최대 5): 기능이 적은 프로그램이 쉽게 100을 받지 않게.
-    - 판정 항목이 MIN_CHECKED개 미만이면 점수를 내지 않는다.
+      키가 노출된 앱이 66~88점이 나왔음 → 가중치로 바꿈 (2026-11-26).
+    - 치명 실패 1개마다 ×0.6, 해당 없음 1개마다 −1 (최대 5), 판정 3개 미만이면 점수 없음.
     """
-    judged = [r for r in results if r.status in (Status.PASS, Status.FAIL, Status.UNKNOWN)]
-    na = sum(r.status is Status.NOT_APPLICABLE for r in results)
-    crit = sum(r.status is Status.FAIL and SEVERITY[r.item_id] == "치명" for r in results)
-    out = {"passed": sum(r.status is Status.PASS for r in judged), "judged": len(judged), "not_applicable": na,
-           "critical_failures": crit, "value": None}
-    if len(judged) < MIN_CHECKED:
-        out["note"] = f"판정한 항목이 {len(judged)}개뿐이라 점수 없음 — 정밀 점검에서 확인"
-        return out
-    w = lambda r: FREE_WEIGHT[SEVERITY[r.item_id]]  # noqa: E731
-    ratio = sum(w(r) for r in judged if r.status is Status.PASS) / sum(w(r) for r in judged)
-    out["value"] = max(0, round(100 * ratio * CRITICAL_FACTOR ** crit) - min(5, na))
+    sc = compute(results, [r.item_id for r in results])
+    out = {"passed": sc.passed, "judged": sc.checked, "not_applicable": sc.not_applicable,
+           "critical_failures": len(sc.critical_failures), "value": sc.value}
+    if sc.value is None:
+        out["note"] = f"판정한 항목이 {sc.checked}개뿐이라 점수 없음 — 정밀 점검에서 확인"
     return out
 
 
