@@ -26,6 +26,7 @@ export default function Rules() {
 
         <h2>비회원 댓글</h2>
         <ul>
+          <li>사람 확인(캡차) 후 등록</li>
           <li>링크는 회원만</li>
           <li>IP 앞 두 자리 표시</li>
           <li>연속 작성 제한</li>
