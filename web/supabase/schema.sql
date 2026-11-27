@@ -1,0 +1,109 @@
+-- VIBEL 서비스 DB (Supabase 프로젝트 "VIBEL", 서울). 2026-11-27.
+-- 실행: Supabase → SQL Editor → 이 파일 전체를 붙여 넣고 Run. 여러 번 실행해도 안전하게 짰음(if not exists·drop policy if exists).
+--
+-- 원칙
+-- 1. 모든 표 RLS 켬. 브라우저(anon·authenticated)에는 "읽기"만, 그것도 필요한 열만 준다.
+-- 2. 쓰기(글·댓글·추천·점수 카드)는 우리 서버(Next.js 서버 코드, secret 키)만 한다.
+--    이유: 비회원 댓글은 캡차·연속 작성 제한·비밀번호 해시·IP 처리가 필요하고, 점수 글은 주인 인증을 서버에서 확인해야 함.
+--    → 브라우저에서 표에 직접 쓰는 길이 아예 없음 (이 서비스가 점검하는 6번 구멍을 우리가 만들지 않기).
+-- 3. 개인정보 최소: 회원은 로그인 식별자(auth.users)와 닉네임만. 비회원 댓글은 IP 앞 두 자리(화면 표시)와 IP 해시(남용 막기)만,
+--    원본 IP는 DB에 저장하지 않음. 비밀번호는 해시만.
+
+-- ── 회원 닉네임 ─────────────────────────────────────────────
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  nickname text not null unique check (char_length(nickname) between 2 and 12),
+  created_at timestamptz not null default now()
+);
+
+-- ── 점수 카드 (점수 글에 붙음) — 점수·분야별 개수만, 구체적인 구멍 내용은 넣지 않음 ──
+create table if not exists public.score_cards (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references public.profiles(id) on delete cascade,
+  target_host text,                          -- 주인 인증한 배포 주소의 호스트 (코드 입력이면 null)
+  verified boolean not null default false,   -- 주인 인증했는지
+  score int check (score between 0 and 100), -- 무료 점수 (보류면 null)
+  security int check (security between 0 and 100),  -- 정밀 점검일 때만
+  quality int check (quality between 0 and 100),
+  prev_score int check (prev_score between 0 and 100), -- 지난번 점수 (41→88 표시용)
+  scope text not null check (char_length(scope) <= 80), -- "놓치기 쉬운 18가지 중 10가지"
+  by_group jsonb not null default '{}'::jsonb,           -- {"웹 배포": 1} 처럼 분야별 개수만
+  created_at timestamptz not null default now()
+);
+
+-- ── 글 (회원만) ─────────────────────────────────────────────
+create table if not exists public.posts (
+  id bigint generated always as identity primary key,
+  author_id uuid not null references public.profiles(id) on delete cascade,
+  head text not null check (head in ('잡담', '질문', '정보', '자랑', '점수')),
+  title text not null check (char_length(title) between 1 and 80),
+  body text not null check (char_length(body) <= 10000),
+  score_card_id uuid references public.score_cards(id) on delete set null,
+  views int not null default 0,
+  up int not null default 0,
+  down int not null default 0,
+  comment_count int not null default 0,
+  created_at timestamptz not null default now(),
+  deleted_at timestamptz,
+  check (head <> '점수' or score_card_id is not null)
+);
+create index if not exists posts_list on public.posts (created_at desc) where deleted_at is null;
+create index if not exists posts_best on public.posts (up desc, created_at desc) where deleted_at is null;
+
+-- ── 댓글 (회원 또는 비회원) ─────────────────────────────────
+create table if not exists public.comments (
+  id bigint generated always as identity primary key,
+  post_id bigint not null references public.posts(id) on delete cascade,
+  author_id uuid references public.profiles(id) on delete set null, -- 회원이면
+  anon_nick text check (char_length(anon_nick) between 1 and 12),  -- 비회원이면 (기본 ㅇㅇ)
+  ip_prefix text check (ip_prefix ~ '^[0-9a-f:.]{1,15}$'),         -- 비회원 표시용 IP 앞 두 자리
+  anon_pw_hash text,                                                -- 비회원 수정·삭제용 (해시만)
+  ip_hash text,                                                     -- 연속 작성 제한용 (해시만, 표시 안 함)
+  body text not null check (char_length(body) between 1 and 400),
+  created_at timestamptz not null default now(),
+  deleted_at timestamptz,
+  check ((author_id is null) <> (anon_nick is null)),
+  check (author_id is not null or (anon_pw_hash is not null and ip_prefix is not null))
+);
+create index if not exists comments_by_post on public.comments (post_id, created_at) where deleted_at is null;
+
+-- ── 추천·비추 (한 사람 한 번) ───────────────────────────────
+create table if not exists public.votes (
+  post_id bigint not null references public.posts(id) on delete cascade,
+  voter_key text not null,  -- 회원: 'u:' || id, 비회원: 'ip:' || IP 해시
+  kind smallint not null check (kind in (1, -1)),
+  created_at timestamptz not null default now(),
+  primary key (post_id, voter_key)
+);
+
+-- ── RLS: 전부 켬 ────────────────────────────────────────────
+alter table public.profiles enable row level security;
+alter table public.score_cards enable row level security;
+alter table public.posts enable row level security;
+alter table public.comments enable row level security;
+alter table public.votes enable row level security;
+
+-- 브라우저 권한은 읽기만, 필요한 열만 (자동 권한 부여는 꺼 둔 프로젝트라 직접 준다)
+revoke all on public.profiles, public.score_cards, public.posts, public.comments, public.votes from anon, authenticated;
+grant select (id, nickname) on public.profiles to anon, authenticated;
+grant select (id, owner_id, target_host, verified, score, security, quality, prev_score, scope, by_group, created_at)
+  on public.score_cards to anon, authenticated;
+grant select (id, author_id, head, title, body, score_card_id, views, up, down, comment_count, created_at)
+  on public.posts to anon, authenticated;
+grant select (id, post_id, author_id, anon_nick, ip_prefix, body, created_at)   -- 비밀번호·IP 해시 열은 안 줌
+  on public.comments to anon, authenticated;
+-- votes는 브라우저에 아무것도 안 줌 (누가 추천했는지 비공개)
+
+drop policy if exists "닉네임 읽기" on public.profiles;
+create policy "닉네임 읽기" on public.profiles for select to anon, authenticated using (true);
+
+drop policy if exists "점수 카드 읽기" on public.score_cards;
+create policy "점수 카드 읽기" on public.score_cards for select to anon, authenticated using (true);
+
+drop policy if exists "지운 글 빼고 읽기" on public.posts;
+create policy "지운 글 빼고 읽기" on public.posts for select to anon, authenticated using (deleted_at is null);
+
+drop policy if exists "지운 댓글 빼고 읽기" on public.comments;
+create policy "지운 댓글 빼고 읽기" on public.comments for select to anon, authenticated using (deleted_at is null);
+
+-- insert·update·delete 정책은 일부러 없음 → 브라우저에서는 쓸 수 없고, 서버의 secret 키만 씀 (RLS를 우회하는 키라 서버 환경 변수에만 둠).
