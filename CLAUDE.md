@@ -286,14 +286,14 @@ VIBEL은 바이브 코딩으로 프로그램을 만드는 사람들의 커뮤니
   `vibe_vuln_apps` 클론은 fetch refspec에 `claude/*`가 없을 수 있어 추가 필요(`+refs/heads/claude/*:refs/remotes/origin/claude/*`).
 - **정답지 앱 확인 순서:** 코드 작성 → 로컬 빌드(힌트 주석 0건, npm audit 0건, 28번 검사기, 기기 폭 390) → PR → 사용자가 머지·Vercel 배포 후 주소 전달
   → 환경 네트워크 허용 목록에 주소 추가(`update_environment`) → 헤더·민감 경로 curl, `eval/tools/` 스크립트, 1번 스캐너 실행 → `ground_truth.csv` 기록 → PR.
-- **허용 목록에 있는 호스트:** vuln-01~10 배포 주소, Supabase 2개(`agcqaniftxkszehcgwfv`=1호, `uovdkjzfpmysoljxsjqm`=10호), `firestore.googleapis.com`, 맞후임(`card-for-me.sam030216.workers.dev`), example.com, `api.anthropic.com`, t01 챗봇,
+- **허용 목록에 있는 호스트:** vuln-01~10 배포 주소, Supabase `uovdkjzfpmysoljxsjqm`(10호, 2026-11-27부터 1호 `memos` 표도 여기. 옛 1호 프로젝트 `agcq…`는 정리 예정), `firestore.googleapis.com`, 맞후임(`card-for-me.sam030216.workers.dev`), example.com, `api.anthropic.com`, t01 챗봇,
   **실제 앱(주인 허락, 2026-11-27): `eoltype.vercel.app`, `ridm.ai`, `jaram.ai`, `liferedux.ai`, `enghelper.com`, `atelierlaunch.kr` (+ 각 www)**.
   참고 사이트(읽기만, 2026-11-27): `vibecode.kr`(+www) — 국내 바이브코더 커뮤니티, 분석 `experiments/2026-11-27_ref_vibecode_kr/`. `m.dcinside.com`·`gall.dcinside.com` — 게시판 분위기 참고(읽기만).
 - **외부 서비스 현황 (2026-11-26):**
   | 서비스 | 프로젝트 | 쓰는 앱 | 주의 |
   |---|---|---|---|
-  | Supabase | vuln-01-memo (`agcq…`) | 1호 | `memos` RLS 꺼짐(구멍, 유지) |
-  | Supabase | vuln-10-flea-market (`uovd…`) | 10호 | 무료 2개 한도 다 씀 |
+  | Supabase | vuln-10-flea-market (`uovd…`) | **1호·10호** | 1호 `memos` RLS 꺼짐(구멍, 유지) + 10호 `market_sellers` RLS 켬. 2026-11-27 1호 표를 옮겨 옴 — 6번 점검은 앱 코드에 적힌 표만 조회해 섞이지 않음 (회귀로 확인) |
+  | Supabase | vuln-01-memo (`agcq…`) | 없음 | 정리 예정 → 빈 자리에 **VIBEL 서비스용 DB** (사용자 결정 A, 2026-11-27) |
   | Firebase | vuln-09-lost-found | 9호 | 규칙 `if true` 유지, 결제 수단 연결 금지 |
   | Anthropic | 워크스페이스 `mk-dev-vibe-com` | 이 서비스 LLM 판정 | 키는 클라우드 환경 `vibe-value`의 환경 변수에만. 월 한도 설정 |
 - **개발 보고서 `docs/개발보고서.md`** (2026-11-26 작성): 프로젝트 전체 설명(용어·점수 계산·항목 현황·구조·AI 사용처·평가·리스크). 작업을 마치면 해당 섹션을 갱신하고, PR 이력·평가 결과 표에는 새 줄을 위에 더한다.
@@ -511,6 +511,10 @@ VIBEL은 바이브 코딩으로 프로그램을 만드는 사람들의 커뮤니
   - 문구 구간(점수, 2026-11-27 짧은 꼴로 바꿈): 95+ "축하합니다! 문제 거의 없음" / 80+ "몇 개만 고치면 끝!" / 60+ "조금만 고치면 만점!" / 40+ "고칠 것 꽤 있음" / 그 아래 "지금 바로 고칠 것 있음" / 치명 "잠깐! 키 노출됨". 움직임 줄이기 설정이면 바로 최종 값.
   - 다른 안(시험지 채점·건강검진 결과지)은 캔버스에 남겨 둠. 6단계 웹 화면에서 이 시안을 옮겨 씀.
   - 캔버스 화면의 이름은 모두 VIBEL로 바꿈 (2026-11-27, "vibe value" 7곳). 공유 이미지 머리 = "VIBEL · 커뮤니티 · 점수 내기".
+- **1호 Supabase 옮김** (2026-11-27, 사용자 "옮기기"): 서비스용 DB 자리(무료 2개 한도)를 만들려고 1호 `memos` 표를 10호 프로젝트로 옮김.
+  1호를 버리지 않은 이유: 정답지 중 1번(배포 화면의 AI 키)·Supabase 6번(RLS 꺼짐) 실패 사례가 1호뿐. Vercel 1호 환경 변수는 10호 값(종류 Config — `VITE_`는 원래 브라우저에 보이는 값).
+  **주의:** 정답지 앱의 `vercel.json` ignoreCommand 때문에 Vercel에서 Redeploy를 눌러도 앱 폴더가 안 바뀌면 빌드가 건너뛰어짐 → 앱 폴더를 바꾸는 커밋을 main에 머지해야 다시 빌드됨 (vuln PR #22).
+  환경 변수가 비면 1호는 첫 줄에서 멈추고 빌드 도구가 뒤 코드(가짜 키 포함)를 지워 1·6번이 통과로 바뀜 — 실측. 옮긴 뒤 1번·6번 실패, 메모 3개, 10호 6번 통과 확인.
 - **새 정답지 앱·시험용 봇은 만들기 전에 사용자에게 먼저 묻는다** (2026-11-26 사용자 지적: 앱을 계속 늘림).
 - **다음 할 일 (2026-11-26 주 대상·이용 등급 재결정 후 우선순위):**
   0. ~~무료 빠른 점검~~ (2026-11-26 완료: `scanner/quick.py`, API `/quick/url`·`/quick/upload`·`/quick/code`).
