@@ -527,6 +527,10 @@ VIBEL은 바이브 코딩으로 프로그램을 만드는 사람들의 커뮤니
 - **로그인·글쓰기** (2026-11-27) Supabase Auth REST 직접(PKCE): `/auth/login?provider=`(PKCE 쿠키 10분) → Supabase → 공급자 → `/auth/callback`(코드→토큰, httpOnly 쿠키 `vb_at`·`vb_rt`) → `/onboarding`(닉네임, 한 번 정하면 못 바꿈) → 돌아갈 곳(`safeNext`: 사이트 안 경로만).
   `proxy.ts`(Next 16의 미들웨어)가 만료 60초 전 refresh. `currentUser()`는 Supabase `/auth/v1/user`로 확인(서명 직접 검사 안 함). 쿠키 쓰는 POST는 Origin = Host만(`sameOrigin`).
   `/write`·`/api/posts`: 회원+닉네임, 말머리 잡담·질문·정보·자랑(점수는 점수 카드 흐름에서만), 1분 1개·하루 30개. 시험: 가짜 코드·가짜 토큰·다른 사이트 요청·열린 리다이렉트 모두 막힘. 테스트 18개.
+- **무료 점검 서버 = Vercel Python 함수** (2026-11-28, 사용자 "점검 서버 호스팅 하자"): 무료 점검은 브라우저·AI 없이 requests뿐이라 Vercel에 올림 (새 서비스·카드 등록 없음, 서울 `icn1`).
+  같은 저장소의 **두 번째 Vercel 프로젝트**(Root Directory = 맨 위): `api/index.py` → `scanner/quick_api.py`(`/quick/url`·`/quick/code`·`/health`), 의존성 `api/requirements.txt`(requests·fastapi), `vercel.json`(모든 주소 → 함수, 30초), `.vercelignore`.
+  **열쇠:** 점검 서버 `VIBE_SCANNER_TOKEN` = 웹 `SCANNER_TOKEN` (`X-Scanner-Token` 머리글, `scanner/api_common.py`). 배포본에서 열쇠가 없으면 전부 503 — 열린 점검 서버는 남의 사이트를 긁는 통로가 됨.
+  zip 업로드는 없음(Vercel 본문 상한 4.5MB). 정밀 점검(브라우저)은 나중에 따로(Fly.io·Render 등). 하루 3번 제한은 아직 웹 서버 메모리 → 서버리스에선 인스턴스마다 따로라 약함, DB로 옮길 것.
 - **새 정답지 앱·시험용 봇은 만들기 전에 사용자에게 먼저 묻는다** (2026-11-26 사용자 지적: 앱을 계속 늘림).
 - **다음 할 일 (2026-11-26 주 대상·이용 등급 재결정 후 우선순위):**
   0. ~~무료 빠른 점검~~ (2026-11-26 완료: `scanner/quick.py`, API `/quick/url`·`/quick/upload`·`/quick/code`).

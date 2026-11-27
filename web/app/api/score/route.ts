@@ -5,6 +5,7 @@ import { clientIp, hashIp } from "@/lib/comment";
 import { allow } from "@/lib/guard";
 
 const SCANNER = process.env.SCANNER_URL || "http://127.0.0.1:8000";
+const SCANNER_TOKEN = process.env.SCANNER_TOKEN || ""; // 점검 서버 열쇠 (서버 전용, 점검 서버의 VIBE_SCANNER_TOKEN과 같은 값)
 const SALT = process.env.IP_HASH_SALT || "dev-salt";
 const MAX_REQUEST = 600_000; // 코드 붙여넣기 500KB + 여유
 const DAILY = Number(process.env.FREE_DAILY_LIMIT || 3);
@@ -42,7 +43,7 @@ export async function POST(req: NextRequest) {
   try {
     const res = await fetch(`${SCANNER}${path}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Scanner-Token": SCANNER_TOKEN },
       body: JSON.stringify(payload),
       cache: "no-store",
       signal: AbortSignal.timeout(20_000),
