@@ -1,0 +1,83 @@
+// Supabase REST 직접 호출 (라이브러리 없이). 서버에서만 import 할 것.
+// - 읽기: 공개 키(publishable) + **열 이름을 적어서** (DB가 열 단위로만 읽기를 허용함, select=* 는 401)
+// - 쓰기: secret 키 (RLS를 우회하는 관리자 키 → 서버 환경 변수에만, 브라우저 코드에 절대 안 들어감)
+import "server-only";
+
+const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+const PUB = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
+const SECRET = process.env.SUPABASE_SECRET_KEY || "";
+
+export const PAGE_SIZE = 30;
+export const HEADS = ["잡담", "질문", "정보", "자랑", "점수"] as const;
+
+export type ScoreCard = { score: number | null; prev_score: number | null; scope: string; verified: boolean; by_group: Record<string, number> };
+export type PostRow = {
+  id: number; head: string; title: string; views: number; up: number; down: number; comment_count: number; created_at: string;
+  author: { nickname: string } | null; card: ScoreCard | null;
+};
+export type PostFull = PostRow & { body: string };
+export type CommentRow = { id: number; author_id: string | null; anon_nick: string | null; ip_prefix: string | null; body: string; created_at: string; author: { nickname: string } | null };
+
+const POST_COLS = "id,head,title,views,up,down,comment_count,created_at,author:profiles(nickname),card:score_cards(score,prev_score,scope,verified,by_group)";
+
+export function configured(): boolean {
+  return Boolean(URL_ && PUB);
+}
+
+async function read<T>(path: string): Promise<T> {
+  if (!configured()) throw new Error("DB 설정 없음");
+  const res = await fetch(`${URL_}/rest/v1/${path}`, { headers: { apikey: PUB }, cache: "no-store" });
+  if (!res.ok) throw new Error(`DB 읽기 실패 ${res.status}`);
+  return (await res.json()) as T;
+}
+
+async function write(method: "POST" | "PATCH", path: string, body: unknown): Promise<unknown> {
+  if (!URL_ || !SECRET) throw new Error("서버 쓰기 설정 없음");
+  const res = await fetch(`${URL_}/rest/v1/${path}`, {
+    method,
+    headers: { apikey: SECRET, Authorization: `Bearer ${SECRET}`, "Content-Type": "application/json", Prefer: "return=representation" },
+    body: JSON.stringify(body),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`DB 쓰기 실패 ${res.status}`); // 응답 본문은 로그·화면에 내보내지 않음
+  return res.json();
+}
+
+export async function listPosts(opts: { page: number; tab: string }): Promise<PostRow[]> {
+  const from = (Math.max(1, opts.page) - 1) * PAGE_SIZE;
+  let filter = "";
+  if (opts.tab === "best") filter = "&up=gte.10";
+  else if (opts.tab === "score") filter = "&head=eq.점수";
+  else if (opts.tab === "question") filter = "&head=eq.질문";
+  return read<PostRow[]>(`posts?select=${POST_COLS}${encodeURI(filter)}&order=created_at.desc&offset=${from}&limit=${PAGE_SIZE}`);
+}
+
+export async function getPost(id: number): Promise<PostFull | null> {
+  const rows = await read<PostFull[]>(`posts?select=${POST_COLS},body&id=eq.${id}&limit=1`);
+  return rows[0] ?? null;
+}
+
+export async function listComments(postId: number): Promise<CommentRow[]> {
+  return read<CommentRow[]>(
+    `comments?select=id,author_id,anon_nick,ip_prefix,body,created_at,author:profiles(nickname)&post_id=eq.${postId}&order=created_at.asc&limit=500`,
+  );
+}
+
+// ── 쓰기 (서버 전용) ──
+export async function recentCommentCount(ipHash: string, sinceIso: string): Promise<number> {
+  if (!URL_ || !SECRET) throw new Error("서버 쓰기 설정 없음");
+  const res = await fetch(
+    `${URL_}/rest/v1/comments?select=id&ip_hash=eq.${ipHash}&created_at=gte.${encodeURIComponent(sinceIso)}`,
+    { headers: { apikey: SECRET, Authorization: `Bearer ${SECRET}`, Prefer: "count=exact", Range: "0-0" }, cache: "no-store" },
+  );
+  const range = res.headers.get("content-range") || "";
+  return Number(range.split("/")[1] || 0);
+}
+
+export async function insertAnonComment(c: { postId: number; nick: string; ipPrefix: string; pwHash: string; ipHash: string; body: string }) {
+  await write("POST", "comments", {
+    post_id: c.postId, anon_nick: c.nick, ip_prefix: c.ipPrefix, anon_pw_hash: c.pwHash, ip_hash: c.ipHash, body: c.body,
+  });
+  const post = await read<{ comment_count: number }[]>(`posts?select=comment_count&id=eq.${c.postId}`);
+  if (post[0]) await write("PATCH", `posts?id=eq.${c.postId}`, { comment_count: post[0].comment_count + 1 });
+}
