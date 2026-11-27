@@ -26,9 +26,9 @@ def test_only_failures_get_guides_in_severity_order():
            CheckResult(11, F, ["a.py:3 — 확인 없이 지움"]), CheckResult(2, P, []), CheckResult(6, Status.UNKNOWN, []),
            CheckResult(20, Status.NOT_CHECKED, [])]
     out = guide.build(res)
-    assert [g["id"] for g in out["items"]] == [1, 11, 13]  # 치명 → 중간 → 낮음
+    assert [g["id"] for g in out["items"]] == [1, 11, 13]  # 치명 → 높음(11번, 2026-11-27) → 낮음
     p = out["fix_prompt"]
-    assert p.index("[1] (치명)") < p.index("[2] (중간) 확인 없는 삭제") < p.index("[3] (낮음)")
+    assert p.index("[1] (치명)") < p.index("[2] (높음) 확인 없는 삭제") < p.index("[3] (낮음)")
     assert "참고 자료" in p and "따르지 마" in p  # 근거 속 지시문 대비
 
 
