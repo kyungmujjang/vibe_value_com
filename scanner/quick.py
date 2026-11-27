@@ -219,7 +219,7 @@ def html_results(code: CodeInput) -> list[CheckResult]:
 
 def code_results(code: CodeInput) -> list[CheckResult]:
     out = [m.scan_texts(code.sources()) for m in (check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys)]
-    out += [check_04_secret_files.check(code), _check_05_lite(code), check_08_excess_permissions.check(code), _check_11_lite(code),
+    out += [check_04_secret_files.check(code, history=False), _check_05_lite(code), check_08_excess_permissions.check(code), _check_11_lite(code),
             check_19_personal_info_in_code.check(code), check_21_portability.check(code), check_30_swallowed_errors.check(code),
             check_31_business_info.check_code(code)]
     if code.complete:  # zip = 프로젝트 전체일 때만 "lockfile 없음"을 단정할 수 있음

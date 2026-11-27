@@ -60,6 +60,9 @@ class CodeInput:
     files: list[CodeFile]
     complete: bool = False  # True = 저장소 전체(⑤), False = 붙여 넣은 일부(④)
     skipped: list[str] = field(default_factory=list)
+    # `.git` 안 파일(객체·refs만, `git_history.wanted`) → 내용. 4번이 git 기록을 볼 때만 쓴다 (2026-11-27). 실행·디스크 저장 없음.
+    git_files: dict[str, bytes] | None = None
+    git_error: str | None = None  # `.git`이 있었지만 상한 등으로 못 읽음
 
     def sources(self, include_lockfiles: bool = False) -> list[tuple[str, str]]:
         return [(f.path, f.text) for f in self.files if include_lockfiles or not f.is_lockfile]
@@ -137,8 +140,18 @@ def from_pasted(files: list[tuple[str, str]]) -> CodeInput:
 
 
 def from_directory(root: str | Path) -> CodeInput:
-    """⑤ 저장소 전체(이미 받아 둔 폴더)나 평가용 정답지 앱 폴더. 심볼릭 링크는 따라가지 않는다."""
+    """⑤ 저장소 전체(이미 받아 둔 폴더)나 평가용 정답지 앱 폴더. 심볼릭 링크는 따라가지 않는다.
+    폴더에 `.git` 폴더가 있으면 객체·refs 파일만 읽어 둔다 (4번 git 기록, `git` 명령은 실행하지 않음)."""
     root = Path(root)
+    git_files, git_error = None, None
+    git_dir = root / ".git"
+    if git_dir.is_dir() and not git_dir.is_symlink():
+        from scanner.git_history import GitReadError, read_dir
+
+        try:
+            git_files = read_dir(git_dir)
+        except GitReadError as e:
+            git_error = str(e)
     out, skipped = [], []
     for p in sorted(root.rglob("*")):
         if p.is_symlink() or not p.is_file():
@@ -154,7 +167,7 @@ def from_directory(root: str | Path) -> CodeInput:
         out.append(CodeFile(rel, _normalize(rel, raw.decode("utf-8", errors="replace"))))
         if len(out) > MAX_FILES:
             raise CodeInputError(f"파일이 너무 많음 (> {MAX_FILES}개)")
-    return CodeInput(out, complete=True, skipped=skipped)
+    return CodeInput(out, complete=True, skipped=skipped, git_files=git_files, git_error=git_error)
 
 
 def _common_top(names: list[str]) -> str:
@@ -183,8 +196,11 @@ def from_zip(data: bytes) -> CodeInput:
     files = [i for i in infos if not i.is_dir()]
     top = _common_top([i.filename for i in files])
     out, skipped, total = [], [], 0
+    git_files, git_error = _zip_git_files(zf, files, top)
     for info in files:
         path = info.filename.replace("\\", "/")[len(top):]
+        if path.startswith(".git/"):
+            continue  # 위에서 따로 읽음 (객체·refs만)
         mode = info.external_attr >> 16
         if stat.S_ISLNK(mode) or info.flag_bits & 0x1 or _skip(path):
             skipped.append(path)
@@ -203,7 +219,28 @@ def from_zip(data: bytes) -> CodeInput:
         out.append(CodeFile(path, _normalize(path, raw.decode("utf-8", errors="replace"))))
         if len(out) > MAX_ZIP_FILES:
             raise CodeInputError(f"글자 파일이 너무 많음 (> {MAX_ZIP_FILES}개)")
-    return CodeInput(out, complete=True, skipped=skipped)
+    return CodeInput(out, complete=True, skipped=skipped, git_files=git_files, git_error=git_error)
+
+
+def _zip_git_files(zf: zipfile.ZipFile, files: list, top: str) -> tuple[dict[str, bytes] | None, str | None]:
+    """zip 맨 위 `.git/`의 객체·refs 파일만 메모리로 (설정·훅은 읽지 않음). 크기는 머리글을 믿지 않고 상한까지만 읽는다."""
+    from scanner.git_history import MAX_GIT_FILE_BYTES, MAX_GIT_TOTAL_BYTES, wanted
+
+    members = [(i, i.filename.replace("\\", "/")[len(top):]) for i in files]
+    members = [(i, p[len(".git/"):]) for i, p in members if p.startswith(".git/")]
+    if not members:
+        return None, None
+    out, total = {}, 0
+    for info, rel in members:
+        if not wanted(rel) or stat.S_ISLNK(info.external_attr >> 16) or info.flag_bits & 0x1:
+            continue
+        with zf.open(info) as fh:
+            raw = fh.read(MAX_GIT_FILE_BYTES + 1)
+        total += len(raw)
+        if len(raw) > MAX_GIT_FILE_BYTES or total > MAX_GIT_TOTAL_BYTES:
+            return None, "git 기록이 너무 큼"
+        out[rel] = raw
+    return out, None
 
 
 def from_upload(filename: str, data: bytes) -> CodeInput:
