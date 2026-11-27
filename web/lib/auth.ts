@@ -2,7 +2,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { cache } from "react";
-import { COOKIE } from "./session";
+import { COOKIE, loginEnabled } from "./session";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const PUB = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
@@ -45,6 +45,7 @@ export async function signOut(access: string): Promise<void> {
 
 /** 지금 로그인한 사람 (요청마다 한 번만 확인). 토큰 서명·만료 확인은 Supabase가 한다. */
 export const currentUser = cache(async (): Promise<Me | null> => {
+  if (!loginEnabled()) return null;
   const access = (await cookies()).get(COOKIE.access)?.value;
   if (!access || !URL_) return null;
   try {

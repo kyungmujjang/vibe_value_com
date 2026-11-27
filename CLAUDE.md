@@ -541,6 +541,10 @@ VIBEL은 바이브 코딩으로 프로그램을 만드는 사람들의 커뮤니
 - **처리방침·약관·운영원칙** (2026-11-28) `/privacy`·`/terms`·`/rules`: 실제로 하는 처리만 적음(항목·목적·보유 기간·위탁·국외 이전 Supabase·Vercel·Google Fonts·쿠키 3개·권리 행사·보호책임자).
   연락처는 Vercel 환경 변수 `CONTACT_EMAIL`(저장소에 안 적음). 로그인 화면에 "로그인 = 약관·처리방침 동의 · 만 14세 이상". **AI 회사 전송·Turnstile은 도입할 때 처리방침을 먼저 고칠 것.**
   같이 고침: `/api/score` 같은 사이트 요청만(Origin) + 하루 3번을 DB 함수 `bump_limit`(`rate_limits` 표, IP 해시만, 이틀 뒤 삭제)로, 배포본에서 `IP_HASH_SALT` 없으면 503, 웹 함수 지역 서울(`web/vercel.json` `icn1`, 전엔 미국 iad1), 허용 목록에서 옛 1호 `agcq…` 뺌.
+- **로그인 숨김** (2026-11-28 사용자 결정 "일단 로그인 기능은 숨겨두자"): 서버 환경 변수 `LOGIN_ENABLED=1`일 때만 열림(기본 닫힘).
+  닫히면 `/login`·`/write`·`/onboarding`·`/auth/*`·`/api/posts`·`/api/profile` 404(`proxy.ts`), 로그인 쿠키 지움, `currentUser()` 항상 없음, 헤더 로그인·글쓰기 버튼 숨김. 노래방 결과의 "점수 글 올리기"는 주인 인증 흐름이 없어 뺌.
+  다시 열 때: Vercel에 `LOGIN_ENABLED=1` + Redeploy (처리방침 연락처 `CONTACT_EMAIL` 먼저). 처리방침 1번에 "회원 로그인은 지금 닫혀 있음" 표시.
+  로컬 시험 주의: `next start`는 `next-server` 자식 프로세스를 남겨 `pkill -f "next start"`로는 안 꺼짐 → 이전 서버가 대신 답해 결과가 틀려 보였음.
 - **새 정답지 앱·시험용 봇은 만들기 전에 사용자에게 먼저 묻는다** (2026-11-26 사용자 지적: 앱을 계속 늘림).
 - **다음 할 일 (2026-11-26 주 대상·이용 등급 재결정 후 우선순위):**
   0. ~~무료 빠른 점검~~ (2026-11-26 완료: `scanner/quick.py`, API `/quick/url`·`/quick/upload`·`/quick/code`).

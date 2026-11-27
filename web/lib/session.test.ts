@@ -52,3 +52,9 @@ test("글 검사: 말머리·제목·내용, [점수]는 일반 글쓰기에서 
   assert.equal(validatePost({ head: "잡담", title: "가".repeat(81), body: "b" }).ok, false);
   assert.equal(validatePost({ head: "잡담", title: "t", body: "가".repeat(10001) }).ok, false);
 });
+
+import { isLoginPath } from "./session.ts";
+test("로그인 꺼짐일 때 닫는 주소", () => {
+  for (const p of ["/login", "/write", "/onboarding", "/auth/login", "/auth/callback", "/api/posts", "/api/profile"]) assert.ok(isLoginPath(p), p);
+  for (const p of ["/", "/score", "/p/1", "/privacy", "/api/score", "/api/comments", "/authors", "/writer"]) assert.ok(!isLoginPath(p), p);
+});

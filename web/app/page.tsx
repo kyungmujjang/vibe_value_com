@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { loginEnabled } from "@/lib/session";
 import PostRow from "@/components/PostRow";
 import ScoreBox from "@/components/ScoreBox";
 import { configured, listPosts, type PostRow as Row } from "@/lib/db";
@@ -37,7 +38,7 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
             ))}
           </nav>
           <span style={{ flex: 1 }} />
-          <Link href="/write" className="btn">글쓰기</Link>
+          {loginEnabled() && <Link href="/write" className="btn">글쓰기</Link>}
         </div>
         {failed && <p className="empty">글을 불러오지 못함</p>}
         {!failed && posts.length === 0 && <p className="empty">글 없음</p>}
