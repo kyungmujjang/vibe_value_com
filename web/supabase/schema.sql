@@ -94,6 +94,11 @@ grant select (id, post_id, author_id, anon_nick, ip_prefix, body, created_at)   
   on public.comments to anon, authenticated;
 -- votes는 브라우저에 아무것도 안 줌 (누가 추천했는지 비공개)
 
+-- 서버(secret 키 = service_role) 쓰기 권한. 자동 권한을 꺼 둔 프로젝트라 service_role도 직접 줘야 함
+-- (2026-11-28 배포본 닉네임 "저장 실패"의 원인 — 빠뜨렸었음)
+grant select, insert, update, delete on public.profiles, public.score_cards, public.posts, public.comments, public.votes to service_role;
+grant usage, select on all sequences in schema public to service_role;
+
 drop policy if exists "닉네임 읽기" on public.profiles;
 create policy "닉네임 읽기" on public.profiles for select to anon, authenticated using (true);
 
