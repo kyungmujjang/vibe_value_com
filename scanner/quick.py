@@ -67,8 +67,8 @@ QUICK_URL_ITEMS = (1, 2, 3, 14, 15, 17, 23, 24, 26, 31)                     # 23
 QUICK_CODE_ITEMS = (1, 2, 3, 4, 5, 8, 11, 13, 19, 21, 30, 31, 23, 24)      # 13은 zip(프로젝트 전체)일 때만, 23·24는 화면 HTML이 있을 때만
 assert set(QUICK_URL_ITEMS) | set(QUICK_CODE_ITEMS) == set(FREE_ITEMS) == set(FREE_TITLES)
 KEY_ITEMS = (1, 2, 3, 4)  # 키 노출·.env 파일은 무료에서도 위치와 재발급 안내까지 (안전 예외)
-REISSUE = "노출된 키는 이미 남이 봤을 수 있습니다. 지금 바로 재발급(폐기 후 새로 발급)하세요."
-UPSELL = "정밀 점검은 더 많은 항목(브라우저·AI 판정 포함)을 보고, 문제마다 근거·설명·AI 코딩 도구에 붙여 넣을 수정 문장을 드립니다."
+REISSUE = "노출된 키 = 남이 이미 봤을 수 있음 → 지금 재발급 (폐기 후 새로 발급)"
+UPSELL = "정밀 점검: 13가지 더 (브라우저·AI 판정) + 문제별 근거·설명·AI 코딩 도구용 수정 문장"
 
 # CLAUDE.md 점검 항목 표의 "묶음"
 GROUP = {**{i: "비밀값·비용" for i in (1, 2, 3, 4, 5)}, **{i: "데이터·권한" for i in (6, 7, 8, 9, 10)},
@@ -240,7 +240,7 @@ def free_score(results: list[CheckResult]) -> dict:
            "critical_failures": len(sc.critical_failures), "value": sc.value}
     if sc.held:
         out["held"] = True
-        out["note"] = "일부 항목을 시간 안에 다 확인하지 못해 점수를 보류했어요 — 찾은 문제는 아래에 그대로 보여 드려요"
+        out["note"] = "일부 항목 시간 초과 → 점수 보류 · 찾은 문제는 그대로 표시"
     elif sc.value is None:
         out["note"] = f"판정한 항목이 {sc.checked}개뿐이라 점수 없음 — 정밀 점검에서 확인"
     return out

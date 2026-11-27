@@ -54,11 +54,11 @@ def check_url(url: str) -> str:
     """http(s) 공인 주소만 통과. 아니면 BlockedTarget."""
     p = urlsplit(url)
     if p.scheme not in ("http", "https"):
-        raise BlockedTarget(f"http/https 주소만 점검합니다: {p.scheme or '형식 없음'}")
+        raise BlockedTarget(f"http/https 주소만: {p.scheme or '형식 없음'}")
     if p.username or p.password:
-        raise BlockedTarget("주소에 아이디·비밀번호를 넣을 수 없습니다")
+        raise BlockedTarget("주소에 아이디·비밀번호 넣을 수 없음")
     if not is_allowed_host(p.hostname):
-        raise BlockedTarget(f"내부망·사설 주소는 점검하지 않습니다: {p.hostname}")
+        raise BlockedTarget(f"내부망·사설 주소는 점검 안 함: {p.hostname}")
     return url
 
 
