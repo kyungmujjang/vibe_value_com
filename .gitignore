@@ -225,3 +225,5 @@ __marimo__/
 # LLM 월 예산 기록 (scanner/llm/budget.py)
 .llm_budget*.json
 eval/.llm_budget*.json
+node_modules/
+.next/

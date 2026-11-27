@@ -293,7 +293,7 @@ VIBEL은 바이브 코딩으로 프로그램을 만드는 사람들의 커뮤니
   | 서비스 | 프로젝트 | 쓰는 앱 | 주의 |
   |---|---|---|---|
   | Supabase | vuln-10-flea-market (`uovd…`) | **1호·10호** | 1호 `memos` RLS 꺼짐(구멍, 유지) + 10호 `market_sellers` RLS 켬. 2026-11-27 1호 표를 옮겨 옴 — 6번 점검은 앱 코드에 적힌 표만 조회해 섞이지 않음 (회귀로 확인) |
-  | Supabase | vuln-01-memo (`agcq…`) | 없음 | 정리 예정 → 빈 자리에 **VIBEL 서비스용 DB** (사용자 결정 A, 2026-11-27) |
+  | Supabase | **VIBEL** `pwdqiuqabjvdnqdochsh` (서울, 2026-11-27 생성, 허용 목록 추가) | VIBEL 서비스 | 새 표 RLS 자동 켬·새 표 API 자동 권한 끔. 구조 `web/supabase/schema.sql` — 브라우저는 읽기만(열 단위 권한), 쓰기는 서버 secret 키만. 옛 1호 프로젝트 `agcq…`는 삭제 |
   | Firebase | vuln-09-lost-found | 9호 | 규칙 `if true` 유지, 결제 수단 연결 금지 |
   | Anthropic | 워크스페이스 `mk-dev-vibe-com` | 이 서비스 LLM 판정 | 키는 클라우드 환경 `vibe-value`의 환경 변수에만. 월 한도 설정 |
 - **개발 보고서 `docs/개발보고서.md`** (2026-11-26 작성): 프로젝트 전체 설명(용어·점수 계산·항목 현황·구조·AI 사용처·평가·리스크). 작업을 마치면 해당 섹션을 갱신하고, PR 이력·평가 결과 표에는 새 줄을 위에 더한다.
@@ -515,6 +515,9 @@ VIBEL은 바이브 코딩으로 프로그램을 만드는 사람들의 커뮤니
   1호를 버리지 않은 이유: 정답지 중 1번(배포 화면의 AI 키)·Supabase 6번(RLS 꺼짐) 실패 사례가 1호뿐. Vercel 1호 환경 변수는 10호 값(종류 Config — `VITE_`는 원래 브라우저에 보이는 값).
   **주의:** 정답지 앱의 `vercel.json` ignoreCommand 때문에 Vercel에서 Redeploy를 눌러도 앱 폴더가 안 바뀌면 빌드가 건너뛰어짐 → 앱 폴더를 바꾸는 커밋을 main에 머지해야 다시 빌드됨 (vuln PR #22).
   환경 변수가 비면 1호는 첫 줄에서 멈추고 빌드 도구가 뒤 코드(가짜 키 포함)를 지워 1·6번이 통과로 바뀜 — 실측. 옮긴 뒤 1번·6번 실패, 메모 3개, 10호 6번 통과 확인.
+- **6단계 시작: VIBEL DB 구조** (2026-11-27) `web/supabase/schema.sql`: profiles(닉네임만)·score_cards(점수·분야별 개수만)·posts(회원만, [점수] 말머리는 점수 카드 필수)·comments(회원 또는 비회원: 닉네임·IP 앞자리·비밀번호 해시·IP 해시)·votes.
+  **실측 (2026-11-27, 공개 키):** 허용 열만 읽힘(`select=id,title` 200), 비밀번호 해시 열·votes 읽기 401, posts·comments·votes insert·update·profiles delete 전부 401 `42501`. → 화면 코드는 `select=*` 대신 **열 이름을 적어** 읽어야 함(`*`는 안 준 열 때문에 401).
+  RLS 전부 켬. anon·authenticated에는 **읽기만, 필요한 열만** (비밀번호·IP 해시 열과 votes는 안 줌). insert·update·delete 정책 없음 → 쓰기는 전부 서버(캡차·연속 작성 제한·링크 차단·주인 인증 확인 후 secret 키).
 - **새 정답지 앱·시험용 봇은 만들기 전에 사용자에게 먼저 묻는다** (2026-11-26 사용자 지적: 앱을 계속 늘림).
 - **다음 할 일 (2026-11-26 주 대상·이용 등급 재결정 후 우선순위):**
   0. ~~무료 빠른 점검~~ (2026-11-26 완료: `scanner/quick.py`, API `/quick/url`·`/quick/upload`·`/quick/code`).
