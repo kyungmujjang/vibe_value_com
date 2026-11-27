@@ -23,7 +23,7 @@ from typing import Iterable
 from scanner.result import CheckResult, Status
 
 # 점수 식 (2026-11-27 사용자 결정: 유료도 무료와 같은 0~100, 같은 식). 전에는 유료만 -100~+100 · 배점 25/5/3/2였다.
-WEIGHT = {"치명": 4, "높음": 3, "중간": 2, "낮음": 1}  # 통과 비율을 낼 때의 가중치
+WEIGHT = {"치명": 4, "높음": 3, "중간": 2, "낮음": 1}  # 심각도 띠의 가운데 값 (항목별 가중치 `ITEM_WEIGHT`는 이 둘레)
 CRITICAL_FACTOR = 0.6   # 치명 항목 실패 1개마다 곱한다 (위를 자르는 상한이 아니라 곱셈 → 무엇을 고쳐도 점수가 오른다)
 NA_PENALTY = 1          # 해당 없음 1개당 감점 (기능이 적은 프로그램이 쉽게 100을 받지 않게)
 NA_PENALTY_MAX = 5
@@ -44,7 +44,20 @@ SOLO_ITEMS = (1, 2, 3, 4, 5, 8, 11, 12, 13, 27)                 # 혼자 쓰기 
 SHARE_SECURITY_ITEMS = (6, 7, 9, 10, 14, 15, 16, 17, 18, 19, 26)  # 공유 보안 (부가)
 QUALITY_ITEMS = (20, 21, 22, 23, 24, 25, 28, 30)                 # 완성도 (부가)
 
+# 항목별 가중치 (2026-11-27 사용자: "50점 75점 너무 인위적") — 같은 심각도 항목이 모두 같은 가중치면 판정 항목이 적을 때
+# 점수가 0·25·50·75·100처럼 딱 떨어진다. 심각도 띠(치명 3.6~4.6, 높음 2.5~3.5, 중간 1.5~2.5, 낮음 0.6~1.4) 안에서 영향이 큰 순으로 다르게 준다.
+# 띠는 겹치지 않으므로 심각도 순서는 그대로다. 치명 실패는 여전히 ×0.6을 곱한다.
+ITEM_WEIGHT = {
+    1: 4.4, 2: 4.2, 3: 4.6, 5: 4.0, 6: 4.6, 7: 4.2,             # 치명: DB 관리자 키·DB 열림 > AI 키 > 결제 키·관리자 > AI 비용
+    4: 3.2, 9: 3.4, 10: 2.6, 11: 3.0, 16: 3.2, 17: 2.6, 18: 2.8,  # 높음: 인젝션 > .env·민감 파일 > 삭제 > 개인정보 동의 > 챗봇·에러
+    8: 1.8, 12: 2.2, 14: 2.4, 15: 1.6, 19: 2.0, 26: 1.7, 27: 2.1, 30: 1.9,  # 중간: HTTPS > 패키지 > 요청 폭주 > 내 정보 > 에러 삼키기 > 권한 > 개발 설정 > 헤더
+    13: 1.2, 20: 0.9, 21: 1.1, 22: 0.7, 23: 1.3, 24: 0.8, 25: 1.0, 28: 1.4,  # 낮음: 버튼 > 모바일 > 버전 > 다른 PC > 미완성 > README > 미리보기 > 라이선스
+}
+BANDS = {"치명": (3.6, 4.6), "높음": (2.5, 3.5), "중간": (1.5, 2.5), "낮음": (0.6, 1.4)}
+
 assert set(SEVERITY) == set(ALL_ITEMS), "모든 항목에 심각도가 있어야 한다"
+assert set(ITEM_WEIGHT) == set(ALL_ITEMS), "모든 항목에 가중치가 있어야 한다"
+assert all(BANDS[SEVERITY[i]][0] <= w <= BANDS[SEVERITY[i]][1] for i, w in ITEM_WEIGHT.items()), "가중치는 심각도 띠 안에"
 assert sorted(SOLO_ITEMS + SHARE_SECURITY_ITEMS + QUALITY_ITEMS) == list(ALL_ITEMS), "세 점수가 모든 항목을 겹치지 않게 나눈다"
 
 
@@ -64,7 +77,7 @@ class Score:
 
 
 def compute(results: Iterable[CheckResult], items: Iterable[int]) -> Score:
-    """0~100 = 100 × (통과 항목 가중치 합 ÷ 판정 항목 가중치 합) × 0.6^(치명 실패 수) − 해당 없음 수(최대 5), 반올림, 최저 0.
+    """0~100 = 100 × (통과 항목 가중치(`ITEM_WEIGHT`) 합 ÷ 판정 항목 가중치 합) × 0.6^(치명 실패 수) − 해당 없음 수(최대 5), 반올림, 최저 0.
     판정 = 통과·실패·확인 불가 (확인 불가는 점수를 주지 않음). 해당 없음·미점검은 분모에서 뺀다.
     무료 빠른 점검(`quick.free_score`)도 이 함수를 쓴다 → 무료·유료 점수가 같은 식 (무료는 항목이 적을 뿐)."""
     items = tuple(items)
@@ -81,7 +94,7 @@ def compute(results: Iterable[CheckResult], items: Iterable[int]) -> Score:
             nc += 1
             continue
         checked += 1
-        w = WEIGHT[SEVERITY[i]]
+        w = ITEM_WEIGHT[i]
         possible += w
         if status is Status.PASS:
             earned += w

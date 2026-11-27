@@ -118,7 +118,8 @@ def _fake_buttons(ctx, tab) -> list[str]:
     for p in elems:
         oid = p["value"]["objectId"]
         listeners = cdp.send("DOMDebugger.getEventListeners", {"objectId": oid, "depth": 0})["listeners"]
-        has_click = any(l["type"] in ("click", "mousedown", "pointerdown") for l in listeners)
+        # click만 "누르는 요소"로 본다. pointerdown·mousedown만 있으면 넘기는 카드·드래그일 수 있음 (2026-11-27 eoltype 넘기는 카드 오탐)
+        has_click = any(l["type"] == "click" for l in listeners)
         info = cdp.send("Runtime.callFunctionOn", {
             "objectId": oid, "functionDeclaration": _ELEMENT_JS, "returnByValue": True,
             "arguments": [{"value": KEYBOARD}, {"value": list(INTERACTIVE_TAGS)}],

@@ -30,11 +30,11 @@ def test_feature_names_are_not_flagged(text):
 
 @pytest.mark.parametrize("code", ["() => {}", "()=>{}", "e=>{}", "async () => { }", "function(){}", "function onClick(e) {}", "()=>void 0"])
 def test_empty_handlers(code):
-    assert c.judge_handlers([code]) == "처리 함수가 비어 있음"
+    assert c.judge_handlers([code]) == "눌러도 아무 일이 없음 (처리 함수가 비어 있음)"
 
 
 def test_no_handler_and_alert_only():
-    assert c.judge_handlers([]) == "처리 함수 없음"
+    assert c.judge_handlers([]) == "눌러도 아무 일이 없음 (처리 함수 없음)"
     assert c.judge_handlers(['()=>alert("결제 기능은 준비 중이에요")']) == "'준비 중' 알림만 띄움"
     assert c.judge_handlers(['()=>{alert("저장했어요")}']) is None  # 실제 동작 뒤 알림일 수 있음
     assert c.judge_handlers(["(){ alert('곧 열려요'); }"]) == "'준비 중' 알림만 띄움"  # function 뒤부터 잘린 꼴

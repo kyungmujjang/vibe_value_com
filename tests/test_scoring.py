@@ -17,14 +17,14 @@ def test_not_applicable_and_not_checked_are_excluded_from_denominator():
     # 2026-11-27 0~100 식: 1번(치명 4) 실패, 13번(낮음 1)·12번(중간 2) 통과, 5번 해당 없음, 4번 미점검
     sc = compute([R(1, Status.FAIL), R(13, Status.PASS), R(12, Status.PASS), R(5, Status.NOT_APPLICABLE), R(4, Status.NOT_CHECKED)],
                  (1, 4, 5, 12, 13))
-    assert sc.value == round(100 * 3 / 7 * 0.6) - 1  # 치명 실패 ×0.6, 해당 없음 1개 −1
+    assert sc.value == round(100 * (1.2 + 2.2) / (4.4 + 1.2 + 2.2) * 0.6) - 1  # 치명 실패 ×0.6, 해당 없음 1개 −1
     assert sc.critical_failures == (1,)
     assert (sc.checked, sc.total, sc.not_applicable, sc.not_checked) == (3, 5, 1, 1)
 
 
 def test_unknown_counts_in_denominator_without_points():
     sc = compute([R(1, Status.PASS), R(2, Status.UNKNOWN), R(13, Status.PASS)], (1, 2, 13))
-    assert sc.value == round(100 * 5 / 9)
+    assert sc.value == round(100 * (4.4 + 1.2) / (4.4 + 4.2 + 1.2))  # 항목별 가중치 (ITEM_WEIGHT)
     assert sc.critical_failures == ()  # 확인 불가는 실패가 아님
 
 
@@ -58,7 +58,7 @@ def test_no_checked_items_gives_no_score():
 
 def test_label_shows_coverage():
     sc = solo_score([R(1, Status.PASS), R(11, Status.FAIL), R(12, Status.PASS)])
-    assert sc.label("혼자 쓰기 안전도") == "혼자 쓰기 안전도 67점 (10개 중 3개 점검)"  # (4+2)/(4+3+2), 11번은 높음(3)
+    assert sc.label("혼자 쓰기 안전도") == "혼자 쓰기 안전도 69점 (10개 중 3개 점검)"  # (4.4+2.2)/(4.4+3.0+2.2) = 68.75, 11번 높음 3.0
 
 
 def test_status_denominator_flags():
@@ -72,9 +72,18 @@ def test_range_is_0_to_100():
 
 
 def test_score_is_weighted_ratio_times_critical_factor():
-    # 가중치 합 69 = 치명 6×4 + 높음 7×3 + 중간 8×2 + 낮음 8×1. 1번(치명)·22번(낮음) 실패
+    # 항목별 가중치 합. 1번(치명 4.4)·22번(낮음 0.7) 실패
+    from scanner.scoring import ITEM_WEIGHT
+    total = sum(ITEM_WEIGHT.values())
     results = [R(i, Status.FAIL if i in (1, 22) else Status.PASS) for i in ALL]
-    assert compute(results, ALL).value == round(100 * (69 - 4 - 1) / 69 * 0.6)
+    assert compute(results, ALL).value == round(100 * (total - 4.4 - 0.7) / total * 0.6)
+
+
+def test_item_weights_keep_severity_order():
+    from scanner.scoring import ITEM_WEIGHT
+    order = ["낮음", "중간", "높음", "치명"]
+    for lo, hi in zip(order, order[1:]):
+        assert max(w for i, w in ITEM_WEIGHT.items() if SEVERITY[i] == lo) < min(w for i, w in ITEM_WEIGHT.items() if SEVERITY[i] == hi)
 
 
 def test_item_11_is_high_since_2026_11_27():
