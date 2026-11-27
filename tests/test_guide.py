@@ -14,7 +14,7 @@ F, P = Status.FAIL, Status.PASS
 
 
 def test_all_items_have_guides_without_guarantee_words():
-    assert set(guide.GUIDES) == set(range(1, 29)) | {30}
+    assert set(guide.GUIDES) == set(range(1, 29)) | {30, 31}
     for i, g in guide.GUIDES.items():
         for text in (g.why, g.prompt, *g.human):
             assert not BANNED.search(text), (i, text)

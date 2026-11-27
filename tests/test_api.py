@@ -45,12 +45,12 @@ def test_url_scan_job_flow(monkeypatch):
     body = wait_done(job_id)
     rep = body["report"]
     assert body["url"] == "https://vuln-01-memo-real.vercel.app"
-    assert len(rep["items"]) == 30  # 28개 + 30번 + 정보 항목 29번
+    assert len(rep["items"]) == 31  # 28개 + 30·31번 + 정보 항목 29번
     assert rep["critical_problem"] is True and rep["scores"]["security"]["critical_failures"] == [1]
     assert any("재발급" in n for n in rep["notices"])
     item12 = next(i for i in rep["items"] if i["id"] == 12)
     assert item12["status"] == "미점검" and "코드" in item12["evidence"][0]
-    assert rep["scores"]["security"]["checked"] == 2 and rep["scores"]["security"]["total"] == 19  # 1번·14번
+    assert rep["scores"]["security"]["checked"] == 2 and rep["scores"]["security"]["total"] == 20  # 1번·14번
     assert set(rep["scores"]) == {"security", "quality"}  # 2026-11-27: 혼자 쓰기 안전도 없음
     assert rep["scores"]["quality"]["checked"] == 0 and rep["scores"]["quality"]["value"] is None
 

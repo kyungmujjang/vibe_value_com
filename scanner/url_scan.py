@@ -15,7 +15,7 @@ from scanner.checks import (
     check_10_chatbot_leak,
     check_14_https, check_15_security_headers, check_16_exposed_files, check_17_error_leak, check_18_privacy_consent,
     check_23_mobile, check_24_title_og, check_25_unfinished, check_26_dev_settings, check_27_request_flood,
-    check_29_data_destinations,
+    check_29_data_destinations, check_31_business_info,
     check_28_button_visibility,
 )
 from scanner.collect import collect
@@ -61,5 +61,6 @@ def scan_url(url: str, proof: Optional[OwnershipProof] = None, on_result: Option
                 check_27_request_flood, check_28_button_visibility):
         emit(_safe(mod.ITEM_ID, lambda m=mod: m.check(url, session=session)))
     emit(_safe(26, lambda: check_26_dev_settings.check(url, page=page, session=session, chat_probe=chat_probe)))
+    emit(_safe(31, lambda: check_31_business_info.check(url, page=page)))  # 무료와 같은 함수 (약관·회사 페이지 GET 최대 4번)
     emit(_safe(29, lambda: check_29_data_destinations.check_url(url, session=session)))  # 정보 항목 (점수 없음)
     return out

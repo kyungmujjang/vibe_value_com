@@ -1,7 +1,7 @@
 """점검 서버 (FastAPI). 실행: `uvicorn scanner.api:app` (개발: `--reload`).
 
 엔드포인트
-무료 빠른 점검 (놓치기 쉬운 17가지, 몇 초, AI 없음 — `scanner.quick`)
+무료 빠른 점검 (놓치기 쉬운 18가지, 몇 초, AI 없음 — `scanner.quick`)
 - `POST /quick/url` {"url"} · `POST /quick/upload` (zip 또는 파일 한 장) · `POST /quick/code` {"files"} → 200 점수 0~100 + 문제 분야·개수
 정밀 점검 (유료 예정, 지금은 결제·AI 판정 연결 전 — 결과에 설명·수정 프롬프트 `guide`)
 - `POST /scan/url` {"url": "..."} → 202 {"job_id"} : 배포 주소 점검(약 45초)을 접수한다.

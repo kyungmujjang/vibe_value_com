@@ -1,7 +1,7 @@
 from scanner.result import CheckResult, Status
 from scanner.scoring import QUALITY_ITEMS, SECURITY_ITEMS, SEVERITY, compute, quality_score, security_score
 
-ALL = tuple(range(1, 29)) + (30,)  # 2026-11-27 30번 추가
+ALL = tuple(range(1, 29)) + (30, 31)  # 2026-11-27 30·31번 추가
 
 
 def R(i, s):
@@ -9,7 +9,7 @@ def R(i, s):
 
 
 def test_every_item_has_severity():
-    assert set(SEVERITY) == set(range(1, 29)) | {30}
+    assert set(SEVERITY) == set(range(1, 29)) | {30, 31}
 
 
 def test_not_applicable_and_not_checked_are_excluded_from_denominator():
@@ -37,8 +37,8 @@ def test_fewer_than_three_judged_gives_no_score():
 
 
 def test_two_scores_split_all_items():
-    # 2026-11-27: 혼자 쓰기 안전도 없앰 → 보안 19 + 완성도 10, 겹치지 않음
-    assert (len(SECURITY_ITEMS), len(QUALITY_ITEMS)) == (19, 10)
+    # 2026-11-27: 혼자 쓰기 안전도 없앰 → 보안 20(31번 포함) + 완성도 10, 겹치지 않음
+    assert (len(SECURITY_ITEMS), len(QUALITY_ITEMS)) == (20, 10)
     assert sorted(SECURITY_ITEMS + QUALITY_ITEMS) == list(ALL)
 
 
@@ -55,7 +55,7 @@ def test_no_checked_items_gives_no_score():
 
 def test_label_shows_coverage():
     sc = security_score([R(1, Status.PASS), R(9, Status.FAIL), R(12, Status.PASS)])
-    assert sc.label("보안") == "보안 66점 (19개 중 3개 점검)"  # (4.4+2.2)/(4.4+3.4+2.2) = 66, 11번 높음 3.0
+    assert sc.label("보안") == "보안 66점 (20개 중 3개 점검)"  # (4.4+2.2)/(4.4+3.4+2.2) = 66, 11번 높음 3.0
 
 
 def test_status_denominator_flags():

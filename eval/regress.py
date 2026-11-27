@@ -34,6 +34,7 @@ from scanner.checks import (
     check_26_dev_settings,
     check_27_request_flood,
     check_28_button_visibility,
+    check_31_business_info,
 )
 from scanner.browser_session import run_session
 from scanner.collect import collect
@@ -70,6 +71,7 @@ URL_CHECKS = [
     check_26_dev_settings,
     check_27_request_flood,
     check_28_button_visibility,
+    check_31_business_info,
 ]
 _TO_GT = {Status.PASS: "pass", Status.FAIL: "fail", Status.NOT_APPLICABLE: "na"}
 # 정답(앱 설계상 정답)과 지금 배포본에서 맞는 출력이 다른 칸. ground_truth.csv 메모에 근거가 있다.

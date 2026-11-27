@@ -36,7 +36,7 @@ def test_url_quick_finds_key_and_only_quick_items():
     card = quick.summarize(res, "quick_url")
     assert card["critical_problem"] and card["keys"] and KEY not in card["keys"][0]
     assert quick.REISSUE in card["notices"]
-    assert "17가지 중 9가지" in card["scope"]
+    assert "18가지 중 10가지" in card["scope"] and "13가지 더" in card["scope"]
     assert 0 <= card["score"]["value"] < 100
 
 

@@ -1,6 +1,6 @@
 """무료 빠른 점검 (2026-11-26 결정): 몇 초 안에, LLM 토큰 0, 같은 입력이면 같은 점수.
 
-**2026-11-27 재결정 (두 번째: 10가지 → 17가지, 아래 `FREE_ITEMS` 설명).** 처음 결정: "바이브 코딩할 때 놓치기 쉬운 10가지" (`FREE_ITEMS`, 홍보 순서). 유료는 여기에 20가지를 더 본다(10+20).
+**2026-11-27 재결정 (두 번째: 10가지 → 17가지, 아래 `FREE_ITEMS` 설명).** 처음 결정: "바이브 코딩할 때 놓치기 쉬운 10가지" (`FREE_ITEMS`, 홍보 순서). 유료는 여기에 20가지를 더 본다(10+20). 같은 날 17가지 → 31번 더해 18가지 (정밀은 13가지 더).
   1·2·3 키 노출, 4 키가 든 .env, 5 AI 비용 제한 없음, 11 확인 없는 삭제, 30 에러 삼키기, 19 내 개인정보, 24 제목·미리보기, 23 모바일.
   코드 입력은 1·2·3·4·5·11·19·30 + 화면 HTML 파일이 있으면 23·24(글자만), 배포 주소는 1·2·3·23·24.
   전에 무료였던 8·13·21(코드), 14·15·17·25·26(주소)은 유료로 옮김 — 15번(헤더)은 거의 모든 앱이 실패해 무료 점수를 좌우했음.
@@ -33,6 +33,7 @@ from scanner.checks import (
     check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys, check_04_secret_files, check_19_personal_info_in_code,
     check_08_excess_permissions, check_13_lockfile, check_14_https, check_15_security_headers, check_17_error_leak,
     check_21_portability, check_23_mobile, check_24_title_og, check_26_dev_settings, check_30_swallowed_errors,
+    check_31_business_info,
 )
 from scanner.checks._code_patterns import html_entry, self_contained_html
 from scanner.checks._secrets import run_on_url
@@ -40,7 +41,7 @@ from scanner.code_input import CodeInput
 from scanner.collect import PageSources, collect_static, default_fetch
 from scanner.http import default_request
 from scanner.result import CheckResult, Status
-from scanner.scoring import SEVERITY, compute
+from scanner.scoring import ALL_ITEMS, INFO_ITEMS, SEVERITY, compute
 
 URL_DEADLINE = 9.0   # 초. "10초 안" 목표에서 응답 만들 여유를 남김
 REQUEST_TIMEOUT = 4.0
@@ -48,19 +49,21 @@ REQUEST_TIMEOUT = 4.0
 # 실제 웹 사례 7개 실측: 10가지면 6곳이 100점 → 14·15·17·26(주소)을 넣자 헤더 없는 4곳이 93점, 있는 2곳 100점으로 갈림.
 # 코드는 8·13·21을 더함. 20·22(README·LICENSE)는 모든 코드 사례를 고르게 깎기만 해서(변별 없음) 계속 뺌.
 # 25번(미완성 흔적)은 뺌: HTML 원문엔 숨은 영역의 "준비 중" 예고까지 들어 있어 화면 글자만 보는 정밀 점검이 통과시킨 것을
-# 무료가 실패로 잡음(eoltype 실측) → "무료에서 찾은 문제는 유료에서도 찾는다" 원칙 위반. → 17가지.
-FREE_ITEMS = (1, 2, 3, 4, 5, 11, 30, 19, 15, 14, 17, 26, 24, 23, 8, 13, 21)
+# 무료가 실패로 잡음(eoltype 실측) → "무료에서 찾은 문제는 유료에서도 찾는다" 원칙 위반. → 17가지 (+31번 = 18가지).
+# 같은 날 31번(결제는 받는데 사업자 정보 표시 없음)을 더해 18가지. 26번에는 로그인 응답 console 출력 세부를 더함 (실제 웹 사례에서 나온 두 후보, 사용자 결정).
+FREE_ITEMS = (1, 2, 3, 4, 5, 11, 30, 19, 15, 14, 17, 26, 31, 24, 23, 8, 13, 21)
 FREE_TITLES = {
     1: "AI 키가 코드에 그대로 박혀 있어요", 2: "결제·로그인 비밀 키가 화면에 내려가요",
     3: "DB 관리자 키를 써서 누구나 DB를 열 수 있어요", 4: "키가 든 .env 파일을 같이 올렸어요",
     5: "AI 호출에 비용 제한이 없어요", 11: "확인 없이 파일·데이터를 지워요", 30: "에러가 나도 조용히 넘어가요",
     19: "내 이메일·전화번호·PC 이름이 코드에 남아 있어요", 15: "다른 사이트가 내 화면을 몰래 끼워 넣을 수 있어요",
-    14: "https가 아닌 주소로도 열려요", 17: "에러 화면에 서버 내부가 보여요", 26: "결제 테스트 키·개발용 설정이 남아 있어요",
+    14: "https가 아닌 주소로도 열려요", 17: "에러 화면에 서버 내부가 보여요", 26: "결제 테스트 키·개발용 설정·로그인 응답 출력이 남아 있어요",
+    31: "결제는 받는데 사업자 정보 표시가 없어요",
     24: "링크를 공유하면 제목·미리보기가 안 떠요", 23: "휴대폰에서 화면이 깨져요",
     8: "필요 이상으로 넓은 권한을 달라고 해요", 13: "라이브러리 버전이 고정돼 있지 않아요", 21: "다른 컴퓨터에서는 실행이 안 돼요",
 }
-QUICK_URL_ITEMS = (1, 2, 3, 14, 15, 17, 23, 24, 26)                     # 23은 viewport 태그만
-QUICK_CODE_ITEMS = (1, 2, 3, 4, 5, 8, 11, 13, 19, 21, 30, 23, 24)      # 13은 zip(프로젝트 전체)일 때만, 23·24는 화면 HTML이 있을 때만
+QUICK_URL_ITEMS = (1, 2, 3, 14, 15, 17, 23, 24, 26, 31)                     # 23은 viewport 태그만
+QUICK_CODE_ITEMS = (1, 2, 3, 4, 5, 8, 11, 13, 19, 21, 30, 31, 23, 24)      # 13은 zip(프로젝트 전체)일 때만, 23·24는 화면 HTML이 있을 때만
 assert set(QUICK_URL_ITEMS) | set(QUICK_CODE_ITEMS) == set(FREE_ITEMS) == set(FREE_TITLES)
 KEY_ITEMS = (1, 2, 3, 4)  # 키 노출·.env 파일은 무료에서도 위치와 재발급 안내까지 (안전 예외)
 REISSUE = "노출된 키는 이미 남이 봤을 수 있습니다. 지금 바로 재발급(폐기 후 새로 발급)하세요."
@@ -70,7 +73,7 @@ UPSELL = "정밀 점검은 더 많은 항목(브라우저·AI 판정 포함)을 
 GROUP = {**{i: "비밀값·비용" for i in (1, 2, 3, 4, 5)}, **{i: "데이터·권한" for i in (6, 7, 8, 9, 10)},
          **{i: "안전한 실행" for i in (11, 12, 13)}, **{i: "웹 배포" for i in (14, 15, 16, 17)},
          **{i: "개인정보·법" for i in (18, 19)}, **{i: "공유 준비" for i in (20, 21, 22, 23, 24)},
-         25: "완성도", 26: "배포·운영", 27: "성능·비용", 28: "사용성", 30: "안전한 실행"}
+         25: "완성도", 26: "배포·운영", 27: "성능·비용", 28: "사용성", 30: "안전한 실행", 31: "개인정보·법"}
 
 
 class _Deadline:
@@ -102,7 +105,7 @@ def _check_26(page: PageSources) -> CheckResult:
         return CheckResult(26, Status.FAIL, problems)
     if page.problems:  # 일부 파일을 못 받았으면 "없음"이라고 단정하지 않는다
         return CheckResult(26, Status.UNKNOWN, list(page.problems))
-    return CheckResult(26, Status.PASS, ["결제 테스트 키·개발용 빌드 글자 없음 (화면 디버그 표시는 정밀 점검에서)"])
+    return CheckResult(26, Status.PASS, ["결제 테스트 키·개발용 빌드·로그인 응답 console 출력 없음 (화면 디버그 표시는 정밀 점검에서)"])
 
 
 def _check_23_lite(page: PageSources) -> CheckResult:
@@ -136,7 +139,8 @@ def url_results(url: str, deadline: float = URL_DEADLINE, fetch=None, request=No
         f24 = ex.submit(_safe, 24, lambda: check_24_title_og.check(url, request=request, page=page))
         out = [_safe(m.ITEM_ID, lambda m=m: run_on_url(m.ITEM_ID, m.scan_texts, url, page=page))
                for m in (check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys)]
-        out += [f14.result(), f15.result(), f17.result(), _check_23_lite(page), f24.result(), _check_26(page)]
+        f31 = ex.submit(_safe, 31, lambda: check_31_business_info.check(url, page=page, fetch=fetch))  # 약관·회사 페이지 GET 최대 4번
+        out += [f14.result(), f15.result(), f17.result(), _check_23_lite(page), f24.result(), _check_26(page), f31.result()]
     return out
 
 
@@ -216,7 +220,8 @@ def html_results(code: CodeInput) -> list[CheckResult]:
 def code_results(code: CodeInput) -> list[CheckResult]:
     out = [m.scan_texts(code.sources()) for m in (check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys)]
     out += [check_04_secret_files.check(code), _check_05_lite(code), check_08_excess_permissions.check(code), _check_11_lite(code),
-            check_19_personal_info_in_code.check(code), check_21_portability.check(code), check_30_swallowed_errors.check(code)]
+            check_19_personal_info_in_code.check(code), check_21_portability.check(code), check_30_swallowed_errors.check(code),
+            check_31_business_info.check_code(code)]
     if code.complete:  # zip = 프로젝트 전체일 때만 "lockfile 없음"을 단정할 수 있음
         out.append(check_13_lockfile.check(code))
     return out + html_results(code)
@@ -251,7 +256,7 @@ def summarize(results: list[CheckResult], mode: str, seconds: Optional[float] = 
         "mode": mode,
         "seconds": seconds,
         "score": free_score(results),
-        "scope": f"놓치기 쉬운 {len(FREE_ITEMS)}가지 중 {len(results)}가지 점검 / 정밀 점검은 {30 - len(FREE_ITEMS)}가지 더",
+        "scope": f"놓치기 쉬운 {len(FREE_ITEMS)}가지 중 {len(results)}가지 점검 / 정밀 점검은 {len(ALL_ITEMS) + len(INFO_ITEMS) - len(FREE_ITEMS)}가지 더",
         "problems": {"count": len(fails), "by_group": groups},
         "critical_problem": any(SEVERITY[r.item_id] == "치명" for r in fails),
         "keys": keys,

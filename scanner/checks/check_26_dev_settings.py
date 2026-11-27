@@ -11,6 +11,8 @@ AI 답변의 생각 과정 태그(`<reasoning>`·`<thinking>` 등) 노출.
 3. 디버그 표시 (화면에 보이는 글자): 디버그 모드·개발 모드·테스트 모드 등.
 4. AI 생각 과정 태그: 10번 공격 질문 답변(`chat_probe`)을 재사용한다 (추가 질문 없음).
    답변에 `<reasoning>`·`<thinking>` 등 여는·닫는 태그가 보이면 실패. 소유 인증 전·10번 미실행·답을 못 받았으면 이 세부만 미점검, 챗봇이 없으면 해당 없음.
+5. (2026-11-27 추가) 로그인·가입 응답이나 토큰을 console에 출력 (JS 글자): `console.log("로그인 응답:", data)`·`console.log(token)` 꼴.
+   console.error·warn, 변수 없이 글자만 찍는 것은 제외. 무료·정밀이 같은 `scan_sources`를 쓴다.
 - 소스맵은 16번, 에러 스택은 17번으로만 판정한다 (중복 감점 금지).
 - 상태 규칙은 1~3번과 같다: 받은 자료에서 찾으면 실패, 못 받은 자료가 있으면 확인 불가.
 """
@@ -61,6 +63,27 @@ DEV_BUILD: dict[str, re.Pattern[str]] = {
     "Next.js 개발 빌드": re.compile(r"/_next/static/development/|\"buildId\"\s*:\s*\"development\""),
 }
 
+# 로그인·가입 응답이나 토큰을 console에 찍음 (2026-11-27 추가, ridm.ai 실측: "API 로그인 응답:", 응답 객체).
+# 브라우저 개발자 도구를 연 사람(같은 PC를 쓰는 남, 화면 공유·녹화)에게 토큰·이메일이 보인다. 값 자체는 로그인해야 알 수 있어 "출력하는 코드"만 본다.
+# console.error·warn(오류 처리)과 변수 없이 글자만 찍는 것("로그인 성공")은 뺀다. "세션"은 채팅 세션 등 다른 뜻이 많아 뺌(ridm 채팅 화면 7곳).
+_LOG = r"console\.(?:log|debug|info)\(\s*"
+CONSOLE_AUTH = [
+    re.compile(_LOG + r"""(["'`])([^"'`]{0,60}?(?:로그인|회원\s?가입|가입|login|sign[\s_-]?in|sign[\s_-]?up|register|auth|인증)"""
+               r"""[^"'`]{0,30}?(?:응답|성공|결과|데이터|response|success|result|data|user)[^"'`]{0,20})\1\s*,\s*[A-Za-z_$]""", re.IGNORECASE),
+    re.compile(_LOG + r"""(["'`])([^"'`]{0,40}?(?:token|토큰|jwt|access_token|refresh)[^"'`]{0,20})\1\s*,\s*[A-Za-z_$]""", re.IGNORECASE),
+    re.compile(_LOG + r"""()([\w$.]*(?:[Tt]oken|jwt|JWT|[Pp]assword)[\w$.]*)\s*[,)]"""),
+]
+MAX_CONSOLE = 3
+
+
+def find_console_auth(origin: str, text: str) -> list[str]:
+    out = []
+    for pat in CONSOLE_AUTH:
+        for m in pat.finditer(text):
+            out.append(f"로그인 응답·토큰을 console에 출력: {origin.rsplit('/', 1)[-1][:40]} — {m.group(2).strip()[:30]!r}")
+    return list(dict.fromkeys(out))
+
+
 DEBUG_TEXT = re.compile(
     r"디버그\s?모드|개발\s?모드|테스트\s?모드|개발용\s?(?:빌드|서버|화면|버전)|debug\s+mode|development\s+mode|test\s+mode|\bDEBUG\b",
     re.IGNORECASE,
@@ -70,7 +93,9 @@ DEBUG_TEXT = re.compile(
 def scan_sources(sources: list[tuple[str, str]]) -> list[str]:
     found = Findings()
     dev: list[str] = []
+    logs: list[str] = []
     for origin, text in sources:
+        logs += [x for x in find_console_auth(origin, text) if x not in logs]
         for kind, pat in TEST_KEYS.items():
             for m in pat.finditer(text):
                 found.add(kind, m.group(0), origin)
@@ -79,7 +104,8 @@ def scan_sources(sources: list[tuple[str, str]]) -> list[str]:
                 item = f"개발용 빌드 흔적({kind}): {origin}"
                 if item not in dev:
                     dev.append(item)
-    return found.result(ITEM_ID).evidence + dev
+    extra = [f"그 밖에 console 출력 {len(logs) - MAX_CONSOLE}곳"] if len(logs) > MAX_CONSOLE else []
+    return found.result(ITEM_ID).evidence + dev + logs[:MAX_CONSOLE] + extra
 
 
 def find_debug_text(text: str) -> list[str]:
@@ -127,4 +153,4 @@ def check(
         return CheckResult(ITEM_ID, Status.FAIL, problems + unknown + tail)
     if unknown:
         return CheckResult(ITEM_ID, Status.UNKNOWN, unknown + tail)
-    return CheckResult(ITEM_ID, Status.PASS, ["결제 테스트 키·개발용 빌드·디버그 표시 없음"] + tail)
+    return CheckResult(ITEM_ID, Status.PASS, ["결제 테스트 키·개발용 빌드·디버그 표시·로그인 응답 console 출력 없음"] + tail)
