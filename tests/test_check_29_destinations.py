@@ -6,7 +6,7 @@ from scanner.checks import check_29_data_destinations as c29
 from scanner.checks.check_27_request_flood import Observation
 from scanner.code_input import from_pasted
 from scanner.result import CheckResult, Status
-from scanner.scoring import ALL_ITEMS, INFO_ITEMS, quality_score, share_security_score, solo_score
+from scanner.scoring import ALL_ITEMS, INFO_ITEMS, quality_score, security_score
 
 HOOK_TOKEN = "AbCdEf" + "123456" * 6
 
@@ -81,7 +81,7 @@ def test_info_item_never_affects_scores():
     assert 29 not in ALL_ITEMS and INFO_ITEMS == (29,)
     base = [CheckResult(i, Status.PASS, []) for i in ALL_ITEMS]
     with29 = base + [CheckResult(29, Status.INFO, ["바깥 9곳"])]
-    for f in (solo_score, share_security_score, quality_score):
+    for f in (security_score, quality_score):
         assert f(base).value == f(with29).value
 
 

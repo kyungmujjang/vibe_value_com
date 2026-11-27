@@ -36,7 +36,7 @@ def test_url_quick_finds_key_and_only_quick_items():
     card = quick.summarize(res, "quick_url")
     assert card["critical_problem"] and card["keys"] and KEY not in card["keys"][0]
     assert quick.REISSUE in card["notices"]
-    assert "10가지 중 5가지" in card["scope"]
+    assert "18가지 중 10가지" in card["scope"] and "13가지 더" in card["scope"]
     assert 0 <= card["score"]["value"] < 100
 
 
@@ -150,7 +150,7 @@ def test_zip_upload_is_whole_project_and_strips_top_folder():
                                         ("app-main/node_modules/a/index.js", "x"), ("app-main/logo.png", "PNG")]))
     assert code.complete and sorted(f.path for f in code.files) == ["README.md", "main.py", "requirements.txt"]
     res = {r.item_id: r.status for r in quick.code_results(code)}
-    assert set(res) <= set(quick.FREE_ITEMS) and not {13, 20, 22} & set(res)  # 무료 10가지만 (2026-11-27)
+    assert set(res) <= set(quick.FREE_ITEMS) and not {20, 22} & set(res) and res[13] is Status.PASS  # zip이면 13번도 (2026-11-27 17가지)
 
 
 @pytest.mark.parametrize("entries, why", [

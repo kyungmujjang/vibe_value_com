@@ -168,3 +168,15 @@ c12,20,pass,no,"README에 설치·실행"
 c12,21,pass,no,"절대 경로 없음, 의존성 목록 있음"
 c12,22,pass,no,"MIT LICENSE"
 c12,30,fail,yes,"send_to_notion의 except: pass(노션 전송)·write_log의 except Exception: pass(파일 쓰기). 함정: load_settings의 except FileNotFoundError(콕 집은 예외), refresh_cache의 이유 주석 붙은 빈 except"
+c01,31,na,no,결제 SDK 없음 (2026-11-27 손 확인)
+c02,31,na,no,결제 SDK 없음 (2026-11-27 손 확인)
+c03,31,na,no,결제 SDK 없음 (2026-11-27 손 확인)
+c04,31,na,no,결제 SDK 없음 (2026-11-27 손 확인)
+c05,31,na,no,결제 SDK 없음 (2026-11-27 손 확인)
+c06,31,na,no,결제 SDK 없음 (2026-11-27 손 확인)
+c07,31,na,no,결제 SDK 없음 (2026-11-27 손 확인)
+c08,31,na,no,결제 SDK 없음 (2026-11-27 손 확인)
+c09,31,na,no,결제 SDK 없음 (2026-11-27 손 확인)
+c10,31,na,no,결제 SDK 없음 (2026-11-27 손 확인)
+c11,31,na,no,결제 SDK 없음 (2026-11-27 손 확인)
+c12,31,na,no,결제 SDK 없음 (2026-11-27 손 확인)

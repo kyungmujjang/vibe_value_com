@@ -1,4 +1,4 @@
-"""점검 항목 29: 내 데이터가 어디로 가나 — 바깥으로 보내는 곳 목록 (2026-11-27 추가, 유료 20가지 중 하나, **점수 없음**).
+"""점검 항목 29: 내 데이터가 어디로 가나 — 바깥으로 보내는 곳 목록 (2026-11-27 추가, 정밀 점검 항목, **점수 없음**).
 
 판정(통과·실패)이 아니라 **정보**다 (`Status.INFO`). 점수 세 개 어디에도 들어가지 않는다 (`scoring.INFO_ITEMS`).
 - 코드 입력: 코드에 적힌 http(s) 주소 중 네트워크 호출 줄(fetch·requests·axios·UrlFetchApp 등)에 있거나 알려진 서비스 주소인 것,
@@ -69,7 +69,8 @@ _ENV_DEST = re.compile(r"""(?:os\.environ(?:\.get)?\(?\[?|os\.getenv\(|process\.
 
 _URL = re.compile(r"https?://([A-Za-z0-9.-]+\.[A-Za-z]{2,})(?::\d+)?")
 _NET_LINE = re.compile(r"\bfetch\(|\brequests\.\w+\(|\bhttpx\.|\burlopen\(|\baxios\b|\bUrlFetchApp\.|\bWebSocket\(|\bEventSource\(|"
-                       r"\bcreateClient\(|\.(?:post|get|put|patch|delete|request)\(\s*['\"`]https?://|webhook|\b(?:BASE_|API_)?URL\b|endpoint|api_?url", re.I)
+                       r"\bcreateClient\(|\.(?:post|get|put|patch|delete|request)\(\s*['\"`]https?://|webhook|\b(?:BASE|API)_URL\b|baseURL|endpoint|api_?url", re.I)
+# 맨 "url" 낱말은 뺌 (2026-11-27 맞후임: `url:"https://…"` 안내 링크 13곳을 보내는 곳으로 셈 — 누르는 링크지 데이터를 보내는 곳이 아님)
 _COMMENT = re.compile(r"^\s*(?:#|//|\*|/\*|<!--)")
 _RESERVED = re.compile(r"(?:^|\.)(?:localhost|example\.(?:com|org|net)|example|test|invalid|local)$", re.I)
 

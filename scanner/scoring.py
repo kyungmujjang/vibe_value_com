@@ -1,6 +1,9 @@
 """점수 계산: CLAUDE.md "점검 항목" 표의 심각도·분야를 그대로 옮긴 것.
 
-점수 세 개 (2026-11-26 재결정 — 서비스의 주 대상은 **혼자 작업용으로 만든 바이브 코딩 프로그램**):
+**2026-11-27 재결정 (사용자: "혼자쓰기는 판단 안 할래"): 점수 두 개 — 보안(`SECURITY_ITEMS`)·완성도(`QUALITY_ITEMS`). 혼자 쓰기 안전도는 없앰.**
+  - 보안 = 키·.env·AI 비용·DB 규칙·관리자·권한·인젝션·챗봇·패키지·HTTPS·헤더·민감 파일·에러·개인정보·개발 설정·요청 폭주·사업자 정보(31, 2026-11-27) (20개)
+  - 완성도 = 확인 없는 삭제·버전 고정·README·다른 PC 실행·라이선스·모바일·미리보기·미완성 흔적·버튼·에러 삼키기 (10개)
+(옛) 점수 세 개 (2026-11-26 재결정 — 서비스의 주 대상은 **혼자 작업용으로 만든 바이브 코딩 프로그램**):
   - **혼자 쓰기 안전도** (`SOLO_ITEMS`, 10개, 주 점수): 키 노출·git 기록·AI 비용·권한·확인 없는 삭제·패키지·요청 폭주 — 혼자 써도 내 돈·내 파일이 위험한 것.
   - **공유 보안** (`SHARE_SECURITY_ITEMS`, 11개, 부가): 남이 쓰거나 볼 때 생기는 위험 — DB 열림·관리자·인젝션·챗봇·HTTPS·헤더·민감 파일·에러·개인정보·개발 설정.
   - **완성도** (`QUALITY_ITEMS`, 7개, 부가): README·다른 PC 실행·라이선스·모바일·공유 미리보기·미완성 흔적·버튼.
@@ -38,14 +41,14 @@ SEVERITY = {
     **{i: "높음" for i in (4, 9, 10, 11, 16, 17, 18)},  # 11번(확인 없는 삭제) 중간 → 높음 (2026-11-27 사용자 결정)
     **{i: "중간" for i in (8, 12, 14, 15, 19, 26, 27)},
     **{i: "낮음" for i in (13, 20, 21, 22, 23, 24, 25, 28)},
-    30: "중간",  # 에러를 조용히 삼킴 (2026-11-27 추가, 무료 10가지)
+    30: "중간",  # 에러를 조용히 삼킴 (2026-11-27 추가, 무료 항목)
+    31: "중간",  # 결제는 받는데 사업자 정보 표시 없음 (2026-11-27 추가, 국내 전자상거래법)
 }
 
-ALL_ITEMS = tuple(range(1, 29)) + (30,)  # 점수를 매기는 항목
+ALL_ITEMS = tuple(range(1, 29)) + (30, 31)  # 점수를 매기는 항목
 INFO_ITEMS = (29,)  # 점수 없이 보여 주기만 (29번 바깥으로 보내는 곳, 2026-11-27)
-SOLO_ITEMS = (1, 2, 3, 4, 5, 8, 11, 12, 13, 27)                 # 혼자 쓰기 안전도 (주 점수)
-SHARE_SECURITY_ITEMS = (6, 7, 9, 10, 14, 15, 16, 17, 18, 19, 26)  # 공유 보안 (부가)
-QUALITY_ITEMS = (20, 21, 22, 23, 24, 25, 28, 30)                 # 완성도 (부가)
+SECURITY_ITEMS = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15, 16, 17, 18, 19, 26, 27, 31)  # 보안 (2026-11-27, 31번은 18번처럼 국내 법)
+QUALITY_ITEMS = (11, 13, 20, 21, 22, 23, 24, 25, 28, 30)                              # 완성도 (2026-11-27)
 
 # 항목별 가중치 (2026-11-27 사용자: "50점 75점 너무 인위적") — 같은 심각도 항목이 모두 같은 가중치면 판정 항목이 적을 때
 # 점수가 0·25·50·75·100처럼 딱 떨어진다. 심각도 띠(치명 3.6~4.6, 높음 2.5~3.5, 중간 1.5~2.5, 낮음 0.6~1.4) 안에서 영향이 큰 순으로 다르게 준다.
@@ -53,7 +56,7 @@ QUALITY_ITEMS = (20, 21, 22, 23, 24, 25, 28, 30)                 # 완성도 (�
 ITEM_WEIGHT = {
     1: 4.4, 2: 4.2, 3: 4.6, 5: 4.0, 6: 4.6, 7: 4.2,             # 치명: DB 관리자 키·DB 열림 > AI 키 > 결제 키·관리자 > AI 비용
     4: 3.2, 9: 3.4, 10: 2.6, 11: 3.0, 16: 3.2, 17: 2.6, 18: 2.8,  # 높음: 인젝션 > .env·민감 파일 > 삭제 > 개인정보 동의 > 챗봇·에러
-    8: 1.8, 12: 2.2, 14: 2.4, 15: 1.6, 19: 2.0, 26: 1.7, 27: 2.1, 30: 1.9,  # 중간: HTTPS > 패키지 > 요청 폭주 > 내 정보 > 에러 삼키기 > 권한 > 개발 설정 > 헤더
+    8: 1.8, 12: 2.2, 14: 2.4, 15: 1.6, 19: 2.0, 26: 1.7, 27: 2.1, 30: 1.9, 31: 2.3,  # 중간: HTTPS > 사업자 정보 > 패키지 > 요청 폭주 > 내 정보 > 에러 삼키기 > 권한 > 개발 설정 > 헤더
     13: 1.2, 20: 0.9, 21: 1.1, 22: 0.7, 23: 1.3, 24: 0.8, 25: 1.0, 28: 1.4,  # 낮음: 버튼 > 모바일 > 버전 > 다른 PC > 미완성 > README > 미리보기 > 라이선스
 }
 BANDS = {"치명": (3.6, 4.6), "높음": (2.5, 3.5), "중간": (1.5, 2.5), "낮음": (0.6, 1.4)}
@@ -61,7 +64,7 @@ BANDS = {"치명": (3.6, 4.6), "높음": (2.5, 3.5), "중간": (1.5, 2.5), "낮�
 assert set(SEVERITY) == set(ALL_ITEMS), "모든 항목에 심각도가 있어야 한다"
 assert set(ITEM_WEIGHT) == set(ALL_ITEMS), "모든 항목에 가중치가 있어야 한다"
 assert all(BANDS[SEVERITY[i]][0] <= w <= BANDS[SEVERITY[i]][1] for i, w in ITEM_WEIGHT.items()), "가중치는 심각도 띠 안에"
-assert sorted(SOLO_ITEMS + SHARE_SECURITY_ITEMS + QUALITY_ITEMS) == list(ALL_ITEMS), "세 점수가 모든 항목을 겹치지 않게 나눈다"
+assert sorted(SECURITY_ITEMS + QUALITY_ITEMS) == list(ALL_ITEMS), "두 점수가 모든 항목을 겹치지 않게 나눈다"
 
 
 @dataclass(frozen=True)
@@ -115,12 +118,8 @@ def compute(results: Iterable[CheckResult], items: Iterable[int]) -> Score:
     return Score(value, checked, len(items), na, nc, tuple(critical_failed), passed, held)
 
 
-def solo_score(results: Iterable[CheckResult]) -> Score:
-    return compute(list(results), SOLO_ITEMS)
-
-
-def share_security_score(results: Iterable[CheckResult]) -> Score:
-    return compute(list(results), SHARE_SECURITY_ITEMS)
+def security_score(results: Iterable[CheckResult]) -> Score:
+    return compute(list(results), SECURITY_ITEMS)
 
 
 def quality_score(results: Iterable[CheckResult]) -> Score:

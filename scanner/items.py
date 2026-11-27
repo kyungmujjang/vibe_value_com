@@ -1,5 +1,5 @@
-"""점검 항목(28개 + 2026-11-27 30번)의 이름과, 입력 방식별로 지금 점검할 수 있는 항목 (CLAUDE.md "점검 항목" 표)."""
-from scanner.scoring import SEVERITY, SOLO_ITEMS
+"""점검 항목(28개 + 2026-11-27 30·31번)의 이름과, 입력 방식별로 지금 점검할 수 있는 항목 (CLAUDE.md "점검 항목" 표)."""
+from scanner.scoring import SECURITY_ITEMS, SEVERITY
 
 NAMES = {
     1: "AI·개발 서비스 키 노출", 2: "결제·소셜 로그인 비밀 키 노출", 3: "DB 관리자 키 노출", 4: "비밀값이 git 기록·.env 파일에 남음",
@@ -10,6 +10,7 @@ NAMES = {
     19: "내 개인정보가 코드에 포함", 20: "설명서(README)·실행 방법 없음", 21: "다른 PC에서 실행 불가",
     22: "라이선스 표시 없음", 23: "모바일 대응", 24: "기본값 제목·공유 미리보기 없음", 25: "미완성 흔적",
     26: "개발용 설정이 배포본에 남음", 27: "반복·폭주 요청", 28: "버튼 가시성", 29: "내 데이터가 어디로 가나 (바깥으로 보내는 곳)", 30: "에러를 조용히 삼킴",
+    31: "결제는 받는데 사업자 정보 표시 없음",
 }
 
 LLM_ITEMS = (5, 9, 11)  # 유료 정밀 점검의 AI 판정 (2026-11-26: LLM은 유료만)
@@ -32,4 +33,4 @@ def not_checked_reason(item_id: int, mode: str) -> str:
 
 def describe(item_id: int) -> dict:
     """정보 항목(29번)은 심각도가 없다 (점수에 안 들어감)."""
-    return {"id": item_id, "name": NAMES[item_id], "severity": SEVERITY.get(item_id, "정보"), "solo": item_id in SOLO_ITEMS}
+    return {"id": item_id, "name": NAMES[item_id], "severity": SEVERITY.get(item_id, "정보"), "area": "보안" if item_id in SECURITY_ITEMS else "완성도" if SEVERITY.get(item_id) else "정보"}
