@@ -4,6 +4,7 @@
 - **서비스 이름 = VIBEL.** 커뮤니티가 본체이고 **점수 내기(점검)는 커뮤니티의 부가 기능**이다. 화면·공유 이미지의 이름은 모두 VIBEL.
 - **모든 화면에 영어 단어 "vibe"를 쓰지 않는다** (전에 쓰던 가칭 "vibe value" 등). 저장소·코드 이름(vibe_value_com, `VIBE_*` 환경 변수)은 화면이 아니라 그대로 둔다.
   한국어 분야 이름 "바이브 코딩"(예: "바이브 코딩할 때 놓치기 쉬운 18가지")은 지금 화면에 남아 있음 — 이것도 빼야 하는지 사용자 확인 대기.
+- **비슷한 국내 커뮤니티 vibecode.kr이 이미 있음** (2026-11-27 분석: 프로덕트 16·빌더 7, 사람 리뷰어 교환·가상 사용자 점수 도구는 있고 보안 점검은 없음). 차별점 = 규칙 기반 보안·완성도 점수. `experiments/2026-11-27_ref_vibecode_kr/`
 - 서비스 소개는 "혼자 작업용"이 아니라 **바이브 코딩 프로그램 전체**로 넓힌다 (예시: 스크립트·노트북·앱스 스크립트·웹앱). 2026-11-27 사용자 "추천대로".
 
 ## 한 줄 정의
@@ -278,6 +279,7 @@ VIBEL은 바이브 코딩으로 프로그램을 만드는 사람들의 커뮤니
   → 환경 네트워크 허용 목록에 주소 추가(`update_environment`) → 헤더·민감 경로 curl, `eval/tools/` 스크립트, 1번 스캐너 실행 → `ground_truth.csv` 기록 → PR.
 - **허용 목록에 있는 호스트:** vuln-01~10 배포 주소, Supabase 2개(`agcqaniftxkszehcgwfv`=1호, `uovdkjzfpmysoljxsjqm`=10호), `firestore.googleapis.com`, 맞후임(`card-for-me.sam030216.workers.dev`), example.com, `api.anthropic.com`, t01 챗봇,
   **실제 앱(주인 허락, 2026-11-27): `eoltype.vercel.app`, `ridm.ai`, `jaram.ai`, `liferedux.ai`, `enghelper.com`, `atelierlaunch.kr` (+ 각 www)**.
+  참고 사이트(읽기만, 2026-11-27): `vibecode.kr`(+www) — 국내 바이브코더 커뮤니티, 분석 `experiments/2026-11-27_ref_vibecode_kr/`.
 - **외부 서비스 현황 (2026-11-26):**
   | 서비스 | 프로젝트 | 쓰는 앱 | 주의 |
   |---|---|---|---|
