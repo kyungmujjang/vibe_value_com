@@ -9,20 +9,17 @@ NAMES = {
     16: "소스맵·민감 파일 공개", 17: "에러에 내부 정보 노출", 18: "개인정보 수집하는데 처리방침·동의 없음",
     19: "내 개인정보가 코드에 포함", 20: "설명서(README)·실행 방법 없음", 21: "다른 PC에서 실행 불가",
     22: "라이선스 표시 없음", 23: "모바일 대응", 24: "기본값 제목·공유 미리보기 없음", 25: "미완성 흔적",
-    26: "개발용 설정이 배포본에 남음", 27: "반복·폭주 요청", 28: "버튼 가시성", 30: "에러를 조용히 삼킴",
+    26: "개발용 설정이 배포본에 남음", 27: "반복·폭주 요청", 28: "버튼 가시성", 29: "내 데이터가 어디로 가나 (바깥으로 보내는 곳)", 30: "에러를 조용히 삼킴",
 }
 
-URL_ITEMS = (1, 2, 3, 6, 7, 14, 15, 16, 17, 18, 23, 24, 25, 26, 27, 28)  # 구현된 주소 항목
-CODE_ITEMS = (1, 2, 3, 12, 13, 19, 21)  # 구현된 코드 항목 (비회원 규칙만)
-ACTIVE_ITEMS = (6, 16)  # 소유 인증 없으면 미점검 (17번은 세부 하나만)
-LLM_ITEMS = (5, 9, 11)  # 회원 LLM 판정 (4단계 LLM 레이어)
+LLM_ITEMS = (5, 9, 11)  # 유료 정밀 점검의 AI 판정 (2026-11-26: LLM은 유료만)
 REPO_ITEMS = (4, 20, 22)  # 저장소 단위 (⑤에서만)
 
 
 def not_checked_reason(item_id: int, mode: str) -> str:
     """이 입력 방식에서 이 항목을 못 보는 이유 (점수 카드의 점검 범위 설명용)."""
     if item_id in LLM_ITEMS:
-        return "코드를 LLM으로 판정하는 항목 — 회원 점검에서 제공 예정"
+        return "규칙이 찾은 코드 조각을 AI로 판정하는 항목 — 유료 정밀 점검에서 판정"
     if mode == "url":
         if item_id in REPO_ITEMS or item_id in (8, 12, 13, 19, 21, 30):
             return "코드 항목 — 배포 주소로는 볼 수 없음 (코드를 붙여 넣으면 점검)"
@@ -34,4 +31,5 @@ def not_checked_reason(item_id: int, mode: str) -> str:
 
 
 def describe(item_id: int) -> dict:
-    return {"id": item_id, "name": NAMES[item_id], "severity": SEVERITY[item_id], "solo": item_id in SOLO_ITEMS}
+    """정보 항목(29번)은 심각도가 없다 (점수에 안 들어감)."""
+    return {"id": item_id, "name": NAMES[item_id], "severity": SEVERITY.get(item_id, "정보"), "solo": item_id in SOLO_ITEMS}

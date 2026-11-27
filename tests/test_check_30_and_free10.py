@@ -90,5 +90,5 @@ def test_paid_code_scan_finds_what_free_finds():
     free = {r.item_id: r.status for r in quick.code_results(code)}
     paid = {r.item_id: r.status for r in code_checks.run(code)}
     for i, s in free.items():
-        if s is F and i not in (5, 11):  # 5·11은 유료에서 LLM 판정(회원) — 비회원 run은 미점검
+        if s is F and i not in (5, 11):  # 5·11은 유료에서 AI 판정 — paid 없이 돌린 run은 미점검
             assert paid[i] is F, i
