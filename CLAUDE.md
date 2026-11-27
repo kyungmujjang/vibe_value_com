@@ -527,6 +527,11 @@ VIBEL은 바이브 코딩으로 프로그램을 만드는 사람들의 커뮤니
 - **로그인·글쓰기** (2026-11-27) Supabase Auth REST 직접(PKCE): `/auth/login?provider=`(PKCE 쿠키 10분) → Supabase → 공급자 → `/auth/callback`(코드→토큰, httpOnly 쿠키 `vb_at`·`vb_rt`) → `/onboarding`(닉네임, 한 번 정하면 못 바꿈) → 돌아갈 곳(`safeNext`: 사이트 안 경로만).
   `proxy.ts`(Next 16의 미들웨어)가 만료 60초 전 refresh. `currentUser()`는 Supabase `/auth/v1/user`로 확인(서명 직접 검사 안 함). 쿠키 쓰는 POST는 Origin = Host만(`sameOrigin`).
   `/write`·`/api/posts`: 회원+닉네임, 말머리 잡담·질문·정보·자랑(점수는 점수 카드 흐름에서만), 1분 1개·하루 30개. 시험: 가짜 코드·가짜 토큰·다른 사이트 요청·열린 리다이렉트 모두 막힘. 테스트 18개.
+- **첫 배포** (2026-11-28) https://vibe-value-com.vercel.app (Vercel 프로젝트 `vibe-value-com`, Root Directory `web`, 허용 목록 추가). 환경 변수 4개(공개 2·비밀 2: `SUPABASE_SECRET_KEY`·`IP_HASH_SALT`).
+  Supabase Auth Site URL·Redirect URL(`/auth/callback`) 등록, GitHub 로그인 → 닉네임 → 첫 글 실제로 됨(DB 확인).
+  **버그:** 자동 권한 꺼 둔 프로젝트라 `service_role`에도 표 권한이 없어 닉네임 "저장 실패" → `schema.sql`에 service_role 권한 추가(로컬엔 secret 키가 없어 쓰기 경로를 못 시험했던 것).
+  우리 무료 점검: 96(24번 og:image 없음) → `opengraph-image.tsx` 추가 후 **99**(해당 없음 31번 −1).
+  남은 것: Turnstile 키(없으면 배포본 비회원 댓글 막힘)·카카오·구글·`/terms`·`/privacy`·`/rules`(IP·이메일 수집 전 필수)·점수 서버 호스팅(`SCANNER_URL` 없음 → 배포본 점수 내기 안 됨)·도메인.
 - **무료 점검 서버 = Vercel Python 함수** (2026-11-28, 사용자 "점검 서버 호스팅 하자"): 무료 점검은 브라우저·AI 없이 requests뿐이라 Vercel에 올림 (새 서비스·카드 등록 없음, 서울 `icn1`).
   같은 저장소의 **두 번째 Vercel 프로젝트**(Root Directory = 맨 위): `api/index.py` → `scanner/quick_api.py`(`/quick/url`·`/quick/code`·`/health`), 의존성 `api/requirements.txt`(requests·fastapi), `vercel.json`(모든 주소 → 함수, 30초), `.vercelignore`.
   **열쇠:** 점검 서버 `VIBE_SCANNER_TOKEN` = 웹 `SCANNER_TOKEN` (`X-Scanner-Token` 머리글, `scanner/api_common.py`). 배포본에서 열쇠가 없으면 전부 503 — 열린 점검 서버는 남의 사이트를 긁는 통로가 됨.
