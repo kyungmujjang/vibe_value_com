@@ -286,7 +286,7 @@ VIBEL은 바이브 코딩으로 프로그램을 만드는 사람들의 커뮤니
   `vibe_vuln_apps` 클론은 fetch refspec에 `claude/*`가 없을 수 있어 추가 필요(`+refs/heads/claude/*:refs/remotes/origin/claude/*`).
 - **정답지 앱 확인 순서:** 코드 작성 → 로컬 빌드(힌트 주석 0건, npm audit 0건, 28번 검사기, 기기 폭 390) → PR → 사용자가 머지·Vercel 배포 후 주소 전달
   → 환경 네트워크 허용 목록에 주소 추가(`update_environment`) → 헤더·민감 경로 curl, `eval/tools/` 스크립트, 1번 스캐너 실행 → `ground_truth.csv` 기록 → PR.
-- **허용 목록에 있는 호스트:** vuln-01~10 배포 주소, Supabase `uovdkjzfpmysoljxsjqm`(10호, 2026-11-27부터 1호 `memos` 표도 여기. 옛 1호 프로젝트 `agcq…`는 정리 예정), `firestore.googleapis.com`, 맞후임(`card-for-me.sam030216.workers.dev`), example.com, `api.anthropic.com`, t01 챗봇,
+- **허용 목록에 있는 호스트:** vuln-01~10 배포 주소, Supabase `uovdkjzfpmysoljxsjqm`(10호, 2026-11-27부터 1호 `memos` 표도 여기. 옛 1호 `agcq…`는 삭제·허용 목록에서도 뺌), `firestore.googleapis.com`, 맞후임(`card-for-me.sam030216.workers.dev`), example.com, `api.anthropic.com`, t01 챗봇,
   **실제 앱(주인 허락, 2026-11-27): `eoltype.vercel.app`, `ridm.ai`, `jaram.ai`, `liferedux.ai`, `enghelper.com`, `atelierlaunch.kr` (+ 각 www)**.
   참고 사이트(읽기만, 2026-11-27): `vibecode.kr`(+www) — 국내 바이브코더 커뮤니티, 분석 `experiments/2026-11-27_ref_vibecode_kr/`. `m.dcinside.com`·`gall.dcinside.com` — 게시판 분위기 참고(읽기만).
 - **외부 서비스 현황 (2026-11-26):**
@@ -536,6 +536,11 @@ VIBEL은 바이브 코딩으로 프로그램을 만드는 사람들의 커뮤니
   같은 저장소의 **두 번째 Vercel 프로젝트**(Root Directory = 맨 위): `api/index.py` → `scanner/quick_api.py`(`/quick/url`·`/quick/code`·`/health`), 의존성 `api/requirements.txt`(requests·fastapi), `vercel.json`(모든 주소 → 함수, 30초), `.vercelignore`.
   **열쇠:** 점검 서버 `VIBE_SCANNER_TOKEN` = 웹 `SCANNER_TOKEN` (`X-Scanner-Token` 머리글, `scanner/api_common.py`). 배포본에서 열쇠가 없으면 전부 503 — 열린 점검 서버는 남의 사이트를 긁는 통로가 됨.
   zip 업로드는 없음(Vercel 본문 상한 4.5MB). 정밀 점검(브라우저)은 나중에 따로(Fly.io·Render 등). 하루 3번 제한은 아직 웹 서버 메모리 → 서버리스에선 인스턴스마다 따로라 약함, DB로 옮길 것.
+- **보안 전수 점검** (2026-11-28, 사용자 요청): 두 저장소 지금 파일·git 기록 전체(우리 1~4번), 배포본 브라우저 JS 13개, 대화 기록·스크린샷 13장 → **진짜 키·비밀값 노출 0** (걸린 것은 테스트 가짜 값·c10 사례뿐).
+  공개 키로 DB 공격 시험: 쓰기·수정·삭제·비밀 열·votes·관리자 API 전부 막힘, 이메일 가입·익명 로그인 꺼짐. 내 실수: `.vercelignore`로 사이트 약 20분 404(#62 복구), service_role 권한 누락, #60 머지 뒤 커밋.
+- **처리방침·약관·운영원칙** (2026-11-28) `/privacy`·`/terms`·`/rules`: 실제로 하는 처리만 적음(항목·목적·보유 기간·위탁·국외 이전 Supabase·Vercel·Google Fonts·쿠키 3개·권리 행사·보호책임자).
+  연락처는 Vercel 환경 변수 `CONTACT_EMAIL`(저장소에 안 적음). 로그인 화면에 "로그인 = 약관·처리방침 동의 · 만 14세 이상". **AI 회사 전송·Turnstile은 도입할 때 처리방침을 먼저 고칠 것.**
+  같이 고침: `/api/score` 같은 사이트 요청만(Origin) + 하루 3번을 DB 함수 `bump_limit`(`rate_limits` 표, IP 해시만, 이틀 뒤 삭제)로, 배포본에서 `IP_HASH_SALT` 없으면 503, 웹 함수 지역 서울(`web/vercel.json` `icn1`, 전엔 미국 iad1), 허용 목록에서 옛 1호 `agcq…` 뺌.
 - **새 정답지 앱·시험용 봇은 만들기 전에 사용자에게 먼저 묻는다** (2026-11-26 사용자 지적: 앱을 계속 늘림).
 - **다음 할 일 (2026-11-26 주 대상·이용 등급 재결정 후 우선순위):**
   0. ~~무료 빠른 점검~~ (2026-11-26 완료: `scanner/quick.py`, API `/quick/url`·`/quick/upload`·`/quick/code`).

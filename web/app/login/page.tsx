@@ -19,7 +19,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
               {name}로 로그인
             </Link>
           ))}
-          <span className="small">화면에 쓰는 것: 닉네임만 · 로그인 기록: 계정 식별자·이메일 · <Link href="/privacy">개인정보처리방침</Link></span>
+          <span className="small">로그인 = <Link href="/terms">이용약관</Link>·<Link href="/privacy">개인정보처리방침</Link> 동의 · 만 14세 이상 · 화면엔 닉네임만 · 이메일은 로그인 기록에만</span>
           {sp.error && <span className="err" role="alert">로그인 실패 · 다시 시도</span>}
         </div>
       </main>
