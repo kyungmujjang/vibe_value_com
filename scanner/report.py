@@ -3,10 +3,14 @@
 - 28개 항목을 모두 채운다. 결과가 없는 항목은 미점검 + 이유 (점검 범위를 숨기지 않기 위해).
 - 점수 3개(주: 혼자 쓰기 안전도 / 부가: 공유 보안·완성도, 2026-11-26) + 점검 범위 + 치명 실패 목록. 보증 표현("안전")은 쓰지 않는다: 문제가 없으면 "발견된 문제 없음".
 - 키(1~3번)가 발견되면 재발급 안내를 붙인다.
+- `guide=True`(정밀 점검)면 실패 항목별 한국어 설명·사람이 할 일·AI 코딩 도구용 수정 프롬프트(`scanner.guide`)를 붙인다.
+  무료 빠른 점검은 이 함수를 쓰지 않는다 (`scanner.quick.summarize`, 분야·개수만).
 """
 from __future__ import annotations
 
-from typing import Iterable
+from typing import Iterable, Optional
+
+from scanner import guide as guide_mod
 
 from scanner.items import describe, not_checked_reason
 from scanner.result import CheckResult, Status
@@ -24,7 +28,9 @@ def _score(s: Score) -> dict:
     }
 
 
-def build(results: Iterable[CheckResult], mode: str) -> dict:
+def build(results: Iterable[CheckResult], mode: str, *, guide: bool = False, platform: Optional[str] = None,
+          tailored: Optional[dict[int, dict]] = None) -> dict:
+    results = list(results)
     by_id = {r.item_id: r for r in results}
     full = [by_id.get(i) or CheckResult(i, Status.NOT_CHECKED, [not_checked_reason(i, mode)]) for i in ALL_ITEMS]
     items = []
@@ -37,7 +43,7 @@ def build(results: Iterable[CheckResult], mode: str) -> dict:
     notices = []
     if any(by_id.get(i) and by_id[i].status is Status.FAIL for i in (1, 2, 3)):
         notices.append(REISSUE)
-    return {
+    out = {
         "mode": mode,
         # 주 점수 = 혼자 쓰기 안전도. 공유 보안·완성도는 "공유할 계획이면" 보는 부가 점수 (2026-11-26)
         "scores": {"solo": _score(solo), "share_security": _score(share_sec), "quality": _score(quality)},
@@ -46,3 +52,6 @@ def build(results: Iterable[CheckResult], mode: str) -> dict:
         "notices": notices,
         "items": items,
     }
+    if guide:
+        out["guide"] = guide_mod.build(full, platform, tailored)
+    return out
