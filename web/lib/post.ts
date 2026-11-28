@@ -14,3 +14,21 @@ export function validatePost(input: { head?: unknown; title?: unknown; body?: un
   if ([...body].length > 10000) return { ok: false, error: "내용은 1만 자까지" };
   return { ok: true, value: { head, title, body } };
 }
+
+/** 검색어: DB 질의 문법 글자(`*,().:"\\` 등)를 빼고 30자까지. 남는 게 없으면 "". */
+export function cleanQuery(q: unknown): string {
+  if (typeof q !== "string") return "";
+  return q.replace(/[*,().:"'\\%_<>[\]{}|;&=!?#\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 30);
+}
+
+export const REPORT_REASONS = ["스팸·광고", "욕설·혐오", "개인정보·비밀 키", "남의 앱 점수", "기타"] as const;
+export type ReportTarget = "post" | "comment";
+
+export function checkReport(d: { target?: unknown; targetId?: unknown; reason?: unknown }):
+  { ok: true; value: { target: ReportTarget; targetId: number; reason: string } } | { ok: false; error: string } {
+  const target = d.target === "post" || d.target === "comment" ? d.target : null;
+  const targetId = Number(d.targetId);
+  if (!target || !Number.isSafeInteger(targetId) || targetId <= 0) return { ok: false, error: "잘못된 대상" };
+  if (typeof d.reason !== "string" || !(REPORT_REASONS as readonly string[]).includes(d.reason)) return { ok: false, error: "사유 선택" };
+  return { ok: true, value: { target, targetId, reason: d.reason } };
+}

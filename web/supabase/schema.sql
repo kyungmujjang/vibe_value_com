@@ -140,3 +140,41 @@ begin
 end $$;
 revoke all on function public.bump_limit(text, int) from public, anon, authenticated;
 grant execute on function public.bump_limit(text, int) to service_role;
+
+-- ── 신고 (2026-11-28) ───────────────────────────────────────
+-- 비회원도 신고 가능. 같은 사람(IP 해시)은 같은 대상에 한 번. 90일 지난 기록은 새 신고 때 지움(처리방침 2번).
+-- 자동 가림은 안 함 (IP만 바꾸면 여러 명인 척 남의 글을 가릴 수 있음) → 운영자가 이 표를 보고 처리.
+create table if not exists public.reports (
+  id bigint generated always as identity primary key,
+  target text not null check (target in ('post', 'comment')),
+  target_id bigint not null,
+  reason text not null check (reason in ('스팸·광고', '욕설·혐오', '개인정보·비밀 키', '남의 앱 점수', '기타')),
+  reporter_key text not null check (char_length(reporter_key) <= 128),  -- 'ip:' || IP 해시 (원본 IP 아님)
+  created_at timestamptz not null default now(),
+  unique (target, target_id, reporter_key)
+);
+alter table public.reports enable row level security;
+revoke all on public.reports from anon, authenticated;
+grant select, insert, delete on public.reports to service_role;
+grant usage, select on all sequences in schema public to service_role;
+
+-- ── 추천·비추 한 번에 세기 (2026-11-28) ─────────────────────
+-- votes 줄 넣기 + posts.up/down 올리기를 한 함수 안에서 (중복이면 'dup', 없는 글이면 'nopost').
+create or replace function public.cast_vote(p_post bigint, p_voter text, p_kind smallint) returns text
+language plpgsql security invoker set search_path = public as $$
+begin
+  if not exists (select 1 from public.posts where id = p_post and deleted_at is null) then
+    return 'nopost';
+  end if;
+  insert into public.votes (post_id, voter_key, kind) values (p_post, p_voter, p_kind);
+  if p_kind = 1 then
+    update public.posts set up = up + 1 where id = p_post;
+  else
+    update public.posts set down = down + 1 where id = p_post;
+  end if;
+  return 'ok';
+exception when unique_violation then
+  return 'dup';
+end $$;
+revoke all on function public.cast_vote(bigint, text, smallint) from public, anon, authenticated;
+grant execute on function public.cast_vote(bigint, text, smallint) to service_role;

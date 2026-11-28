@@ -58,3 +58,17 @@ test("로그인 꺼짐일 때 닫는 주소", () => {
   for (const p of ["/login", "/write", "/onboarding", "/auth/login", "/auth/callback", "/api/posts", "/api/profile"]) assert.ok(isLoginPath(p), p);
   for (const p of ["/", "/score", "/p/1", "/privacy", "/api/score", "/api/comments", "/authors", "/writer"]) assert.ok(!isLoginPath(p), p);
 });
+
+import { checkReport, cleanQuery } from "./post.ts";
+test("검색어: DB 질의 문법 글자 제거·30자", () => {
+  assert.equal(cleanQuery("RLS 켜기"), "RLS 켜기");
+  assert.equal(cleanQuery("a,b).or(c.eq.1*"), "a b or c eq 1");
+  assert.equal(cleanQuery("x".repeat(40)).length, 30);
+  assert.equal(cleanQuery("*,()"), "");
+  assert.equal(cleanQuery(5), "");
+});
+test("신고 검사: 대상·번호·사유 목록", () => {
+  assert.deepEqual(checkReport({ target: "comment", targetId: "3", reason: "스팸·광고" }), { ok: true, value: { target: "comment", targetId: 3, reason: "스팸·광고" } });
+  for (const bad of [{ target: "user", targetId: 1, reason: "기타" }, { target: "post", targetId: -1, reason: "기타" }, { target: "post", targetId: 1, reason: "그냥" }])
+    assert.equal(checkReport(bad).ok, false);
+});
