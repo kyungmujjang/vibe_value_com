@@ -128,7 +128,7 @@ textarea.input { height: auto; padding: 8px 10px; resize: vertical; }
 .vote:hover svg { transform: rotate(-8deg) scale(1.08); }
 .vote:disabled { opacity: .6; }
 .vote.up.on { background: #FFF4D1; border-color: #E6A800; }
-.vote.down.on { background: #F1E6F8; border-color: #7B3FA0; }
+.vote.down.on { background: #E4F3E1; border-color: #3E8E3A; }
 .vote.on svg { transform: scale(1.12); }
 .report { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
 .report .input { flex: 0 1 180px; }
