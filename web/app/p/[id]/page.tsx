@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import CommentActions from "@/components/CommentActions";
 import CommentForm from "@/components/CommentForm";
+import PostScore from "@/components/PostScore";
 import ReportButton from "@/components/ReportButton";
 import VoteBox from "@/components/VoteBox";
 import { getMyVote, getPost, listComments } from "@/lib/db";
@@ -11,8 +12,10 @@ import { shortTime } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
 
-export default async function PostPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function PostPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ v?: string }> }) {
   const { id: raw } = await params;
+  const sv = (await searchParams).v;
+  const v = sv === "b" || sv === "c" ? sv : "a"; // 시안 고르는 동안만
   const id = Number(raw);
   if (!Number.isSafeInteger(id) || id <= 0) notFound();
   let post, comments;
@@ -28,48 +31,41 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   const card = post.card;
 
   return (
-    <div className="wrap layout">
-      <main className="main post">
-        <Link href="/" className="small">← 메인</Link>
-        <h1 style={{ marginTop: 10 }}><span className={`head h-${post.head}`} style={{ fontSize: 13, verticalAlign: "middle", marginRight: 6 }}>{post.head}</span>{post.title}</h1>
+    <div className="wrap post-wrap">
+      <main className="post">
+        <Link href="/" className="back">← 게시판</Link>
+        <div className="post-head">
+          <span className={`head h-${post.head}`}>{post.head}</span>
+          <h1>{post.title}</h1>
+        </div>
         <div className="meta">
-          <span className="member" style={{ color: "var(--ink)" }}>{post.author?.nickname ?? "탈퇴"}</span>
+          <span className="member">{post.author?.nickname ?? "탈퇴"}</span>
           {card?.verified && <span className="verified">주인 인증</span>}
           <span>{shortTime(post.created_at)}</span>
           <span>조회 {post.views}</span>
           <span>추천 {post.up}</span>
-          <span>댓글 {post.comment_count}</span>
+          <span className="grow" />
           <ReportButton target="post" targetId={post.id} />
         </div>
+        {card && v === "c" && <PostScore card={card} v="c" />}
+        {card && v === "a" && <PostScore card={card} v="a" />}
         <article>{post.body}</article>
+        {card && v === "b" && <PostScore card={card} v="b" />}
         <VoteBox postId={post.id} up={post.up} down={post.down} mine={mine} />
 
-        {card && (
-          <section className="box dark" aria-label="점수 카드">
-            <h2>점수</h2>
-            <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
-              {typeof card.prev_score === "number" && <span style={{ fontFamily: "Orbitron", color: "#9A9AC4", textDecoration: "line-through" }}>{card.prev_score}</span>}
-              <span style={{ fontFamily: "Orbitron", fontWeight: 900, fontSize: 52, color: "var(--yellow)" }}>{card.score ?? "보류"}</span>
-              <span style={{ fontFamily: "'Black Han Sans'", color: "var(--yellow)" }}>점</span>
-            </div>
-            <span className="small">{card.scope}</span>
-            {Object.keys(card.by_group).length > 0 && (
-              <span className="small">남은 것: {Object.entries(card.by_group).map(([g, n]) => `${g} ${n}`).join(" · ")}</span>
-            )}
-            <Link href="/score" className="btn yellow">내 것도 점수 내기</Link>
-          </section>
-        )}
-
         <section className="comments" aria-label="댓글">
-          <div style={{ padding: "10px 2px", fontWeight: 700, fontSize: 14 }}>댓글 {comments.length}</div>
+          <h2 className="c-title">댓글 <b>{comments.length}</b></h2>
           {comments.map((c) => (
             <div key={c.id} className="comment">
-              <span className="small">
-                {c.author_id ? <b style={{ color: "var(--ink)" }}>{c.author?.nickname ?? "탈퇴"}</b> : <span>{c.anon_nick}<span className="tag">{c.anon_no}</span></span>}
-                {"  "}{shortTime(c.created_at)}
+              <div className="c-head">
+                {c.author_id
+                  ? <b className="c-who">{c.author?.nickname ?? "탈퇴"}</b>
+                  : <span className="c-who anon">{c.anon_nick}{c.anon_no}</span>}
+                <span className="c-time">{shortTime(c.created_at)}</span>
+                <span className="grow" />
                 {!c.author_id && <CommentActions id={c.id} body={c.body} />}
                 <ReportButton target="comment" targetId={c.id} />
-              </span>
+              </div>
               <span className="body">{c.body}</span>
             </div>
           ))}

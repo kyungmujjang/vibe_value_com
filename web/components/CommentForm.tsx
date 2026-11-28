@@ -61,20 +61,20 @@ export default function CommentForm({ postId, siteKey }: { postId: number; siteK
   }
 
   return (
-    <form onSubmit={submit} className="box" style={{ marginTop: 10 }}>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 }}>
-        <label className="small" style={{ display: "flex", flexDirection: "column", gap: 4 }}>닉네임
+    <form onSubmit={submit} className="c-form">
+      <div className="c-form-who">
+        <label className="field">닉네임
           <input className="input" value={nick} maxLength={12} onChange={(e) => setNick(e.target.value)} />
         </label>
-        <label className="small" style={{ display: "flex", flexDirection: "column", gap: 4 }}>비밀번호
+        <label className="field">비밀번호
           <input className="input" type="password" autoComplete="new-password" value={pw} maxLength={64} onChange={(e) => setPw(e.target.value)} />
         </label>
       </div>
-      <label className="small" style={{ display: "flex", flexDirection: "column", gap: 4 }}>댓글
+      <label className="field">댓글
         <textarea className="input" rows={3} maxLength={400} value={body} onChange={(e) => setBody(e.target.value)} />
       </label>
       {siteKey && <div ref={widget} />}
-      <div style={{ display: "flex", justifyContent: "flex-end" }}>
+      <div className="c-form-go">
         <button type="submit" className="btn" disabled={busy}>등록</button>
       </div>
       {msg && <span className="err" role="alert">{msg}</span>}
