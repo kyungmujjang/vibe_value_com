@@ -65,7 +65,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
           {comments.map((c) => (
             <div key={c.id} className="comment">
               <span className="small">
-                {c.author_id ? <b style={{ color: "var(--ink)" }}>{c.author?.nickname ?? "탈퇴"}</b> : <span>{c.anon_nick}({c.ip_prefix})</span>}
+                {c.author_id ? <b style={{ color: "var(--ink)" }}>{c.author?.nickname ?? "탈퇴"}</b> : <span>{c.anon_nick}<span className="tag">{c.anon_no}</span></span>}
                 {"  "}{shortTime(c.created_at)}
                 {!c.author_id && <CommentActions id={c.id} body={c.body} />}
                 <ReportButton target="comment" targetId={c.id} />

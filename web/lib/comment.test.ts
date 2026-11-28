@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { clientIp, hashIp, hashPassword, ipPrefix, validateAnonComment, verifyPassword } from "./comment.ts";
+import { clientIp, hashIp, hashPassword, validateAnonComment, verifyPassword } from "./comment.ts";
 
-test("비회원 댓글: 기본 닉네임 ㅇㅇ, 앞뒤 공백·제어 문자 제거", () => {
+test("비회원 댓글: 기본 닉네임 손님, 앞뒤 공백·제어 문자 제거", () => {
   const r = validateAnonComment({ nick: "  ", password: "1234", body: " 좋네요​ " });
-  assert.deepEqual(r, { ok: true, value: { nick: "ㅇㅇ", password: "1234", body: "좋네요" } });
+  assert.deepEqual(r, { ok: true, value: { nick: "손님", password: "1234", body: "좋네요" } });
 });
 
 for (const body of ["https://evil.example", "www.phish.kr 들어가봐", "free-coin.xyz 로 와", "내 앱 my-app.vercel.app"]) {
@@ -36,11 +36,7 @@ test("비밀번호 해시: 같은 비번도 매번 다른 값, 확인은 됨", (
   assert.equal(verifyPassword("pw1234", "garbage"), false);
 });
 
-test("IP 앞 두 자리와 해시 (원본은 남기지 않음)", () => {
-  assert.equal(ipPrefix("121.134.5.6"), "121.134");
-  assert.equal(ipPrefix("::ffff:1.2.3.4"), "1.2");
-  assert.equal(ipPrefix("2001:0db8:85a3::1"), "2001:0db8");
-  assert.equal(ipPrefix(""), "0.0");
+test("IP 해시 (원본·앞자리는 남기지 않음)", () => {
   const h = hashIp("121.134.5.6", "salt");
   assert.equal(h.length, 64);
   assert.ok(!h.includes("121"));
@@ -71,4 +67,10 @@ test("댓글 수정: 새 댓글과 같은 규칙 (링크·길이·빈 글)", () 
 test("수정·삭제 비밀번호 형식", () => {
   assert.equal(checkPassword("1234"), "1234");
   for (const bad of ["123", "x".repeat(65), 1234, undefined]) assert.equal(checkPassword(bad), null);
+});
+
+test("비회원 닉네임: 번호 붙은 손님은 막음 (남의 번호 흉내)", () => {
+  assert.equal(validateAnonComment({ nick: "손님3", password: "1234", body: "a" }).ok, false);
+  assert.equal(validateAnonComment({ nick: "손님", password: "1234", body: "a" }).ok, true);
+  assert.equal(validateAnonComment({ nick: "단골손님", password: "1234", body: "a" }).ok, true);
 });

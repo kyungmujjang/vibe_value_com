@@ -68,7 +68,7 @@ export function needsRefresh(access: string | undefined, nowSec = Math.floor(Dat
 }
 
 export const NICK = /^[가-힣a-zA-Z0-9_]{2,12}$/;
-const RESERVED = /운영자|관리자|admin|vibel|ㅇㅇ/i;
+const RESERVED = /운영자|관리자|admin|vibel|손님/i;
 
 export function checkNickname(n: unknown): { ok: true; value: string } | { ok: false; error: string } {
   const v = typeof n === "string" ? n.trim() : "";

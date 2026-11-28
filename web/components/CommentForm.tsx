@@ -6,10 +6,10 @@ declare global {
   interface Window { turnstile?: { render: (el: HTMLElement, o: { sitekey: string; callback: (t: string) => void }) => string; reset: (id?: string) => void } }
 }
 
-// 비회원 댓글: 닉네임(기본 ㅇㅇ) + 비밀번호 + 사람 확인. 링크는 회원만 (서버에서 다시 검사).
+// 비회원 댓글: 닉네임(기본 손님) + 비밀번호 + 사람 확인. 링크는 회원만 (서버에서 다시 검사).
 export default function CommentForm({ postId, siteKey }: { postId: number; siteKey: string }) {
   const router = useRouter();
-  const [nick, setNick] = useState("ㅇㅇ");
+  const [nick, setNick] = useState("손님");
   const [pw, setPw] = useState("");
   const [body, setBody] = useState("");
   const [msg, setMsg] = useState("");
@@ -74,8 +74,7 @@ export default function CommentForm({ postId, siteKey }: { postId: number; siteK
         <textarea className="input" rows={3} maxLength={400} value={body} onChange={(e) => setBody(e.target.value)} />
       </label>
       {siteKey && <div ref={widget} />}
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <span className="small" style={{ flex: 1 }}>비회원 · IP 앞자리 표시 · 링크는 회원만 · 사람 확인 Cloudflare · <a href="/privacy">개인정보처리방침</a></span>
+      <div style={{ display: "flex", justifyContent: "flex-end" }}>
         <button type="submit" className="btn" disabled={busy}>등록</button>
       </div>
       {msg && <span className="err" role="alert">{msg}</span>}

@@ -33,7 +33,7 @@ test("토큰 만료 확인 (서명 검사는 Supabase가)", () => {
 
 test("닉네임 규칙", () => {
   assert.deepEqual(checkNickname(" 냥코딩 "), { ok: true, value: "냥코딩" });
-  for (const bad of ["a", "가".repeat(13), "냥 코딩", "운영자1", "ㅇㅇ", "<b>", 5]) assert.equal(checkNickname(bad).ok, false, String(bad));
+  for (const bad of ["a", "가".repeat(13), "냥 코딩", "운영자1", "손님", "<b>", 5]) assert.equal(checkNickname(bad).ok, false, String(bad));
 });
 
 test("POST는 같은 사이트에서 온 것만", () => {

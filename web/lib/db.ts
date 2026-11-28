@@ -2,7 +2,7 @@
 // - 읽기: 공개 키(publishable) + **열 이름을 적어서** (DB가 열 단위로만 읽기를 허용함, select=* 는 401)
 // - 쓰기: secret 키 (RLS를 우회하는 관리자 키 → 서버 환경 변수에만, 브라우저 코드에 절대 안 들어감)
 import "server-only";
-import { cleanQuery } from "./post";
+import { BEST_MIN_UP, cleanQuery } from "./post";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const PUB = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
@@ -17,7 +17,7 @@ export type PostRow = {
   author: { nickname: string } | null; card: ScoreCard | null;
 };
 export type PostFull = PostRow & { body: string };
-export type CommentRow = { id: number; author_id: string | null; anon_nick: string | null; ip_prefix: string | null; body: string; created_at: string; author: { nickname: string } | null };
+export type CommentRow = { id: number; author_id: string | null; anon_nick: string | null; anon_no: number | null; body: string; created_at: string; author: { nickname: string } | null };
 
 const POST_COLS = "id,head,title,views,up,down,comment_count,created_at,author:profiles(nickname),card:score_cards(score,prev_score,scope,verified,by_group)";
 
@@ -47,7 +47,7 @@ async function write(method: "POST" | "PATCH", path: string, body: unknown): Pro
 export async function listPosts(opts: { page: number; tab: string; q?: string }): Promise<PostRow[]> {
   const from = (Math.max(1, opts.page) - 1) * PAGE_SIZE;
   let filter = "";
-  if (opts.tab === "best") filter = "&up=gte.10";
+  if (opts.tab === "best") filter = `&up=gte.${BEST_MIN_UP}`;
   else if (opts.tab === "score") filter = "&head=eq.점수";
   else if (opts.tab === "question") filter = "&head=eq.질문";
   const q = cleanQuery(opts.q);
@@ -62,7 +62,7 @@ export async function getPost(id: number): Promise<PostFull | null> {
 
 export async function listComments(postId: number): Promise<CommentRow[]> {
   return read<CommentRow[]>(
-    `comments?select=id,author_id,anon_nick,ip_prefix,body,created_at,author:profiles(nickname)&post_id=eq.${postId}&order=created_at.asc&limit=500`,
+    `comments?select=id,author_id,anon_nick,anon_no,body,created_at,author:profiles(nickname)&post_id=eq.${postId}&order=created_at.asc&limit=500`,
   );
 }
 
@@ -77,9 +77,9 @@ export async function recentCommentCount(ipHash: string, sinceIso: string): Prom
   return Number(range.split("/")[1] || 0);
 }
 
-export async function insertAnonComment(c: { postId: number; nick: string; ipPrefix: string; pwHash: string; ipHash: string; body: string }) {
+export async function insertAnonComment(c: { postId: number; nick: string; pwHash: string; ipHash: string; body: string }) {
   await write("POST", "comments", {
-    post_id: c.postId, anon_nick: c.nick, ip_prefix: c.ipPrefix, anon_pw_hash: c.pwHash, ip_hash: c.ipHash, body: c.body,
+    post_id: c.postId, anon_nick: c.nick, anon_pw_hash: c.pwHash, ip_hash: c.ipHash, body: c.body,
   });
   const post = await read<{ comment_count: number }[]>(`posts?select=comment_count&id=eq.${c.postId}`);
   if (post[0]) await write("PATCH", `posts?id=eq.${c.postId}`, { comment_count: post[0].comment_count + 1 });
@@ -110,7 +110,7 @@ export async function updateCommentBody(id: number, body: string): Promise<void>
   if (!res.ok) throw new Error(`DB 쓰기 실패 ${res.status}`);
 }
 
-/** 완전 삭제: 닉네임·비밀번호 해시·IP 앞자리·IP 해시까지 같이 사라짐 (처리방침 2번 "댓글이 지워질 때까지"). */
+/** 완전 삭제: 닉네임·비밀번호 해시·IP 해시까지 같이 사라짐 (처리방침 2번 "댓글이 지워질 때까지"). */
 export async function deleteComment(id: number, postId: number): Promise<void> {
   const res = await adminFetch("DELETE", `comments?id=eq.${id}`);
   if (!res.ok) throw new Error(`DB 쓰기 실패 ${res.status}`);

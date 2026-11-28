@@ -54,7 +54,6 @@ export default function CommentActions({ id, body }: { id: number; body: string 
         <button type="submit" className="btn" disabled={busy}>{mode === "edit" ? "수정" : "삭제"}</button>
         <button type="button" className="btn ghost" onClick={() => { setMode(""); setMsg(""); }}>취소</button>
       </div>
-      {mode === "delete" && <span className="small">삭제 = 완전 삭제 · 되돌릴 수 없음</span>}
       {msg && <span className="err" role="alert">{msg}</span>}
     </form>
   );

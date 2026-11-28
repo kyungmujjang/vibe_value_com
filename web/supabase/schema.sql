@@ -6,7 +6,7 @@
 -- 2. 쓰기(글·댓글·추천·점수 카드)는 우리 서버(Next.js 서버 코드, secret 키)만 한다.
 --    이유: 비회원 댓글은 캡차·연속 작성 제한·비밀번호 해시·IP 처리가 필요하고, 점수 글은 주인 인증을 서버에서 확인해야 함.
 --    → 브라우저에서 표에 직접 쓰는 길이 아예 없음 (이 서비스가 점검하는 6번 구멍을 우리가 만들지 않기).
--- 3. 개인정보 최소: 회원은 로그인 식별자(auth.users)와 닉네임만. 비회원 댓글은 IP 앞 두 자리(화면 표시)와 IP 해시(남용 막기)만,
+-- 3. 개인정보 최소: 회원은 로그인 식별자(auth.users)와 닉네임만. 비회원 댓글은 IP 해시(남용 막기·같은 사람 번호 잇기)만, 화면엔 글 안 댓글 순서 번호(손님1),
 --    원본 IP는 DB에 저장하지 않음. 비밀번호는 해시만.
 
 -- ── 회원 닉네임 ─────────────────────────────────────────────
@@ -55,15 +55,15 @@ create table if not exists public.comments (
   id bigint generated always as identity primary key,
   post_id bigint not null references public.posts(id) on delete cascade,
   author_id uuid references public.profiles(id) on delete set null, -- 회원이면
-  anon_nick text check (char_length(anon_nick) between 1 and 12),  -- 비회원이면 (기본 ㅇㅇ)
-  ip_prefix text check (ip_prefix ~ '^[0-9a-f:.]{1,15}$'),         -- 비회원 표시용 IP 앞 두 자리
+  anon_nick text check (char_length(anon_nick) between 1 and 12),  -- 비회원이면 (기본 손님)
+  anon_no int check (anon_no > 0),                                  -- 비회원 번호: 이 글에 먼저 단 순서 (손님1). 트리거가 매김
   anon_pw_hash text,                                                -- 비회원 수정·삭제용 (해시만)
   ip_hash text,                                                     -- 연속 작성 제한용 (해시만, 표시 안 함)
   body text not null check (char_length(body) between 1 and 400),
   created_at timestamptz not null default now(),
   deleted_at timestamptz,
   check ((author_id is null) <> (anon_nick is null)),
-  check (author_id is not null or (anon_pw_hash is not null and ip_prefix is not null))
+  check (author_id is not null or (anon_pw_hash is not null and anon_no is not null))
 );
 create index if not exists comments_by_post on public.comments (post_id, created_at) where deleted_at is null;
 
@@ -90,7 +90,7 @@ grant select (id, owner_id, target_host, verified, score, security, quality, pre
   on public.score_cards to anon, authenticated;
 grant select (id, author_id, head, title, body, score_card_id, views, up, down, comment_count, created_at)
   on public.posts to anon, authenticated;
-grant select (id, post_id, author_id, anon_nick, ip_prefix, body, created_at)   -- 비밀번호·IP 해시 열은 안 줌
+grant select (id, post_id, author_id, anon_nick, anon_no, body, created_at)   -- 비밀번호·IP 해시 열은 안 줌
   on public.comments to anon, authenticated;
 -- votes는 브라우저에 아무것도 안 줌 (누가 추천했는지 비공개)
 
@@ -188,3 +188,35 @@ exception when unique_violation then
 end $$;
 revoke all on function public.cast_vote(bigint, text, smallint) from public, anon, authenticated;
 grant execute on function public.cast_vote(bigint, text, smallint) to service_role;
+
+-- 비회원 번호 매기기: 같은 글에서 같은 IP 해시면 같은 번호, 처음이면 다음 번호.
+-- 저장하는 순간(같은 거래 안) 글마다 잠금을 걸어 두 사람이 동시에 써도 번호가 안 겹침.
+create or replace function public.set_anon_no() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if new.author_id is null then
+    perform pg_advisory_xact_lock(new.post_id);
+    select c.anon_no into new.anon_no from public.comments c
+      where c.post_id = new.post_id and c.ip_hash = new.ip_hash and c.anon_no is not null order by c.id limit 1;
+    if new.anon_no is null then
+      select coalesce(max(c.anon_no), 0) + 1 into new.anon_no from public.comments c where c.post_id = new.post_id;
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists comments_anon_no on public.comments;
+create trigger comments_anon_no before insert on public.comments for each row execute function public.set_anon_no();
+revoke all on function public.set_anon_no() from public, anon, authenticated;
+
+-- ── 옮기기 (2026-11-29): IP 앞 두 자리 → 글 안 순서 번호 ────
+-- 이미 만든 DB에서 위 함수·트리거와 함께 한 번만 실행. 새 DB는 표 정의에 이미 반영돼 있어 필요 없음.
+-- alter table public.comments add column if not exists anon_no int check (anon_no > 0);
+-- with f as (select post_id, ip_hash, min(id) first_id from public.comments where author_id is null group by post_id, ip_hash),
+--      n as (select post_id, ip_hash, row_number() over (partition by post_id order by first_id) no from f)
+-- update public.comments c set anon_no = n.no from n
+--   where c.author_id is null and c.post_id = n.post_id and c.ip_hash is not distinct from n.ip_hash;
+-- alter table public.comments drop column if exists ip_prefix;   -- 이 열이 든 검사 조건도 같이 지워짐
+-- alter table public.comments add constraint comments_anon_needs_no check (author_id is not null or (anon_pw_hash is not null and anon_no is not null));
+-- grant select (anon_no) on public.comments to anon, authenticated;
+-- update public.comments set anon_nick = '손님' where anon_nick = 'ㅇㅇ';   -- 기본 이름 ㅇㅇ → 손님
+-- notify pgrst, 'reload schema';
