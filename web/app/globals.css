@@ -113,3 +113,15 @@ textarea.input { height: auto; padding: 8px 10px; resize: vertical; }
 .c-acts button { background: none; border: none; font: inherit; font-size: 12px; color: var(--muted); cursor: pointer; padding: 6px; min-height: 32px; min-width: 32px; }
 .c-acts button:hover { color: var(--ink); text-decoration: underline; }
 .c-edit { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+
+/* 검색·추천·신고 */
+.search { display: flex; gap: 6px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.search .input { flex: 1 1 180px; }
+.votes { display: flex; justify-content: center; gap: 10px; padding: 6px 0 14px; align-items: center; flex-wrap: wrap; }
+.vote { min-width: 96px; min-height: 48px; border-radius: 8px; border: 1px solid #CFCFDC; background: #fff; font: inherit; font-size: 14px; cursor: pointer; color: var(--ink); }
+.vote.up { border-color: var(--navy); }
+.vote.up b { color: var(--red); }
+.vote:hover { background: var(--soft); }
+.vote:disabled { opacity: .6; }
+.report { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.report .input { flex: 0 1 180px; }

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import CommentActions from "@/components/CommentActions";
 import CommentForm from "@/components/CommentForm";
+import ReportButton from "@/components/ReportButton";
+import VoteBox from "@/components/VoteBox";
 import { getPost, listComments } from "@/lib/db";
 import { shortTime } from "@/lib/time";
 
@@ -32,8 +34,10 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
           <span>조회 {post.views}</span>
           <span>추천 {post.up}</span>
           <span>댓글 {post.comment_count}</span>
+          <ReportButton target="post" targetId={post.id} />
         </div>
         <article>{post.body}</article>
+        <VoteBox postId={post.id} up={post.up} down={post.down} />
 
         {card && (
           <section className="box dark" aria-label="점수 카드">
@@ -59,6 +63,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
                 {c.author_id ? <b style={{ color: "var(--ink)" }}>{c.author?.nickname ?? "탈퇴"}</b> : <span>{c.anon_nick}({c.ip_prefix})</span>}
                 {"  "}{shortTime(c.created_at)}
                 {!c.author_id && <CommentActions id={c.id} body={c.body} />}
+                <ReportButton target="comment" targetId={c.id} />
               </span>
               <span className="body">{c.body}</span>
             </div>

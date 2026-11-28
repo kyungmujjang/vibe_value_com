@@ -2,6 +2,7 @@
 // - 읽기: 공개 키(publishable) + **열 이름을 적어서** (DB가 열 단위로만 읽기를 허용함, select=* 는 401)
 // - 쓰기: secret 키 (RLS를 우회하는 관리자 키 → 서버 환경 변수에만, 브라우저 코드에 절대 안 들어감)
 import "server-only";
+import { cleanQuery } from "./post";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const PUB = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
@@ -43,13 +44,15 @@ async function write(method: "POST" | "PATCH", path: string, body: unknown): Pro
   return res.json();
 }
 
-export async function listPosts(opts: { page: number; tab: string }): Promise<PostRow[]> {
+export async function listPosts(opts: { page: number; tab: string; q?: string }): Promise<PostRow[]> {
   const from = (Math.max(1, opts.page) - 1) * PAGE_SIZE;
   let filter = "";
   if (opts.tab === "best") filter = "&up=gte.10";
   else if (opts.tab === "score") filter = "&head=eq.점수";
   else if (opts.tab === "question") filter = "&head=eq.질문";
-  return read<PostRow[]>(`posts?select=${POST_COLS}${encodeURI(filter)}&order=created_at.desc&offset=${from}&limit=${PAGE_SIZE}`);
+  const q = cleanQuery(opts.q);
+  const search = q ? `&or=${encodeURIComponent(`(title.ilike.*${q}*,body.ilike.*${q}*)`)}` : "";
+  return read<PostRow[]>(`posts?select=${POST_COLS}${encodeURI(filter)}${search}&order=created_at.desc&offset=${from}&limit=${PAGE_SIZE}`);
 }
 
 export async function getPost(id: number): Promise<PostFull | null> {
@@ -113,4 +116,33 @@ export async function deleteComment(id: number, postId: number): Promise<void> {
   if (!res.ok) throw new Error(`DB 쓰기 실패 ${res.status}`);
   const post = await read<{ comment_count: number }[]>(`posts?select=comment_count&id=eq.${postId}`);
   if (post[0]) await write("PATCH", `posts?id=eq.${postId}`, { comment_count: Math.max(0, post[0].comment_count - 1) });
+}
+
+// ── 추천·신고 (서버 전용, secret 키) ──
+export async function castVote(postId: number, voterKey: string, kind: 1 | -1): Promise<"ok" | "dup" | "nopost"> {
+  const res = await adminFetch("POST", "rpc/cast_vote", { p_post: postId, p_voter: voterKey.slice(0, 128), p_kind: kind });
+  if (!res.ok) throw new Error(`DB 쓰기 실패 ${res.status}`);
+  const r = await res.json();
+  if (r === "ok" || r === "dup" || r === "nopost") return r;
+  throw new Error("DB 응답 이상");
+}
+
+export async function targetExists(target: "post" | "comment", id: number): Promise<boolean> {
+  const table = target === "post" ? "posts" : "comments";
+  const rows = await read<{ id: number }[]>(`${table}?select=id&id=eq.${id}&limit=1`);
+  return rows.length > 0;
+}
+
+/** 신고 저장. 같은 사람·같은 대상은 한 번만(겹치면 조용히 무시). 90일 지난 신고는 지움. */
+export async function addReport(r: { target: "post" | "comment"; targetId: number; reason: string; reporterKey: string }): Promise<void> {
+  if (!URL_ || !SECRET) throw new Error("서버 쓰기 설정 없음");
+  const res = await fetch(`${URL_}/rest/v1/reports?on_conflict=target,target_id,reporter_key`, {
+    method: "POST",
+    headers: { apikey: SECRET, Authorization: `Bearer ${SECRET}`, "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates,return=minimal" },
+    body: JSON.stringify({ target: r.target, target_id: r.targetId, reason: r.reason, reporter_key: r.reporterKey.slice(0, 128) }),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`DB 쓰기 실패 ${res.status}`);
+  const old = new Date(Date.now() - 90 * 86400_000).toISOString();
+  await adminFetch("DELETE", `reports?created_at=lt.${encodeURIComponent(old)}`).catch(() => undefined);
 }
