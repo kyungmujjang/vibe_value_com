@@ -3,21 +3,18 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 // 추천·비추: 누르면 켜짐, 같은 쪽 다시 누르면 취소, 반대쪽 누르면 바뀜. 한 사람(IP 해시) 기준은 서버가 지킴.
+// 버튼 옆 안내·결과 문구 없음 (CLAUDE.md "버튼 옆 안내 문구 금지"). 상태는 버튼 색으로만, 실패하면 그대로.
 export default function VoteBox({ postId, up, down, mine }: { postId: number; up: number; down: number; mine: 0 | 1 | -1 }) {
   const router = useRouter();
-  const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function vote(kind: 1 | -1) {
     setBusy(true);
-    setMsg("");
     try {
       const res = await fetch("/api/votes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ postId, kind }) });
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) setMsg(data.error || "실패");
-      else router.refresh();
+      if (res.ok) router.refresh();
     } catch {
-      setMsg("실패");
+      /* 실패하면 숫자가 그대로 → 다시 누르면 됨 */
     } finally {
       setBusy(false);
     }
@@ -26,11 +23,9 @@ export default function VoteBox({ postId, up, down, mine }: { postId: number; up
   return (
     <div className="votes">
       <button type="button" className={`vote up${mine === 1 ? " on" : ""}`} disabled={busy} onClick={() => vote(1)}
-        aria-pressed={mine === 1} aria-label={`추천 ${up}${mine === 1 ? " (누름 · 다시 누르면 취소)" : ""}`}>추천 <b>{up}</b></button>
+        aria-pressed={mine === 1} aria-label={`추천 ${up}`}>추천 <b>{up}</b></button>
       <button type="button" className={`vote down${mine === -1 ? " on" : ""}`} disabled={busy} onClick={() => vote(-1)}
-        aria-pressed={mine === -1} aria-label={`비추 ${down}${mine === -1 ? " (누름 · 다시 누르면 취소)" : ""}`}>비추 <b>{down}</b></button>
-      {mine !== 0 && <span className="small">다시 누르면 취소</span>}
-      {msg && <span className="err" role="status">{msg}</span>}
+        aria-pressed={mine === -1} aria-label={`비추 ${down}`}>비추 <b>{down}</b></button>
     </div>
   );
 }
