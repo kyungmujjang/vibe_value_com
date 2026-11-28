@@ -8,9 +8,15 @@ export const contentType = "image/png";
 export default function OgImage() {
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#14142B", gap: 24 }}>
-        <div style={{ fontSize: 200, fontWeight: 900, color: "#FFE14D", letterSpacing: 12 }}>VIBEL</div>
-        <div style={{ fontSize: 44, color: "#D6D6EE" }}>vibe coding community · score 0-100</div>
+      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: "#B0244A", gap: 56 }}>
+        <svg width="220" height="220" viewBox="0 0 24 24" style={{ borderRadius: 40, boxShadow: "0 0 0 8px #fff" }}>
+          <path d="M0 0H24L0 24Z" fill="#B0244A" />
+          <path d="M24 0V24H0Z" fill="#FFC72C" />
+        </svg>
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ fontSize: 170, fontWeight: 900, color: "#fff", letterSpacing: 10, lineHeight: 1 }}>VIBEL</div>
+          <div style={{ fontSize: 40, color: "#FFE7A3" }}>vibe coding community · score 0-100</div>
+        </div>
       </div>
     ),
     size,
