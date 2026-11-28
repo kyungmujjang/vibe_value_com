@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 const TABS = [
   { key: "all", label: "전체" },
-  { key: "best", label: "개념글" },
+  { key: "best", label: "인기글" },
   { key: "score", label: "점수판" },
   { key: "question", label: "질문" },
 ];
