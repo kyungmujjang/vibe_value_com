@@ -17,7 +17,7 @@ export type PostRow = {
   author: { nickname: string } | null; card: ScoreCard | null;
 };
 export type PostFull = PostRow & { body: string };
-export type CommentRow = { id: number; author_id: string | null; anon_nick: string | null; ip_prefix: string | null; body: string; created_at: string; author: { nickname: string } | null };
+export type CommentRow = { id: number; author_id: string | null; anon_nick: string | null; anon_tag: string | null; body: string; created_at: string; author: { nickname: string } | null };
 
 const POST_COLS = "id,head,title,views,up,down,comment_count,created_at,author:profiles(nickname),card:score_cards(score,prev_score,scope,verified,by_group)";
 
@@ -62,7 +62,7 @@ export async function getPost(id: number): Promise<PostFull | null> {
 
 export async function listComments(postId: number): Promise<CommentRow[]> {
   return read<CommentRow[]>(
-    `comments?select=id,author_id,anon_nick,ip_prefix,body,created_at,author:profiles(nickname)&post_id=eq.${postId}&order=created_at.asc&limit=500`,
+    `comments?select=id,author_id,anon_nick,anon_tag,body,created_at,author:profiles(nickname)&post_id=eq.${postId}&order=created_at.asc&limit=500`,
   );
 }
 
@@ -77,9 +77,9 @@ export async function recentCommentCount(ipHash: string, sinceIso: string): Prom
   return Number(range.split("/")[1] || 0);
 }
 
-export async function insertAnonComment(c: { postId: number; nick: string; ipPrefix: string; pwHash: string; ipHash: string; body: string }) {
+export async function insertAnonComment(c: { postId: number; nick: string; tag: string; pwHash: string; ipHash: string; body: string }) {
   await write("POST", "comments", {
-    post_id: c.postId, anon_nick: c.nick, ip_prefix: c.ipPrefix, anon_pw_hash: c.pwHash, ip_hash: c.ipHash, body: c.body,
+    post_id: c.postId, anon_nick: c.nick, anon_tag: c.tag, anon_pw_hash: c.pwHash, ip_hash: c.ipHash, body: c.body,
   });
   const post = await read<{ comment_count: number }[]>(`posts?select=comment_count&id=eq.${c.postId}`);
   if (post[0]) await write("PATCH", `posts?id=eq.${c.postId}`, { comment_count: post[0].comment_count + 1 });
@@ -110,7 +110,7 @@ export async function updateCommentBody(id: number, body: string): Promise<void>
   if (!res.ok) throw new Error(`DB 쓰기 실패 ${res.status}`);
 }
 
-/** 완전 삭제: 닉네임·비밀번호 해시·IP 앞자리·IP 해시까지 같이 사라짐 (처리방침 2번 "댓글이 지워질 때까지"). */
+/** 완전 삭제: 닉네임·비밀번호 해시·식별 꼬리·IP 해시까지 같이 사라짐 (처리방침 2번 "댓글이 지워질 때까지"). */
 export async function deleteComment(id: number, postId: number): Promise<void> {
   const res = await adminFetch("DELETE", `comments?id=eq.${id}`);
   if (!res.ok) throw new Error(`DB 쓰기 실패 ${res.status}`);

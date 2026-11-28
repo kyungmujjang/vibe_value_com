@@ -6,7 +6,7 @@
 -- 2. 쓰기(글·댓글·추천·점수 카드)는 우리 서버(Next.js 서버 코드, secret 키)만 한다.
 --    이유: 비회원 댓글은 캡차·연속 작성 제한·비밀번호 해시·IP 처리가 필요하고, 점수 글은 주인 인증을 서버에서 확인해야 함.
 --    → 브라우저에서 표에 직접 쓰는 길이 아예 없음 (이 서비스가 점검하는 6번 구멍을 우리가 만들지 않기).
--- 3. 개인정보 최소: 회원은 로그인 식별자(auth.users)와 닉네임만. 비회원 댓글은 IP 앞 두 자리(화면 표시)와 IP 해시(남용 막기)만,
+-- 3. 개인정보 최소: 회원은 로그인 식별자(auth.users)와 닉네임만. 비회원 댓글은 IP 해시(남용 막기)와 그 해시에서 만든 식별 꼬리 4글자(화면 표시)만,
 --    원본 IP는 DB에 저장하지 않음. 비밀번호는 해시만.
 
 -- ── 회원 닉네임 ─────────────────────────────────────────────
@@ -56,14 +56,14 @@ create table if not exists public.comments (
   post_id bigint not null references public.posts(id) on delete cascade,
   author_id uuid references public.profiles(id) on delete set null, -- 회원이면
   anon_nick text check (char_length(anon_nick) between 1 and 12),  -- 비회원이면 (기본 ㅇㅇ)
-  ip_prefix text check (ip_prefix ~ '^[0-9a-f:.]{1,15}$'),         -- 비회원 표시용 IP 앞 두 자리
+  anon_tag text check (anon_tag ~ '^[0-9a-f]{4}$'),                 -- 비회원 표시용 식별 꼬리 (ㅇㅇ#a3f9, IP 숫자 아님)
   anon_pw_hash text,                                                -- 비회원 수정·삭제용 (해시만)
   ip_hash text,                                                     -- 연속 작성 제한용 (해시만, 표시 안 함)
   body text not null check (char_length(body) between 1 and 400),
   created_at timestamptz not null default now(),
   deleted_at timestamptz,
   check ((author_id is null) <> (anon_nick is null)),
-  check (author_id is not null or (anon_pw_hash is not null and ip_prefix is not null))
+  check (author_id is not null or (anon_pw_hash is not null and anon_tag is not null))
 );
 create index if not exists comments_by_post on public.comments (post_id, created_at) where deleted_at is null;
 
@@ -90,7 +90,7 @@ grant select (id, owner_id, target_host, verified, score, security, quality, pre
   on public.score_cards to anon, authenticated;
 grant select (id, author_id, head, title, body, score_card_id, views, up, down, comment_count, created_at)
   on public.posts to anon, authenticated;
-grant select (id, post_id, author_id, anon_nick, ip_prefix, body, created_at)   -- 비밀번호·IP 해시 열은 안 줌
+grant select (id, post_id, author_id, anon_nick, anon_tag, body, created_at)   -- 비밀번호·IP 해시 열은 안 줌
   on public.comments to anon, authenticated;
 -- votes는 브라우저에 아무것도 안 줌 (누가 추천했는지 비공개)
 
@@ -188,3 +188,14 @@ exception when unique_violation then
 end $$;
 revoke all on function public.cast_vote(bigint, text, smallint) from public, anon, authenticated;
 grant execute on function public.cast_vote(bigint, text, smallint) to service_role;
+
+-- ── 옮기기 (2026-11-29): IP 앞 두 자리 → 식별 꼬리 ──────────
+-- 이미 만든 DB에서 한 번만 실행. 새로 만드는 DB는 위 표 정의에 이미 반영돼 있어 필요 없음.
+-- alter table public.comments add column if not exists anon_tag text;
+-- update public.comments set anon_tag = substr(encode(sha256(convert_to('vibel-tag:' || ip_hash, 'UTF8')), 'hex'), 1, 4)
+--   where ip_hash is not null and anon_tag is null;
+-- alter table public.comments drop column if exists ip_prefix;   -- 이 열이 든 검사 조건도 같이 지워짐
+-- alter table public.comments add constraint comments_anon_tag_check check (anon_tag ~ '^[0-9a-f]{4}$');
+-- alter table public.comments add constraint comments_anon_needs_tag check (author_id is not null or (anon_pw_hash is not null and anon_tag is not null));
+-- grant select (anon_tag) on public.comments to anon, authenticated;
+-- notify pgrst, 'reload schema';

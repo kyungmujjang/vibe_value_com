@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { clientIp, hashIp, hashPassword, ipPrefix, validateAnonComment, verifyPassword } from "./comment.ts";
+import { clientIp, hashIp, hashPassword, anonTag, validateAnonComment, verifyPassword } from "./comment.ts";
 
 test("비회원 댓글: 기본 닉네임 ㅇㅇ, 앞뒤 공백·제어 문자 제거", () => {
   const r = validateAnonComment({ nick: "  ", password: "1234", body: " 좋네요​ " });
@@ -36,12 +36,13 @@ test("비밀번호 해시: 같은 비번도 매번 다른 값, 확인은 됨", (
   assert.equal(verifyPassword("pw1234", "garbage"), false);
 });
 
-test("IP 앞 두 자리와 해시 (원본은 남기지 않음)", () => {
-  assert.equal(ipPrefix("121.134.5.6"), "121.134");
-  assert.equal(ipPrefix("::ffff:1.2.3.4"), "1.2");
-  assert.equal(ipPrefix("2001:0db8:85a3::1"), "2001:0db8");
-  assert.equal(ipPrefix(""), "0.0");
+test("IP 해시와 식별 꼬리 (원본·앞자리는 남기지 않음)", () => {
   const h = hashIp("121.134.5.6", "salt");
+  const tag = anonTag(h);
+  assert.match(tag, /^[0-9a-f]{4}$/);
+  assert.equal(tag, anonTag(h));                               // 같은 사람 = 같은 꼬리
+  assert.notEqual(tag, anonTag(hashIp("121.134.5.7", "salt")));
+  assert.ok(!h.startsWith(tag));                               // 내부 열쇠(IP 해시) 앞부분을 그대로 드러내지 않음
   assert.equal(h.length, 64);
   assert.ok(!h.includes("121"));
   assert.notEqual(h, hashIp("121.134.5.6", "other-salt"));

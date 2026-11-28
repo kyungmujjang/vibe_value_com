@@ -74,8 +74,7 @@ export default function CommentForm({ postId, siteKey }: { postId: number; siteK
         <textarea className="input" rows={3} maxLength={400} value={body} onChange={(e) => setBody(e.target.value)} />
       </label>
       {siteKey && <div ref={widget} />}
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <span className="small" style={{ flex: 1 }}>비회원 · IP 앞자리 표시 · 링크는 회원만 · 사람 확인 Cloudflare · <a href="/privacy">개인정보처리방침</a></span>
+      <div style={{ display: "flex", justifyContent: "flex-end" }}>
         <button type="submit" className="btn" disabled={busy}>등록</button>
       </div>
       {msg && <span className="err" role="alert">{msg}</span>}

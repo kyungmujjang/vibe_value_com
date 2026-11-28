@@ -28,7 +28,7 @@ export default function Rules() {
         <ul>
           <li>사람 확인(캡차) 후 등록</li>
           <li>링크는 회원만</li>
-          <li>IP 앞 두 자리 표시</li>
+          <li>닉네임 옆 #식별 꼬리 (IP 숫자 표시 안 함)</li>
           <li>연속 작성 제한</li>
         </ul>
 
