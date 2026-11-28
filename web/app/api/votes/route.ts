@@ -24,9 +24,9 @@ export async function POST(req: NextRequest) {
   try {
     const r = await castVote(postId, `ip:${v.ipHash}`, kind);
     if (r === "nopost") return fail(404, "없는 글");
-    if (r === "dup") return fail(409, "이미 누름");
+    if (r === "dup") return fail(409, "잠시 뒤 다시"); // 같은 사람이 동시에 두 번 누른 경우
+    return NextResponse.json({ ok: true, state: r });
   } catch {
     return fail(503, "실패");
   }
-  return NextResponse.json({ ok: true });
 }

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { checkNickname, isProvider, jwtExp, makePkce, needsRefresh, safeNext, sameOrigin } from "./session.ts";
+import { checkNickname, enabledProviders, isProvider, jwtExp, makePkce, needsRefresh, safeNext, sameOrigin } from "./session.ts";
 
 test("PKCE: challenge = sha256(verifier) base64url", () => {
   const { verifier, challenge } = makePkce();
@@ -71,4 +71,10 @@ test("신고 검사: 대상·번호·사유 목록", () => {
   assert.deepEqual(checkReport({ target: "comment", targetId: "3", reason: "스팸·광고" }), { ok: true, value: { target: "comment", targetId: 3, reason: "스팸·광고" } });
   for (const bad of [{ target: "user", targetId: 1, reason: "기타" }, { target: "post", targetId: -1, reason: "기타" }, { target: "post", targetId: 1, reason: "그냥" }])
     assert.equal(checkReport(bad).ok, false);
+});
+
+test("켤 공급자: 기본 GitHub만, 모르는 이름·중복은 버림", () => {
+  assert.deepEqual(enabledProviders(undefined), ["github"]);
+  assert.deepEqual(enabledProviders("github, Kakao,google,naver,kakao,__proto__"), ["github", "kakao", "google"]);
+  assert.deepEqual(enabledProviders(""), []);
 });

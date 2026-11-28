@@ -34,6 +34,9 @@ a:hover { color: #3A3A7A; }
 .btn.yellow { background: var(--yellow); color: var(--ink); font-weight: 900; }
 .btn.yellow:hover { background: #FFF1A0; color: var(--ink); }
 .btn.ghost { background: #fff; color: var(--ink); border: 1px solid #CFCFDC; font-weight: 500; }
+/* 로그인 버튼: 카카오·구글 버튼 가이드 색 (카카오 #FEE500 + 검정 85%, 구글 흰 바탕 + 테두리) */
+.btn.login-kakao, .btn.login-kakao:hover { background: #FEE500; color: rgba(0,0,0,.85); }
+.btn.login-google, .btn.login-google:hover { background: #fff; color: #1F1F1F; border: 1px solid #747775; }
 .row { display: flex; flex-direction: column; gap: 4px; padding: 10px 2px; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); }
 .row:hover { background: var(--soft); color: var(--ink); }
 .row .t { display: flex; gap: 6px; align-items: center; min-width: 0; }
@@ -125,3 +128,6 @@ textarea.input { height: auto; padding: 8px 10px; resize: vertical; }
 .vote:disabled { opacity: .6; }
 .report { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
 .report .input { flex: 0 1 180px; }
+.vote.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+.vote.on b { color: var(--yellow); }
+.vote.on:hover { background: #2A2A5A; }

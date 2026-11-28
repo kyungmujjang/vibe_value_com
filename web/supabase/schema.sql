@@ -158,21 +158,31 @@ revoke all on public.reports from anon, authenticated;
 grant select, insert, delete on public.reports to service_role;
 grant usage, select on all sequences in schema public to service_role;
 
--- ── 추천·비추 한 번에 세기 (2026-11-28) ─────────────────────
--- votes 줄 넣기 + posts.up/down 올리기를 한 함수 안에서 (중복이면 'dup', 없는 글이면 'nopost').
+-- ── 추천·비추 한 번에 세기 (2026-11-28, 같은 날 "한 번 더 누르면 취소"로 바꿈) ──
+-- 처음 누름 → 'added', 같은 쪽 다시 → 'removed'(취소), 반대쪽 → 'switched'. votes 줄과 posts.up/down을 한 함수 안에서 맞춤.
 create or replace function public.cast_vote(p_post bigint, p_voter text, p_kind smallint) returns text
 language plpgsql security invoker set search_path = public as $$
+declare
+  prev smallint;
 begin
   if not exists (select 1 from public.posts where id = p_post and deleted_at is null) then
     return 'nopost';
   end if;
-  insert into public.votes (post_id, voter_key, kind) values (p_post, p_voter, p_kind);
-  if p_kind = 1 then
-    update public.posts set up = up + 1 where id = p_post;
+  select kind into prev from public.votes where post_id = p_post and voter_key = p_voter for update;
+  if prev is null then
+    insert into public.votes (post_id, voter_key, kind) values (p_post, p_voter, p_kind);
+    update public.posts set up = up + (p_kind = 1)::int, down = down + (p_kind = -1)::int where id = p_post;
+    return 'added';
+  elsif prev = p_kind then
+    delete from public.votes where post_id = p_post and voter_key = p_voter;
+    update public.posts set up = greatest(0, up - (p_kind = 1)::int), down = greatest(0, down - (p_kind = -1)::int) where id = p_post;
+    return 'removed';
   else
-    update public.posts set down = down + 1 where id = p_post;
+    update public.votes set kind = p_kind, created_at = now() where post_id = p_post and voter_key = p_voter;
+    update public.posts set up = greatest(0, up + case when p_kind = 1 then 1 else -1 end),
+                            down = greatest(0, down + case when p_kind = -1 then 1 else -1 end) where id = p_post;
+    return 'switched';
   end if;
-  return 'ok';
 exception when unique_violation then
   return 'dup';
 end $$;
