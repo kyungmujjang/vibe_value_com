@@ -6,7 +6,7 @@
 -- 2. 쓰기(글·댓글·추천·점수 카드)는 우리 서버(Next.js 서버 코드, secret 키)만 한다.
 --    이유: 비회원 댓글은 캡차·연속 작성 제한·비밀번호 해시·IP 처리가 필요하고, 점수 글은 주인 인증을 서버에서 확인해야 함.
 --    → 브라우저에서 표에 직접 쓰는 길이 아예 없음 (이 서비스가 점검하는 6번 구멍을 우리가 만들지 않기).
--- 3. 개인정보 최소: 회원은 로그인 식별자(auth.users)와 닉네임만. 비회원 댓글은 IP 해시(남용 막기·같은 사람 번호 잇기)만, 화면엔 글 안 댓글 순서 번호(ㅇㅇ1),
+-- 3. 개인정보 최소: 회원은 로그인 식별자(auth.users)와 닉네임만. 비회원 댓글은 IP 해시(남용 막기·같은 사람 번호 잇기)만, 화면엔 글 안 댓글 순서 번호(손님1),
 --    원본 IP는 DB에 저장하지 않음. 비밀번호는 해시만.
 
 -- ── 회원 닉네임 ─────────────────────────────────────────────
@@ -55,8 +55,8 @@ create table if not exists public.comments (
   id bigint generated always as identity primary key,
   post_id bigint not null references public.posts(id) on delete cascade,
   author_id uuid references public.profiles(id) on delete set null, -- 회원이면
-  anon_nick text check (char_length(anon_nick) between 1 and 12),  -- 비회원이면 (기본 ㅇㅇ)
-  anon_no int check (anon_no > 0),                                  -- 비회원 번호: 이 글에 먼저 단 순서 (ㅇㅇ1). 트리거가 매김
+  anon_nick text check (char_length(anon_nick) between 1 and 12),  -- 비회원이면 (기본 손님)
+  anon_no int check (anon_no > 0),                                  -- 비회원 번호: 이 글에 먼저 단 순서 (손님1). 트리거가 매김
   anon_pw_hash text,                                                -- 비회원 수정·삭제용 (해시만)
   ip_hash text,                                                     -- 연속 작성 제한용 (해시만, 표시 안 함)
   body text not null check (char_length(body) between 1 and 400),
@@ -218,4 +218,5 @@ revoke all on function public.set_anon_no() from public, anon, authenticated;
 -- alter table public.comments drop column if exists ip_prefix;   -- 이 열이 든 검사 조건도 같이 지워짐
 -- alter table public.comments add constraint comments_anon_needs_no check (author_id is not null or (anon_pw_hash is not null and anon_no is not null));
 -- grant select (anon_no) on public.comments to anon, authenticated;
+-- update public.comments set anon_nick = '손님' where anon_nick = 'ㅇㅇ';   -- 기본 이름 ㅇㅇ → 손님
 -- notify pgrst, 'reload schema';

@@ -1,17 +1,17 @@
 // 댓글 입력 검사·비밀번호 해시·IP 처리 (서버 전용). 화면 문구는 짧은 "~음/~됨" 꼴.
-// 원본 IP는 저장하지 않는다: HMAC 해시(남용 막기·같은 사람 번호 잇기용)만. 화면엔 글 안 댓글 순서 번호(ㅇㅇ1).
+// 원본 IP는 저장하지 않는다: HMAC 해시(남용 막기·같은 사람 번호 잇기용)만. 화면엔 글 안 댓글 순서 번호(손님1).
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 
 export const MAX_BODY = 400;
 export const MAX_NICK = 12;
 export const MIN_PW = 4;
 export const MAX_PW = 64;
-export const DEFAULT_NICK = "ㅇㅇ";
+export const DEFAULT_NICK = "손님";  // DC "ㅇㅇ"를 그대로 따라 하지 않음 (2026-11-29 사용자 결정)
 
 // 비회원 링크 금지 (피싱·홍보 통로). 주소 모양이면 막는다.
 const LINK = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(?:com|net|org|kr|io|app|dev|ai|co|me|xyz|link|site|shop|ly|gg|to|vercel\.app)\b)/i;
 const CONTROL = /[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g;
-const RESERVED_NICK = /운영자|관리자|admin|vibel/i;
+const RESERVED_NICK = /운영자|관리자|admin|vibel|^손님\d/i;  // 손님3처럼 번호 붙은 이름은 남의 번호 흉내
 
 export type CommentInput = { nick?: unknown; password?: unknown; body?: unknown };
 export type CleanComment = { nick: string; password: string; body: string };

@@ -6,10 +6,10 @@ declare global {
   interface Window { turnstile?: { render: (el: HTMLElement, o: { sitekey: string; callback: (t: string) => void }) => string; reset: (id?: string) => void } }
 }
 
-// 비회원 댓글: 닉네임(기본 ㅇㅇ) + 비밀번호 + 사람 확인. 링크는 회원만 (서버에서 다시 검사).
+// 비회원 댓글: 닉네임(기본 손님) + 비밀번호 + 사람 확인. 링크는 회원만 (서버에서 다시 검사).
 export default function CommentForm({ postId, siteKey }: { postId: number; siteKey: string }) {
   const router = useRouter();
-  const [nick, setNick] = useState("ㅇㅇ");
+  const [nick, setNick] = useState("손님");
   const [pw, setPw] = useState("");
   const [body, setBody] = useState("");
   const [msg, setMsg] = useState("");
