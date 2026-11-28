@@ -1,7 +1,7 @@
 // 비회원 댓글 쓰기. 순서: 크기 → 형식 → 사람 확인 → 연속 작성 제한(메모리 + DB) → 저장.
 // 요청 본문은 로그에 남기지 않는다. 오류 응답에 입력값을 되돌려 보내지 않는다.
 import { NextResponse, type NextRequest } from "next/server";
-import { clientIp, hashIp, hashPassword, anonTag, validateAnonComment } from "@/lib/comment";
+import { clientIp, hashIp, hashPassword, validateAnonComment } from "@/lib/comment";
 import { getPost, insertAnonComment, recentCommentCount } from "@/lib/db";
 import { allow, verifyHuman } from "@/lib/guard";
 import { sameOrigin } from "@/lib/session";
@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
     const since = new Date(Date.now() - 10 * 60_000).toISOString();
     if ((await recentCommentCount(ipHash, since)) >= 10) return fail(429, "댓글 너무 많음 (10분에 10개)");
     await insertAnonComment({
-      postId, nick: v.value.nick, tag: anonTag(ipHash), pwHash: hashPassword(v.value.password), ipHash, body: v.value.body,
+      postId, nick: v.value.nick,  pwHash: hashPassword(v.value.password), ipHash, body: v.value.body,
     });
   } catch {
     return fail(503, "등록 실패");

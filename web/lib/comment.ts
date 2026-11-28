@@ -1,6 +1,6 @@
 // 댓글 입력 검사·비밀번호 해시·IP 처리 (서버 전용). 화면 문구는 짧은 "~음/~됨" 꼴.
-// 원본 IP는 저장하지 않는다: HMAC 해시(남용 막기용)와, 그 해시에서 만든 식별 꼬리 4글자(표시용)만.
-import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+// 원본 IP는 저장하지 않는다: HMAC 해시(남용 막기·같은 사람 번호 잇기용)만. 화면엔 글 안 댓글 순서 번호(ㅇㅇ1).
+import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 
 export const MAX_BODY = 400;
 export const MAX_NICK = 12;
@@ -64,11 +64,6 @@ export function clientIp(get: (name: string) => string | null): string {
   return (v || "").trim().toLowerCase();
 }
 
-/** 화면 표시용 식별 꼬리 4글자 (ㅇㅇ#a3f9): IP 해시에서 한 번 더 해시해 만듦 → IP 숫자는 화면에 안 나옴.
- *  같은 IP면 같은 꼬리. DB 옮기기 SQL도 같은 식(sha256('vibel-tag:' || ip_hash) 앞 4글자)을 씀. */
-export function anonTag(ipHash: string): string {
-  return createHash("sha256").update(`vibel-tag:${ipHash}`).digest("hex").slice(0, 4);
-}
 
 /** 남용 막기용 IP 해시 (salt는 서버 환경 변수, 저장소에 두지 않음). */
 export function hashIp(ip: string, salt: string): string {
