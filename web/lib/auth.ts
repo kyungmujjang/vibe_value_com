@@ -17,7 +17,8 @@ export function cookieOpts(maxAge: number) {
 export const REFRESH_MAX_AGE = 30 * 24 * 3600;
 
 export function authorizeUrl(provider: string, redirectTo: string, challenge: string, scopes: string): string {
-  const q = new URLSearchParams({ provider, redirect_to: redirectTo, code_challenge: challenge, code_challenge_method: "s256", scopes });
+  const q = new URLSearchParams({ provider, redirect_to: redirectTo, code_challenge: challenge, code_challenge_method: "s256" });
+  if (scopes) q.set("scopes", scopes);
   return `${URL_}/auth/v1/authorize?${q}`;
 }
 

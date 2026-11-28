@@ -6,12 +6,21 @@ export type Provider = keyof typeof PROVIDERS;
 
 // 범위: Supabase 로그인은 GitHub·구글에서 이메일을 못 받으면 로그인 자체가 실패함 → 이메일 범위는 요청한다.
 // 이메일은 Supabase 로그인 기록(auth.users)에만 남고 VIBEL 표(profiles 등)·화면에는 안 씀. 처리방침에 고지.
-// 카카오는 이메일 받으려면 비즈 앱 심사 → 닉네임 범위만 + Supabase "이메일 없는 사용자 허용" 켜기.
+// 카카오: Supabase 로그인 서버가 account_email·profile_image·profile_nickname을 항상 요청함(바꿀 수 없음, supabase/auth kakao.go 확인)
+//   → 카카오 앱에 세 동의 항목을 다 설정해야 KOE205 오류가 안 남. 이메일은 "선택 동의" + Supabase "이메일 없는 사용자 허용".
+//   여기서 더 붙일 범위는 없음(빈 값이면 scopes를 안 보냄).
 export const SCOPES: Record<Provider, string> = {
   github: "read:user user:email",
-  kakao: "profile_nickname",
+  kakao: "",
   google: "openid email",
 };
+
+/** 화면에 보일 공급자 (서버 환경 변수 LOGIN_PROVIDERS="github,kakao,google"). 기본 GitHub만 —
+ *  Supabase에 설정 안 한 공급자 버튼을 누르면 오류 화면이 나오므로, 설정을 마친 것만 켠다. */
+export function enabledProviders(raw: string | undefined = process.env.LOGIN_PROVIDERS): Provider[] {
+  const list = (raw ?? "github").split(",").map((x) => x.trim().toLowerCase()).filter(isProvider);
+  return [...new Set(list)];
+}
 
 /** 로그인 켜기 스위치 (서버 환경 변수 LOGIN_ENABLED=1). 꺼져 있으면 로그인·글쓰기 화면과 주소가 모두 닫힘.
  *  2026-11-28 사용자 결정: 처리방침 연락처 등 준비 전까지 로그인 숨김. */

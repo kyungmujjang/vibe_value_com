@@ -21,7 +21,7 @@ export default function Privacy() {
           <thead><tr><th>구분</th><th>항목</th><th>목적</th></tr></thead>
           <tbody>
             <tr><td>회원 (GitHub 로그인)</td><td>GitHub 계정 번호·아이디·이름·프로필 사진 주소·이메일</td><td>회원 확인, 로그인 유지, 부정 이용 방지</td></tr>
-            <tr><td>회원 (카카오·구글 로그인, 제공 예정)</td><td>카카오: 회원 번호·닉네임 / 구글: 계정 번호·이름·프로필 사진 주소·이메일</td><td>같음</td></tr>
+            <tr><td>회원 (카카오·구글 로그인)</td><td>카카오: 회원 번호·닉네임·프로필 사진 주소·이메일(선택 동의한 경우만) / 구글: 계정 번호·이름·프로필 사진 주소·이메일</td><td>같음</td></tr>
             <tr><td>회원 공통</td><td>VIBEL 닉네임, 작성한 글·댓글, 가입·로그인 시각, 로그인 때의 접속 IP</td><td>게시판 운영, 보안 사고 확인</td></tr>
             <tr><td>비회원 댓글</td><td>닉네임, 비밀번호(복원할 수 없는 해시로만 저장), IP 앞 두 자리(댓글에 공개), IP 해시, 사람 확인 결과(Cloudflare Turnstile이 접속 IP·브라우저 정보로 판단)</td><td>댓글 수정·삭제 본인 확인, 자동 도배·광고 방지</td></tr>
             <tr><td>추천·신고 (가입 없이)</td><td>IP 해시, 신고 사유·대상 글/댓글 번호</td><td>한 사람 한 번 제한, 운영원칙 위반 처리</td></tr>
@@ -103,7 +103,7 @@ export default function Privacy() {
 
         <h2>9. 변경</h2>
         <p>이 방침을 바꾸면 시행 7일 전(이용자에게 불리한 변경은 30일 전)부터 이 화면에 알립니다.</p>
-        <ul><li>2026년 11월 28일: 추천·신고 기록(IP 해시) 추가</li><li>2026년 11월 28일: 비회원 댓글 사람 확인(Cloudflare Turnstile) 추가 — 위탁·국외 이전 표에 Cloudflare</li><li>{EFFECTIVE}: 처음 시행</li></ul>
+        <ul><li>2026년 11월 28일: 카카오 로그인 항목에 프로필 사진 주소·이메일(선택 동의) 추가 — 로그인 기록에만, 화면엔 닉네임만</li><li>2026년 11월 28일: 추천·신고 기록(IP 해시) 추가</li><li>2026년 11월 28일: 비회원 댓글 사람 확인(Cloudflare Turnstile) 추가 — 위탁·국외 이전 표에 Cloudflare</li><li>{EFFECTIVE}: 처음 시행</li></ul>
 
         <p className="small"><Link href="/terms">이용약관</Link> · <Link href="/rules">운영원칙</Link></p>
       </main>
