@@ -125,3 +125,6 @@ textarea.input { height: auto; padding: 8px 10px; resize: vertical; }
 .vote:disabled { opacity: .6; }
 .report { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
 .report .input { flex: 0 1 180px; }
+.vote.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+.vote.on b { color: var(--yellow); }
+.vote.on:hover { background: #2A2A5A; }

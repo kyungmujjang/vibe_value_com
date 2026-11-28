@@ -119,12 +119,28 @@ export async function deleteComment(id: number, postId: number): Promise<void> {
 }
 
 // ── 추천·신고 (서버 전용, secret 키) ──
-export async function castVote(postId: number, voterKey: string, kind: 1 | -1): Promise<"ok" | "dup" | "nopost"> {
+export type VoteResult = "added" | "removed" | "switched" | "dup" | "nopost";
+
+/** 처음 누름 → added, 같은 쪽 다시 → removed(취소), 반대쪽 → switched. */
+export async function castVote(postId: number, voterKey: string, kind: 1 | -1): Promise<VoteResult> {
   const res = await adminFetch("POST", "rpc/cast_vote", { p_post: postId, p_voter: voterKey.slice(0, 128), p_kind: kind });
   if (!res.ok) throw new Error(`DB 쓰기 실패 ${res.status}`);
   const r = await res.json();
-  if (r === "ok" || r === "dup" || r === "nopost") return r;
+  if (r === "ok") return "added"; // 옛 함수(취소 없는 판)가 남아 있을 때
+  if (r === "added" || r === "removed" || r === "switched" || r === "dup" || r === "nopost") return r;
   throw new Error("DB 응답 이상");
+}
+
+/** 이 사람(투표 열쇠)이 이 글에 누른 쪽: 1·-1, 안 눌렀으면 0. 실패해도 0 (화면 표시용). */
+export async function getMyVote(postId: number, voterKey: string): Promise<0 | 1 | -1> {
+  try {
+    const res = await adminFetch("GET", `votes?select=kind&post_id=eq.${postId}&voter_key=eq.${encodeURIComponent(voterKey.slice(0, 128))}&limit=1`);
+    if (!res.ok) return 0;
+    const rows = (await res.json()) as { kind: number }[];
+    return rows[0]?.kind === 1 ? 1 : rows[0]?.kind === -1 ? -1 : 0;
+  } catch {
+    return 0;
+  }
 }
 
 export async function targetExists(target: "post" | "comment", id: number): Promise<boolean> {

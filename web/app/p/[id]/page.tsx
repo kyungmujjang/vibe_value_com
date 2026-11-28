@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import CommentActions from "@/components/CommentActions";
 import CommentForm from "@/components/CommentForm";
 import ReportButton from "@/components/ReportButton";
 import VoteBox from "@/components/VoteBox";
-import { getPost, listComments } from "@/lib/db";
+import { getMyVote, getPost, listComments } from "@/lib/db";
+import { voterKeyFromHeaders } from "@/lib/visitor";
 import { shortTime } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +22,9 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
     return <div className="wrap layout"><p className="empty">글을 불러오지 못함</p></div>;
   }
   if (!post) notFound();
+  const h = await headers();
+  const key = voterKeyFromHeaders((n) => h.get(n));
+  const mine = key ? await getMyVote(post.id, key) : 0;
   const card = post.card;
 
   return (
@@ -37,7 +42,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
           <ReportButton target="post" targetId={post.id} />
         </div>
         <article>{post.body}</article>
-        <VoteBox postId={post.id} up={post.up} down={post.down} />
+        <VoteBox postId={post.id} up={post.up} down={post.down} mine={mine} />
 
         {card && (
           <section className="box dark" aria-label="점수 카드">
