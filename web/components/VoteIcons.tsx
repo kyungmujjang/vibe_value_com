@@ -1,24 +1,25 @@
-// 추천 = 바나나, 비추 = 가지 (2026-11-29 사용자 결정). 그림은 직접 그린 SVG (이모지 아님).
-export function Banana({ size = 26 }: { size?: number }) {
+// 추천 = 바나나, 비추 = 가지 (2026-11-29 사용자 결정). 둘은 같은 몸 모양·크기·기울기, 색과 꼭지만 다름. 직접 그린 SVG (이모지 아님).
+const BODY = "M6.2 25.6C3.4 22.3 5.6 16.4 10.6 11.6c4-3.8 8.4-5.6 12.2-4.9 1.9 2.3.8 6.3-2.8 10.9-4 5.1-9.7 10.6-13.8 8z";
+const SHINE = "M8.6 21.6c1.7-3.6 5-7.4 9.4-10.4";
+
+export function Banana({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <path d="M5 17c2.5 7.5 13 9 19.5 2.5C27.5 16.4 28.6 12 27.6 7.6l1.2-2.2-2.6-.4c-.6 6.2-5.2 12.3-12.2 13.1C10.8 18.5 7.6 17.9 5 17z"
-        fill="#FFC72C" stroke="#B07A00" strokeWidth="1.4" strokeLinejoin="round" />
-      <path d="M8 19.5c4.6 2.6 11.4 1.8 15.2-3" fill="none" stroke="#E6A800" strokeWidth="1.2" strokeLinecap="round" />
-      <path d="M26.3 5l2.4.4-.9 1.8z" fill="#5A3A1A" />
-      <circle cx="5.3" cy="17.2" r="1.1" fill="#5A3A1A" />
+      <path d={BODY} fill="#FFC72C" stroke="#B07A00" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d={SHINE} fill="none" stroke="#FFE38A" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M21.6 7.6l2.6-3.2 1.9 1.3-2.2 3.4z" fill="#6B4A1E" />
+      <circle cx="6.4" cy="25.2" r="1.1" fill="#6B4A1E" />
     </svg>
   );
 }
-export function Eggplant({ size = 26 }: { size?: number }) {
+export function Eggplant({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <path d="M20.5 9.5c4 3.4 3.7 10.6-1.3 15.6S7.4 29.6 5.2 26.6c-2.2-3 1.4-6.8 4.6-10.2 3.4-3.6 6.9-9.8 10.7-6.9z"
-        fill="#7B3FA0" stroke="#4E2468" strokeWidth="1.4" strokeLinejoin="round" />
-      <path d="M9.5 22.5c1.6-1.6 3-3.6 4.3-5.6" fill="none" stroke="#A774C8" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M17.2 9.3c1.6-2.4 4.9-2.9 6.8-1.3-.2 2-1.5 3.3-3.2 3.6.3 1.5-.6 2.6-1.9 2.9-.2-1.8-1-3.8-1.7-5.2z"
-        fill="#3E9B4F" stroke="#26703A" strokeWidth="1.2" strokeLinejoin="round" />
-      <path d="M22.6 7.6c.8-1.6 2.2-3 3.9-3.6" fill="none" stroke="#26703A" strokeWidth="1.8" strokeLinecap="round" />
+      <path d={BODY} fill="#7B3FA0" stroke="#4E2468" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d={SHINE} fill="none" stroke="#A774C8" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M17.6 8.4c1.4-.4 2.8-1.4 3.8-2.6.9 1.3 2.6 2 4.2 1.9-.6 1.5-.4 3.2.4 4.5-1.6-.1-3.2.6-4.2 1.8-.6-1.6-2.1-2.9-4.2-3.3.4-.6.4-1.5 0-2.3z"
+        fill="#3E9B4F" stroke="#26703A" strokeWidth="1.1" strokeLinejoin="round" />
+      <path d="M23.4 6.2l2.2-2.8" fill="none" stroke="#26703A" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   );
 }
