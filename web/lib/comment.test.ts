@@ -59,3 +59,16 @@ test("시간 표시: 오늘은 시:분, 아니면 월.일 (한국 시간)", () =
   assert.equal(shortTime("2026-11-27T12:09:00Z", now), "21:09");
   assert.equal(shortTime("2026-11-25T03:00:00Z", now), "11.25");
 });
+
+import { checkPassword, validateEditBody } from "./comment.ts";
+test("댓글 수정: 새 댓글과 같은 규칙 (링크·길이·빈 글)", () => {
+  assert.deepEqual(validateEditBody("  고침​ "), { ok: true, value: "고침" });
+  assert.equal(validateEditBody("https://evil.example").ok, false);
+  assert.equal(validateEditBody("가".repeat(401)).ok, false);
+  assert.equal(validateEditBody("   ").ok, false);
+  assert.equal(validateEditBody(5).ok, false);
+});
+test("수정·삭제 비밀번호 형식", () => {
+  assert.equal(checkPassword("1234"), "1234");
+  for (const bad of ["123", "x".repeat(65), 1234, undefined]) assert.equal(checkPassword(bad), null);
+});

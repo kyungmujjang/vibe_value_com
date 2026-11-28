@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { clientIp, hashIp, hashPassword, ipPrefix, validateAnonComment } from "@/lib/comment";
 import { getPost, insertAnonComment, recentCommentCount } from "@/lib/db";
 import { allow, verifyHuman } from "@/lib/guard";
+import { sameOrigin } from "@/lib/session";
 
 const MAX_REQUEST = 4_000;
 const SALT = process.env.IP_HASH_SALT || "";
@@ -13,6 +14,7 @@ function fail(status: number, error: string) {
 }
 
 export async function POST(req: NextRequest) {
+  if (!sameOrigin(req.headers.get("origin"), req.headers.get("host"))) return fail(403, "잘못된 요청"); // 우리 화면에서 온 요청만
   if (!SALT && process.env.NODE_ENV === "production") return fail(503, "서버 설정 없음");
   const raw = await req.text();
   if (raw.length > MAX_REQUEST) return fail(413, "너무 김");
