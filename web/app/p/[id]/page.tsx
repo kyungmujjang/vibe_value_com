@@ -31,7 +31,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
     <div className="wrap layout">
       <main className="main post">
         <Link href="/" className="small">← 메인</Link>
-        <h1 style={{ marginTop: 10 }}><span className="head" style={{ fontSize: 16 }}>[{post.head}]</span> {post.title}</h1>
+        <h1 style={{ marginTop: 10 }}><span className={`head h-${post.head}`} style={{ fontSize: 13, verticalAlign: "middle", marginRight: 6 }}>{post.head}</span>{post.title}</h1>
         <div className="meta">
           <span className="member" style={{ color: "var(--ink)" }}>{post.author?.nickname ?? "탈퇴"}</span>
           {card?.verified && <span className="verified">주인 인증</span>}

@@ -27,7 +27,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <header className="top">
           <div className="wrap">
-            <Link href="/" className="logo">VIBEL</Link>
+            <Link href="/" className="logo" aria-label="VIBEL 메인">
+              <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0H24L0 24Z" fill="#B0244A" /><path d="M24 0V24H0Z" fill="#FFC72C" /></svg>
+              VIBEL
+            </Link>
             <nav className="nav" aria-label="게시판">
               <Link href="/">메인</Link>
               <Link href="/?tab=score">점수판</Link>

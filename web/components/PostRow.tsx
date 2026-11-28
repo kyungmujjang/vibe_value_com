@@ -1,21 +1,31 @@
 import Link from "next/link";
 import type { PostRow as Row } from "@/lib/db";
+import { BEST_MIN_UP } from "@/lib/post";
 import { shortTime } from "@/lib/time";
+import { Banana } from "./VoteIcons";
+
+function Bubble() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M2 3.5C2 2.7 2.7 2 3.5 2h9c.8 0 1.5.7 1.5 1.5v6c0 .8-.7 1.5-1.5 1.5H7l-3 2.6V11h-.5C2.7 11 2 10.3 2 9.5z" fill="currentColor" />
+    </svg>
+  );
+}
 
 export default function PostRow({ p }: { p: Row }) {
   return (
     <Link href={`/p/${p.id}`} className="row">
       <span className="t">
-        <span className="head">[{p.head}]</span>
+        <span className={`head h-${p.head}`}>{p.head}</span>
         <span className="title">{p.title}</span>
-        {p.comment_count > 0 && <span className="cc">[{p.comment_count}]</span>}
+        {p.comment_count > 0 && <span className="cc" aria-label={`댓글 ${p.comment_count}`}><Bubble />{p.comment_count}</span>}
         {p.card && typeof p.card.score === "number" && <span className="badge" aria-label={`점수 ${p.card.score}`}>{p.card.score}</span>}
       </span>
       <span className="meta">
         <span className="member">{p.author?.nickname ?? "탈퇴"}</span>
         <span>{shortTime(p.created_at)}</span>
         <span>조회 {p.views}</span>
-        <span>추천 {p.up}</span>
+        <span className="up" aria-label={`추천 ${p.up}`}><Banana size={15} peeled={p.up >= BEST_MIN_UP} />{p.up}</span>
       </span>
     </Link>
   );
