@@ -30,6 +30,20 @@ export function validateAnonComment(input: CommentInput): { ok: true; value: Cle
   return { ok: true, value: { nick, password, body } };
 }
 
+/** 댓글 수정·삭제 요청: 비밀번호 형식만 (맞는지는 DB 해시와 비교). */
+export function checkPassword(pw: unknown): string | null {
+  return typeof pw === "string" && pw.length >= MIN_PW && pw.length <= MAX_PW ? pw : null;
+}
+
+/** 수정한 본문: 새 댓글과 같은 규칙 (길이·링크 금지·제어 문자 제거). */
+export function validateEditBody(body: unknown): { ok: true; value: string } | { ok: false; error: string } {
+  const v = typeof body === "string" ? body.replace(CONTROL, "").trim() : "";
+  if (!v) return { ok: false, error: "댓글 내용 없음" };
+  if ([...v].length > MAX_BODY) return { ok: false, error: `댓글은 ${MAX_BODY}자까지` };
+  if (LINK.test(v)) return { ok: false, error: "링크는 회원만" };
+  return { ok: true, value: v };
+}
+
 export function hashPassword(pw: string): string {
   const salt = randomBytes(16);
   const hash = scryptSync(pw, salt, 32);

@@ -81,3 +81,36 @@ export async function insertAnonComment(c: { postId: number; nick: string; ipPre
   const post = await read<{ comment_count: number }[]>(`posts?select=comment_count&id=eq.${c.postId}`);
   if (post[0]) await write("PATCH", `posts?id=eq.${c.postId}`, { comment_count: post[0].comment_count + 1 });
 }
+
+// ── 비회원 댓글 수정·삭제 (서버 전용, secret 키) ──
+async function adminFetch(method: string, path: string, body?: unknown): Promise<Response> {
+  if (!URL_ || !SECRET) throw new Error("서버 쓰기 설정 없음");
+  return fetch(`${URL_}/rest/v1/${path}`, {
+    method,
+    headers: { apikey: SECRET, Authorization: `Bearer ${SECRET}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    cache: "no-store",
+  });
+}
+
+export type AnonCommentAuth = { id: number; post_id: number; author_id: string | null; anon_pw_hash: string | null };
+
+export async function getCommentAuth(id: number): Promise<AnonCommentAuth | null> {
+  const res = await adminFetch("GET", `comments?select=id,post_id,author_id,anon_pw_hash&id=eq.${id}&deleted_at=is.null&limit=1`);
+  if (!res.ok) throw new Error(`DB 읽기 실패 ${res.status}`);
+  const rows = (await res.json()) as AnonCommentAuth[];
+  return rows[0] ?? null;
+}
+
+export async function updateCommentBody(id: number, body: string): Promise<void> {
+  const res = await adminFetch("PATCH", `comments?id=eq.${id}&deleted_at=is.null`, { body });
+  if (!res.ok) throw new Error(`DB 쓰기 실패 ${res.status}`);
+}
+
+/** 완전 삭제: 닉네임·비밀번호 해시·IP 앞자리·IP 해시까지 같이 사라짐 (처리방침 2번 "댓글이 지워질 때까지"). */
+export async function deleteComment(id: number, postId: number): Promise<void> {
+  const res = await adminFetch("DELETE", `comments?id=eq.${id}`);
+  if (!res.ok) throw new Error(`DB 쓰기 실패 ${res.status}`);
+  const post = await read<{ comment_count: number }[]>(`posts?select=comment_count&id=eq.${postId}`);
+  if (post[0]) await write("PATCH", `posts?id=eq.${postId}`, { comment_count: Math.max(0, post[0].comment_count - 1) });
+}
