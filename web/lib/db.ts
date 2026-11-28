@@ -2,7 +2,7 @@
 // - 읽기: 공개 키(publishable) + **열 이름을 적어서** (DB가 열 단위로만 읽기를 허용함, select=* 는 401)
 // - 쓰기: secret 키 (RLS를 우회하는 관리자 키 → 서버 환경 변수에만, 브라우저 코드에 절대 안 들어감)
 import "server-only";
-import { cleanQuery } from "./post";
+import { BEST_MIN_UP, cleanQuery } from "./post";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const PUB = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
@@ -47,7 +47,7 @@ async function write(method: "POST" | "PATCH", path: string, body: unknown): Pro
 export async function listPosts(opts: { page: number; tab: string; q?: string }): Promise<PostRow[]> {
   const from = (Math.max(1, opts.page) - 1) * PAGE_SIZE;
   let filter = "";
-  if (opts.tab === "best") filter = "&up=gte.10";
+  if (opts.tab === "best") filter = `&up=gte.${BEST_MIN_UP}`;
   else if (opts.tab === "score") filter = "&head=eq.점수";
   else if (opts.tab === "question") filter = "&head=eq.질문";
   const q = cleanQuery(opts.q);

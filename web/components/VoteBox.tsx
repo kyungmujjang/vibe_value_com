@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { BEST_MIN_UP } from "@/lib/post";
 import { Banana, Cucumber } from "./VoteIcons";
 
 // 추천(바나나)·비추(오이): 누르면 켜짐, 같은 쪽 다시 누르면 취소, 반대쪽 누르면 바뀜. 한 사람(IP 해시) 기준은 서버가 지킴.
@@ -24,7 +25,7 @@ export default function VoteBox({ postId, up, down, mine }: { postId: number; up
   return (
     <div className="votes">
       <button type="button" className={`vote up${mine === 1 ? " on" : ""}`} disabled={busy} onClick={() => vote(1)}
-        aria-pressed={mine === 1} aria-label={`추천 ${up}`}><Banana /><b>{up}</b></button>
+        aria-pressed={mine === 1} aria-label={`추천 ${up}`}><Banana peeled={up >= BEST_MIN_UP} /><b>{up}</b></button>
       <button type="button" className={`vote down${mine === -1 ? " on" : ""}`} disabled={busy} onClick={() => vote(-1)}
         aria-pressed={mine === -1} aria-label={`비추 ${down}`}><Cucumber /><b>{down}</b></button>
     </div>
