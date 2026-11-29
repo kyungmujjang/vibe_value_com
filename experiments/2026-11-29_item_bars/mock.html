@@ -1,0 +1,96 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&family=Orbitron:wght@900&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#B0244A;--deep:#3A0F1F;--yellow:#FFC72C;--ys:#FFF6DA;--ink:#23191D;--muted:#6E6168;--line:#EFE5E8;--soft:#FBF6F7}
+*{box-sizing:border-box}body{margin:0;background:#EDE6E8;font-family:'Noto Sans KR',sans-serif;color:var(--ink);padding:24px}
+.row{display:flex;gap:24px;align-items:flex-start;margin-bottom:40px}
+.tag{font:900 28px Orbitron,sans-serif;color:var(--brand);width:40px}
+.card{width:360px;flex:none}
+/* ===== A 엑스레이 필름 ===== */
+.a{background:#0E1418;color:#DDEBF0;border-radius:18px;padding:18px 18px 16px;position:relative;overflow:hidden}
+.a:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(120,200,230,.18),transparent 60%);pointer-events:none}
+.a .top{display:flex;justify-content:space-between;align-items:center;font:700 11px 'IBM Plex Mono',monospace;color:#7FA6B5;letter-spacing:1px}
+.a h3{margin:6px 0 14px;font:900 22px 'Noto Sans KR';color:#fff;word-break:break-all}
+.a .layer{display:grid;grid-template-columns:72px 1fr;gap:8px;padding:9px 0;border-top:1px dashed #2C3D45;align-items:center}
+.a .k{font-size:11px;color:#7FA6B5}
+.a .v{display:flex;flex-wrap:wrap;gap:5px}
+.a .chip{font:500 12px 'IBM Plex Mono',monospace;color:#E8F6FB;background:rgba(160,220,240,.12);border:1px solid rgba(160,220,240,.25);padding:3px 8px;border-radius:6px}
+.a .chip.hot{background:rgba(255,80,110,.18);border-color:#FF6B8F;color:#FFC2CF}
+.a .verdict{margin-top:12px;display:flex;gap:8px}
+.a .box{flex:1;border-radius:10px;padding:8px 10px;background:rgba(255,255,255,.05)}
+.a .box b{display:block;font:900 26px Orbitron;color:#fff}
+.a .box span{font-size:11px;color:#9BB8C3}
+.a .box.red{background:#4A1020}.a .box.red b{color:#FF6B8F}
+.a .foot{margin-top:12px;display:flex;justify-content:space-between;font:700 11px 'IBM Plex Mono';color:#55707B}
+/* ===== B 여권 도장 ===== */
+.b{background:#FFFDF6;border-radius:16px;padding:0;border:1px solid #E9DFC8;overflow:hidden;box-shadow:0 2px 0 #E9DFC8}
+.b .hd{background:var(--brand);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.b .hd b{font:900 15px Orbitron;letter-spacing:2px}.b .hd span{font-size:11px;color:#F6D9E1}
+.b .bd{padding:14px 16px}
+.b h3{margin:0;font:900 20px 'Noto Sans KR';word-break:break-all}
+.b .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.b dl{display:grid;grid-template-columns:70px 1fr;gap:6px 10px;margin:12px 0;font-size:13px}
+.b dt{color:var(--muted);font-size:12px}.b dd{margin:0;font-weight:700}
+.b .stamps{display:flex;flex-wrap:wrap;gap:10px 6px;padding:12px 4px 4px;border-top:1px dashed #E2D4B8;justify-content:center}
+.b .st{width:74px;height:74px;border-radius:50%;border:3px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:900 12px/1.25 'Noto Sans KR';transform:rotate(var(--r));opacity:.9}
+.b .st i{font-style:normal;font-size:20px;line-height:1}
+.b .st.ok{color:#2E7D4F;border-color:#2E7D4F}
+.b .st.no{color:#B8ADB1;border-color:#D9CFD2;border-style:dashed;opacity:.8}
+.b .st.bad{color:#C8102E;border-color:#C8102E;width:96px;height:96px;font-size:12px}
+.b .date{text-align:right;font-size:11px;color:var(--muted);margin-top:6px}
+/* ===== C 성분표 ===== */
+.c{background:#fff;border:3px solid var(--ink);padding:12px 14px;font-family:'Noto Sans KR'}
+.c h3{margin:0;font:900 26px 'Black Han Sans';letter-spacing:1px;border-bottom:8px solid var(--ink);padding-bottom:4px}
+.c .nm{font-size:13px;font-weight:700;padding:6px 0;border-bottom:1px solid var(--ink);word-break:break-all}
+.c .ln{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #999;font-size:13px}
+.c .ln b{font-weight:900}.c .ln span{text-align:right}
+.c .thick{border-bottom:5px solid var(--ink)}
+.c .sec{font-weight:900;font-size:12px;padding:6px 0 2px}
+.c .warn{margin-top:8px;background:var(--ink);color:#fff;padding:8px 10px;font-weight:900;font-size:14px}
+.c .warn.red{background:#C8102E}
+.c .ok{margin-top:8px;border:2px solid var(--ink);padding:6px 10px;font-weight:900;font-size:13px}
+.c .small{font-size:11px;color:#555;margin-top:6px}
+</style></head><body>
+<div id="root"></div>
+<script>
+const D=[
+ {host:"ridm.ai",stack:{"화면":["Vite","React"],"올린 곳":["Cloudflare"]},
+  conn:{"글꼴·라이브러리":["Google Fonts","jsDelivr","cdnjs"]},nconn:3,
+  fix:[],rec:["보안 헤더 1개","로그인 응답 console 출력"],
+  stamps:[["🔑","키 노출\n못 찾음","ok"],["🔒","https","ok"],["📱","모바일","ok"],["🖼","미리보기","ok"],["🛡","헤더","no"]]},
+ {host:"atelierlaunch.kr",stack:{"올린 곳":["Cloudflare"],"분석·상담":["PostHog","Sentry","Clarity","구글 분석"]},
+  conn:{"분석":["PostHog","Sentry","Clarity","Google"]},nconn:4,
+  fix:[],rec:[],
+  stamps:[["🔑","키 노출\n못 찾음","ok"],["🔒","https","ok"],["📱","모바일","ok"],["🖼","미리보기","ok"],["🛡","헤더","ok"]]},
+ {host:"vuln-01-memo-real.vercel.app",stack:{"화면":["Vite"],"올린 곳":["Vercel"],"데이터":["Supabase"]},
+  conn:{"DB":["Supabase"]},nconn:1,
+  fix:["AI 키가 화면에 그대로"],rec:["보안 헤더 1개","공유 미리보기 없음"],
+  stamps:[["🔑","AI 키\n노출","bad"],["🔒","https","ok"],["📱","모바일","ok"],["🖼","미리보기","no"],["🛡","헤더","no"]]},
+];
+const chips=(a,hot)=>a.map(x=>`<span class="chip${hot?' hot':''}">${x}</span>`).join("");
+function A(d){
+ const layers=Object.entries(d.stack).map(([k,v])=>`<div class="layer"><span class="k">${k}</span><span class="v">${chips(v)}</span></div>`).join("");
+ const hot="";
+ return `<div class="card a"><div class="top"><span>VIBEL X-RAY</span><span>11.29</span></div><h3>${d.host}</h3>${layers}${hot}
+ <div class="verdict"><div class="box ${d.fix.length?'red':''}"><b>${d.fix.length}</b><span>지금 고칠 것</span></div><div class="box"><b>${d.rec.length}</b><span>권장</span></div><div class="box"><b>${d.nconn}</b><span>바깥 연결</span></div></div>
+ <div class="foot"><span>vibel</span><span>같은 주소면 같은 결과</span></div></div>`}
+function B(d){
+ const st=d.stamps.map(([i,t,c],n)=>`<div class="st ${c}" style="--r:${[-8,5,-3,7,-6][n]}deg">${t.replace("\n","<br>")}</div>`).join("");
+ const dl=Object.entries(d.stack).map(([k,v])=>`<dt>${k}</dt><dd>${v.join(" · ")}</dd>`).join("");
+ return `<div class="card b"><div class="hd"><b>VIBEL</b><span>앱 여권</span></div><div class="bd"><h3>${d.host}</h3><div class="sub">바깥 연결 ${d.nconn}곳</div><dl>${dl}</dl><div class="stamps">${st}</div><div class="date">2026.11.29 기준</div></div></div>`}
+function C(d){
+ const all=Object.values(d.stack).flat();
+ const trackers=(d.stack["분석·상담"]||[]);
+ const base=all.filter(x=>!trackers.includes(x));
+ return `<div class="card c"><h3>앱 성분표</h3><div class="nm">${d.host}</div>
+ <div class="ln"><b>원재료</b><span>${base.join(", ")||"-"}</span></div>
+ <div class="ln"><b>추적 도구</b><span>${trackers.length}종 ${trackers.length?"("+trackers.join(", ")+")":""}</span></div>
+ <div class="ln thick"><b>바깥 연결</b><span>${d.nconn}곳</span></div>
+ <div class="sec">점검 18가지 중 10가지</div>
+ <div class="ln"><span>키 노출</span><b>${d.fix.length?"있음":"못 찾음"}</b></div>
+ <div class="ln"><span>권장 사항</span><b>${d.rec.length}</b></div>
+ ${d.fix.length?`<div class="warn red">지금 고칠 것 ${d.fix.length} · ${d.fix[0]}</div>`:`<div class="ok">지금 고칠 것 0</div>`}
+ <div class="small">2026.11.29 · VIBEL · 문제 못 찾음 ≠ 안전 보증</div></div>`}
+let h="";for(const [t,f] of [["A",A],["B",B],["C",C]]) h+=`<div class="row"><div class="tag">${t}</div>${D.map(f).join("")}</div>`;
+document.getElementById("root").innerHTML=h;
+</script></body></html>
