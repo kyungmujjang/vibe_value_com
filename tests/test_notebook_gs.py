@@ -98,7 +98,7 @@ def test_upload_single_notebook_and_zip_with_notebook():
     zc = from_zip(b.getvalue())
     assert zc.files[0].text.startswith("# %% [셀 1: code]") or zc.files[1].text.startswith("# %% [셀 1: code]")
     card = quick.quick_code(zc)
-    assert card["problems"]["by_group"].get("비밀값·비용") == 1  # 5번 비용 장치 없음
+    assert [a["id"] for a in card["alarms"]] == [5]  # 5번 비용 장치 없음 → 경보 (2026-11-29)
 
 
 def test_paid_code_checks_run_on_notebook_without_error():

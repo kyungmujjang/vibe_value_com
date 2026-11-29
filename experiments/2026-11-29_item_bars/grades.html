@@ -1,0 +1,66 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&family=Orbitron:wght@900&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#B0244A;--deep:#3A0F1F;--yellow:#FFC72C;--ys:#FFF6DA;--ink:#23191D;--muted:#6E6168;--line:#EFE5E8;--green:#2E8B57;--red:#C8102E}
+*{box-sizing:border-box}body{margin:0;background:#EDE6E8;font-family:'Noto Sans KR',sans-serif;color:var(--ink);padding:24px}
+.row{display:flex;gap:24px;align-items:flex-start;margin-bottom:30px}
+.phone{width:360px;flex:none;background:#fff;border-radius:18px;padding:16px}
+.host{font:900 19px 'Noto Sans KR';word-break:break-all}.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.alarm{margin-top:12px;border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-weight:900;font-size:14px}
+.alarm.red{background:#FDE7EB;color:var(--red)}.alarm.ok{background:#E8F5EE;color:var(--green)}.alarm.warn{background:var(--ys);color:#7A5300;font-size:13px}
+.alarm .dot{width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}.alarm small{margin-left:auto;font-weight:500;font-size:12px}
+.item{display:grid;grid-template-columns:52px 1fr;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.g{grid-row:span 2;width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:900 28px Orbitron;color:#fff}
+.g.S{background:linear-gradient(135deg,#FFC72C,#F59E0B);color:var(--deep);box-shadow:0 0 0 2px var(--deep) inset}
+.g.A{background:var(--green)}.g.B{background:#3B7DB8}.g.C{background:#A79BA0}.g.F{background:var(--red)}
+.g.q:after{content:"?";font-size:14px;margin-left:1px}
+.nm{font-size:14px;font-weight:900;align-self:end}
+.cells{display:flex;flex-wrap:wrap;gap:4px}
+.c{font-size:11px;font-weight:700;padding:4px 7px;border-radius:7px;border:1.5px solid}
+.c.on{background:#F3ECEE;border-color:#E2D4D8;color:var(--ink)}.c.off{border-style:dashed;border-color:#D9C9CF;color:#A8979E}.c.q{border-color:#D9C9CF;color:#A8979E;background:#F6F2F3}
+.flat{display:flex;justify-content:space-between;font-size:13px;padding:10px 0;border-bottom:1px solid var(--line)}.flat b{font-weight:900}.flat .ok{color:var(--green)}.flat .no{color:var(--red)}
+.na{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;padding:9px 0}
+.btns{display:flex;gap:6px;margin-top:12px}.btns span{flex:1;text-align:center;border-radius:10px;padding:11px 0;font-weight:900;font-size:13px;background:var(--brand);color:#fff}.btns span.gh{background:#fff;color:var(--ink);border:1px solid #E2D6DA;font-weight:500}
+.foot{margin-top:12px;font-size:11px;color:var(--muted);text-align:center}
+.panel{background:#fff;border-radius:18px;padding:18px;flex:none}
+.panel h4{margin:0 0 10px;font-size:15px;font-weight:900}
+table{border-collapse:collapse;font-size:12.5px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{color:var(--muted);font-weight:500}
+td .g{width:28px;height:28px;font-size:15px;border-radius:7px;display:inline-flex}
+.dist td{text-align:center}.dist td:first-child{text-align:left;font-weight:700}
+</style></head><body><div id="root"></div>
+<script>
+const H=JSON.parse(`{"m.naver.com": {"frame": true, "nosniff": false, "csp_real": false, "csp": "frame-ancestors  none", "age": 63072000, "preload": false, "redir": null}, "vibecode.kr": {"frame": true, "nosniff": true, "csp_real": true, "csp": "default-src 'self'; script-src 'self' 'nonce-NjkxOTdlOWItNTU5ZC00MjQxLWJlYmItY2Q1ZTRkMTBmY", "age": 63072000, "preload": false, "redir": true}, "ridm.ai": {"frame": false, "nosniff": false, "csp_real": false, "csp": "", "age": 86400, "preload": false, "redir": true}, "liferedux.ai": {"frame": false, "nosniff": false, "csp_real": false, "csp": "", "age": 0, "preload": false, "redir": true}, "atelierlaunch.kr": {"frame": true, "nosniff": true, "csp_real": true, "csp": "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' ", "age": 31536000, "preload": false, "redir": true}, "enghelper.com": {"frame": true, "nosniff": true, "csp_real": false, "csp": "frame-src 'self' https://api.enghelper.com; frame-ancestors 'self'", "age": 31536000, "preload": false, "redir": true}, "eoltype.vercel.app": {"frame": false, "nosniff": false, "csp_real": false, "csp": "", "age": 63072000, "preload": true, "redir": true}, "jaram.ai": {"frame": false, "nosniff": false, "csp_real": false, "csp": "", "age": 0, "preload": false, "redir": true}, "vibe-value-com.vercel.app": {"frame": true, "nosniff": true, "csp_real": false, "csp": "", "age": 63072000, "preload": false, "redir": true}, "vuln-01-memo-real.vercel.app": {"frame": false, "nosniff": false, "csp_real": false, "csp": "", "age": 63072000, "preload": true, "redir": true}}`);
+function hdr(d){const core=[d.frame,d.nosniff];const g=d.frame&&d.nosniff?(d.csp_real?"S":"A"):(d.frame||d.nosniff)?"B":"C";
+ return [g,[["화면 끼워 넣기 방지",d.frame],["nosniff",d.nosniff],["CSP",d.csp_real]]]}
+function https(d){const six=d.age>=15552000;let g;if(d.redir===null){g=six?"A":"B";}else g=!d.redir?"C":six?(d.preload?"S":"A"):"B";
+ return [g+(d.redir===null?"?":""),[["https",1],["http 넘김",d.redir===null?2:d.redir?1:0],["HSTS 6개월+",six?1:0],["preload",d.preload?1:0]]]}
+const cell=([n,v])=>`<span class="c ${v===1||v===true?'on':v===2?'q':'off'}">${n}${v===2?' ?':''}</span>`;
+const badge=g=>`<div class="g ${g[0]}${g.length>1?' q':''}">${g[0]}</div>`;
+function item(name,[g,cs]){return `<div class="item">${badge(g)}<div class="nm">${name}</div><div class="cells">${cs.map(cell).join("")}</div></div>`}
+const S=[
+ {h:"m.naver.com",alarm:null,prev:7,biz:null,priv:true},
+ {h:"ridm.ai",alarm:null,warn:"로그인 응답 console 출력 4곳",prev:7,biz:null,priv:true},
+ {h:"liferedux.ai",alarm:null,prev:7,biz:true,priv:true},
+ {h:"vuln-01-memo-real.vercel.app",alarm:"AI 키가 화면에 그대로",prev:2,biz:null,priv:null},
+];
+function phone(s){const d=H[s.h];
+ let h=`<div class="host">${s.h}</div><div class="sub">2026.11.29 · 주소 점검</div>`;
+ h+=s.alarm?`<div class="alarm red"><span class="dot"></span>지금 고칠 것 · ${s.alarm}<small>재발급</small></div>`:`<div class="alarm ok"><span class="dot"></span>키·DB 노출 못 찾음</div>`;
+ if(s.warn)h+=`<div class="alarm warn"><span class="dot"></span>확인 · ${s.warn}</div>`;
+ h+=item("보안 헤더",hdr(d))+item("https",https(d));
+ h+= s.prev===7?`<div class="flat"><span>공유 미리보기</span><b class="ok">7/7 다 채움</b></div>`:`<div class="flat"><span>공유 미리보기</span><b class="no">${s.prev}/7 · 설명·og 4개·트위터 빠짐</b></div>`;
+ h+= s.biz===null?`<div class="na"><span>사업자 정보</span><span>결제 없음 · 해당 없음</span></div>`:`<div class="flat"><span>사업자 정보</span><b class="ok">표시함</b></div>`;
+ h+= s.priv===null?`<div class="na"><span>처리방침</span><span>입력칸 없음 · 해당 없음</span></div>`:`<div class="flat"><span>처리방침</span><b class="ok">있음</b></div>`;
+ return `<div class="phone">${h}<div class="btns"><span>고치는 법</span><span class="gh">다시 점검</span></div><div class="foot">같은 주소면 같은 결과 · 문제 못 찾음 ≠ 안전 보증</div></div>`}
+const crit=`<div class="panel" style="width:470px"><h4>등급 기준</h4><table>
+<tr><th></th><th>보안 헤더</th><th>https</th></tr>
+<tr><td>${badge("S")}</td><td>A + 제대로 된 CSP</td><td>A + preload</td></tr>
+<tr><td>${badge("A")}</td><td>끼워 넣기 방지 + nosniff</td><td>넘김 + HSTS 6개월 이상</td></tr>
+<tr><td>${badge("B")}</td><td>둘 중 하나</td><td>https + http 넘김</td></tr>
+<tr><td>${badge("C")}</td><td>없음</td><td>https만</td></tr>
+<tr><td>${badge("F")}</td><td>(없음)</td><td>https 없음</td></tr></table>
+<div class="sub" style="margin-top:10px">총합 등급 없음 · 키·DB는 등급 대신 경보 · 사업자 정보는 표시함/빠짐</div></div>`;
+const names={"m.naver.com":"네이버","vibecode.kr":"vibecode","ridm.ai":"ridm","liferedux.ai":"liferedux","atelierlaunch.kr":"atelier","enghelper.com":"enghelper","eoltype.vercel.app":"eoltype","jaram.ai":"jaram","vibe-value-com.vercel.app":"VIBEL","vuln-01-memo-real.vercel.app":"정답지 1호"};
+const dist=`<div class="panel"><h4>실측 10곳</h4><table class="dist"><tr><th></th><th>헤더</th><th>https</th></tr>${Object.keys(names).map(k=>`<tr><td>${names[k]}</td><td>${badge(hdr(H[k])[0])}</td><td>${badge(https(H[k])[0])}</td></tr>`).join("")}</table></div>`;
+document.getElementById("root").innerHTML=`<div class="row">${S.map(phone).join("")}</div><div class="row">${crit}${dist}</div>`;
+</script></body></html>

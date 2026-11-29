@@ -1,23 +1,26 @@
 "use client";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import Karaoke, { type QuickResult } from "@/components/Karaoke";
+import QuickResultView, { type QuickResult } from "@/components/QuickResult";
+import { guessInput } from "@/lib/scoreInput";
 
+// 점검: 칸 하나에 배포 주소 또는 코드 (2026-11-29 사용자 결정 — 탭·안내 줄 없음)
 function ScoreInner() {
   const sp = useSearchParams();
-  const [mode, setMode] = useState<"url" | "code">("url");
-  const [url, setUrl] = useState(sp.get("url") ?? "");
-  const [code, setCode] = useState("");
-  const [filename, setFilename] = useState("main.py");
+  const [text, setText] = useState(sp.get("url") ?? "");
   const [result, setResult] = useState<QuickResult | null>(null);
+  const [target, setTarget] = useState("");
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
   const started = useRef(false);
 
-  async function run(body: object) {
+  async function run(raw: string) {
+    const input = guessInput(raw);
+    if (!input) return;
     setLoading(true); setErr(""); setResult(null);
+    setTarget(input.url ? input.url.replace(/^https?:\/\//, "").replace(/\/$/, "") : input.filename);
     try {
-      const res = await fetch("/api/score", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const res = await fetch("/api/score", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) setErr(data.error || "점검 실패");
       else setResult(data as QuickResult);
@@ -30,44 +33,22 @@ function ScoreInner() {
 
   useEffect(() => {
     const u = sp.get("url");
-    if (u && !started.current) { started.current = true; run({ url: u }); }
+    if (u && !started.current) { started.current = true; run(u); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
     <div className="wrap layout">
       <main className="main" style={{ maxWidth: 720, margin: "0 auto" }}>
-        <div className="boardHead"><h1>점수 내기</h1><span className="small">바이브 코딩할 때 놓치기 쉬운 18가지 · 가입 없이 · 하루 3번</span></div>
-        <nav className="tabs" aria-label="입력 방식">
-          <a href="#" className={mode === "url" ? "on" : ""} onClick={(e) => { e.preventDefault(); setMode("url"); }}>배포 주소</a>
-          <a href="#" className={mode === "code" ? "on" : ""} onClick={(e) => { e.preventDefault(); setMode("code"); }}>코드 붙여넣기</a>
-        </nav>
-        <form
-          className="box"
-          style={{ marginTop: 10 }}
-          onSubmit={(e) => { e.preventDefault(); run(mode === "url" ? { url } : { code, filename }); }}
-        >
-          {mode === "url" ? (
-            <div className="inline">
-              <label htmlFor="u" className="sr">배포 주소</label>
-              <input id="u" className="input" placeholder="https://내-앱.vercel.app" value={url} onChange={(e) => setUrl(e.target.value)} />
-              <button type="submit" className="btn yellow" disabled={loading}>점수</button>
-            </div>
-          ) : (
-            <>
-              <label className="small" style={{ display: "flex", flexDirection: "column", gap: 4 }}>파일 이름
-                <input className="input" value={filename} maxLength={80} onChange={(e) => setFilename(e.target.value)} />
-              </label>
-              <label className="small" style={{ display: "flex", flexDirection: "column", gap: 4 }}>코드
-                <textarea className="input" rows={10} value={code} onChange={(e) => setCode(e.target.value)} style={{ fontFamily: "monospace", fontSize: 13 }} />
-              </label>
-              <button type="submit" className="btn yellow" disabled={loading}>점수</button>
-            </>
-          )}
-          <span className="small">코드 저장 안 함 · 키는 가린 값만 표시 · AI 안 씀</span>
+        <div className="boardHead"><h1>점검</h1></div>
+        <form className="box" style={{ marginTop: 14 }} onSubmit={(e) => { e.preventDefault(); run(text); }}>
+          <label htmlFor="in" className="sr">배포 주소 또는 코드</label>
+          <textarea id="in" className="input qr-in" rows={text.includes("\n") ? 10 : 2} value={text} onChange={(e) => setText(e.target.value)}
+            placeholder={"배포 주소나 코드를 여기에 붙여넣기\n예) https://my-app.vercel.app"} spellCheck={false} />
+          <button type="submit" className="btn yellow" disabled={loading || !text.trim()}>{loading ? "점검 중" : "점검"}</button>
           {err && <span className="err" role="alert">{err}</span>}
         </form>
-        {(loading || result) && <Karaoke result={result} loading={loading} />}
+        {result && <QuickResultView result={result} target={target} />}
       </main>
     </div>
   );

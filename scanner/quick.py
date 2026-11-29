@@ -1,4 +1,8 @@
-"""무료 빠른 점검 (2026-11-26 결정): 몇 초 안에, LLM 토큰 0, 같은 입력이면 같은 점수.
+"""무료 빠른 점검 (2026-11-26 결정): 몇 초 안에, LLM 토큰 0, 같은 입력이면 같은 결과.
+
+**2026-11-29 재결정: 총점 없음 → 경보 + 등급 묶음** (`scanner.grades`, CLAUDE.md "결과 표시"). 아래 점수 설명은 옛 기록.
+  결과 = alarms(지금 고칠 것) · grades(등급 묶음) · others(됨/안 됨) · polish(다듬기). 23번 무료판(viewport 태그)과 26번 console 세부는 뺌,
+  20번(README)은 zip이면 실행 안정성의 보너스 칸으로 봄, 처리방침은 첫 화면 링크의 정적 페이지가 읽힐 때만 등급.
 
 **2026-11-27 재결정 (두 번째: 10가지 → 17가지, 아래 `FREE_ITEMS` 설명).** 처음 결정: "바이브 코딩할 때 놓치기 쉬운 10가지" (`FREE_ITEMS`, 홍보 순서). 유료는 여기에 20가지를 더 본다(10+20). 같은 날 17가지 → 31번 더해 18가지 (정밀은 13가지 더).
   1·2·3 키 노출, 4 키가 든 .env, 5 AI 비용 제한 없음, 11 확인 없는 삭제, 30 에러 삼키기, 19 내 개인정보, 24 제목·미리보기, 23 모바일.
@@ -33,15 +37,15 @@ from scanner.checks import (
     check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys, check_04_secret_files, check_19_personal_info_in_code,
     check_08_excess_permissions, check_13_lockfile, check_14_https, check_15_security_headers, check_17_error_leak,
     check_21_portability, check_23_mobile, check_24_title_og, check_26_dev_settings, check_30_swallowed_errors,
-    check_31_business_info,
+    check_31_business_info, check_20_readme,
 )
+from scanner import grades
 from scanner.checks._code_patterns import html_entry, self_contained_html
 from scanner.checks._secrets import run_on_url
 from scanner.code_input import CodeInput
 from scanner.collect import PageSources, collect_static, default_fetch
 from scanner.http import default_request
 from scanner.result import CheckResult, Status
-from scanner.scoring import ALL_ITEMS, INFO_ITEMS, SEVERITY, compute
 
 URL_DEADLINE = 9.0   # 초. "10초 안" 목표에서 응답 만들 여유를 남김
 REQUEST_TIMEOUT = 4.0
@@ -51,7 +55,7 @@ REQUEST_TIMEOUT = 4.0
 # 25번(미완성 흔적)은 뺌: HTML 원문엔 숨은 영역의 "준비 중" 예고까지 들어 있어 화면 글자만 보는 정밀 점검이 통과시킨 것을
 # 무료가 실패로 잡음(eoltype 실측) → "무료에서 찾은 문제는 유료에서도 찾는다" 원칙 위반. → 17가지 (+31번 = 18가지).
 # 같은 날 31번(결제는 받는데 사업자 정보 표시 없음)을 더해 18가지. 26번에는 로그인 응답 console 출력 세부를 더함 (실제 웹 사례에서 나온 두 후보, 사용자 결정).
-FREE_ITEMS = (1, 2, 3, 4, 5, 11, 30, 19, 15, 14, 17, 26, 31, 24, 23, 8, 13, 21)
+FREE_ITEMS = (1, 2, 3, 4, 5, 11, 17, 14, 15, 30, 13, 21, 20, 8, 19, 31, 24, 26)  # 2026-11-29: 23 뺌, 20 더함(zip일 때 보너스 칸)
 # 화면 문구는 짧은 "~음/~됨" 꼴 (2026-11-27 사용자: 사이트 곳곳의 "~해요" 설명 싫음)
 FREE_TITLES = {
     1: "AI 키가 코드에 그대로 박혀 있음", 2: "결제·로그인 비밀 키가 화면에 내려감",
@@ -62,13 +66,18 @@ FREE_TITLES = {
     31: "결제는 받는데 사업자 정보 표시 없음",
     24: "링크 공유 때 제목·미리보기 안 뜸", 23: "휴대폰에서 화면이 깨짐",
     8: "필요 이상으로 넓은 권한 요청", 13: "라이브러리 버전 고정 안 됨", 21: "다른 컴퓨터에서 실행 안 됨",
+    20: "README·실행 방법 없음",
 }
-QUICK_URL_ITEMS = (1, 2, 3, 14, 15, 17, 23, 24, 26, 31)                     # 23은 viewport 태그만
-QUICK_CODE_ITEMS = (1, 2, 3, 4, 5, 8, 11, 13, 19, 21, 30, 31, 23, 24)      # 13은 zip(프로젝트 전체)일 때만, 23·24는 화면 HTML이 있을 때만
-assert set(QUICK_URL_ITEMS) | set(QUICK_CODE_ITEMS) == set(FREE_ITEMS) == set(FREE_TITLES)
-KEY_ITEMS = (1, 2, 3, 4)  # 키 노출·.env 파일은 무료에서도 위치와 재발급 안내까지 (안전 예외)
-REISSUE = "노출된 키 = 남이 이미 봤을 수 있음 → 지금 재발급 (폐기 후 새로 발급)"
-UPSELL = "정밀 점검: 13가지 더 (브라우저·AI 판정) + 문제별 근거·설명·AI 코딩 도구용 수정 문장"
+QUICK_URL_ITEMS = (1, 2, 3, 14, 15, 17, 24, 26, 31)
+QUICK_CODE_ITEMS = (1, 2, 3, 4, 5, 8, 11, 13, 19, 20, 21, 30, 31, 24)      # 13·20은 zip(프로젝트 전체)일 때만, 24는 화면 HTML이 있을 때만
+assert set(QUICK_URL_ITEMS) | set(QUICK_CODE_ITEMS) == set(FREE_ITEMS) <= set(FREE_TITLES)
+# 결과 화면 (2026-11-29): 경보 = 반쯤 열린 구멍이 없는 것. 이름은 짧게
+ALARM_ITEMS = (1, 2, 3, 4, 5, 11, 17)
+ALARM_TITLES = {1: "AI·개발 서비스 키 노출", 2: "결제·로그인 비밀 키 노출", 3: "DB 관리자 키 노출", 4: "키가 든 .env 파일",
+                5: "AI 비용 제한 없음", 11: "확인 없이 삭제", 17: "에러 화면에 서버 내부 정보"}
+OTHER_TITLES = {8: "넓은 권한", 19: "내 개인정보"}
+POLISH_TITLES = {24: "공유 미리보기", 26: "배포 마무리"}
+KEY_ITEMS = (1, 2, 3, 4)  # 키 노출·.env 파일: 경보 이름에 "재발급"만 붙임 (2026-11-29, 위치는 유료에서)
 
 # CLAUDE.md 점검 항목 표의 "묶음"
 GROUP = {**{i: "비밀값·비용" for i in (1, 2, 3, 4, 5)}, **{i: "데이터·권한" for i in (6, 7, 8, 9, 10)},
@@ -109,14 +118,11 @@ def _check_26(page: PageSources) -> CheckResult:
     return CheckResult(26, Status.PASS, ["결제 테스트 키·개발용 빌드·로그인 응답 console 출력 없음 (화면 디버그 표시는 정밀 점검에서)"])
 
 
-def _check_23_lite(page: PageSources) -> CheckResult:
-    html = dict(page.sources).get(page.url)
-    if html is None:
-        return CheckResult(23, Status.UNKNOWN, ["첫 화면을 받지 못함"])
-    return check_23_mobile.check_html(html)
-
-
 def url_results(url: str, deadline: float = URL_DEADLINE, fetch=None, request=None) -> list[CheckResult]:
+    return _url_all(url, deadline, fetch, request)[0]
+
+
+def _url_all(url: str, deadline: float = URL_DEADLINE, fetch=None, request=None) -> tuple[list[CheckResult], list[grades.Group]]:
     dl = _Deadline(deadline)
     given_fetch, given_request = fetch, request  # 테스트용 가짜 함수 (없으면 실제 요청)
 
@@ -132,6 +138,7 @@ def url_results(url: str, deadline: float = URL_DEADLINE, fetch=None, request=No
         f14 = ex.submit(_safe, 14, lambda: check_14_https.check(url, request=request))
         f15 = ex.submit(_safe, 15, lambda: check_15_security_headers.check(url, request=request))
         f17 = ex.submit(_safe, 17, lambda: check_17_error_leak.check(url, request=request))  # 증표 없음 → 탐색 입력 없음, 없는 주소 2개만
+        fweb = ex.submit(lambda: grades.web_facts(url, request))                        # https·http 첫 화면 2번 (JS 받기 전에 시작)
         try:
             page = collect_static(url, fetch)
         except Exception as e:
@@ -141,8 +148,16 @@ def url_results(url: str, deadline: float = URL_DEADLINE, fetch=None, request=No
         out = [_safe(m.ITEM_ID, lambda m=m: run_on_url(m.ITEM_ID, m.scan_texts, url, page=page))
                for m in (check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys)]
         f31 = ex.submit(_safe, 31, lambda: check_31_business_info.check(url, page=page, fetch=fetch))  # 약관·회사 페이지 GET 최대 4번
-        out += [f14.result(), f15.result(), f17.result(), _check_23_lite(page), f24.result(), _check_26(page), f31.result()]
-    return out
+        fpol = ex.submit(lambda: grades.policy_group(url, page.sources, fetch))         # 처리방침 링크 GET 1번
+        out += [f14.result(), f15.result(), f17.result(), f24.result(), _check_26(page), f31.result()]
+        extra = []
+        for fut, name in ((fweb, "web"), (fpol, "policy")):
+            try:
+                v = fut.result()
+                extra.append(grades.web_basic(v) if name == "web" else v)
+            except Exception:
+                extra.append(grades.Group(name, "웹 기본 보안" if name == "web" else "처리방침", None, [], "확인 불가"))
+    return out, extra
 
 
 _LIMIT_HINT = re.compile(
@@ -223,58 +238,52 @@ def code_results(code: CodeInput) -> list[CheckResult]:
     out += [check_04_secret_files.check(code, history=False), _check_05_lite(code), check_08_excess_permissions.check(code), _check_11_lite(code),
             check_19_personal_info_in_code.check(code), check_21_portability.check(code), check_30_swallowed_errors.check(code),
             check_31_business_info.check_code(code)]
-    if code.complete:  # zip = 프로젝트 전체일 때만 "lockfile 없음"을 단정할 수 있음
-        out.append(check_13_lockfile.check(code))
-    return out + html_results(code)
+    if code.complete:  # zip = 프로젝트 전체일 때만 "lockfile·README 없음"을 단정할 수 있음
+        out += [check_13_lockfile.check(code), check_20_readme.check(code)]
+    return out + [r for r in html_results(code) if r.item_id != 23]  # 23 무료판 뺌 (2026-11-29)
 
 
-def free_score(results: list[CheckResult]) -> dict:
-    """무료 점수 0~100, 랜덤 없음. **유료 정밀 점검과 같은 식** (`scoring.compute`, 2026-11-27) — 무료는 항목이 적을 뿐.
-    - 판정 항목(통과·실패·확인 불가)의 심각도 가중치(치명 4·높음 3·중간 2·낮음 1) 합 중 통과한 비율 × 100.
-      처음엔 "통과 개수 구간 + 구간 안 위치는 심각도"였는데, 키 노출(치명) 하나가 공유 미리보기(낮음) 하나와 같은 한 칸이라
-      키가 노출된 앱이 66~88점이 나왔음 → 가중치로 바꿈 (2026-11-26).
-    - 치명 실패 1개마다 ×0.6, 해당 없음 1개마다 −1 (최대 5), 판정 3개 미만이면 점수 없음.
-    """
-    sc = compute(results, [r.item_id for r in results])
-    out = {"passed": sc.passed, "judged": sc.checked, "not_applicable": sc.not_applicable,
-           "critical_failures": len(sc.critical_failures), "value": sc.value}
-    if sc.held:
-        out["held"] = True
-        out["note"] = "일부 항목 시간 초과 → 점수 보류 · 찾은 문제는 그대로 표시"
-    elif sc.value is None:
-        out["note"] = f"판정한 항목이 {sc.checked}개뿐이라 점수 없음 — 정밀 점검에서 확인"
-    return out
-
-
-def summarize(results: list[CheckResult], mode: str, seconds: Optional[float] = None) -> dict:
-    """빠른 점검 결과 카드: 점수 1개 + 통과 개수 + 문제 분야·개수. 키 노출 말고는 근거를 내보내지 않는다."""
-    fails = [r for r in results if r.status is Status.FAIL]
-    groups: dict[str, int] = {}
-    for r in fails:
-        groups[GROUP[r.item_id]] = groups.get(GROUP[r.item_id], 0) + 1
-    keys = [e for r in fails if r.item_id in KEY_ITEMS for e in r.evidence]
+def summarize(results: list[CheckResult], mode: str, seconds: Optional[float] = None,
+              extra: Optional[list] = None, code: Optional[CodeInput] = None) -> dict:
+    """결과 카드 (2026-11-29): 총점 없음. 경보 → 등급 묶음 → 그 밖 → 다듬기.
+    **무엇이 문제인지만** (사용자 결정): 근거·위치는 키 노출(가린 값)도 내보내지 않음 → 세부·고치는 법은 유료. 키 노출은 경보 이름 + 재발급."""
+    st = {r.item_id: r.status for r in results}
+    fails = {r.item_id for r in results if r.status is Status.FAIL}
+    alarms = [{"id": i, "title": ALARM_TITLES[i], "reissue": i in KEY_ITEMS} for i in ALARM_ITEMS if i in fails]
+    groups: list = []
+    if code is not None:
+        ai = grades.ai_cost_group(st.get(5))
+        groups += [g for g in (ai,) if g] + [grades.secrets_group(code, bool(fails & set(KEY_ITEMS))), grades.stability_group(st)]
+        if st.get(31) not in (None, Status.NOT_APPLICABLE):
+            groups.append(grades.business_group(st.get(31)))
+    else:
+        groups += list(extra or []) + [grades.business_group(st.get(31))]
+        if any(i in fails for i in (1, 2, 3)):  # 주소 점검에선 코드를 못 보니 비밀값 묶음은 경보가 있을 때만 F로 보임
+            groups.insert(0, grades.Group("secrets", "비밀값 관리", "F", [grades.Cell("키 노출 없음", False)], "키 노출"))
+    order = {"F": 0, "C": 1, "B": 2, "A": 3, "S": 4, None: 5}
+    groups.sort(key=lambda g: order[g.grade])
+    unknown_alarm = [i for i in ALARM_ITEMS if st.get(i) is Status.UNKNOWN]
     return {
         "mode": mode,
         "seconds": seconds,
-        "score": free_score(results),
-        "scope": f"놓치기 쉬운 {len(FREE_ITEMS)}가지 중 {len(results)}가지 점검 / 정밀 점검은 {len(ALL_ITEMS) + len(INFO_ITEMS) - len(FREE_ITEMS)}가지 더",
-        "problems": {"count": len(fails), "by_group": groups},
-        # 노래방 "가사" (2026-11-27 웹 화면): 점검한 항목 이름과 상태만 — 근거는 안 넣음 (키 노출 근거는 위 keys로만)
-        "items": [{"id": r.item_id, "title": FREE_TITLES.get(r.item_id, ""), "status": r.status.name.lower()}
-                  for r in sorted(results, key=lambda r: FREE_ITEMS.index(r.item_id) if r.item_id in FREE_ITEMS else 99)],
-        "critical_problem": any(SEVERITY[r.item_id] == "치명" for r in fails),
-        "keys": keys,
-        "notices": ([REISSUE] if keys else []) + [UPSELL],
+        "alarms": alarms,
+        "clear": not alarms and not unknown_alarm,
+        "blocked": any("자동 요청을 막음" in e or "HTTP 403" in e for r in results if r.item_id in (1, 24) for e in r.evidence),   # "키·DB 노출 못 찾음" 표시 여부 (확인 못 한 경보 항목이 있으면 단정 안 함)
+        "grades": [{"key": g.key, "name": g.name, "grade": g.grade} for g in groups],  # 칸·빠진 것 같은 세부는 유료에서
+        "others": [{"name": t, "ok": st[i] is Status.PASS} for i, t in OTHER_TITLES.items()
+                   if st.get(i) in (Status.PASS, Status.FAIL)],
+        "polish": [{"name": t, "ok": st[i] is Status.PASS} for i, t in POLISH_TITLES.items()
+                   if st.get(i) in (Status.PASS, Status.FAIL)],
     }
 
 
 def quick_url(url: str, deadline: float = URL_DEADLINE) -> dict:
     t = time.monotonic()
-    res = url_results(url, deadline)
-    return summarize(res, "quick_url", round(time.monotonic() - t, 1))
+    res, extra = _url_all(url, deadline)
+    return summarize(res, "quick_url", round(time.monotonic() - t, 1), extra=extra)
 
 
 def quick_code(code: CodeInput) -> dict:
     t = time.monotonic()
     res = code_results(code)
-    return summarize(res, "quick_code", round(time.monotonic() - t, 2))
+    return summarize(res, "quick_code", round(time.monotonic() - t, 2), code=code)

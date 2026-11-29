@@ -85,15 +85,16 @@ def test_04_shows_variable_names_only():
     assert "OPENAI_API_KEY" in r.evidence[0] and "abc123" not in r.evidence[0]
 
 
-def test_05_is_critical_now_and_free_score_drops_hard():
+def test_05_is_critical_now_and_shows_as_alarm():
     assert SEVERITY[5] == "치명"
     items = (1, 2, 3, 5, 8, 11, 13, 19, 21)
     cost_bomb = [CheckResult(i, Status.FAIL if i == 5 else Status.PASS, []) for i in items]
     cosmetic = [CheckResult(i, Status.FAIL if i in (13, 21) else Status.PASS, []) for i in items]
-    assert quick.free_score(cost_bomb)["value"] < 60 < quick.free_score(cosmetic)["value"]
+    assert [a["id"] for a in quick.summarize(cost_bomb, "quick_code")["alarms"]] == [5]
+    assert quick.summarize(cosmetic, "quick_code")["alarms"] == []  # 버전 고정·다른 PC 실행은 경보가 아님
 
 
-def test_free_card_shows_env_file_location_as_safety_exception():
+def test_free_card_shows_env_file_as_alarm_without_location():
     res = quick.code_results(repo((".env", "OPENAI_API_KEY=" + J("abc", "realvalue9")), ("a.py", "print(1)")))
     card = quick.summarize(res, "quick_code")
-    assert any(".env" in k for k in card["keys"]) and quick.REISSUE in card["notices"]
+    assert [a["id"] for a in card["alarms"]] == [4] and card["alarms"][0]["reissue"] and "realvalue9" not in str(card)

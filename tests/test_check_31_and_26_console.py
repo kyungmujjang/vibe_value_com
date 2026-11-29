@@ -113,35 +113,7 @@ def test_code_pasted_does_not_assert_absence_but_zip_does(tmp_path):
     assert c31.check_code(from_directory(tmp_path)).status is Status.FAIL
 
 
-# --- 26번 세부: 로그인 응답 console 출력 ---
-
-@pytest.mark.parametrize("js", [
-    'console.log("🌐 API 로그인 응답:",s)',
-    'console.log("[authApi] register 응답:",s)',
-    "console.log(`[REGISTER] 회원가입 결과:`,r)",
-    'console.debug("access token",t)',
-    "console.log(accessToken)",
-    "console.info(res.data.refresh_token,1)",
-])
-def test_console_auth_found(js):
-    assert any("console에 출력" in e for e in c26.scan_sources([("https://a.kr/assets/index.js", js)]))
-
-
-@pytest.mark.parametrize("js", [
-    'console.log("✅ 프론트엔드 로그인 성공")',          # 변수 없음
-    'console.error("❌ 로그인 실패:",E)',               # 오류 처리
-    'console.log("✅ 새 세션 생성:",s)',                # 채팅 세션
-    'console.log("상품 목록:",items)',
-    'console.warn("token expired",t)',
-])
-def test_console_auth_not_found(js):
+# --- 26번 세부(로그인 응답 console 출력)는 2026-11-29 뺌: 이제 찾지 않음 ---
+def test_console_auth_no_longer_reported():
+    js = 'console.log("🌐 API 로그인 응답:",s);console.log(accessToken)'
     assert c26.scan_sources([("https://a.kr/assets/index.js", js)]) == []
-
-
-def test_console_evidence_capped_and_free_uses_same_rule():
-    js = ";".join(f'console.log("로그인 응답 {i}:",r)' for i in range(6))
-    ev = c26.scan_sources([("https://a.kr/assets/index.js", js)])
-    assert len(ev) == c26.MAX_CONSOLE + 1 and ev[-1] == "그 밖에 console 출력 3곳"
-    p = PageSources(SITE)
-    p.sources = [(SITE, "<html></html>"), ("https://a.kr/assets/index.js", js)]
-    assert quick._check_26(p).status is Status.FAIL
