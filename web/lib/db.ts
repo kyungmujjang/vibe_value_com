@@ -14,7 +14,7 @@ export const HEADS = ["잡담", "질문", "정보", "후기", "협업", "자랑"
 /** 점수 카드 = 등급 묶음 (2026-11-29). 묶음 이름·등급 글자만 — 경보 이름·구멍 내용은 저장하지 않음. */
 export type Grade = "S" | "A" | "B" | "C" | "F";
 export type ScoreCard = { verified: boolean; grades: { key: string; name: string; grade: Grade | null }[]; prev_grades: Record<string, Grade> | null };
-export type AppInfo = { category: string; tagline: string; url: string | null; icon: string | null; shots: string[]; maker: "self" | "intro" };
+export type AppInfo = { category: string; tagline: string; url: string | null; icon: string | null; shots: string[]; maker: "self" | "intro"; link_hidden?: boolean };
 export type PostRow = {
   id: number; head: string; title: string; views: number; up: number; down: number; comment_count: number; created_at: string;
   author: { nickname: string } | null; card: ScoreCard | null;
@@ -24,7 +24,7 @@ export type AppRow = Pick<PostRow, "id" | "title" | "up" | "comment_count" | "cr
 export type CommentRow = { id: number; author_id: string | null; anon_nick: string | null; anon_no: number | null; body: string; created_at: string; author: { nickname: string } | null };
 
 const POST_COLS = "id,head,title,views,up,down,comment_count,created_at,author:profiles(nickname),card:score_cards(verified,grades,prev_grades)";
-const APP_COLS = "app:apps(category,tagline,url,icon,shots,maker)";
+const APP_COLS = "app:apps(category,tagline,url,icon,shots,maker,link_hidden)";
 
 export function configured(): boolean {
   return Boolean(URL_ && PUB);
@@ -169,6 +169,17 @@ export async function targetExists(target: "post" | "comment", id: number): Prom
   const table = target === "post" ? "posts" : "comments";
   const rows = await read<{ id: number }[]>(`${table}?select=id&id=eq.${id}&limit=1`);
   return rows.length > 0;
+}
+
+export const LINK_HIDE_REPORTS = 3; // "악성 링크" 신고가 이만큼(서로 다른 사람) 쌓이면 앱 링크만 숨김
+
+/** 앱 글의 "악성 링크" 신고 수가 기준을 넘으면 링크(열기 버튼)만 숨김. 글은 그대로 (자동 가림은 링크만 — 잘못돼도 피해가 작음). */
+export async function hideLinkIfReported(postId: number): Promise<void> {
+  if (!URL_ || !SECRET) return;
+  const res = await fetch(`${URL_}/rest/v1/reports?select=id&target=eq.post&target_id=eq.${postId}&reason=eq.${encodeURIComponent("악성 링크")}`,
+    { headers: { apikey: SECRET, Authorization: `Bearer ${SECRET}`, Prefer: "count=exact", Range: "0-0" }, cache: "no-store" });
+  const n = Number((res.headers.get("content-range") || "").split("/")[1] || 0);
+  if (n >= LINK_HIDE_REPORTS) await adminFetch("PATCH", `apps?post_id=eq.${postId}`, { link_hidden: true });
 }
 
 /** 신고 저장. 같은 사람·같은 대상은 한 번만(겹치면 조용히 무시). 90일 지난 신고는 지움. */

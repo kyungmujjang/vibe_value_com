@@ -51,7 +51,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
               <span className="app-line">{app.tagline}</span>
               <span className="app-meta"><Link href={`/apps?c=${encodeURIComponent(app.category)}`}>{app.category}</Link>{app.maker === "intro" && <span>소개</span>}</span>
             </div>
-            {app.url && <a className="btn app-open" href={app.url} target="_blank" rel="noopener noreferrer nofollow ugc">열기</a>}
+            {app.url && !app.link_hidden && <a className="btn app-open" href={app.url} target="_blank" rel="noopener noreferrer nofollow ugc">열기</a>}
           </div>
         ) : (
           <h1 style={{ marginTop: 10 }}><span className={`head h-${post.head}`} style={{ fontSize: 13, verticalAlign: "middle", marginRight: 6 }}>{post.head}</span>{post.title}</h1>

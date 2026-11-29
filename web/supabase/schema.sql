@@ -287,3 +287,11 @@ alter table public.posts add constraint posts_head_check check (head in ('잡담
 alter table public.posts add column if not exists edited_at timestamptz;
 grant select (edited_at) on public.posts to anon, authenticated;
 notify pgrst, 'reload schema';
+
+-- ── 앱 링크 안전 (2026-11-29): 매일 다시 확인한 시각, 링크 숨김(위험·"악성 링크" 신고 3건), 신고 사유 "악성 링크" ──
+alter table public.apps add column if not exists link_checked_at timestamptz;
+alter table public.apps add column if not exists link_hidden boolean not null default false;
+grant select (link_hidden) on public.apps to anon, authenticated;
+alter table public.reports drop constraint if exists reports_reason_check;
+alter table public.reports add constraint reports_reason_check check (reason in ('스팸·광고', '욕설·혐오', '개인정보·비밀 키', '남의 앱 점수', '사칭', '악성 링크', '기타'));
+notify pgrst, 'reload schema';

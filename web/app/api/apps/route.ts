@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { APP_LIMITS, validateApp } from "@/lib/app";
 import { appsToday, saveApp } from "@/lib/appStore";
 import { currentUser } from "@/lib/auth";
+import { checkLink } from "@/lib/linkCheck";
 import { allow } from "@/lib/guard";
 import { sameOrigin } from "@/lib/session";
 
@@ -38,6 +39,10 @@ export async function POST(req: NextRequest) {
   }
   if (icon === false) return fail(413, "아이콘 용량 초과");
   if (!allow(`app:${me.id}`, 1, 60_000)) return fail(429, "1분에 1개");
+  if (v.value.url) {
+    const link = await checkLink(v.value.url); // 단축 주소·내려받기·내부망·위험 목록 거절. 사이트가 봇을 막아 확인 못 한 것은 통과(매일 다시 봄)
+    if (link.ok === false) return fail(400, link.reason);
+  }
   try {
     if ((await appsToday(me.id)) >= APP_LIMITS.perDay) return fail(429, `하루 ${APP_LIMITS.perDay}개까지`);
     const r = await saveApp(me.id, v.value, icon, shots);
