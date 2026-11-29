@@ -125,7 +125,7 @@ def web_basic(f: dict) -> Group:
 
 # ---------- 처리방침 (주소, 무료는 정적 페이지만) ----------
 
-_POLICY_LINK = re.compile(r"""href=["']([^"'#][^"']*)["'][^>]*>\s*(?:<[^>]+>\s*)*[^<]*(?:개인\s*정보\s*처리\s*방침|privacy)""", re.IGNORECASE)
+_POLICY_LINK = re.compile(r"""href=["']([^"']+)["'][^>]*>\s*(?:<[^>]+>\s*)*[^<]*(?:개인\s*정보\s*처리\s*방침|privacy)""", re.IGNORECASE)
 _POLICY_PATH = re.compile(r"""["']((?:\.?/)?(?:privacy(?:-policy)?|policy/privacy|policies/privacy)(?:\.html)?)["']""", re.IGNORECASE)
 POLICY_CELLS = {
     # 날짜가 붙어 있어야 인정 ("시행일은 오픈 전에 정해요" 같은 초안은 빼기 — vibecode 실측)
@@ -148,8 +148,23 @@ def find_policy_link(url: str, sources: list[tuple[str, str]]) -> Optional[str]:
     m = _POLICY_LINK.search(html) or _POLICY_PATH.search(html)
     if not m:
         return None
+    if m.group(1).startswith("#"):  # 같은 화면 안 처리방침 (숨긴 대화 상자 등, eoltype 실측) → 그 부분만 읽음
+        return m.group(1)
     link = urljoin(url, m.group(1))
     return link if urlsplit(link).netloc == urlsplit(url).netloc else None
+
+
+def _section_by_id(html: str, frag: str) -> str:
+    """id가 같은 요소의 안쪽 HTML (같은 이름 태그의 열고 닫힘을 세어 끝을 찾음). 못 찾으면 빈 글자."""
+    m = re.search(r"""<(\w+)\b[^>]*\bid=["']%s["'][^>]*>""" % re.escape(frag), html)
+    if not m:
+        return ""
+    tag, depth = m.group(1), 1
+    for t in re.finditer(r"<(/?)%s\b[^>]*>" % tag, html[m.end():], re.I):
+        depth += -1 if t.group(1) else 1
+        if depth == 0:
+            return html[m.end(): m.end() + t.start()]
+    return html[m.end():]
 
 
 def policy_group(url: str, sources: list[tuple[str, str]], fetch) -> Group:
@@ -159,7 +174,7 @@ def policy_group(url: str, sources: list[tuple[str, str]], fetch) -> Group:
     if not link:
         return later
     try:
-        text = _visible_text(fetch(link))
+        text = _visible_text(_section_by_id(dict(sources).get(url, ""), link[1:]) if link.startswith("#") else fetch(link))
     except Exception:
         return later
     if len(text) < MIN_TEXT or not re.search(r"개인\s*정보|privacy", text, re.I):
@@ -181,11 +196,15 @@ def secrets_group(code, alarm: bool) -> Group:
     texts = [f.text for f in code.files]
     gitignore = next((f.text for f in code.files if f.path.rsplit("/", 1)[-1] == ".gitignore"), None)
     complete = getattr(code, "complete", False)
-    cells = [Cell("키 노출 없음", not alarm), Cell("환경 변수로 읽음", any(_READS_ENV.search(t) for t in texts))]
+    reads_env = any(_READS_ENV.search(t) for t in texts)
+    # 환경 변수를 안 읽는 코드(비밀값을 안 씀)는 "환경 변수로 읽음"·".env.example" 칸이 해당 없음 → 칸을 두지 않음
+    # (2026-11-29 등급 평가 세트: 키 없는 정답지 6곳이 이 칸 때문에 B로 나왔음)
+    cells = [Cell("키 노출 없음", not alarm)] + ([Cell("환경 변수로 읽음", True)] if reads_env else [])
     if complete:  # 붙여넣기(일부 파일)는 .gitignore·.env.example이 없다고 단정 못 하므로 칸을 두지 않음 → 최고 A
-        cells += [Cell(".gitignore에 .env", bool(re.search(r"(?m)^\s*/?\.env\b", gitignore)) if gitignore is not None else False),
-                  Cell(".env.example", any(p.rsplit("/", 1)[-1] in (".env.example", ".env.sample", ".env.template") for p in files),
-                       bonus=True)]
+        cells.append(Cell(".gitignore에 .env", bool(re.search(r"(?m)^\s*/?\.env\b", gitignore)) if gitignore is not None else False))
+        if reads_env:
+            cells.append(Cell(".env.example", any(p.rsplit("/", 1)[-1] in (".env.example", ".env.sample", ".env.template") for p in files),
+                              bonus=True))
     return Group("secrets", "비밀값 관리", grade_cells(cells, alarm), cells, "키 노출" if alarm else missing_note(cells))
 
 
