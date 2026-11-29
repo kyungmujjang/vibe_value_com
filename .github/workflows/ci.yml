@@ -1,0 +1,59 @@
+# 자동 검사 (2026-11-29): main으로 가는 PR·push마다 파이썬 테스트, 웹 테스트·타입 검사, 파이썬↔브라우저 JS 점검 대조.
+# 비밀값 없이 돌아감 (외부 서비스 키를 쓰지 않음). 정답지 저장소(비공개)는 없으니 대조는 이 저장소 파일·테스트 문자열·zip으로만.
+name: 검사
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: 파이썬 테스트 (브라우저 시험은 브라우저가 없어 건너뜀)
+        run: python -m pytest -q
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npx tsc --noEmit -p .
+      - run: npm audit --omit=dev --audit-level=high
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install -r requirements.txt
+      - name: 규칙 파일이 최신인지
+        run: python -m pytest -q tests/test_js_rules.py
+      - name: 파이썬 ↔ 브라우저 JS 점검 결과 대조
+        run: python -m eval.parity_js /nonexistent

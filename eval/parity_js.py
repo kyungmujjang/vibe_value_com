@@ -67,8 +67,21 @@ def _test_strings() -> list[str]:
     return list(dict.fromkeys(out))
 
 
+def _fake_keys() -> list[str]:
+    """실행 중에 조각을 이어 만든 가짜 키 (저장소에 키 모양 글자를 두지 않음 — GitHub 비밀 키 차단 회피)."""
+    a = "Q7f2LmZ9xR4tV8bN1cK6hJ3wY5pD0sGa"
+    return ["sk-" + "proj-" + a, "sk-" + "ant-" + "api03-" + a, "gh" + "p_" + a + "abcd", "AK" + "IA" + "Q7F2LMZ9XR4TV8BN",
+            "xox" + "b-" + "1234567890-" + a, "hf_" + a + "xy", "gl" + "pat-" + a, "test_" + "sk_" + a,
+            "postgres" + "://admin:" + "S3cretPw" + "@db.prod-host.com:5432/app", "sb_" + "secret_" + a]
+
+
 def variants(cases: list[dict]) -> list[dict]:
     out = []
+    for i, k in enumerate(_fake_keys()):
+        for ext, line in (("py", f'API_KEY = "{k}"\n'), ("js", f'const key = "{k}";\n'), ("ipynb", json.dumps({"cells": [{"cell_type": "code", "source": ["print(k)"], "outputs": [{"text": [k]}]}]})),
+                          ("env", f"KEY={k}\n"), ("html", f'<html><head><title>a</title></head><script>var k="{k}"</script></html>')):
+            name = ".env" if ext == "env" else f"k{i}.{ext}"
+            out.append({"name": f"가짜 키 {i} ({name})", "files": [[name, line]]})
     for i, t in enumerate(_test_strings()):
         for ext in ("py", "js", "gs", "html", "ipynb", "env"):
             name = ".env" if ext == "env" else f"t{i}.{ext}"
