@@ -46,12 +46,7 @@ export function checkAgree(a: unknown): boolean {
   return o.terms === true && o.privacy === true && o.age === true;
 }
 
-export const COOKIE = { access: "vb_at", refresh: "vb_rt", pkce: "vb_pkce", onboarding: "vb_onb" } as const;
-
-/** 가입 중(공급자 로그인은 됐고 닉네임·동의는 아직)에 머물러도 되는 주소. 그 밖으로 이동하면 가입을 처음으로 되돌림 (2026-11-29 사용자 결정). */
-export function staysInSignup(path: string): boolean {
-  return /^\/(onboarding|terms|privacy)(\/|$)/.test(path) || /^\/(api\/profile|auth)(\/|$)/.test(path);
-}
+export const COOKIE = { access: "vb_at", refresh: "vb_rt", pkce: "vb_pkce" } as const;
 
 export function isProvider(p: unknown): p is Provider {
   return typeof p === "string" && Object.prototype.hasOwnProperty.call(PROVIDERS, p);

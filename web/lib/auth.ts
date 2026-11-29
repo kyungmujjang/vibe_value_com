@@ -67,16 +67,6 @@ export async function hasProfile(id: string): Promise<boolean | null> {
   }
 }
 
-/** 가입을 마치지 않고 나간 사람: 공급자 로그인 기록(auth.users, 이메일 포함)을 바로 지움. 가입을 마친 사람은 절대 안 지움. */
-export async function dropUnfinishedSignup(access: string): Promise<void> {
-  if (!SECRET) return;
-  const id = await userIdOf(access);
-  if (!id || (await hasProfile(id)) !== false) return;
-  try {
-    await fetch(`${URL_}/auth/v1/admin/users/${id}`, { method: "DELETE", headers: { apikey: SECRET, Authorization: `Bearer ${SECRET}` }, cache: "no-store" });
-  } catch {}
-}
-
 /** 지금 로그인한 사람 (요청마다 한 번만 확인). 토큰 서명·만료 확인은 Supabase가 한다. */
 export const currentUser = cache(async (): Promise<Me | null> => {
   if (!loginEnabled()) return null;

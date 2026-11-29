@@ -14,14 +14,12 @@ export async function GET(req: NextRequest) {
   if (!code || !saved.v || code.length > 512) return fail;
   const t = await exchangeCode(code, saved.v);
   if (!t) return fail;
-  // 이미 가입한 사람은 바로 돌아갈 곳으로, 처음이면 가입 단계로 (가입 중 표시 쿠키 30분)
+  // 이미 가입한 사람은 바로 돌아갈 곳으로, 가입(닉네임·동의)을 아직 안 마쳤으면 가입 단계로
   const id = await userIdOf(t.access_token);
   const done = id ? await hasProfile(id) : null;
   const next = safeNext(saved.n);
   const res = NextResponse.redirect(new URL(done ? next : `/onboarding?next=${encodeURIComponent(next)}`, req.url));
   res.cookies.delete(COOKIE.pkce);
-  if (done) res.cookies.delete(COOKIE.onboarding);
-  else res.cookies.set(COOKIE.onboarding, "1", cookieOpts(30 * 60));
   res.cookies.set(COOKIE.access, t.access_token, cookieOpts(t.expires_in));
   res.cookies.set(COOKIE.refresh, t.refresh_token, cookieOpts(REFRESH_MAX_AGE));
   return res;

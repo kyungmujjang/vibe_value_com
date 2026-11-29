@@ -91,8 +91,3 @@ test("글쓰기 주소", async () => {
   assert.ok(isLoginPath("/signup") && isLoginPath("/onboarding"));
 });
 
-test("가입 중 머물러도 되는 주소", async () => {
-  const { staysInSignup } = await import("./session.ts");
-  for (const ok of ["/onboarding", "/terms", "/privacy", "/api/profile", "/auth/logout"]) assert.ok(staysInSignup(ok), ok);
-  for (const out of ["/", "/score", "/p/7", "/login", "/signup", "/onboardingx"]) assert.ok(!staysInSignup(out), out);
-});
