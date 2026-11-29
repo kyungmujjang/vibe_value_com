@@ -1,0 +1,1213 @@
+{
+ "_note": "생성 파일 — 손으로 고치지 말 것. python3 -m scanner.export_js_rules",
+ "c01": {
+  "extra": [
+   [
+    "GitHub 토큰",
+    {
+     "flags": "u",
+     "source": "(?<![A-Za-z0-9_-])(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{40,})"
+    }
+   ],
+   [
+    "GitLab 토큰",
+    {
+     "flags": "u",
+     "source": "(?<![A-Za-z0-9_-])glpat-[A-Za-z0-9_-]{20,}"
+    }
+   ],
+   [
+    "AWS 접근 키",
+    {
+     "flags": "u",
+     "source": "(?<![A-Z0-9])(?:AKIA|ASIA)[0-9A-Z]{16}(?![0-9A-Z])"
+    }
+   ],
+   [
+    "Slack 토큰",
+    {
+     "flags": "u",
+     "source": "(?<![A-Za-z0-9_-])xox[abposr]-[A-Za-z0-9-]{10,}"
+    }
+   ],
+   [
+    "Slack 웹훅",
+    {
+     "flags": "u",
+     "source": "https://hooks\\.slack\\.com/services/T[A-Z0-9]{6,}/B[A-Z0-9]{6,}/[A-Za-z0-9]{20,}"
+    }
+   ],
+   [
+    "Discord 웹훅",
+    {
+     "flags": "u",
+     "source": "https://(?:ptb\\.|canary\\.)?discord(?:app)?\\.com/api/webhooks/\\p{Nd}{15,}/[A-Za-z0-9_-]{50,}"
+    }
+   ],
+   [
+    "Discord 봇 토큰",
+    {
+     "flags": "u",
+     "source": "(?<![A-Za-z0-9_-])[MNO][A-Za-z0-9_-]{23,27}\\.[A-Za-z0-9_-]{6}\\.[A-Za-z0-9_-]{27,40}(?![A-Za-z0-9_-])"
+    }
+   ],
+   [
+    "Telegram 봇 토큰",
+    {
+     "flags": "u",
+     "source": "(?<![0-9])\\p{Nd}{8,10}:AA[A-Za-z0-9_-]{33}(?![A-Za-z0-9_-])"
+    }
+   ],
+   [
+    "Hugging Face 토큰",
+    {
+     "flags": "u",
+     "source": "(?<![A-Za-z0-9_-])hf_[A-Za-z0-9]{34,}"
+    }
+   ]
+  ],
+  "patterns": [
+   [
+    "Anthropic 키",
+    {
+     "flags": "u",
+     "source": "(?<![A-Za-z0-9_-])sk-ant-[A-Za-z0-9_-]{20,}"
+    }
+   ],
+   [
+    "OpenAI 키",
+    {
+     "flags": "u",
+     "source": "(?<![A-Za-z0-9_-])sk-(?!ant-)(?:(?:proj|svcacct|admin)-)?[A-Za-z0-9_-]{20,}"
+    }
+   ]
+  ],
+  "placeholder": {
+   "flags": "iu",
+   "source": "your|example|placeholder|sample|dummy|changeme|xxxx|0000000|\\*\\*\\*|<|\\$\\{"
+  }
+ },
+ "c02": {
+  "alnum": {
+   "flags": "u",
+   "source": "[A-Za-z0-9_-]{8,200}"
+  },
+  "hex32": {
+   "flags": "u",
+   "source": "[0-9a-fA-F]{32}"
+  },
+  "kakaoAk": {
+   "flags": "u",
+   "source": "KakaoAK\\s+(?<val>[0-9a-fA-F]{32})(?![0-9a-fA-F])"
+  },
+  "namedEnv": {
+   "flags": "mu",
+   "source": "^[ \\t]*(?:export[ \\t]+)?(?<name>[A-Za-z_][\\p{L}\\p{N}_]*)[ \\t]*=[ \\t]*(?<val>[^\\s\"'`#]{8,200})[ \\t]*$"
+  },
+  "namedQuoted": {
+   "flags": "u",
+   "source": "(?<name>[A-Za-z_$][\\p{L}\\p{N}_$-]*)\\\\?[\"'`]?\\s*[:=]\\s*\\\\?(?<q>[\"'`])(?<val>[^\"'`\\\\\\s]{8,200})\\\\?\\k<q>"
+  },
+  "placeholder": {
+   "flags": "iu",
+   "source": "your|example|placeholder|sample|dummy|changeme|xxxx|\\*\\*\\*|<|\\$\\{"
+  },
+  "toss": {
+   "flags": "u",
+   "source": "(?<![A-Za-z0-9])(?:test|live)_g?sk_[A-Za-z0-9_]{10,}"
+  }
+ },
+ "c03": {
+  "dbUrl": {
+   "flags": "u",
+   "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))(?<scheme>postgres(?:ql)?|mysql|mariadb|mongodb(?:\\+srv)?|rediss?|amqps?|mssql|sqlserver)://(?<user>[^\\s:/@'\"`]{1,64}):(?<pw>[^\\s@'\"`/]{3,128})@(?<host>[A-Za-z0-9.-]{3,255})"
+  },
+  "jwt": {
+   "flags": "u",
+   "source": "(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{5,}\\.eyJ[A-Za-z0-9_-]{5,}\\.[A-Za-z0-9_-]{10,}"
+  },
+  "localHost": {
+   "flags": "iu",
+   "source": "^(?:localhost|127\\.0\\.0\\.1|0\\.0\\.0\\.0|db|postgres|mysql|mongo|redis|host)$"
+  },
+  "privateKey": {
+   "flags": "su",
+   "source": "-----BEGIN (?:RSA |EC )?PRIVATE KEY-----(?<body>.{20,}?)-----END (?:RSA |EC )?PRIVATE KEY-----"
+  },
+  "pwPlaceholder": {
+   "flags": "iu",
+   "source": "^(?:password|passwd|pass|pw|secret|changeme|\\*+|x+)$|^[<\\[{$%]|your|example|placeholder"
+  },
+  "sbSecret": {
+   "flags": "u",
+   "source": "(?<![A-Za-z0-9_])sb_secret_[A-Za-z0-9_-]{10,}"
+  },
+  "serviceAccount": {
+   "flags": "u",
+   "source": "\\\\*[\"']type\\\\*[\"']\\s*:\\s*\\\\*[\"']service_account\\\\*[\"']"
+  }
+ },
+ "c04": {
+  "envName": {
+   "flags": "u",
+   "source": "^\\.env(?:\\.[\\p{L}\\p{N}_.-]+)?$"
+  },
+  "line": {
+   "flags": "mu",
+   "source": "^[ \\t]*(?:export[ \\t]+)?([A-Za-z_][A-Za-z0-9_]*)[ \\t]*[=:][ \\t]*(.*?)[ \\t]*$"
+  },
+  "notReal": {
+   "flags": "iu",
+   "source": "example|sample|template|dist|defaults?$"
+  },
+  "placeholder": {
+   "flags": "iu",
+   "source": "^[\"']?(?:|your[_-].*|.*example.*|x{3,}|\\*+|<.*>|\\$\\{.*\\}|changeme|todo|none|null|false|true|\\p{Nd}{1,5})[\"']?$"
+  }
+ },
+ "c08": {
+  "broad": [
+   [
+    "Electron",
+    {
+     "flags": "u",
+     "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))nodeIntegration\\s*:\\s*true(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))"
+    }
+   ],
+   [
+    "Electron",
+    {
+     "flags": "u",
+     "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))contextIsolation\\s*:\\s*false(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))"
+    }
+   ],
+   [
+    "Electron",
+    {
+     "flags": "u",
+     "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))webSecurity\\s*:\\s*false(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))"
+    }
+   ],
+   [
+    "Electron",
+    {
+     "flags": "u",
+     "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))sandbox\\s*:\\s*false(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))"
+    }
+   ],
+   [
+    "Tauri",
+    {
+     "flags": "u",
+     "source": "\"all\"\\s*:\\s*true"
+    }
+   ],
+   [
+    "Tauri",
+    {
+     "flags": "u",
+     "source": "\"(?:\\$HOME/)?\\*\\*\"|\"\\$HOME/\\*\""
+    }
+   ],
+   [
+    "Deno",
+    {
+     "flags": "u",
+     "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))deno\\s+(?:run|serve|task)?[^\\n\"']*?(?:--allow-all|\\s-A(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_])))"
+    }
+   ],
+   [
+    "Docker",
+    {
+     "flags": "u",
+     "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))privileged\\s*:\\s*true(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|--privileged(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))"
+    }
+   ],
+   [
+    "GitHub Actions",
+    {
+     "flags": "mu",
+     "source": "^\\s*permissions\\s*:\\s*write-all(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))"
+    }
+   ],
+   [
+    "파일 권한",
+    {
+     "flags": "u",
+     "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))chmod\\s+(?:-R\\s+)?777(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))(?:os|fs)\\.chmod(?:Sync)?\\([^)]*(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))0o?777(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))"
+    }
+   ],
+   [
+    "Google 계정",
+    {
+     "flags": "u",
+     "source": "https://www\\.googleapis\\.com/auth/drive(?![.\\p{L}\\p{N}_/])"
+    }
+   ],
+   [
+    "Google 계정",
+    {
+     "flags": "u",
+     "source": "https://mail\\.google\\.com/?(?=[\"'`\\s,\\]])"
+    }
+   ],
+   [
+    "Google 계정",
+    {
+     "flags": "u",
+     "source": "https://www\\.googleapis\\.com/auth/cloud-platform(?![.\\p{L}\\p{N}_])"
+    }
+   ],
+   [
+    "GitHub 계정",
+    {
+     "flags": "iu",
+     "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))scopes?[\"']?\\s*[:=]\\s*\\[?\\s*[\"'`][^\"'`\\n]*(?<![\\p{L}\\p{N}_:])(?:repo|delete_repo|admin:[\\p{L}\\p{N}_]+|write:org)(?![\\p{L}\\p{N}_:])"
+    }
+   ],
+   [
+    "디스크 전체",
+    {
+     "flags": "u",
+     "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))os\\.walk\\(\\s*(?:[\"']/[\"']|[\"']~[\"']|os\\.path\\.expanduser\\(\\s*[\"']~[\"']\\s*\\)|(?:str\\()?Path\\.home\\(\\)\\)?)\\s*\\)"
+    }
+   ],
+   [
+    "디스크 전체",
+    {
+     "flags": "u",
+     "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))(?:glob\\.glob|glob|iglob)\\(\\s*[\"'](?:/|~/?)\\*\\*"
+    }
+   ],
+   [
+    "디스크 전체",
+    {
+     "flags": "u",
+     "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))(?:Path\\(\\s*[\"']/[\"']\\s*\\)|Path\\.home\\(\\))\\.r?glob\\("
+    }
+   ],
+   [
+    "디스크 전체",
+    {
+     "flags": "u",
+     "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))fs\\.(?:readdir|readdirSync|promises\\.readdir)\\(\\s*(?:[\"']/[\"']|os\\.homedir\\(\\))"
+    }
+   ]
+  ],
+  "commentLine": {
+   "flags": "u",
+   "source": "^\\s*(?:#|//|\\*|/\\*)"
+  },
+  "configFiles": {
+   "appsscript.json": "앱스 스크립트 설정",
+   "compose.yaml": "Docker 설정",
+   "compose.yml": "Docker 설정",
+   "deno.json": "Deno 설정",
+   "deno.jsonc": "Deno 설정",
+   "docker-compose.yaml": "Docker 설정",
+   "docker-compose.yml": "Docker 설정",
+   "tauri.conf.json": "Tauri 설정"
+  },
+  "declared": [
+   [
+    "Electron 설정",
+    {
+     "flags": "u",
+     "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))webPreferences\\s*:"
+    }
+   ],
+   [
+    "OAuth 범위",
+    {
+     "flags": "iu",
+     "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))oauthScopes(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))scopes?[\"']?\\s*[:=]\\s*\\[?\\s*[\"'`][^\"'`\\n]*(?:(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))openid(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))email(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))profile(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))read:[\\p{L}\\p{N}_]+|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))user(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|public_repo|account_email|profile_nickname|googleapis\\.com/auth)"
+    }
+   ],
+   [
+    "GitHub Actions 권한",
+    {
+     "flags": "mu",
+     "source": "^\\s*permissions\\s*:"
+    }
+   ],
+   [
+    "브라우저 위치 요청",
+    {
+     "flags": "u",
+     "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))navigator\\.geolocation\\."
+    }
+   ],
+   [
+    "브라우저 카메라·마이크 요청",
+    {
+     "flags": "u",
+     "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))getUserMedia\\s*\\("
+    }
+   ],
+   [
+    "브라우저 알림 요청",
+    {
+     "flags": "u",
+     "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))Notification\\.requestPermission\\s*\\("
+    }
+   ],
+   [
+    "브라우저 클립보드 읽기",
+    {
+     "flags": "u",
+     "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))navigator\\.clipboard\\.read(?:Text)?\\s*\\("
+    }
+   ],
+   [
+    "브라우저 폴더 선택",
+    {
+     "flags": "u",
+     "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))showDirectoryPicker\\s*\\("
+    }
+   ]
+  ],
+  "docExt": [
+   ".adoc",
+   ".markdown",
+   ".md",
+   ".rst",
+   ".txt"
+  ],
+  "electron": {
+   "flags": "u",
+   "source": "require\\(\\s*[\"']electron[\"']\\s*\\)|from\\s+[\"']electron[\"']"
+  },
+  "pyDoc": {
+   "flags": "u",
+   "source": "\"\"\"[\\s\\S]*?\"\"\"|'''[\\s\\S]*?'''"
+  },
+  "scriptExt": [
+   ".bash",
+   ".sh",
+   ".toml",
+   ".yaml",
+   ".yml"
+  ],
+  "scriptFiles": [
+   "Dockerfile",
+   "Makefile",
+   "compose.yaml",
+   "compose.yml",
+   "deno.json",
+   "deno.jsonc",
+   "docker-compose.yaml",
+   "docker-compose.yml",
+   "package.json"
+  ],
+  "testFile": {
+   "flags": "u",
+   "source": "(?:^|/)(?:tests?|__tests__|spec)/|(?:^|/)test_[^/]*\\.py$|_test\\.py$|\\.(?:test|spec)\\.[cm]?[jt]sx?$"
+  }
+ },
+ "c19": {
+  "contactHint": {
+   "flags": "iu",
+   "source": "문의|연락처|보호책임자|고객센터|contact|support|legal|privacy|inquir|mailto:"
+  },
+  "email": {
+   "flags": "u",
+   "source": "(?<![\\p{L}\\p{N}_.+/%-])([A-Za-z0-9._%+-]{1,64})@([A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.([A-Za-z]{2,24}))(?![\\p{L}\\p{N}_-])"
+  },
+  "fakePhone": [
+   [
+    "000",
+    "0000"
+   ],
+   [
+    "0000",
+    "0000"
+   ],
+   [
+    "1111",
+    "1111"
+   ],
+   [
+    "1234",
+    "1234"
+   ],
+   [
+    "1234",
+    "5678"
+   ]
+  ],
+  "fileTld": [
+   "avif",
+   "css",
+   "gif",
+   "ico",
+   "jpeg",
+   "jpg",
+   "js",
+   "json",
+   "jsx",
+   "map",
+   "mjs",
+   "png",
+   "svg",
+   "ts",
+   "tsx",
+   "webp",
+   "woff",
+   "woff2"
+  ],
+  "listingMin": 4,
+  "noreplyUser": {
+   "flags": "iu",
+   "source": "^(?:no-?reply|donotreply|do-not-reply|git|user|you|your|name|email|test|admin)$"
+  },
+  "phone": {
+   "flags": "u",
+   "source": "(?<!\\p{Nd})(01[016789])[-.\\s]?(\\p{Nd}{3,4})[-.\\s]?(\\p{Nd}{4})(?!\\p{Nd})"
+  },
+  "reserved": {
+   "flags": "iu",
+   "source": "(?:^|\\.)(?:example\\.(?:com|org|net)|example|test|invalid|local|localhost|gserviceaccount\\.com|users\\.noreply\\.github\\.com|sentry\\.io|ingest\\.sentry\\.io)$"
+  }
+ },
+ "c21": {
+  "depLists": [
+   "package.json",
+   "requirements.txt",
+   "pyproject.toml",
+   "Pipfile",
+   "environment.yml",
+   "setup.py",
+   "setup.cfg"
+  ],
+  "jsImport": {
+   "flags": "u",
+   "source": "(?:(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))import\\s+(?:[^'\"`;]*?\\s+from\\s+)?|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))import\\(\\s*|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))require\\(\\s*)[\"']([^\"'./][^\"']*)[\"']"
+  },
+  "nodeBuiltins": [
+   "assert",
+   "async_hooks",
+   "buffer",
+   "child_process",
+   "cluster",
+   "crypto",
+   "dgram",
+   "dns",
+   "events",
+   "fs",
+   "http",
+   "https",
+   "module",
+   "net",
+   "os",
+   "path",
+   "perf_hooks",
+   "process",
+   "querystring",
+   "readline",
+   "stream",
+   "string_decoder",
+   "timers",
+   "tls",
+   "url",
+   "util",
+   "v8",
+   "vm",
+   "worker_threads",
+   "zlib"
+  ],
+  "pipInNotebook": {
+   "flags": "mu",
+   "source": "^#\\s*[!%]\\s*pip3?\\s+install(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))"
+  },
+  "pyImport": {
+   "flags": "mu",
+   "source": "^\\s*(?:from\\s+([A-Za-z_][\\p{L}\\p{N}_]*)[\\p{L}\\p{N}_.]*\\s+import(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|import\\s+([A-Za-z_][\\p{L}\\p{N}_]*))"
+  },
+  "stdlib": [
+   "__future__",
+   "_abc",
+   "_aix_support",
+   "_android_support",
+   "_apple_support",
+   "_ast",
+   "_asyncio",
+   "_bisect",
+   "_blake2",
+   "_bz2",
+   "_codecs",
+   "_codecs_cn",
+   "_codecs_hk",
+   "_codecs_iso2022",
+   "_codecs_jp",
+   "_codecs_kr",
+   "_codecs_tw",
+   "_collections",
+   "_collections_abc",
+   "_colorize",
+   "_compat_pickle",
+   "_compression",
+   "_contextvars",
+   "_csv",
+   "_ctypes",
+   "_curses",
+   "_curses_panel",
+   "_datetime",
+   "_dbm",
+   "_decimal",
+   "_elementtree",
+   "_frozen_importlib",
+   "_frozen_importlib_external",
+   "_functools",
+   "_gdbm",
+   "_hashlib",
+   "_heapq",
+   "_imp",
+   "_interpchannels",
+   "_interpqueues",
+   "_interpreters",
+   "_io",
+   "_ios_support",
+   "_json",
+   "_locale",
+   "_lsprof",
+   "_lzma",
+   "_markupbase",
+   "_md5",
+   "_multibytecodec",
+   "_multiprocessing",
+   "_opcode",
+   "_opcode_metadata",
+   "_operator",
+   "_osx_support",
+   "_overlapped",
+   "_pickle",
+   "_posixshmem",
+   "_posixsubprocess",
+   "_py_abc",
+   "_pydatetime",
+   "_pydecimal",
+   "_pyio",
+   "_pylong",
+   "_pyrepl",
+   "_queue",
+   "_random",
+   "_scproxy",
+   "_sha1",
+   "_sha2",
+   "_sha3",
+   "_signal",
+   "_sitebuiltins",
+   "_socket",
+   "_sqlite3",
+   "_sre",
+   "_ssl",
+   "_stat",
+   "_statistics",
+   "_string",
+   "_strptime",
+   "_struct",
+   "_suggestions",
+   "_symtable",
+   "_sysconfig",
+   "_thread",
+   "_threading_local",
+   "_tkinter",
+   "_tokenize",
+   "_tracemalloc",
+   "_typing",
+   "_uuid",
+   "_warnings",
+   "_weakref",
+   "_weakrefset",
+   "_winapi",
+   "_wmi",
+   "_zoneinfo",
+   "abc",
+   "antigravity",
+   "argparse",
+   "array",
+   "ast",
+   "asyncio",
+   "atexit",
+   "base64",
+   "bdb",
+   "binascii",
+   "bisect",
+   "builtins",
+   "bz2",
+   "cProfile",
+   "calendar",
+   "cmath",
+   "cmd",
+   "code",
+   "codecs",
+   "codeop",
+   "collections",
+   "colorsys",
+   "compileall",
+   "concurrent",
+   "configparser",
+   "contextlib",
+   "contextvars",
+   "copy",
+   "copyreg",
+   "csv",
+   "ctypes",
+   "curses",
+   "dataclasses",
+   "datetime",
+   "dbm",
+   "decimal",
+   "difflib",
+   "dis",
+   "doctest",
+   "email",
+   "encodings",
+   "ensurepip",
+   "enum",
+   "errno",
+   "faulthandler",
+   "fcntl",
+   "filecmp",
+   "fileinput",
+   "fnmatch",
+   "fractions",
+   "ftplib",
+   "functools",
+   "gc",
+   "genericpath",
+   "getopt",
+   "getpass",
+   "gettext",
+   "glob",
+   "graphlib",
+   "grp",
+   "gzip",
+   "hashlib",
+   "heapq",
+   "hmac",
+   "html",
+   "http",
+   "idlelib",
+   "imaplib",
+   "importlib",
+   "inspect",
+   "io",
+   "ipaddress",
+   "itertools",
+   "json",
+   "keyword",
+   "linecache",
+   "locale",
+   "logging",
+   "lzma",
+   "mailbox",
+   "marshal",
+   "math",
+   "mimetypes",
+   "mmap",
+   "modulefinder",
+   "msvcrt",
+   "multiprocessing",
+   "netrc",
+   "nt",
+   "ntpath",
+   "nturl2path",
+   "numbers",
+   "opcode",
+   "operator",
+   "optparse",
+   "os",
+   "pathlib",
+   "pdb",
+   "pickle",
+   "pickletools",
+   "pkgutil",
+   "platform",
+   "plistlib",
+   "poplib",
+   "posix",
+   "posixpath",
+   "pprint",
+   "profile",
+   "pstats",
+   "pty",
+   "pwd",
+   "py_compile",
+   "pyclbr",
+   "pydoc",
+   "pydoc_data",
+   "pyexpat",
+   "queue",
+   "quopri",
+   "random",
+   "re",
+   "readline",
+   "reprlib",
+   "resource",
+   "rlcompleter",
+   "runpy",
+   "sched",
+   "secrets",
+   "select",
+   "selectors",
+   "shelve",
+   "shlex",
+   "shutil",
+   "signal",
+   "site",
+   "smtplib",
+   "socket",
+   "socketserver",
+   "sqlite3",
+   "sre_compile",
+   "sre_constants",
+   "sre_parse",
+   "ssl",
+   "stat",
+   "statistics",
+   "string",
+   "stringprep",
+   "struct",
+   "subprocess",
+   "symtable",
+   "sys",
+   "sysconfig",
+   "syslog",
+   "tabnanny",
+   "tarfile",
+   "tempfile",
+   "termios",
+   "textwrap",
+   "this",
+   "threading",
+   "time",
+   "timeit",
+   "tkinter",
+   "token",
+   "tokenize",
+   "tomllib",
+   "trace",
+   "traceback",
+   "tracemalloc",
+   "tty",
+   "turtle",
+   "turtledemo",
+   "types",
+   "typing",
+   "unicodedata",
+   "unittest",
+   "urllib",
+   "uuid",
+   "venv",
+   "warnings",
+   "wave",
+   "weakref",
+   "webbrowser",
+   "winreg",
+   "winsound",
+   "wsgiref",
+   "xml",
+   "xmlrpc",
+   "zipapp",
+   "zipfile",
+   "zipimport",
+   "zlib",
+   "zoneinfo"
+  ]
+ },
+ "c24": {
+  "attr": {
+   "flags": "u",
+   "source": "([\\p{L}\\p{N}_:-]+)\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))"
+  },
+  "defaultTitles": [
+   "",
+   "angular app",
+   "bolt app",
+   "create next app",
+   "document",
+   "index",
+   "lovable app",
+   "lovable generated project",
+   "my app",
+   "my v0 project",
+   "new project",
+   "react app",
+   "replit app",
+   "svelte app",
+   "sveltekit app",
+   "untitled",
+   "v0 app",
+   "vite + lit",
+   "vite + preact",
+   "vite + react",
+   "vite + react + ts",
+   "vite + svelte",
+   "vite + svelte + ts",
+   "vite + vue",
+   "vite + vue + ts",
+   "vite app",
+   "vue app"
+  ],
+  "meta": {
+   "flags": "iu",
+   "source": "<meta(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))[^>]*>"
+  },
+  "title": {
+   "flags": "isu",
+   "source": "<title[^>]*>(.*?)</title>"
+  }
+ },
+ "c30": {
+  "io": {
+   "flags": "u",
+   "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))requests\\.[\\p{L}\\p{N}_]+\\(|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))httpx\\.|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))urlopen\\(|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))aiohttp\\.|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))open\\(|\\.write\\(|\\.read_text\\(|\\.write_text\\(|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))json\\.dump|\\.execute\\(|\\.commit\\(|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))sqlite3\\.|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))psycopg|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))pymysql|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))smtplib\\.|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))shutil\\.|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))os\\.(?:remove|rename|makedirs)\\(|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))subprocess\\.|\\.chat\\.completions\\.|\\.messages\\.create\\(|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))generate_content\\(|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))openai(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))anthropic(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))fetch\\(|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))axios(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|\\.from\\(\\s*['\"`]|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))supabase(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))(?:getDocs?|setDoc|addDoc|updateDoc|deleteDoc)\\(|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))fs\\.[\\p{L}\\p{N}_]+|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))writeFile|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))readFile|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))UrlFetchApp\\.|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))GmailApp\\.|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))MailApp\\.|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))DriveApp\\.|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))SpreadsheetApp\\.|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))XMLHttpRequest(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|\\$\\.(?:ajax|get|post)\\("
+  },
+  "jsEmptyCatch": {
+   "flags": "u",
+   "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))catch\\s*(?:\\(\\s*[\\p{L}\\p{N}_]*\\s*\\))?\\s*\\{\\s*\\}"
+  },
+  "jsExt": [
+   ".js",
+   ".mjs",
+   ".cjs",
+   ".jsx",
+   ".ts",
+   ".tsx",
+   ".vue",
+   ".svelte",
+   ".html",
+   ".gs"
+  ],
+  "lookback": 40,
+  "pyEmpty": {
+   "flags": "u",
+   "source": "^(?:pass|\\.\\.\\.)\\s*$"
+  },
+  "pyExcept": {
+   "flags": "u",
+   "source": "^(\\s*)except\\s*(?:(?:Exception|BaseException)(?:\\s+as\\s+[\\p{L}\\p{N}_]+)?)?\\s*:\\s*(.*)$"
+  },
+  "pyExt": [
+   ".py",
+   ".ipynb"
+  ],
+  "tryWindow": 600
+ },
+ "c31": {
+  "bizLabel": {
+   "flags": "iu",
+   "source": "사업자\\s*(?:등록)?\\s*번호|사업자번호|Business\\s+Registration"
+  },
+  "bizNo": {
+   "flags": "u",
+   "source": "(?<!\\p{Nd})\\p{Nd}{3}\\s?-\\s?\\p{Nd}{2}\\s?-\\s?\\p{Nd}{5}(?!\\p{Nd})"
+  },
+  "ftcLink": {
+   "flags": "u",
+   "source": "ftc\\.go\\.kr/bizCommPop|ftc\\.go\\.kr/www/bizCommList"
+  },
+  "hangul": {
+   "flags": "u",
+   "source": "[가-힣]"
+  },
+  "labelWindow": 80,
+  "payment": [
+   [
+    "토스페이먼츠",
+    {
+     "flags": "u",
+     "source": "js\\.tosspayments\\.com|api\\.tosspayments\\.com|@tosspayments/|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))loadTossPayments(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))TossPayments\\s*\\("
+    }
+   ],
+   [
+    "포트원·아임포트",
+    {
+     "flags": "u",
+     "source": "cdn\\.portone\\.io|cdn\\.iamport\\.kr|@portone/|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))IMP\\.(?:init|request_pay)(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))PortOne\\.requestPayment(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))"
+    }
+   ],
+   [
+    "카카오페이",
+    {
+     "flags": "u",
+     "source": "kapi\\.kakao\\.com/v1/payment|online-pay\\.kakao\\.com"
+    }
+   ],
+   [
+    "네이버페이",
+    {
+     "flags": "u",
+     "source": "nsp\\.pay\\.naver\\.com|pay\\.naver\\.com/sdk|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))Naver\\.Pay\\.create(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))"
+    }
+   ],
+   [
+    "KG이니시스",
+    {
+     "flags": "u",
+     "source": "stdpay\\.inicis\\.com|mobile\\.inicis\\.com"
+    }
+   ],
+   [
+    "나이스페이",
+    {
+     "flags": "u",
+     "source": "pay\\.nicepay\\.co\\.kr|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))AUTHNICE(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))"
+    }
+   ],
+   [
+    "Stripe",
+    {
+     "flags": "u",
+     "source": "js\\.stripe\\.com|checkout\\.stripe\\.com|buy\\.stripe\\.com|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))loadStripe\\s*\\("
+    }
+   ],
+   [
+    "PayPal",
+    {
+     "flags": "u",
+     "source": "paypal\\.com/sdk/js|paypalobjects\\.com/api/checkout"
+    }
+   ],
+   [
+    "Paddle",
+    {
+     "flags": "u",
+     "source": "cdn\\.paddle\\.com/paddle"
+    }
+   ],
+   [
+    "Lemon Squeezy",
+    {
+     "flags": "u",
+     "source": "app\\.lemonsqueezy\\.com/js|\\.lemonsqueezy\\.com/checkout"
+    }
+   ]
+  ]
+ },
+ "input": {
+  "binaryExt": [
+   ".gif",
+   ".ico",
+   ".jpeg",
+   ".jpg",
+   ".mp3",
+   ".mp4",
+   ".pdf",
+   ".png",
+   ".ttf",
+   ".webp",
+   ".woff",
+   ".woff2",
+   ".zip"
+  ],
+  "jsExt": [
+   ".js",
+   ".mjs",
+   ".cjs",
+   ".jsx",
+   ".ts",
+   ".tsx",
+   ".vue",
+   ".svelte",
+   ".html",
+   ".gs"
+  ],
+  "lockfiles": [
+   "Pipfile.lock",
+   "bun.lock",
+   "bun.lockb",
+   "package-lock.json",
+   "pnpm-lock.yaml",
+   "poetry.lock",
+   "requirements.lock",
+   "uv.lock",
+   "yarn.lock"
+  ],
+  "maxFileBytes": 500000,
+  "maxFiles": 200,
+  "maxTotalBytes": 5000000,
+  "pyExt": [
+   ".py",
+   ".ipynb"
+  ],
+  "skipDirs": [
+   ".git",
+   ".next",
+   ".venv",
+   ".vercel",
+   "__pycache__",
+   "build",
+   "dist",
+   "node_modules",
+   "venv"
+  ]
+ },
+ "lite": {
+  "bulkDelete": {
+   "flags": "u",
+   "source": "shutil\\.rmtree\\s*\\(|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))rm\\s+-[a-z]*r[a-z]*f|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))rm\\s+-[a-z]*f[a-z]*r|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))rmSync\\s*\\([^)]*recursive\\s*:\\s*true|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))fs\\.(?:promises\\.)?rm\\s*\\([^)]*recursive\\s*:\\s*true|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))Remove-Item(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))[^\\n]*-Recurse"
+  },
+  "codeExt": [
+   ".py",
+   ".ipynb",
+   ".js",
+   ".mjs",
+   ".cjs",
+   ".ts",
+   ".tsx",
+   ".jsx",
+   ".vue",
+   ".svelte",
+   ".html",
+   ".gs",
+   ".sh",
+   ".ps1"
+  ],
+  "confirmHint": {
+   "flags": "iu",
+   "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))input\\s*\\(|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))confirm\\s*\\(|정말|확인|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))y/n(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|\\[y/N\\]|are you sure|send2trash|휴지통|trash|ui\\.alert\\s*\\(|msgBox\\s*\\(|ButtonSet\\.YES_NO"
+  },
+  "limitHint": {
+   "flags": "iu",
+   "source": "max_?(?:output_|completion_)?tokens|maxOutputTokens|max_new_tokens|rate.?limit|limiter|cool.?down|throttle|debounce|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))DAILY_LIMIT(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))MAX_[\\p{L}\\p{N}_]*(?:CALL|REQUEST|QUESTION|CHAR|LEN)[\\p{L}\\p{N}_]*|\\.slice\\(|\\[:\\s*[\\p{L}\\p{N}_.]+\\s*\\]|substring\\(|maxlength|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))len\\([^)]*\\)\\s*[<>]|\\.length\\s*[<>]"
+  },
+  "loc11": [
+   {
+    "flags": "u",
+    "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))(?:os\\.remove|os\\.unlink|os\\.rmdir|shutil\\.rmtree|shutil\\.move|Path\\([^)]*\\)\\.unlink|\\.unlink\\s*\\(|rmtree)(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))"
+   },
+   {
+    "flags": "u",
+    "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))fs\\.(?:unlink|unlinkSync|rm|rmSync|rmdir|rmdirSync|writeFile|writeFileSync)(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))"
+   },
+   {
+    "flags": "u",
+    "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))open\\([^)]*,\\s*['\"]w[b+]?['\"]"
+   },
+   {
+    "flags": "u",
+    "source": "\\.delete\\s*\\(|localStorage\\.(?:clear|removeItem)\\s*\\(|method\\s*:\\s*['\"`]DELETE['\"`]|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))DROP\\s+TABLE(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))TRUNCATE(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))"
+   },
+   {
+    "flags": "u",
+    "source": "\\.splice\\s*\\(|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))[\\p{L}\\p{N}_]+\\(\\s*\\[\\s*\\]\\s*\\)|\\.filter\\(\\s*\\(?[\\p{L}\\p{N}_]+\\)?\\s*=>[^)]*!==?"
+   },
+   {
+    "flags": "iu",
+    "source": "(?:delete|remove|clear|reset|삭제|지우|초기화)[^\\n]{0,60}(?:addEventListener|onclick|onClick)|(?:addEventListener|onclick|onClick)[^\\n]{0,60}(?:delete|remove|clear|삭제|지우|초기화)"
+   }
+  ],
+  "loc11gs": [
+   {
+    "flags": "u",
+    "source": "\\.(?:clear|clearContents|clearContent|deleteRows?|deleteColumns?|deleteSheet|removeFile|removeFolder)\\s*\\(|\\.setTrashed\\(\\s*true\\s*\\)"
+   }
+  ],
+  "loc5": [
+   {
+    "flags": "u",
+    "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))(?:chat\\.completions|responses|messages|completions)\\.(?:create|stream|parse)\\s*\\("
+   },
+   {
+    "flags": "u",
+    "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))ChatCompletion\\.create\\s*\\(|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))generateContent(?:Stream)?\\s*\\(|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))generate_content\\s*\\("
+   },
+   {
+    "flags": "u",
+    "source": "api\\.openai\\.com|api\\.anthropic\\.com|generativelanguage\\.googleapis\\.com"
+   }
+  ],
+  "loopDelete": {
+   "flags": "mu",
+   "source": "^[ \\t]*(?:for|async\\s+for)(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))[^\\n]*(?:listdir|glob|iterdir|walk|readdirSync|readdir)[^\\n]*\\n(?:[ \\t]+[^\\n]*\\n){0,3}?[ \\t]+[^\\n]*(?:os\\.remove|os\\.unlink|\\.unlink\\(|unlinkSync|fs\\.unlink)"
+  },
+  "mkdir": {
+   "flags": "u",
+   "source": "(?:mkdirSync|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))fs\\.(?:promises\\.)?mkdir|os\\.makedirs|\\.mkdir)\\s*\\(\\s*([^,)]*)"
+  },
+  "rmTarget": {
+   "flags": "u",
+   "source": "(?:shutil\\.rmtree|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))rmSync|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))fs\\.(?:promises\\.)?rm)\\s*\\(\\s*([\\p{L}\\p{N}_.$\\[\\]\"'/ -]+?)\\s*[,)]"
+  }
+ },
+ "paths": {
+  "head": {
+   "flags": "iu",
+   "source": "<head[\\s>]"
+  },
+  "local": {
+   "flags": "u",
+   "source": "(?<![\\p{L}\\p{N}_.])(?:/Users/|/home/|[A-Za-z]:\\\\{1,2}Users\\\\{1,2})([A-Za-z0-9._가-힣-]{2,40})(?=[/\\\\])"
+  },
+  "localImport": {
+   "flags": "u",
+   "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))import(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))[^'\"\\n]*['\"]\\.{1,2}/|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))fetch\\(\\s*['\"`]\\.{0,2}/?[\\p{L}\\p{N}_./-]+\\.js['\"`]"
+  },
+  "localScript": {
+   "flags": "iu",
+   "source": "<script(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))[^>]*(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))src\\s*=\\s*[\"']?(?!https?:|//)[^\"'\\s>]+"
+  },
+  "placeholderUsers": [
+   "$user",
+   "%username%",
+   "<user>",
+   "<username>",
+   "admin",
+   "app",
+   "default",
+   "me",
+   "name",
+   "node",
+   "public",
+   "root",
+   "runner",
+   "shared",
+   "ubuntu",
+   "user",
+   "username",
+   "you",
+   "your-name",
+   "yourname"
+  ]
+ },
+ "summary": {
+  "alarmItems": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   11,
+   17
+  ],
+  "alarmTitles": {
+   "1": "AI·개발 서비스 키 노출",
+   "11": "확인 없이 삭제",
+   "17": "에러 화면에 서버 내부 정보",
+   "2": "결제·로그인 비밀 키 노출",
+   "3": "DB 관리자 키 노출",
+   "4": "키가 든 .env 파일",
+   "5": "AI 비용 제한 없음"
+  },
+  "keyItems": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "otherTitles": {
+   "19": "내 개인정보",
+   "8": "넓은 권한"
+  },
+  "polishTitles": {
+   "24": "공유 미리보기",
+   "26": "배포 마무리"
+  },
+  "readsEnv": {
+   "flags": "u",
+   "source": "os\\.environ|os\\.getenv|getenv\\(|process\\.env|import\\.meta\\.env|st\\.secrets|PropertiesService|dotenv|load_dotenv"
+  }
+ }
+}

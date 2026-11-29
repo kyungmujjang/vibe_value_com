@@ -279,3 +279,11 @@ select cron.schedule('purge-unfinished-signups', '17 3 * * *', 'select public.pu
 alter table public.reports drop constraint if exists reports_reason_check;
 alter table public.reports add constraint reports_reason_check check (reason in ('스팸·광고', '욕설·혐오', '개인정보·비밀 키', '남의 앱 점수', '사칭', '기타'));
 notify pgrst, 'reload schema';
+
+-- ── 게시판 늘림 (2026-11-29): 도구 후기·협업·구인·공지 말머리. 공지는 운영자만(Vercel ADMIN_NICKNAMES에 든 닉네임) ──
+alter table public.posts drop constraint if exists posts_head_check;
+alter table public.posts add constraint posts_head_check check (head in ('잡담', '질문', '정보', '후기', '협업', '자랑', '공지', '점수', '앱'));
+-- 본인 글 수정 (2026-11-29): 수정한 시각 (화면에 "수정됨")
+alter table public.posts add column if not exists edited_at timestamptz;
+grant select (edited_at) on public.posts to anon, authenticated;
+notify pgrst, 'reload schema';

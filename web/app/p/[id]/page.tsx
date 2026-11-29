@@ -9,6 +9,8 @@ import { imageUrl } from "@/lib/app";
 import ReportButton from "@/components/ReportButton";
 import VoteBox from "@/components/VoteBox";
 import { getMyVote, getPost, listComments } from "@/lib/db";
+import { currentUser } from "@/lib/auth";
+import { writeEnabled } from "@/lib/session";
 import { voterKeyFromHeaders } from "@/lib/visitor";
 import { shortTime } from "@/lib/time";
 
@@ -28,6 +30,8 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   const h = await headers();
   const key = voterKeyFromHeaders((n) => h.get(n));
   const mine = key ? await getMyVote(post.id, key) : 0;
+  const me = await currentUser();
+  const canEdit = writeEnabled() && me?.id === post.author_id && post.head !== "앱";
   const card = post.card;
   const app = post.head === "앱" ? post.app : null;
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
@@ -51,10 +55,11 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
         )}
         <div className="meta">
           <span className="member" style={{ color: "var(--ink)" }}>{app?.maker === "intro" ? "소개 " : ""}{post.author?.nickname ?? "탈퇴"}</span>
-          <span>{shortTime(post.created_at)}</span>
+          <span>{shortTime(post.created_at)}{post.edited_at ? " · 수정됨" : ""}</span>
           <span>조회 {post.views}</span>
           <span>추천 {post.up}</span>
           <span>댓글 {post.comment_count}</span>
+          {canEdit && <Link href={`/p/${post.id}/edit`} className="small">수정</Link>}
           <ReportButton target="post" targetId={post.id} />
         </div>
         {app && app.shots.length > 0 && (

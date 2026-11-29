@@ -48,6 +48,9 @@ test("글 검사: 말머리·제목·내용, [점수]는 일반 글쓰기에서 
   assert.deepEqual(validatePost({ head: "질문", title: "  RLS  켜면 ​안 써짐 ", body: "a\r\nb" }),
     { ok: true, value: { head: "질문", title: "RLS 켜면 안 써짐", body: "a\nb" } });
   assert.equal(validatePost({ head: "점수", title: "t", body: "b" }).ok, false);
+  assert.equal(validatePost({ head: "공지", title: "t", body: "b" }).ok, false); // 공지는 운영자만
+  assert.equal(validatePost({ head: "공지", title: "t", body: "b" }, { admin: true }).ok, true);
+  assert.equal(validatePost({ head: "후기", title: "t", body: "b" }).ok, true);
   assert.equal(validatePost({ head: "잡담", title: "", body: "b" }).ok, false);
   assert.equal(validatePost({ head: "잡담", title: "가".repeat(81), body: "b" }).ok, false);
   assert.equal(validatePost({ head: "잡담", title: "t", body: "가".repeat(10001) }).ok, false);
@@ -89,6 +92,7 @@ test("글쓰기 주소", async () => {
   const { isWritePath, isLoginPath } = await import("./session.ts");
   assert.ok(isWritePath("/write") && isWritePath("/api/posts") && !isWritePath("/writer") && !isWritePath("/login"));
   assert.ok(isWritePath("/apps/new") && isWritePath("/api/apps") && !isWritePath("/apps") && !isWritePath("/apps/newbie"));
+  assert.ok(isWritePath("/p/12/edit") && !isWritePath("/p/12"));
   assert.ok(isLoginPath("/signup") && isLoginPath("/onboarding"));
 });
 
