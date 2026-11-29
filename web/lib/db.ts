@@ -19,7 +19,7 @@ export type PostRow = {
   id: number; head: string; title: string; views: number; up: number; down: number; comment_count: number; created_at: string;
   author: { nickname: string } | null; card: ScoreCard | null;
 };
-export type PostFull = PostRow & { body: string; app: AppInfo | null };
+export type PostFull = PostRow & { body: string; app: AppInfo | null; author_id: string; edited_at: string | null };
 export type AppRow = Pick<PostRow, "id" | "title" | "up" | "comment_count" | "created_at"> & { app: AppInfo };
 export type CommentRow = { id: number; author_id: string | null; anon_nick: string | null; anon_no: number | null; body: string; created_at: string; author: { nickname: string } | null };
 
@@ -61,7 +61,7 @@ export async function listPosts(opts: { page: number; head?: string; best?: bool
 }
 
 export async function getPost(id: number): Promise<PostFull | null> {
-  const rows = await read<PostFull[]>(`posts?select=${POST_COLS},body,${APP_COLS}&id=eq.${id}&limit=1`);
+  const rows = await read<PostFull[]>(`posts?select=${POST_COLS},body,author_id,edited_at,${APP_COLS}&id=eq.${id}&limit=1`);
   return rows[0] ?? null;
 }
 

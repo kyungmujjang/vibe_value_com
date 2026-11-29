@@ -110,6 +110,14 @@ export async function insertPost(p: { authorId: string; head: string; title: str
   return rows[0]?.id ?? null;
 }
 
+/** 글 수정 (글쓴이 확인은 부르는 쪽에서). 앱 글은 여기서 고치지 않음. */
+export async function updatePost(id: number, authorId: string, p: { head: string; title: string; body: string }): Promise<boolean> {
+  const res = await adminWrite("PATCH", `posts?id=eq.${id}&author_id=eq.${authorId}&head=neq.${encodeURIComponent("앱")}&deleted_at=is.null`,
+    { head: p.head, title: p.title, body: p.body, edited_at: new Date().toISOString() }, "return=representation");
+  if (!res.ok) return false;
+  return ((await res.json()) as unknown[]).length === 1;
+}
+
 export async function recentPostCount(authorId: string, sinceIso: string): Promise<number> {
   if (!URL_ || !SECRET) throw new Error("서버 쓰기 설정 없음");
   const res = await fetch(`${URL_}/rest/v1/posts?select=id&author_id=eq.${authorId}&created_at=gte.${encodeURIComponent(sinceIso)}`, {

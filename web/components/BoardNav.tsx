@@ -1,19 +1,60 @@
-// 왼쪽 게시판 목록 (네이버 카페 PC판처럼). 휴대폰 폭에서는 위쪽 가로 줄로 바뀜.
+"use client";
+// 게시판 목록: 컴퓨터 = 왼쪽에 주르륵 (네이버 카페 PC판처럼), 휴대폰 = ☰ 버튼을 누르면 왼쪽에서 밀려 나오는 서랍.
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { BOARD_GROUPS } from "@/lib/boards";
 
-export default function BoardNav({ current }: { current: string }) {
+const OPEN = "vibel:boards"; // ☰ 버튼(게시판 제목 옆) → 서랍 열기
+
+/** 게시판 제목 옆 ☰ (휴대폰에서만 보임). */
+export function BoardMenuButton() {
   return (
-    <nav className="bnav" aria-label="게시판">
+    <button type="button" className="bnav-btn" aria-label="게시판 목록" aria-controls="bnav-drawer" onClick={() => window.dispatchEvent(new Event(OPEN))}>
+      <svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+    </button>
+  );
+}
+
+function List({ current, onPick }: { current: string; onPick?: () => void }) {
+  return (
+    <>
       {BOARD_GROUPS.map((g, i) => (
         <div key={i} className="bnav-g">
           {g.title && <div className="bnav-t">{g.title}</div>}
           {g.boards.map((b) => (
-            <Link key={b.key} href={b.href ?? (b.key === "all" ? "/" : `/?b=${b.key}`)}
+            <Link key={b.key} href={b.href ?? (b.key === "all" ? "/" : `/?b=${b.key}`)} onClick={onPick}
               className={b.key === current ? "on" : ""} aria-current={b.key === current ? "page" : undefined}>{b.label}</Link>
           ))}
         </div>
       ))}
-    </nav>
+    </>
+  );
+}
+
+export default function BoardNav({ current }: { current: string }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const on = () => setOpen(true);
+    window.addEventListener(OPEN, on);
+    return () => window.removeEventListener(OPEN, on);
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", esc);
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", esc); document.body.style.overflow = ""; };
+  }, [open]);
+  return (
+    <>
+      <nav className="bnav" aria-label="게시판"><List current={current} /></nav>
+      <div className={`bnav-shade${open ? " open" : ""}`} onClick={() => setOpen(false)} aria-hidden="true" />
+      <nav id="bnav-drawer" className={`bnav-drawer${open ? " open" : ""}`} aria-label="게시판" aria-hidden={!open} inert={!open}>
+        <button type="button" className="bnav-close" aria-label="닫기" onClick={() => setOpen(false)}>
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+        </button>
+        <List current={current} onPick={() => setOpen(false)} />
+      </nav>
+    </>
   );
 }

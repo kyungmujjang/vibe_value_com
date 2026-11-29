@@ -1,5 +1,5 @@
 import Link from "next/link";
-import BoardNav from "@/components/BoardNav";
+import BoardNav, { BoardMenuButton } from "@/components/BoardNav";
 import PostRow from "@/components/PostRow";
 import { boardOf } from "@/lib/boards";
 import { configured, listPosts, type PostRow as Row } from "@/lib/db";
@@ -29,6 +29,7 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
       <BoardNav current={board.key} />
       <main className="main">
         <div className="boardHead">
+          <BoardMenuButton />
           <h1>{board.label}</h1>
           <span style={{ flex: 1 }} />
           {writeEnabled() && <Link href="/write" className="btn">글쓰기</Link>}

@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { currentUser, insertPost, recentPostCount } from "@/lib/auth";
 import { allow } from "@/lib/guard";
 import { validatePost } from "@/lib/post";
-import { sameOrigin } from "@/lib/session";
+import { isAdmin, sameOrigin } from "@/lib/session";
 
 const fail = (status: number, error: string) => NextResponse.json({ error }, { status });
 
@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
   if (!me.nickname) return fail(403, "닉네임 먼저");
   let data: Record<string, unknown>;
   try { data = JSON.parse(raw); } catch { return fail(400, "잘못된 요청"); }
-  const v = validatePost(data);
+  const v = validatePost(data, { admin: isAdmin(me.nickname) });
   if (!v.ok) return fail(400, v.error);
   if (!allow(`p:${me.id}`, 1, 60_000)) return fail(429, "1분에 1개");
   try {
