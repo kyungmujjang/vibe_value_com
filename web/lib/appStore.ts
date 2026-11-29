@@ -49,6 +49,22 @@ async function rest(method: string, path: string, body?: unknown, prefer = "retu
   });
 }
 
+/** 본인 글 완전 삭제 (2026-11-29, 처리방침 "글이 지워질 때 사진도 함께"). 앱 글이면 사진부터 지움.
+ *  글쓴이 조건을 DB 삭제 조건에 같이 넣어, 남의 글이면 한 줄도 안 지워짐. 댓글·추천·앱 정보는 DB가 같이 지움(on delete cascade). */
+export async function deleteOwnPost(id: number, authorId: string): Promise<boolean> {
+  if (!URL_ || !SECRET) return false;
+  const own = await rest("GET", `posts?select=id,head&id=eq.${id}&author_id=eq.${authorId}`, undefined, "return=representation");
+  const rows = own.ok ? ((await own.json()) as { id: number; head: string }[]) : [];
+  if (!rows.length) return false;
+  if (rows[0].head === "앱") {
+    const a = await rest("GET", `apps?select=icon,shots&post_id=eq.${id}`, undefined, "return=representation");
+    const app = a.ok ? ((await a.json()) as { icon: string | null; shots: string[] }[])[0] : undefined;
+    if (app) await removeImages([...(app.icon ? [app.icon] : []), ...(app.shots || [])]);
+  }
+  const del = await rest("DELETE", `posts?id=eq.${id}&author_id=eq.${authorId}`, undefined, "return=representation");
+  return del.ok && ((await del.json()) as unknown[]).length === 1;
+}
+
 export async function appsToday(authorId: string): Promise<number> {
   const since = new Date(Date.now() - 86_400_000).toISOString();
   const res = await fetch(

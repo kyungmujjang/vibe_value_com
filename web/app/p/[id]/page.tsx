@@ -11,6 +11,8 @@ import VoteBox from "@/components/VoteBox";
 import { getMyVote, getPost, listComments } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
 import { writeEnabled } from "@/lib/session";
+import { canOpenEdit } from "@/lib/post";
+import PostOwnerActions from "@/components/PostOwnerActions";
 import { voterKeyFromHeaders } from "@/lib/visitor";
 import { shortTime } from "@/lib/time";
 
@@ -31,7 +33,8 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   const key = voterKeyFromHeaders((n) => h.get(n));
   const mine = key ? await getMyVote(post.id, key) : 0;
   const me = await currentUser();
-  const canEdit = writeEnabled() && me?.id === post.author_id && post.head !== "앱";
+  const mineOwn = writeEnabled() && me?.id === post.author_id;
+  const canEdit = mineOwn && post.head !== "앱" && canOpenEdit(post.created_at);
   const card = post.card;
   const app = post.head === "앱" ? post.app : null;
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
@@ -59,7 +62,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
           <span>조회 {post.views}</span>
           <span>추천 {post.up}</span>
           <span>댓글 {post.comment_count}</span>
-          {canEdit && <Link href={`/p/${post.id}/edit`} className="small">수정</Link>}
+          {mineOwn && <PostOwnerActions id={post.id} canEdit={canEdit} back={post.head === "앱" ? "/apps" : "/"} />}
           <ReportButton target="post" targetId={post.id} />
         </div>
         {app && app.shots.length > 0 && (

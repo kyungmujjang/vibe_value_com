@@ -3,6 +3,11 @@
 export const BEST_MIN_UP = 10;
 export const WRITE_HEADS = ["잡담", "질문", "정보", "후기", "협업", "자랑"] as const;
 export const NOTICE = "공지"; // 운영자(ADMIN_NICKNAMES)만
+
+/** 수정 (2026-11-29 사용자 결정): 올린 뒤 5분 안에 "수정"을 눌러야 함. 저장은 그 뒤 고치는 시간을 줘서 30분까지. */
+export const EDIT_OPEN_MS = 5 * 60_000;
+export const EDIT_SAVE_MS = 30 * 60_000;
+export const canOpenEdit = (createdAt: string, now = Date.now()) => now - Date.parse(createdAt) <= EDIT_OPEN_MS;
 const CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f​-‏‪-‮⁦-⁩]/g; // 줄바꿈(\n)은 남김
 
 export function validatePost(input: { head?: unknown; title?: unknown; body?: unknown }, opts: { admin?: boolean } = {}):

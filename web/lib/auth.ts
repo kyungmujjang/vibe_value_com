@@ -112,7 +112,8 @@ export async function insertPost(p: { authorId: string; head: string; title: str
 
 /** 글 수정 (글쓴이 확인은 부르는 쪽에서). 앱 글은 여기서 고치지 않음. */
 export async function updatePost(id: number, authorId: string, p: { head: string; title: string; body: string }): Promise<boolean> {
-  const res = await adminWrite("PATCH", `posts?id=eq.${id}&author_id=eq.${authorId}&head=neq.${encodeURIComponent("앱")}&deleted_at=is.null`,
+  const since = new Date(Date.now() - 30 * 60_000).toISOString(); // lib/post.ts EDIT_SAVE_MS
+  const res = await adminWrite("PATCH", `posts?id=eq.${id}&author_id=eq.${authorId}&head=neq.${encodeURIComponent("앱")}&deleted_at=is.null&created_at=gte.${encodeURIComponent(since)}`,
     { head: p.head, title: p.title, body: p.body, edited_at: new Date().toISOString() }, "return=representation");
   if (!res.ok) return false;
   return ((await res.json()) as unknown[]).length === 1;

@@ -1,5 +1,7 @@
-// 본인 글 수정 (2026-11-29). 같은 사이트 요청만, 글쓴이만, 앱 글은 아직 안 됨. 1분에 5번.
+// 본인 글 수정·삭제 (2026-11-29). 같은 사이트 요청만, 글쓴이만.
+// 수정: 앱 글은 아직 안 됨, 올린 뒤 30분까지만 저장(수정 화면은 5분 안에만 열림). 삭제: 완전 삭제(앱이면 사진도). 1분에 5번.
 import { NextResponse, type NextRequest } from "next/server";
+import { deleteOwnPost } from "@/lib/appStore";
 import { currentUser, updatePost } from "@/lib/auth";
 import { allow } from "@/lib/guard";
 import { validatePost } from "@/lib/post";
@@ -25,5 +27,19 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     return (await updatePost(id, me.id, v.value)) ? NextResponse.json({ id }) : fail(403, "수정할 수 없는 글");
   } catch {
     return fail(503, "저장 실패");
+  }
+}
+
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  if (!sameOrigin(req.headers.get("origin"), req.headers.get("host"))) return fail(403, "잘못된 요청");
+  const id = Number((await params).id);
+  if (!Number.isSafeInteger(id) || id <= 0) return fail(404, "글 없음");
+  const me = await currentUser();
+  if (!me?.nickname) return fail(401, "로그인 필요");
+  if (!allow(`pd:${me.id}`, 5, 60_000)) return fail(429, "잠시 뒤 다시");
+  try {
+    return (await deleteOwnPost(id, me.id)) ? NextResponse.json({ ok: true }) : fail(403, "지울 수 없는 글");
+  } catch {
+    return fail(503, "삭제 실패");
   }
 }

@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import WriteForm from "@/components/WriteForm";
 import { currentUser } from "@/lib/auth";
 import { getPost } from "@/lib/db";
-import { NOTICE, WRITE_HEADS } from "@/lib/post";
+import { NOTICE, WRITE_HEADS, canOpenEdit } from "@/lib/post";
 import { isAdmin } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +14,7 @@ export default async function EditPost({ params }: { params: Promise<{ id: strin
   if (!me) redirect(`/login?next=/p/${id}/edit`);
   const post = await getPost(id).catch(() => null);
   if (!post || post.author_id !== me.id || post.head === "앱") notFound();
+  if (!canOpenEdit(post.created_at)) redirect(`/p/${id}`); // 올린 뒤 5분이 지나면 수정 못 함
   const heads = isAdmin(me.nickname) ? [...WRITE_HEADS, NOTICE] : [...WRITE_HEADS];
   return (
     <div className="wrap layout">
