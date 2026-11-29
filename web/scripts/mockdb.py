@@ -14,7 +14,9 @@ posts=[
 ]
 class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
-        if "/rest/v1/posts" in self.path: data=[dict(x,body="커서로 만들었고 Supabase 씀.\n키 노출 고치고 다시 내니 74 → 92.") for x in posts]
+        if "/auth/v1/user" in self.path and self.headers.get("Authorization"):  # 화면 확인용 가짜 로그인 (닉네임 없는 새 회원)
+            data={"id":"00000000-0000-4000-8000-000000000001"}
+        elif "/rest/v1/posts" in self.path: data=[dict(x,body="커서로 만들었고 Supabase 씀.\n키 노출 고치고 다시 내니 74 → 92.") for x in posts]
         elif "/rest/v1/comments" in self.path: data=[dict(id=1,author_id=None,anon_nick="손님",anon_no=1,body="오 저도 해봐야겠네요",created_at=posts[0]["created_at"],author=None),dict(id=2,author_id="u",anon_nick=None,anon_no=None,body="RLS 확인해 보세요",created_at=posts[0]["created_at"],author=dict(nickname="밤샘개발")),dict(id=3,author_id=None,anon_nick="손님",anon_no=2,body="점수 몇 나왔어요?",created_at=posts[0]["created_at"],author=None)]
         else: data=[]
         body=json.dumps(data).encode()

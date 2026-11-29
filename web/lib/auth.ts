@@ -73,8 +73,9 @@ async function adminWrite(method: "POST" | "PATCH", path: string, body: unknown,
 }
 
 /** 첫 로그인 닉네임. 이미 있으면 실패, 같은 닉네임이 있으면 "taken". */
-export async function createProfile(id: string, nickname: string): Promise<"ok" | "taken" | "error"> {
-  const res = await adminWrite("POST", "profiles", { id, nickname });
+// 가입 = 닉네임 + 필수 동의 (동의 시각·약관 판을 함께 저장, 2026-11-29)
+export async function createProfile(id: string, nickname: string, termsVersion: string): Promise<"ok" | "taken" | "error"> {
+  const res = await adminWrite("POST", "profiles", { id, nickname, agreed_at: new Date().toISOString(), terms_version: termsVersion });
   if (res.ok) return "ok";
   return res.status === 409 ? "taken" : "error";
 }

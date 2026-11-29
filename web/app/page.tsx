@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { loginEnabled } from "@/lib/session";
+import { writeEnabled } from "@/lib/session";
 import PostRow from "@/components/PostRow";
 import ScoreBox from "@/components/ScoreBox";
 import { configured, listPosts, type PostRow as Row } from "@/lib/db";
@@ -41,7 +41,7 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
             ))}
           </nav>
           <span style={{ flex: 1 }} />
-          {loginEnabled() && <Link href="/write" className="btn">글쓰기</Link>}
+          {writeEnabled() && <Link href="/write" className="btn">글쓰기</Link>}
         </div>
         <form className="search" role="search" action="/" method="get">
           {tab !== "all" && <input type="hidden" name="tab" value={tab} />}

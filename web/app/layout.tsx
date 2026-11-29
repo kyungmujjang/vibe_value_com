@@ -7,7 +7,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "VIBEL",
   description: "바이브 코딩 커뮤니티 · 바이브 코딩할 때 놓치기 쉬운 18가지, 몇 초 만에 점수",
-  openGraph: { title: "VIBEL", description: "바이브 코딩 커뮤니티 · 내 프로그램 점수 내기", type: "website" },
+  openGraph: { title: "VIBEL", description: "바이브 코딩 커뮤니티 · 내 프로그램 점검", type: "website" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
@@ -35,15 +35,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <Link href="/">메인</Link>
               <Link href="/?tab=score">점수판</Link>
               <Link href="/?tab=question">질문</Link>
-              <Link href="/score">점수 내기</Link>
+              <Link href="/score">점검</Link>
             </nav>
             {me ? (
-              <form action="/auth/logout" method="post" style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <span className="login">{me.nickname ?? "닉네임 없음"}</span>
+              <form action="/auth/logout" method="post" className="auth">
+                {me.nickname ? <span className="login">{me.nickname}</span> : <Link href="/onboarding" className="login">가입 마치기</Link>}
                 <button type="submit" className="login" style={{ background: "none", border: "none", cursor: "pointer", font: "inherit", fontSize: 13 }}>로그아웃</button>
               </form>
             ) : loginEnabled() ? (
-              <Link href="/login" className="login">로그인</Link>
+              <span className="auth">
+                <Link href="/login" className="login">로그인</Link>
+                <Link href="/signup" className="login">회원가입</Link>
+              </span>
             ) : null}
           </div>
         </header>

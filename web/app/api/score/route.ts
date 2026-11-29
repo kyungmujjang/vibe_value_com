@@ -1,4 +1,4 @@
-// 무료 점수 내기: 점검 서버(FastAPI)의 /quick/url · /quick/code 로 넘김. 가입 없이 IP당 하루 3번.
+// 무료 점검: 점검 서버(FastAPI)의 /quick/url · /quick/code 로 넘김. 가입 없이 IP당 하루 3번.
 // 붙여 넣은 코드에는 진짜 키가 있을 수 있음 → 저장·로그 안 함, 점검 서버 응답(가린 값)만 돌려줌.
 import { NextResponse, type NextRequest } from "next/server";
 import { clientIp, hashIp } from "@/lib/comment";

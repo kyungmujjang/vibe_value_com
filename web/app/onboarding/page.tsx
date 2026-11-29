@@ -13,7 +13,7 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
   return (
     <div className="wrap layout">
       <main className="main" style={{ maxWidth: 420, margin: "0 auto" }}>
-        <div className="boardHead"><h1>닉네임 정하기</h1><span className="small">한 번 정하면 못 바꿈</span></div>
+        <div className="boardHead"><h1>회원가입</h1></div>
         <NicknameForm next={next} />
       </main>
     </div>

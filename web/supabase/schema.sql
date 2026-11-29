@@ -13,8 +13,13 @@
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   nickname text not null unique check (char_length(nickname) between 2 and 12),
+  agreed_at timestamptz,                     -- 가입 때 필수 동의(약관·개인정보 수집·이용·만 14세) 시각 (2026-11-29)
+  terms_version text check (char_length(terms_version) <= 20), -- 동의한 약관 판 (lib/session TERMS_VERSION)
   created_at timestamptz not null default now()
 );
+-- 이미 만든 DB에 더하기 (2026-11-29): 위 두 열. 공개 키 읽기 권한은 (id, nickname)만이라 이 열은 브라우저에 안 보임
+alter table public.profiles add column if not exists agreed_at timestamptz;
+alter table public.profiles add column if not exists terms_version text check (char_length(terms_version) <= 20);
 
 -- ── 점수 카드 (점수 글에 붙음) — 점수·분야별 개수만, 구체적인 구멍 내용은 넣지 않음 ──
 create table if not exists public.score_cards (

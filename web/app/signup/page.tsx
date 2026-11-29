@@ -1,0 +1,26 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { currentUser } from "@/lib/auth";
+import { PROVIDERS, enabledProviders } from "@/lib/session";
+
+export const dynamic = "force-dynamic";
+
+// 회원가입: 공급자 계정으로 시작 → 돌아오면 /onboarding(닉네임 + 필수 동의)에서 가입 끝
+export default async function Signup() {
+  if (await currentUser()) redirect("/");
+  return (
+    <div className="wrap layout">
+      <main className="main" style={{ maxWidth: 420, margin: "0 auto" }}>
+        <div className="boardHead"><h1>회원가입</h1></div>
+        <div className="box" style={{ marginTop: 14 }}>
+          {enabledProviders().map((p) => (
+            <Link key={p} href={`/auth/login?provider=${p}&next=%2F`} className={`btn login-${p}`} style={{ minHeight: 48, fontSize: 15 }}>
+              {PROVIDERS[p]}로 시작
+            </Link>
+          ))}
+        </div>
+        <p className="small" style={{ textAlign: "center" }}><Link href="/login">로그인</Link></p>
+      </main>
+    </div>
+  );
+}

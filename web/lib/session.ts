@@ -28,7 +28,22 @@ export const loginEnabled = () => process.env.LOGIN_ENABLED === "1";
 
 /** 로그인이 꺼져 있을 때 닫는 주소. */
 export function isLoginPath(path: string): boolean {
-  return /^\/(login|write|onboarding|auth)(\/|$)/.test(path) || /^\/api\/(posts|profile)(\/|$)/.test(path);
+  return /^\/(login|signup|write|onboarding|auth)(\/|$)/.test(path) || /^\/api\/(posts|profile)(\/|$)/.test(path);
+}
+
+/** 글쓰기 스위치 (WRITE_ENABLED=1, 로그인도 켜져 있어야). 2026-11-28 사용자 결정: 글쓰기는 런칭 직전에 엶 → 로그인만 먼저 열 수 있게 따로 둠. */
+export const writeEnabled = () => loginEnabled() && process.env.WRITE_ENABLED === "1";
+
+/** 글쓰기 주소 (글쓰기가 꺼져 있으면 닫음). */
+export function isWritePath(path: string): boolean {
+  return /^\/write(\/|$)/.test(path) || /^\/api\/posts(\/|$)/.test(path);
+}
+
+/** 가입 동의: 약관·개인정보 수집·이용·만 14세 이상 셋 다 필수. 바뀌면 TERMS_VERSION을 올림. */
+export const TERMS_VERSION = "2026-11-29";
+export function checkAgree(a: unknown): boolean {
+  const o = (a ?? {}) as Record<string, unknown>;
+  return o.terms === true && o.privacy === true && o.age === true;
 }
 
 export const COOKIE = { access: "vb_at", refresh: "vb_rt", pkce: "vb_pkce" } as const;
