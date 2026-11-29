@@ -19,6 +19,7 @@ from scanner.result import CheckResult, Status
 ITEM_ID = 13
 NPM_LOCKS = ("package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock", "bun.lockb", "npm-shrinkwrap.json")
 PY_LOCKS = ("poetry.lock", "Pipfile.lock", "uv.lock")
+REQ_FILE = re.compile(r"requirements(?:[-_.][\w-]+)?\.txt")
 _REQ_LINE = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)(\[[^\]]*\])?\s*(.*)$")
 
 
@@ -36,7 +37,7 @@ def npm_has_deps(ci: CodeInput) -> bool:
 def requirements_lines(ci: CodeInput) -> list[str]:
     lines = []
     for f in ci.files:
-        if re.fullmatch(r"requirements(?:[-_.][\w-]+)?\.txt", f.name):
+        if REQ_FILE.fullmatch(f.name):
             for raw in f.text.splitlines():
                 line = raw.split("#", 1)[0].strip()
                 if line and not line.startswith(("-", "git+", "http")):

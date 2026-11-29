@@ -226,3 +226,6 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 .row-r .views { min-width: 28px; text-align: right; }
 .row-r .up { display: inline-flex; align-items: center; gap: 2px; min-width: 36px; justify-content: flex-end; }
 @media (max-width: 860px) { .layout.board > * { min-width: 0; max-width: 100%; } .layout.board .main { flex: none; width: 100%; } }
+.qr-actions { display: flex; gap: 8px; }
+.qr-actions .btn { min-height: 44px; }
+.qr-actions .btn.yellow { flex: 1; }

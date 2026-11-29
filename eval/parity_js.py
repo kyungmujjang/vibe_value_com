@@ -6,6 +6,8 @@
   ② 두 저장소의 글자 파일 하나하나 (500KB 이하, node_modules·.git 등 제외)
   ③ 파이썬 테스트(tests/)에 적힌 시험 문자열 하나하나를 .py·.js·.gs로 (규칙마다 일부러 만든 걸리는·안 걸리는 예시가 많음)
   ④ 변형: 줄바꿈 CRLF, 노트북(.ipynb)으로 감싸 출력 칸까지, HTML <script>로 감싸기
+  ⑤ zip(프로젝트 전체, complete=True): 정답지·사례 폴더를 zip으로 + 이 저장소 폴더들 + 까다로운 zip
+     (맨 위 폴더 하나, 한글 이름, .git·node_modules·그림, 500KB 넘는 파일, 압축 폭탄, 심볼릭 링크, 암호 표시, 절대 경로·../)
 - 비교: 항목별 상태(1·2·3·4·5·8·11·19·21·24·30·31) + 화면에 내보내는 결과(경보·등급·그 밖·다듬기) 전부. 하나라도 다르면 실패.
 - 규칙 글자는 `scanner/export_js_rules.py`가 만든 rules.gen.json을 JS가 읽으므로, 여기서 다른 것은 판정 흐름 차이다.
 """
@@ -19,7 +21,11 @@ from pathlib import Path
 
 from eval.fake_secrets import fill
 from scanner import quick
-from scanner.code_input import CodeInputError, _skip, from_directory, from_pasted
+import base64
+import io
+import zipfile
+
+from scanner.code_input import CodeInputError, _skip, from_directory, from_pasted, from_zip
 
 ROOT = Path(__file__).resolve().parents[1]
 SKIP_TOP = {"node_modules", ".git", ".next", "__pycache__", ".venv", "dist", "build"}
@@ -80,9 +86,54 @@ def variants(cases: list[dict]) -> list[dict]:
     return out
 
 
-def py_side(files: list[list[str]]) -> dict:
+def _zip(files: list[tuple[str, bytes | str]], top: str = "", tweak=None) -> str:
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED) as z:
+        for name, data in files:
+            info = zipfile.ZipInfo(top + name)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            if tweak:
+                tweak(info)
+            z.writestr(info, data)
+    return base64.b64encode(b.getvalue()).decode()
+
+
+def zip_cases(vuln: Path) -> list[dict]:
+    out = []
+    dirs = []
+    if vuln.is_dir():
+        dirs += sorted((vuln / "apps").iterdir()) + sorted((vuln / "code_cases").iterdir())
+    dirs += [ROOT / "scanner", ROOT / "eval", ROOT / "web" / "lib", ROOT / "web" / "components"]
+    for d in dirs:
+        code = from_directory(d)
+        if d.parent.name == "code_cases":
+            code = fill(code)
+        files = [(f.path, f.text) for f in code.files]
+        out.append({"name": f"zip {d.name}", "zip": _zip(files, top=d.name + "/")})
+        out.append({"name": f"zip {d.name} (맨 위 폴더 없음)", "zip": _zip(files)})
+    base = [("app.py", "import os, requests\nk = os.environ['K']\n"), ("requirements.txt", "requests\n"), (".gitignore", ".env\n"),
+            ("README.md", "# 앱\n\n## 실행\npip install -r requirements.txt\n")]
+    link = lambda i: setattr(i, "external_attr", 0o120777 << 16) if i.filename.endswith("link.py") else None
+    enc = lambda i: setattr(i, "flag_bits", i.flag_bits | 0x1) if i.filename.endswith("secret.py") else None
+    big = "x = 1\n" * 90_000
+    out += [
+        {"name": "zip 한글·폴더", "zip": _zip(base + [("문서/설명.md", "가나다"), (".env.example", "K=\n")], top="내프로젝트/")},
+        {"name": "zip .git·node_modules·그림", "zip": _zip(base + [(".git/config", "[core]"), ("node_modules/a/index.js", "x"), ("logo.png", b"\x89PNG\x00")])},
+        {"name": "zip 큰 파일·폭탄", "zip": _zip(base + [("big.py", big), ("bomb.txt", "0" * 3_000_000)])},
+        {"name": "zip 심볼릭 링크", "zip": _zip(base + [("link.py", "/etc/passwd")], tweak=link)},
+        {"name": "zip 암호 표시", "zip": _zip(base + [("secret.py", "x")], tweak=enc)},
+        {"name": "zip 절대 경로", "zip": _zip([("/etc/a.py", "x")])},
+        {"name": "zip ../", "zip": _zip([("a/../../b.py", "x")])},
+        {"name": "zip 아님", "zip": base64.b64encode(b"hello").decode()},
+        {"name": "zip lockfile 없음", "zip": _zip([("package.json", '{"dependencies":{"a":"1"}}'), ("index.js", "import a from 'a'")])},
+        {"name": "zip lockfile 있음", "zip": _zip([("package.json", '{"dependencies":{"a":"1"}}'), ("package-lock.json", "{}"), ("index.js", "import a from 'a'")])},
+    ]
+    return out
+
+
+def py_side(files: list[list[str]] | None = None, zip_b64: str | None = None) -> dict:
     try:
-        code = from_pasted([tuple(f) for f in files])
+        code = from_zip(base64.b64decode(zip_b64)) if zip_b64 is not None else from_pasted([tuple(f) for f in files])
     except CodeInputError as e:
         return {"error": str(e)}
     res = quick.code_results(code)
@@ -95,6 +146,7 @@ def main(argv: list[str]) -> int:
     vuln = Path(argv[0]) if argv else ROOT.parent / "vibe_vuln_apps"
     cases = corpus(vuln)
     cases += variants(cases)
+    cases += zip_cases(vuln)
     with tempfile.TemporaryDirectory() as tmp:
         inp, out = Path(tmp) / "in.json", Path(tmp) / "out.json"
         inp.write_text(json.dumps(cases, ensure_ascii=False), encoding="utf-8")
@@ -104,7 +156,7 @@ def main(argv: list[str]) -> int:
     bad = 0
     fails = {}
     for c, j in zip(cases, js):
-        p = py_side(c["files"])
+        p = py_side(c.get("files"), c.get("zip"))
         if "error" in p or "error" in j:
             if ("error" in p) != ("error" in j):
                 bad += 1

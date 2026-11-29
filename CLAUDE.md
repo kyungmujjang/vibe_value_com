@@ -614,6 +614,7 @@ VIBEL은 바이브 코딩으로 프로그램을 만드는 사람들의 커뮤니
   **배포 순서: `schema.sql` 맨 아래 2026-11-29 부분을 Supabase에서 먼저 실행 → 그다음 머지** (웹이 grades·apps를 읽어서, 거꾸로 하면 게시판이 안 뜸).
 - **코드 점검은 브라우저에서 (2026-11-29 사용자 결정, JS판)**: 붙여 넣은 코드는 서버로 안 보냄 — `web/lib/check/quick.ts`가 브라우저 안에서 무료 점검(배포 주소는 그대로 서버). `/api/score`는 주소만 받음.
   **규칙을 고치면 반드시**: ① `python3 -m scanner.export_js_rules`(정규식·목록을 `web/lib/check/rules.gen.json`으로, `tests/test_js_rules.py`가 최신인지 검사) ② 판정 흐름을 바꿨으면 `quick.ts`도 같이 ③ `python3 -m eval.parity_js`로 대조(지금 6,869개 입력 차이 0).
+  **zip·폴더 = 프로젝트 전체(complete=True)도 브라우저에서** (`lib/check/zip.ts`, 서버 from_zip과 같은 상한·건너뛰기, 압축은 브라우저 내장 DecompressionStream, 파일마다 상한+1바이트까지만 풂) → 13·20·21번·.gitignore·.env.example 칸까지 판정. 점검은 일꾼(`lib/check/worker.ts`)에서, 8초 넘으면 끊음. 대조 6,949개(zip 포함) 차이 0.
   Pyodide(파이썬 그대로)는 결과 22/22 같았지만 아이패드 첫 로딩 8.7초라 안 씀. 화면에 "코드는 기기 밖으로 안 나감" 같은 안내 줄은 안 씀(사용자: 말투 별로) — 처리방침에만. `experiments/2026-11-29_browser_code_check/`
 - **메인 화면 = 왼쪽 게시판 목록 (2026-11-29 사용자 결정, 네이버 카페 PC판처럼)**: 오른쪽 점검 칸 없앰, 탭(전체·인기글·질문) 대신 `components/BoardNav.tsx`(목록 `lib/boards.ts`):
   전체글(맨 위)·인기글·공지 / 이야기: 잡담·질문·정보·팁·도구 후기·협업·구인 / 결과물: 앱(→/apps)·자랑 / 점검(→/score). 주소 `/?b=키`(옛 `?tab=` 주소도 받음). 휴대폰은 위쪽 가로 칩 줄.

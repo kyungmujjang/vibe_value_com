@@ -109,7 +109,7 @@ def build() -> dict:
     from scanner import code_input, grades, quick
     from scanner.checks import (_code_patterns as cp, check_01_api_keys as c01, check_02_payment_social_keys as c02,
                                 check_03_db_admin_keys as c03, check_04_secret_files as c04,
-                                check_08_excess_permissions as c08, check_19_personal_info_in_code as c19,
+                                check_08_excess_permissions as c08, check_13_lockfile as c13, check_20_readme as c20, check_19_personal_info_in_code as c19,
                                 check_21_portability as c21, check_24_title_og as c24, check_30_swallowed_errors as c30,
                                 check_31_business_info as c31)
     from scanner.llm import snippets
@@ -133,6 +133,10 @@ def build() -> dict:
                 "configFiles": c08.CONFIG_FILES, "docExt": sorted(c08.DOC_EXT), "testFile": _rx(c08._TEST_FILE),
                 "electron": _rx(c08._ELECTRON), "scriptFiles": sorted(c08._SCRIPT_FILES), "scriptExt": sorted(c08._SCRIPT_EXT),
                 "pyDoc": _rx(c08._PY_DOC), "commentLine": _rx(c08._COMMENT_LINE)},
+        "c13": {"npmLocks": list(c13.NPM_LOCKS), "pyLocks": list(c13.PY_LOCKS), "reqFile": _rx(c13.REQ_FILE)},
+        "c20": {"readme": _rx(c20._README), "runHint": _rx(c20._RUN_HINT)},
+        "zip": {"maxZipBytes": code_input.MAX_ZIP_BYTES, "maxEntries": code_input.MAX_ZIP_ENTRIES, "maxFiles": code_input.MAX_ZIP_FILES,
+                "maxTextBytes": code_input.MAX_ZIP_TEXT_BYTES},
         "c19": {"email": _rx(c19._EMAIL), "reserved": _rx(c19._RESERVED), "noreplyUser": _rx(c19._NOREPLY_USER),
                 "fileTld": sorted(c19._FILE_TLD), "phone": _rx(c19._PHONE), "fakePhone": sorted(map(list, c19._FAKE_PHONE)),
                 "contactHint": _rx(c19._CONTACT_HINT), "listingMin": c19.LISTING_MIN},
@@ -152,7 +156,7 @@ def build() -> dict:
         "summary": {"alarmItems": list(quick.ALARM_ITEMS), "alarmTitles": {str(k): v for k, v in quick.ALARM_TITLES.items()},
                     "otherTitles": {str(k): v for k, v in quick.OTHER_TITLES.items()},
                     "polishTitles": {str(k): v for k, v in quick.POLISH_TITLES.items()}, "keyItems": list(quick.KEY_ITEMS),
-                    "readsEnv": _rx(grades._READS_ENV)},
+                    "readsEnv": _rx(grades._READS_ENV), "gitignoreEnv": _rx(grades._GITIGNORE_ENV), "envExamples": list(grades.ENV_EXAMPLES)},
     }
 
 

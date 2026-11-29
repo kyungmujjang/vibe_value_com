@@ -404,6 +404,25 @@
    "source": "(?:^|/)(?:tests?|__tests__|spec)/|(?:^|/)test_[^/]*\\.py$|_test\\.py$|\\.(?:test|spec)\\.[cm]?[jt]sx?$"
   }
  },
+ "c13": {
+  "npmLocks": [
+   "package-lock.json",
+   "yarn.lock",
+   "pnpm-lock.yaml",
+   "bun.lock",
+   "bun.lockb",
+   "npm-shrinkwrap.json"
+  ],
+  "pyLocks": [
+   "poetry.lock",
+   "Pipfile.lock",
+   "uv.lock"
+  ],
+  "reqFile": {
+   "flags": "u",
+   "source": "requirements(?:[-_.][\\p{L}\\p{N}_-]+)?\\.txt"
+  }
+ },
  "c19": {
   "contactHint": {
    "flags": "iu",
@@ -467,6 +486,16 @@
   "reserved": {
    "flags": "iu",
    "source": "(?:^|\\.)(?:example\\.(?:com|org|net)|example|test|invalid|local|localhost|gserviceaccount\\.com|users\\.noreply\\.github\\.com|sentry\\.io|ingest\\.sentry\\.io)$"
+  }
+ },
+ "c20": {
+  "readme": {
+   "flags": "iu",
+   "source": "^readme(?:\\.(?:md|markdown|txt|rst|adoc))?$"
+  },
+  "runHint": {
+   "flags": "imu",
+   "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))(?:npm\\s+(?:i|install|ci|run|start)|yarn(?:\\s+[\\p{L}\\p{N}_]+)?|pnpm\\s+[\\p{L}\\p{N}_]+|npx\\s+\\S+|bun\\s+(?:install|run|dev)|pip3?\\s+install|python3?\\s+\\S+\\.py|python3?\\s+-m\\s+\\S+|node\\s+\\S+\\.m?js|uvicorn\\s+\\S+|streamlit\\s+run|docker(?:\\s+compose)?\\s+[\\p{L}\\p{N}_]+)|(?:실행|설치|사용\\s*법|사용\\s*방법|시작하기|배포)|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))(?:getting\\s+started|usage|install(?:ation)?|how\\s+to\\s+run|run(?:ning)?\\s+locally|setup|deploy(?:ment)?|vercel|netlify)(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))"
   }
  },
  "c21": {
@@ -1191,6 +1220,15 @@
    "4": "키가 든 .env 파일",
    "5": "AI 비용 제한 없음"
   },
+  "envExamples": [
+   ".env.example",
+   ".env.sample",
+   ".env.template"
+  ],
+  "gitignoreEnv": {
+   "flags": "mu",
+   "source": "^\\s*/?\\.env(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))"
+  },
   "keyItems": [
    1,
    2,
@@ -1209,5 +1247,11 @@
    "flags": "u",
    "source": "os\\.environ|os\\.getenv|getenv\\(|process\\.env|import\\.meta\\.env|st\\.secrets|PropertiesService|dotenv|load_dotenv"
   }
+ },
+ "zip": {
+  "maxEntries": 20000,
+  "maxFiles": 1000,
+  "maxTextBytes": 10000000,
+  "maxZipBytes": 20000000
  }
 }
