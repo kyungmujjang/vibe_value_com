@@ -12,6 +12,11 @@ const SALT = process.env.IP_HASH_SALT || "";
 const PROD = process.env.NODE_ENV === "production";
 const MAX_REQUEST = 4_000; // 주소만 받음
 const DAILY = Number(process.env.FREE_DAILY_LIMIT || 3);
+// 같은 주소 결과 10분 재사용 (2026-11-29): 링크가 퍼져 여러 사람이 같은 사이트를 점검할 때 남의 사이트·점검 서버 부하를 줄임.
+// 서버 메모리에만(서버마다 따로), 결과는 등급·경보 이름뿐. 재사용하면 하루 횟수를 쓰지 않음.
+const CACHE_MS = 10 * 60_000, CACHE_MAX = 300;
+const cache = new Map<string, { at: number; out: unknown }>();
+const cacheKey = (url: string) => { try { const u = new URL(/^https?:\/\//i.test(url) ? url : `https://${url}`); return `${u.protocol}//${u.host.toLowerCase()}${u.pathname.replace(/\/+$/, "")}${u.search}`; } catch { return url; } };
 
 function fail(status: number, error: string) {
   return NextResponse.json({ error }, { status });
@@ -38,6 +43,8 @@ export async function POST(req: NextRequest) {
     if (url.length > 2000) return fail(400, "주소가 너무 김");
     path = "/quick/url";
     payload = { url };
+    const hit = cache.get(cacheKey(url));
+    if (hit && Date.now() - hit.at < CACHE_MS) return NextResponse.json(hit.out);
   } else {
     return fail(400, "주소 없음");
   }
@@ -58,6 +65,10 @@ export async function POST(req: NextRequest) {
     if (!res.ok || !out) {
       const detail = out && typeof out.detail === "string" ? out.detail.slice(0, 120) : "점검 실패";
       return fail(res.status === 400 ? 400 : 502, detail);
+    }
+    if (path === "/quick/url" && !out.blocked) {
+      if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value as string);
+      cache.set(cacheKey((payload as { url: string }).url), { at: Date.now(), out });
     }
     return NextResponse.json(out);
   } catch {

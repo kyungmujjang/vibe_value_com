@@ -18,11 +18,12 @@ def env(monkeypatch):
     monkeypatch.setenv("VIBE_SCANNER_TOKEN", "t" * 40)
 
 
-def test_token_required():
-    body = {"files": [{"path": "a.py", "text": "print(1)"}]}
-    assert client.post("/quick/code", json=body).status_code == 401
-    assert client.post("/quick/code", json=body, headers={"X-Scanner-Token": "x" * 40}).status_code == 401
-    r = client.post("/quick/code", json=body, headers={"X-Scanner-Token": "t" * 40})
+def test_token_required(monkeypatch):
+    monkeypatch.setattr(quick, "quick_url", lambda url: {"grades": [], "url": url})
+    body = {"url": "example.com"}
+    assert client.post("/quick/url", json=body).status_code == 401
+    assert client.post("/quick/url", json=body, headers={"X-Scanner-Token": "x" * 40}).status_code == 401
+    r = client.post("/quick/url", json=body, headers={"X-Scanner-Token": "t" * 40})
     assert r.status_code == 200 and "grades" in r.json()
     assert r.headers["x-frame-options"] == "DENY"
     assert client.get("/health").json() == {"ok": True}
@@ -40,9 +41,15 @@ def test_token_compare():
     assert not token_ok(None, "a") and not token_ok("", "a") and not token_ok("b", "a") and token_ok("a", "a")
 
 
-def test_validation_error_does_not_echo_code():
-    r = client.post("/quick/code", json={"files": [{"path": "", "text": FAKE_KEY}]}, headers={"X-Scanner-Token": "t" * 40})
+def test_validation_error_does_not_echo_input():
+    r = client.post("/quick/url", json={"url": [FAKE_KEY]}, headers={"X-Scanner-Token": "t" * 40})
     assert r.status_code == 422 and FAKE_KEY not in r.text
+
+
+def test_code_endpoint_removed():
+    """코드는 브라우저에서 점검 (2026-11-29) — 배포되는 점검 서버는 코드를 받지 않음."""
+    r = client.post("/quick/code", json={"files": [{"path": "a.py", "text": "print(1)"}]}, headers={"X-Scanner-Token": "t" * 40})
+    assert r.status_code in (404, 405)
 
 
 def test_internal_address_refused(monkeypatch):

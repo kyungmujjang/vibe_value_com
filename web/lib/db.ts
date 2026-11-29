@@ -60,6 +60,11 @@ export async function listPosts(opts: { page: number; head?: string; best?: bool
   return read<PostRow[]>(`posts?select=${POST_COLS}${encodeURI(filter)}${search}&order=created_at.desc&offset=${from}&limit=${PAGE_SIZE}`);
 }
 
+/** 전체글 맨 위에 고정할 최근 공지 (2026-11-29, 네이버 카페처럼). */
+export async function listNotices(limit = 2): Promise<PostRow[]> {
+  return read<PostRow[]>(`posts?select=${POST_COLS}&head=eq.${encodeURIComponent("공지")}&order=created_at.desc&limit=${limit}`);
+}
+
 export async function getPost(id: number): Promise<PostFull | null> {
   const rows = await read<PostFull[]>(`posts?select=${POST_COLS},body,author_id,edited_at,${APP_COLS}&id=eq.${id}&limit=1`);
   return rows[0] ?? null;

@@ -231,3 +231,5 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 .qr-actions .btn.yellow { flex: 1; }
 .linkbtn { font: inherit; background: none; border: none; padding: 0; color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; min-height: 32px; }
 .linkbtn.danger { color: var(--brand); font-weight: 700; }
+.row.pinned { background: var(--soft); }
+.row.pinned .title { font-weight: 700; }
