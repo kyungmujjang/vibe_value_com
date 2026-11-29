@@ -295,3 +295,14 @@ grant select (link_hidden) on public.apps to anon, authenticated;
 alter table public.reports drop constraint if exists reports_reason_check;
 alter table public.reports add constraint reports_reason_check check (reason in ('스팸·광고', '욕설·혐오', '개인정보·비밀 키', '남의 앱 점수', '사칭', '악성 링크', '기타'));
 notify pgrst, 'reload schema';
+
+-- ── 같은 주소 점검 결과 10분 재사용 (2026-11-29): 서버(secret 키)만 읽고 씀, 10분 지난 줄은 쓸 때마다 지움 ──
+create table if not exists public.score_cache (
+  key text primary key check (char_length(key) <= 500),
+  result jsonb not null,
+  at timestamptz not null default now()
+);
+alter table public.score_cache enable row level security;
+revoke all on public.score_cache from anon, authenticated;
+grant select, insert, update, delete on public.score_cache to service_role;
+notify pgrst, 'reload schema';

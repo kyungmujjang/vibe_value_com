@@ -112,3 +112,38 @@ export async function saveApp(authorId: string, v: AppInput, icon: Uint8Array | 
   }
   return { id };
 }
+
+/** 앱 글 수정 (2026-11-29). 글쓴이·올린 뒤 30분 안 조건을 DB 조건에 같이 넣음.
+ *  사진: keepIcon·keepShots = 남길 기존 사진(지금 앱의 것만 인정), newIcon·newShots = 새로 올린 것 → 합쳐 최대 5장, 빠진 옛 사진은 저장소에서 지움. */
+export async function updateApp(id: number, authorId: string, v: AppInput,
+  keep: { icon: boolean; shots: string[] }, newIcon: Uint8Array | null, newShots: Uint8Array[]): Promise<SaveResult | { error: "forbidden" }> {
+  if (!URL_ || !SECRET) return { error: "save" };
+  const since = new Date(Date.now() - 30 * 60_000).toISOString(); // lib/post.ts EDIT_SAVE_MS
+  const own = await rest("GET", `posts?select=id&id=eq.${id}&author_id=eq.${authorId}&head=eq.${encodeURIComponent("앱")}&created_at=gte.${encodeURIComponent(since)}`, undefined, "return=representation");
+  if (!own.ok || !((await own.json()) as unknown[]).length) return { error: "forbidden" };
+  const a = await rest("GET", `apps?select=icon,shots&post_id=eq.${id}`, undefined, "return=representation");
+  const cur = a.ok ? ((await a.json()) as { icon: string | null; shots: string[] }[])[0] : undefined;
+  if (!cur) return { error: "forbidden" };
+  const keepShots = keep.shots.filter((p) => cur.shots.includes(p));
+  if (keepShots.length + newShots.length > APP_LIMITS.shots) return { error: "image" };
+  const iconW = newIcon ? await reencode(newIcon, "icon") : null;
+  if (newIcon && !iconW) return { error: "image" };
+  const shotW: Buffer[] = [];
+  for (const s of newShots) { const w = await reencode(s, "shot"); if (!w) return { error: "image" }; shotW.push(w); }
+  const dir = randomBytes(12).toString("hex");
+  const made: string[] = [];
+  let icon = keep.icon ? cur.icon : null;
+  if (iconW) { const p = `${dir}/icon.webp`; if (!(await upload(p, iconW))) return { error: "save" }; made.push(p); icon = p; }
+  const shots = [...keepShots];
+  for (let i = 0; i < shotW.length; i++) {
+    const p = `${dir}/s${i + 1}.webp`;
+    if (!(await upload(p, shotW[i]))) { await removeImages(made); return { error: "save" }; }
+    made.push(p); shots.push(p);
+  }
+  const pr = await rest("PATCH", `posts?id=eq.${id}&author_id=eq.${authorId}`, { title: v.name, body: v.body, edited_at: new Date().toISOString() });
+  const ar = pr.ok ? await rest("PATCH", `apps?post_id=eq.${id}`, { category: v.category, tagline: v.tagline, url: v.url, icon, shots, maker: v.maker, link_checked_at: null }) : pr;
+  if (!ar.ok) { await removeImages(made); return { error: "save" }; }
+  const gone = [...(cur.icon && cur.icon !== icon ? [cur.icon] : []), ...cur.shots.filter((p) => !shots.includes(p))];
+  await removeImages(gone);
+  return { id };
+}

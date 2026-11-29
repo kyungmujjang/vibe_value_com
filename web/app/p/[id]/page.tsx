@@ -34,7 +34,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   const mine = key ? await getMyVote(post.id, key) : 0;
   const me = await currentUser();
   const mineOwn = writeEnabled() && me?.id === post.author_id;
-  const canEdit = mineOwn && post.head !== "앱" && canOpenEdit(post.created_at);
+  const canEdit = mineOwn && canOpenEdit(post.created_at);
   const card = post.card;
   const app = post.head === "앱" ? post.app : null;
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL || "";

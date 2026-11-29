@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test --experimental-strip-types --no-warnings 'lib/**/*.test.ts'"
+    "test": "VIBEL_DIRECT=1 node --test --test-timeout=20000 --experimental-strip-types --no-warnings 'lib/**/*.test.ts'"
   },
   "dependencies": {
     "next": "16.4.6",

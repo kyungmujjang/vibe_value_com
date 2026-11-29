@@ -2,11 +2,10 @@
 // - 단축 주소 거절 (최종 목적지를 숨김)
 // - 실제로 열어 넘김(redirect)을 최대 5번 따라가며: 내부망·사설 주소 거절(SSRF), https 아님 거절, 바로 내려받기(실행·설치 파일) 거절
 // - Google Web Risk (환경 변수 WEB_RISK_KEY가 있을 때만): 알려진 피싱·악성코드 주소 거절
-// 본문은 받지 않음(머리글만 보고 끊음). 요청마다 5초.
+// 본문은 받지 않음(머리글만 보고 끊음). 요청마다 5초. 연결은 lib/safeFetch.ts (주소 확인과 연결을 한 번에 → DNS 재바인딩도 막음).
 import "server-only";
-import { lookup } from "node:dns/promises";
-
-import { DOWNLOAD_TYPE, privateIp, shapeProblem, type LinkVerdict } from "./linkShape";
+import { DOWNLOAD_TYPE, shapeProblem, type LinkVerdict } from "./linkShape.ts";
+import { BlockedAddress, safeGet, type SafeResponse } from "./safeFetch.ts";
 
 async function webRisk(url: string): Promise<boolean | null> {
   const key = process.env.WEB_RISK_KEY;
@@ -28,21 +27,17 @@ export async function checkLink(raw: string): Promise<LinkVerdict> {
   for (let hop = 0; hop <= 5; hop++) {
     const bad = shapeProblem(u);
     if (bad) return { ok: false, reason: bad };
+    let res: SafeResponse;
     try {
-      const addrs = await lookup(u.hostname, { all: true });
-      if (!addrs.length || addrs.some((a) => privateIp(a.address))) return { ok: false, reason: "내부망 주소는 안 됨" };
-    } catch { return { ok: null, reason: "주소를 찾지 못함" }; }
-    let res: Response;
-    try {
-      res = await fetch(u, { method: "GET", redirect: "manual", signal: AbortSignal.timeout(5000), cache: "no-store",
-        headers: { "User-Agent": "Mozilla/5.0 (compatible; VIBEL-link-check)", Accept: "text/html,*/*" } });
-    } catch { return { ok: null, reason: "열리지 않음" }; }
-    res.body?.cancel().catch(() => undefined); // 본문은 안 받음
-    if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
-      u = new URL(res.headers.get("location")!, u);
+      res = await safeGet(u.toString());
+    } catch (e) {
+      return e instanceof BlockedAddress ? { ok: false, reason: e.message } : { ok: null, reason: "열리지 않음" };
+    }
+    if (res.status >= 300 && res.status < 400 && res.headers.location) {
+      u = new URL(res.headers.location, u);
       continue;
     }
-    const ctype = res.headers.get("content-type") || "", disp = res.headers.get("content-disposition") || "";
+    const ctype = res.headers["content-type"] || "", disp = res.headers["content-disposition"] || "";
     if (DOWNLOAD_TYPE.test(ctype) || /attachment/i.test(disp)) return { ok: false, reason: "열면 파일이 내려받아지는 주소는 안 됨" };
     if (await webRisk(u.toString())) return { ok: false, reason: "위험 사이트 목록에 있는 주소" };
     return res.status < 400 ? { ok: true, final: u.toString() } : { ok: null, reason: `응답 ${res.status}` };
