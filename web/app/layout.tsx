@@ -33,7 +33,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </Link>
             <nav className="nav" aria-label="게시판">
               <Link href="/">메인</Link>
-              <Link href="/?tab=score">점수판</Link>
+              <Link href="/apps">앱</Link>
               <Link href="/?tab=question">질문</Link>
               <Link href="/score">점검</Link>
             </nav>

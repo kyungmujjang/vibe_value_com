@@ -88,6 +88,7 @@ test("가입 동의는 셋 다 true여야", async () => {
 test("글쓰기 주소", async () => {
   const { isWritePath, isLoginPath } = await import("./session.ts");
   assert.ok(isWritePath("/write") && isWritePath("/api/posts") && !isWritePath("/writer") && !isWritePath("/login"));
+  assert.ok(isWritePath("/apps/new") && isWritePath("/api/apps") && !isWritePath("/apps") && !isWritePath("/apps/newbie"));
   assert.ok(isLoginPath("/signup") && isLoginPath("/onboarding"));
 });
 
