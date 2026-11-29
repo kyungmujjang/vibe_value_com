@@ -34,75 +34,38 @@ def test_url_quick_finds_key_and_only_quick_items():
     res = quick.url_results(SITE, fetch=fetch, request=request)
     assert sorted(r.item_id for r in res) == list(quick.QUICK_URL_ITEMS)
     card = quick.summarize(res, "quick_url")
-    assert card["critical_problem"] and card["keys"] and KEY not in card["keys"][0]
-    assert quick.REISSUE in card["notices"]
-    assert "18가지 중 10가지" in card["scope"] and "13가지 더" in card["scope"]
-    assert 0 <= card["score"]["value"] < 100
+    assert [a["id"] for a in card["alarms"]] == [1] and card["alarms"][0]["reissue"]
+    assert card["keys"] and KEY not in card["keys"][0] and quick.REISSUE in card["notices"]
+    assert not card["clear"] and "score" not in card  # 총점 없음 (2026-11-29)
+    assert card["grades"][0]["key"] == "secrets" and card["grades"][0]["grade"] == "F"
 
 
 def test_details_are_hidden_except_keys():
     res = [CheckResult(15, Status.FAIL, ["X-Frame-Options 없음"]), CheckResult(1, Status.PASS, [])]
     card = quick.summarize(res, "quick_url")
-    assert "X-Frame-Options" not in str(card)
-    assert card["problems"] == {"count": 1, "by_group": {"웹 배포": 1}}
-
-
-def test_score_hidden_when_too_few_items_checked():
-    card = quick.summarize([CheckResult(24, Status.FAIL, []), CheckResult(14, Status.PASS, [])], "quick_url")
-    assert card["score"]["value"] is None and "점수 없음" in card["score"]["note"]
+    assert "X-Frame-Options" not in str(card) and card["alarms"] == []
 
 
 def R(i, s):
     return CheckResult(i, s, [])
 
 
-ITEMS10 = (1, 2, 3, 14, 15, 17, 23, 24, 26, 28)
+def test_url_card_has_web_grade_and_policy(monkeypatch):
+    fetch, request = fake_net(js="const a=1;")
+    res, extra = quick._url_all(SITE, fetch=fetch, request=request)
+    card = quick.summarize(res, "quick_url", extra=extra)
+    g = {x["key"]: x for x in card["grades"]}
+    assert g["web"]["grade"] == "B"           # https + 넘김 + HSTS 1년이지만 헤더 없음
+    assert g["policy"]["grade"] is None and g["policy"]["note"] == "정밀 점검에서"  # 링크 없음 → 없음이라 하지 않음
+    assert card["clear"] and card["alarms"] == []
 
 
-def expected(fails):
-    """항목별 가중치(scoring.ITEM_WEIGHT, 2026-11-27)로 손 계산한 기대값."""
-    from scanner.scoring import ITEM_WEIGHT, SEVERITY
-    total = sum(ITEM_WEIGHT[i] for i in ITEMS10)
-    kept = total - sum(ITEM_WEIGHT[i] for i in fails)
-    crit = sum(SEVERITY[i] == "치명" for i in fails)
-    return round(100 * kept / total * 0.6 ** crit)
-
-
-@pytest.mark.parametrize("fails", [(24, 28), (15, 26), (1,), (1, 2)])
-def test_free_score_weights(fails):
-    res = [R(i, Status.FAIL if i in fails else Status.PASS) for i in ITEMS10]
-    assert quick.free_score(res)["value"] == expected(fails)
-
-
-def test_free_scores_are_not_round_numbers_for_typical_cases():
-    vals = [quick.free_score([R(i, Status.FAIL if i in f else Status.PASS) for i in ITEMS10])["value"]
-            for f in [(24, 28), (15, 26), (1,), (1, 2)]]
-    assert vals == [91, 87, 49, 25] or all(v % 5 for v in vals[:3])  # 딱 떨어지는 숫자가 줄었는지 (식이 바뀌면 이 줄만 고침)
-
-
-def test_key_leak_scores_far_below_cosmetic_problems():
-    one_key = [R(i, Status.FAIL if i == 1 else Status.PASS) for i in ITEMS10]
-    many_cosmetic = [R(i, Status.FAIL if i in (23, 24, 28) else Status.PASS) for i in ITEMS10]
-    assert quick.free_score(one_key)["value"] < 60 < quick.free_score(many_cosmetic)["value"]
-
-
-def test_free_score_is_monotone_and_deterministic():
-    items = (1, 2, 3, 5, 8, 11, 13, 19, 21, 24)
-    prev = -1
-    for n_fail in range(10, -1, -1):  # 고칠수록 점수가 오른다
-        res = [R(i, Status.FAIL if k < n_fail else Status.PASS) for k, i in enumerate(items)]
-        v = quick.free_score(res)["value"]
-        assert v == quick.free_score(res)["value"]
-        crit_left = sum(1 for k, i in enumerate(items) if k < n_fail and i in (1, 2, 3))
-        assert v >= prev  # 고쳐서 내려가는 일은 없음
-        if crit_left == 0:
-            assert v > prev  # 치명 문제가 없으면 하나 고칠 때마다 오름 (치명이 여러 개 남은 바닥권은 반올림으로 같을 수 있음)
-        prev = v
-
-
-def test_all_pass_loses_a_point_per_not_applicable_up_to_5():
-    res = [R(i, Status.PASS) for i in (1, 2, 3, 8)] + [R(i, Status.NOT_APPLICABLE) for i in (13, 19, 20, 21, 22, 23, 24)]
-    assert quick.free_score(res)["value"] == 95
+def test_code_card_groups():
+    code = from_pasted([("app.py", "import os, openai\nk=os.environ['K']\nopenai.chat.completions.create(model='x')\n")])
+    card = quick.summarize(quick.code_results(code), "quick_code", code=code)
+    keys = [g["key"] for g in card["grades"]]
+    assert "secrets" in keys and "stability" in keys
+    assert all(set(g) == {"key", "name", "grade", "cells", "note"} for g in card["grades"])
 
 
 def test_deadline_turns_slow_items_into_unknown_not_pass():
@@ -121,9 +84,9 @@ def test_code_quick_items_and_no_network(monkeypatch):
     code = from_pasted([("app.py", f'KEY = "{KEY}"\nimport requests\n')])
     res = quick.code_results(code)
     assert {r.item_id for r in res} <= set(quick.QUICK_CODE_ITEMS)
-    card = quick.summarize(res, "quick_code")
-    assert card["score"]["value"] is not None and card["keys"]
-    assert {r.item_id for r in res}.isdisjoint({13, 20, 22})  # 파일 한 장이면 저장소 단위 항목은 안 봄, 20·22는 무료에서 뺌
+    card = quick.summarize(res, "quick_code", code=code)
+    assert card["keys"] and card["alarms"][0]["id"] == 1
+    assert {r.item_id for r in res}.isdisjoint({13, 20, 22, 23})  # 파일 한 장이면 저장소 단위 항목은 안 봄, 23 무료판은 뺌
 
 
 def test_quick_api_endpoints(monkeypatch):
@@ -150,7 +113,7 @@ def test_zip_upload_is_whole_project_and_strips_top_folder():
                                         ("app-main/node_modules/a/index.js", "x"), ("app-main/logo.png", "PNG")]))
     assert code.complete and sorted(f.path for f in code.files) == ["README.md", "main.py", "requirements.txt"]
     res = {r.item_id: r.status for r in quick.code_results(code)}
-    assert set(res) <= set(quick.FREE_ITEMS) and not {20, 22} & set(res) and res[13] is Status.PASS  # zip이면 13번도 (2026-11-27 17가지)
+    assert set(res) <= set(quick.FREE_ITEMS) and 22 not in res and res[13] is Status.PASS and 20 in res  # zip이면 13·20번도 (2026-11-29)
 
 
 @pytest.mark.parametrize("entries, why", [
@@ -257,15 +220,8 @@ def test_11_lite(text, want):
     assert quick._check_11_lite(repo(("tool.py" if "(" in text else "x.js", text))).status is want
 
 
-def test_free_card_marks_held_score():
-    res = [R(1, Status.UNKNOWN), R(2, Status.UNKNOWN), R(3, Status.UNKNOWN), R(23, Status.PASS), R(24, Status.PASS)]
-    s = quick.free_score(res)
-    assert s["value"] is None and s.get("held") and "보류" in s["note"]
-
-
-def test_summary_items_are_titles_and_statuses_only():
+def test_summary_has_no_evidence_besides_keys():
     fetch, request = fake_net()
     card = quick.summarize(quick.url_results(SITE, fetch=fetch, request=request), "quick_url")
-    assert [i["id"] for i in card["items"]] == [i for i in quick.FREE_ITEMS if i in quick.QUICK_URL_ITEMS]
-    assert all(set(i) == {"id", "title", "status"} for i in card["items"])
-    assert KEY not in str(card["items"])
+    assert KEY not in str({k: v for k, v in card.items() if k != "keys"})
+    assert set(card) == {"mode", "seconds", "alarms", "keys", "clear", "blocked", "grades", "others", "polish", "notices"}

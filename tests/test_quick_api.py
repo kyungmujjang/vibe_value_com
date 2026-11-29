@@ -23,7 +23,7 @@ def test_token_required():
     assert client.post("/quick/code", json=body).status_code == 401
     assert client.post("/quick/code", json=body, headers={"X-Scanner-Token": "x" * 40}).status_code == 401
     r = client.post("/quick/code", json=body, headers={"X-Scanner-Token": "t" * 40})
-    assert r.status_code == 200 and "score" in r.json()
+    assert r.status_code == 200 and "grades" in r.json()
     assert r.headers["x-frame-options"] == "DENY"
     assert client.get("/health").json() == {"ok": True}
 

@@ -55,10 +55,10 @@ def test_evidence_capped():
 # --- 무료 10가지 ---
 
 def test_free_ten_definition():
-    # 2026-11-27 두 번째 결정: 10가지 → 17가지 (변별력) → 31번 더해 18가지. 20·22(README·LICENSE)는 여전히 빠짐
-    assert len(quick.FREE_ITEMS) == 18 and set(quick.FREE_ITEMS) == set(quick.FREE_TITLES)
-    assert set(quick.QUICK_URL_ITEMS) == {1, 2, 3, 14, 15, 17, 23, 24, 26, 31}
-    assert not {20, 22} & set(quick.FREE_ITEMS)
+    # 2026-11-29: 23 무료판 뺌, 20(README)은 zip일 때 실행 안정성 보너스 칸. 22(LICENSE)는 여전히 빠짐
+    assert len(quick.FREE_ITEMS) == 18 and set(quick.FREE_ITEMS) <= set(quick.FREE_TITLES)
+    assert set(quick.QUICK_URL_ITEMS) == {1, 2, 3, 14, 15, 17, 24, 26, 31}
+    assert 23 not in quick.FREE_ITEMS and 22 not in quick.FREE_ITEMS
 
 
 def test_python_script_gets_eight_items_no_html_items():
@@ -73,11 +73,11 @@ function wipe(){ for (const f of files) { } }
 </script></body></html>"""
 
 
-def test_single_html_file_gets_23_24_and_is_judged_as_whole_program():
+def test_single_html_file_gets_24_and_is_judged_as_whole_program():
     code = from_pasted([("game.html", GAME)])
     res = {r.item_id: r for r in quick.code_results(code)}
-    assert set(res) == {1, 2, 3, 4, 5, 8, 11, 19, 21, 30, 31, 23, 24}
-    assert res[23].status is F and res[24].status is F and "Vite App" in res[24].evidence[0]
+    assert set(res) == {1, 2, 3, 4, 5, 8, 11, 19, 21, 30, 31, 24}  # 23 무료판은 뺌 (2026-11-29)
+    assert res[24].status is F and "Vite App" in res[24].evidence[0]
     assert res[5].status is F  # HTML 한 장 = 프로그램 전부 → 비용 제한 없음을 무료에서 판정
 
 
