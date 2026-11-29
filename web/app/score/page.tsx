@@ -1,7 +1,7 @@
 "use client";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import Karaoke, { type QuickResult } from "@/components/Karaoke";
+import QuickResultView, { type QuickResult } from "@/components/QuickResult";
 
 function ScoreInner() {
   const sp = useSearchParams();
@@ -10,12 +10,14 @@ function ScoreInner() {
   const [code, setCode] = useState("");
   const [filename, setFilename] = useState("main.py");
   const [result, setResult] = useState<QuickResult | null>(null);
+  const [target, setTarget] = useState("");
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
   const started = useRef(false);
 
-  async function run(body: object) {
+  async function run(body: { url?: string; code?: string; filename?: string }) {
     setLoading(true); setErr(""); setResult(null);
+    setTarget(body.url ? body.url.replace(/^https?:\/\//, "").replace(/\/$/, "") : body.filename || "코드");
     try {
       const res = await fetch("/api/score", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const data = await res.json().catch(() => ({}));
@@ -37,7 +39,7 @@ function ScoreInner() {
   return (
     <div className="wrap layout">
       <main className="main" style={{ maxWidth: 720, margin: "0 auto" }}>
-        <div className="boardHead"><h1>점수 내기</h1><span className="small">바이브 코딩할 때 놓치기 쉬운 18가지 · 가입 없이 · 하루 3번</span></div>
+        <div className="boardHead"><h1>점수 내기</h1><span className="small">가입 없이 · 하루 3번</span></div>
         <nav className="tabs" aria-label="입력 방식">
           <a href="#" className={mode === "url" ? "on" : ""} onClick={(e) => { e.preventDefault(); setMode("url"); }}>배포 주소</a>
           <a href="#" className={mode === "code" ? "on" : ""} onClick={(e) => { e.preventDefault(); setMode("code"); }}>코드 붙여넣기</a>
@@ -51,7 +53,7 @@ function ScoreInner() {
             <div className="inline">
               <label htmlFor="u" className="sr">배포 주소</label>
               <input id="u" className="input" placeholder="https://내-앱.vercel.app" value={url} onChange={(e) => setUrl(e.target.value)} />
-              <button type="submit" className="btn yellow" disabled={loading}>점수</button>
+              <button type="submit" className="btn yellow" disabled={loading}>{loading ? "점검 중" : "점검"}</button>
             </div>
           ) : (
             <>
@@ -61,13 +63,13 @@ function ScoreInner() {
               <label className="small" style={{ display: "flex", flexDirection: "column", gap: 4 }}>코드
                 <textarea className="input" rows={10} value={code} onChange={(e) => setCode(e.target.value)} style={{ fontFamily: "monospace", fontSize: 13 }} />
               </label>
-              <button type="submit" className="btn yellow" disabled={loading}>점수</button>
+              <button type="submit" className="btn yellow" disabled={loading}>{loading ? "점검 중" : "점검"}</button>
             </>
           )}
           <span className="small">코드 저장 안 함 · 키는 가린 값만 표시 · AI 안 씀</span>
           {err && <span className="err" role="alert">{err}</span>}
         </form>
-        {(loading || result) && <Karaoke result={result} loading={loading} />}
+        {result && <QuickResultView result={result} target={target} />}
       </main>
     </div>
   );

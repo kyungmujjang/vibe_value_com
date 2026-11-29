@@ -181,13 +181,11 @@ def secrets_group(code, alarm: bool) -> Group:
     texts = [f.text for f in code.files]
     gitignore = next((f.text for f in code.files if f.path.rsplit("/", 1)[-1] == ".gitignore"), None)
     complete = getattr(code, "complete", False)
-    cells = [
-        Cell("키 노출 없음", not alarm),
-        Cell("환경 변수로 읽음", any(_READS_ENV.search(t) for t in texts)),
-        Cell(".gitignore에 .env", (bool(re.search(r"(?m)^\s*/?\.env\b", gitignore)) if gitignore is not None else False) if complete else None),
-        Cell(".env.example", any(p.rsplit("/", 1)[-1] in (".env.example", ".env.sample", ".env.template") for p in files) if complete else None,
-             bonus=True),
-    ]
+    cells = [Cell("키 노출 없음", not alarm), Cell("환경 변수로 읽음", any(_READS_ENV.search(t) for t in texts))]
+    if complete:  # 붙여넣기(일부 파일)는 .gitignore·.env.example이 없다고 단정 못 하므로 칸을 두지 않음 → 최고 A
+        cells += [Cell(".gitignore에 .env", bool(re.search(r"(?m)^\s*/?\.env\b", gitignore)) if gitignore is not None else False),
+                  Cell(".env.example", any(p.rsplit("/", 1)[-1] in (".env.example", ".env.sample", ".env.template") for p in files),
+                       bonus=True)]
     return Group("secrets", "비밀값 관리", grade_cells(cells, alarm), cells, "키 노출" if alarm else missing_note(cells))
 
 

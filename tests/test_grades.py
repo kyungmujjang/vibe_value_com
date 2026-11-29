@@ -75,3 +75,10 @@ def test_policy_spa_shell_with_title_only_is_not_graded():
     shell = "<html><head><title>개인정보처리방침 | 자람</title></head><body><div id=root></div>" + "<p>로딩</p>" * 60 + "</body></html>"
     g = grades.policy_group("https://a.kr/", [("https://a.kr/", HOME)], lambda u: shell)
     assert g.grade is None and g.note == "정밀 점검에서"
+
+
+def test_secrets_group_paste_vs_zip():
+    from scanner.code_input import from_pasted
+    paste = from_pasted([("a.py", "import os\nk=os.environ['K']\n")])
+    assert grades.secrets_group(paste, alarm=False).grade == "A"
+    assert grades.secrets_group(paste, alarm=True).grade == "F"
