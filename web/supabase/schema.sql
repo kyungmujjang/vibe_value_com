@@ -306,3 +306,17 @@ alter table public.score_cache enable row level security;
 revoke all on public.score_cache from anon, authenticated;
 grant select, insert, update, delete on public.score_cache to service_role;
 notify pgrst, 'reload schema';
+
+-- ── 앱 주인 인증 (2026-11-29): 인증 글자(meta 태그·/.well-known/vibel-verify.txt). 서버만 읽고 씀 ──
+create table if not exists public.ownership (
+  post_id bigint primary key references public.posts(id) on delete cascade,
+  owner_id uuid not null references public.profiles(id) on delete cascade,
+  host text not null check (char_length(host) <= 255),
+  token text not null check (char_length(token) between 20 and 64),
+  verified_at timestamptz,
+  created_at timestamptz not null default now()
+);
+alter table public.ownership enable row level security;
+revoke all on public.ownership from anon, authenticated;
+grant select, insert, update, delete on public.ownership to service_role;
+notify pgrst, 'reload schema';

@@ -13,6 +13,7 @@ import { currentUser } from "@/lib/auth";
 import { writeEnabled } from "@/lib/session";
 import { canOpenEdit } from "@/lib/post";
 import PostOwnerActions from "@/components/PostOwnerActions";
+import OwnerVerify from "@/components/OwnerVerify";
 import { voterKeyFromHeaders } from "@/lib/visitor";
 import { shortTime } from "@/lib/time";
 
@@ -38,6 +39,9 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   const card = post.card;
   const app = post.head === "앱" ? post.app : null;
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  // 등급 카드: 주인 인증 + 직접 만듦 + 인증한 호스트가 지금 앱 주소와 같을 때만 (주소를 바꾸면 다시 인증)
+  const appHost = app?.url ? new URL(app.url).hostname.toLowerCase() : null;
+  const showCard = Boolean(card?.verified && app?.maker === "self" && appHost && card.target_host === appHost);
 
   return (
     <div className="wrap layout">
@@ -77,7 +81,8 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
         <article>{post.body}</article>
         <VoteBox postId={post.id} up={post.up} down={post.down} mine={mine} />
 
-        {card?.verified && app?.maker !== "intro" && <GradeCard card={card} />}
+        {showCard && card && <GradeCard card={card} />}
+        {mineOwn && app?.maker === "self" && app.url && <OwnerVerify postId={post.id} verified={showCard} />}
 
         <section className="comments" aria-label="댓글">
           <div style={{ padding: "10px 2px", fontWeight: 700, fontSize: 14 }}>댓글 {comments.length}</div>
