@@ -1,0 +1,128 @@
+"use client";
+// 앱 등록 양식. 그림은 브라우저에서 먼저 줄여 보냄(요청 상한 4MB) → 서버가 다시 그려 저장.
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { APP_LIMITS, CATEGORIES, MAKERS, type Maker } from "@/lib/app";
+
+type Pic = { blob: Blob; url: string };
+
+/** 그림을 긴 변 max로 줄여 webp(안 되면 jpeg·png)로. 못 읽으면 null. */
+async function shrink(file: File, max: number, square: boolean): Promise<Pic | null> {
+  if (!/^image\/(png|jpe?g|webp|heic|heif)$/i.test(file.type) || file.size > 30_000_000) return null;
+  let bmp: ImageBitmap;
+  try { bmp = await createImageBitmap(file); } catch { return null; }
+  let { width: w, height: h } = bmp;
+  let sx = 0, sy = 0, sw = w, sh = h;
+  if (square) { const s = Math.min(w, h); sx = (w - s) / 2; sy = (h - s) / 2; sw = sh = s; w = h = s; }
+  const k = Math.min(1, max / Math.max(w, h));
+  const c = document.createElement("canvas");
+  c.width = Math.round(w * k); c.height = Math.round(h * k);
+  c.getContext("2d")!.drawImage(bmp, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  bmp.close();
+  const tryType = (t: string, q?: number) => new Promise<Blob | null>((r) => c.toBlob(r, t, q));
+  let blob = await tryType("image/webp", 0.85);
+  if (!blob || blob.type !== "image/webp") blob = await tryType(square ? "image/png" : "image/jpeg", 0.85);
+  if (!blob || blob.size > APP_LIMITS.fileBytes) return null;
+  return { blob, url: URL.createObjectURL(blob) };
+}
+
+export default function AppForm({ initialUrl }: { initialUrl: string }) {
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [tagline, setTagline] = useState("");
+  const [category, setCategory] = useState("");
+  const [maker, setMaker] = useState<Maker | "">("");
+  const [url, setUrl] = useState(initialUrl);
+  const [body, setBody] = useState("");
+  const [icon, setIcon] = useState<Pic | null>(null);
+  const [shots, setShots] = useState<Pic[]>([]);
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function pickIcon(f: FileList | null) {
+    if (!f?.[0]) return;
+    const p = await shrink(f[0], 512, true);
+    if (p) { setIcon(p); setMsg(""); } else setMsg("PNG·JPG·WebP 그림만");
+  }
+  async function pickShots(f: FileList | null) {
+    if (!f) return;
+    const room = APP_LIMITS.shots - shots.length;
+    const out: Pic[] = [];
+    for (const file of Array.from(f).slice(0, room)) {
+      const p = await shrink(file, 1280, false);
+      if (!p) { setMsg("PNG·JPG·WebP 그림만"); continue; }
+      out.push(p);
+    }
+    if (out.length) setShots((s) => [...s, ...out]);
+  }
+
+  const ready = name.trim() && tagline.trim() && category && maker && body.trim() && !busy;
+
+  return (
+    <form
+      className="box app-form"
+      style={{ marginTop: 14 }}
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true); setMsg("");
+        const fd = new FormData();
+        fd.set("name", name); fd.set("tagline", tagline); fd.set("category", category); fd.set("url", url); fd.set("body", body); fd.set("maker", maker);
+        if (icon) fd.set("icon", icon.blob, "icon");
+        shots.forEach((s, i) => fd.append("shots", s.blob, `s${i}`));
+        const res = await fetch("/api/apps", { method: "POST", body: fd }).catch(() => null);
+        const data = res ? await res.json().catch(() => ({})) : {};
+        setBusy(false);
+        if (res?.ok && data.id) router.push(`/p/${data.id}`); else setMsg(data.error || "저장 실패");
+      }}
+    >
+      <div className="app-form-top">
+        <label className="app-pick-icon" aria-label="아이콘">
+          {icon
+            // eslint-disable-next-line @next/next/no-img-element
+            ? <img src={icon.url} alt="" />
+            : <span>아이콘</span>}
+          <input type="file" accept="image/png,image/jpeg,image/webp" className="sr" onChange={(e) => pickIcon(e.target.files)} />
+        </label>
+        <div className="app-form-names">
+          <label htmlFor="an" className="sr">앱 이름</label>
+          <input id="an" className="input" placeholder="앱 이름" maxLength={APP_LIMITS.name} value={name} onChange={(e) => setName(e.target.value)} />
+          <label htmlFor="at" className="sr">한 줄 소개</label>
+          <input id="at" className="input" placeholder="한 줄 소개" maxLength={APP_LIMITS.tagline} value={tagline} onChange={(e) => setTagline(e.target.value)} />
+        </div>
+      </div>
+      <div className="cats" role="radiogroup" aria-label="만든 사람">
+        {(Object.keys(MAKERS) as Maker[]).map((m) => (
+          <button key={m} type="button" role="radio" aria-checked={maker === m} className={maker === m ? "on" : ""} onClick={() => setMaker(m)}>{MAKERS[m]}</button>
+        ))}
+      </div>
+      <div className="cats" role="radiogroup" aria-label="카테고리">
+        {CATEGORIES.map((c) => (
+          <button key={c} type="button" role="radio" aria-checked={category === c} className={category === c ? "on" : ""} onClick={() => setCategory(c)}>{c}</button>
+        ))}
+      </div>
+      <label htmlFor="au" className="sr">앱 주소</label>
+      <input id="au" className="input" placeholder="앱 주소 (https://…)" maxLength={APP_LIMITS.url} value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" />
+      <div className="app-shots">
+        {shots.map((s, i) => (
+          <span key={s.url} className="app-shot">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={s.url} alt={`사진 ${i + 1}`} />
+            <button type="button" aria-label={`사진 ${i + 1} 빼기`} onClick={() => setShots((all) => all.filter((x) => x !== s))}>×</button>
+          </span>
+        ))}
+        {shots.length < APP_LIMITS.shots && (
+          <label className="app-shot app-shot-add">
+            <span>사진 {shots.length}/{APP_LIMITS.shots}</span>
+            <input type="file" accept="image/png,image/jpeg,image/webp" multiple className="sr" onChange={(e) => { pickShots(e.target.files); e.target.value = ""; }} />
+          </label>
+        )}
+      </div>
+      <label htmlFor="ab" className="sr">설명</label>
+      <textarea id="ab" className="input" rows={10} placeholder="설명" maxLength={APP_LIMITS.body} value={body} onChange={(e) => setBody(e.target.value)} />
+      <div style={{ display: "flex", justifyContent: "flex-end" }}>
+        <button type="submit" className="btn" disabled={!ready} style={{ minHeight: 44 }}>{busy ? "등록 중" : "등록"}</button>
+      </div>
+      {msg && <span className="err" role="alert">{msg}</span>}
+    </form>
+  );
+}

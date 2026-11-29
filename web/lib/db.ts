@@ -9,17 +9,22 @@ const PUB = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
 const SECRET = process.env.SUPABASE_SECRET_KEY || "";
 
 export const PAGE_SIZE = 30;
-export const HEADS = ["잡담", "질문", "정보", "자랑", "점수"] as const;
+export const HEADS = ["잡담", "질문", "정보", "자랑", "앱"] as const;
 
-export type ScoreCard = { score: number | null; prev_score: number | null; scope: string; verified: boolean; by_group: Record<string, number> };
+/** 점수 카드 = 등급 묶음 (2026-11-29). 묶음 이름·등급 글자만 — 경보 이름·구멍 내용은 저장하지 않음. */
+export type Grade = "S" | "A" | "B" | "C" | "F";
+export type ScoreCard = { verified: boolean; grades: { key: string; name: string; grade: Grade | null }[]; prev_grades: Record<string, Grade> | null };
+export type AppInfo = { category: string; tagline: string; url: string | null; icon: string | null; shots: string[]; maker: "self" | "intro" };
 export type PostRow = {
   id: number; head: string; title: string; views: number; up: number; down: number; comment_count: number; created_at: string;
   author: { nickname: string } | null; card: ScoreCard | null;
 };
-export type PostFull = PostRow & { body: string };
+export type PostFull = PostRow & { body: string; app: AppInfo | null };
+export type AppRow = Pick<PostRow, "id" | "title" | "up" | "comment_count" | "created_at"> & { app: AppInfo };
 export type CommentRow = { id: number; author_id: string | null; anon_nick: string | null; anon_no: number | null; body: string; created_at: string; author: { nickname: string } | null };
 
-const POST_COLS = "id,head,title,views,up,down,comment_count,created_at,author:profiles(nickname),card:score_cards(score,prev_score,scope,verified,by_group)";
+const POST_COLS = "id,head,title,views,up,down,comment_count,created_at,author:profiles(nickname),card:score_cards(verified,grades,prev_grades)";
+const APP_COLS = "app:apps(category,tagline,url,icon,shots,maker)";
 
 export function configured(): boolean {
   return Boolean(URL_ && PUB);
@@ -48,7 +53,6 @@ export async function listPosts(opts: { page: number; tab: string; q?: string })
   const from = (Math.max(1, opts.page) - 1) * PAGE_SIZE;
   let filter = "";
   if (opts.tab === "best") filter = `&up=gte.${BEST_MIN_UP}`;
-  else if (opts.tab === "score") filter = "&head=eq.점수";
   else if (opts.tab === "question") filter = "&head=eq.질문";
   const q = cleanQuery(opts.q);
   const search = q ? `&or=${encodeURIComponent(`(title.ilike.*${q}*,body.ilike.*${q}*)`)}` : "";
@@ -56,8 +60,20 @@ export async function listPosts(opts: { page: number; tab: string; q?: string })
 }
 
 export async function getPost(id: number): Promise<PostFull | null> {
-  const rows = await read<PostFull[]>(`posts?select=${POST_COLS},body&id=eq.${id}&limit=1`);
+  const rows = await read<PostFull[]>(`posts?select=${POST_COLS},body,${APP_COLS}&id=eq.${id}&limit=1`);
   return rows[0] ?? null;
+}
+
+export const APPS_PAGE = 24;
+
+/** 앱 게시판 목록 (카테고리로 거름). 카테고리 값은 부르는 쪽에서 CATEGORIES로 확인한 것만. */
+export async function listApps(opts: { page: number; category?: string; sort?: "new" | "best" }): Promise<AppRow[]> {
+  const from = (Math.max(1, opts.page) - 1) * APPS_PAGE;
+  const cat = opts.category ? `&app.category=eq.${encodeURIComponent(opts.category)}` : "";
+  const order = opts.sort === "best" ? "up.desc,created_at.desc" : "created_at.desc";
+  return read<AppRow[]>(
+    `posts?select=id,title,up,comment_count,created_at,app:apps!inner(category,tagline,url,icon,shots,maker)&head=eq.${encodeURIComponent("앱")}${cat}&order=${order}&offset=${from}&limit=${APPS_PAGE}`,
+  );
 }
 
 export async function listComments(postId: number): Promise<CommentRow[]> {

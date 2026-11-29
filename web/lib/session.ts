@@ -36,7 +36,7 @@ export const writeEnabled = () => loginEnabled() && process.env.WRITE_ENABLED ==
 
 /** 글쓰기 주소 (글쓰기가 꺼져 있으면 닫음). */
 export function isWritePath(path: string): boolean {
-  return /^\/write(\/|$)/.test(path) || /^\/api\/posts(\/|$)/.test(path);
+  return /^\/write(\/|$)/.test(path) || /^\/api\/(posts|apps)(\/|$)/.test(path) || /^\/apps\/new(\/|$)/.test(path);
 }
 
 /** 가입 동의: 약관·개인정보 수집·이용·만 14세 이상 셋 다 필수. 바뀌면 TERMS_VERSION을 올림. */

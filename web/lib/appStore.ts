@@ -1,0 +1,98 @@
+// 앱 등록 저장 (서버 전용). 사진은 서버가 **다시 그려서** webp로 저장: 위치 정보(EXIF·GPS) 등 붙은 정보가 모두 사라지고,
+// 그림으로 위장한 다른 파일은 여기서 걸러짐. 받는 형식은 PNG·JPEG·WebP(첫 바이트로 확인), SVG·GIF는 안 받음.
+import "server-only";
+import { randomBytes } from "node:crypto";
+import sharp from "sharp";
+import { APP_LIMITS, sniffImage, type AppInput } from "./app";
+
+const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+const SECRET = process.env.SUPABASE_SECRET_KEY || "";
+const BUCKET = "app-images";
+const MAX_PIXELS = 40_000_000; // 압축 폭탄(작은 파일·거대한 그림) 막기
+
+const auth = () => ({ apikey: SECRET, Authorization: `Bearer ${SECRET}` });
+
+/** 그림 한 장 → 다시 그린 webp. 형식이 아니거나 깨졌으면 null. */
+export async function reencode(buf: Uint8Array, kind: "icon" | "shot"): Promise<Buffer | null> {
+  if (!sniffImage(buf)) return null;
+  try {
+    const img = sharp(buf, { limitInputPixels: MAX_PIXELS, failOn: "error", animated: false }).rotate(); // 회전 정보만 반영하고 메타데이터는 버림
+    const out = kind === "icon"
+      ? img.resize(256, 256, { fit: "cover" }).webp({ quality: 85 })
+      : img.resize(1280, 1280, { fit: "inside", withoutEnlargement: true }).webp({ quality: 80 });
+    const b = await out.toBuffer();
+    return b.length <= 1_048_576 ? b : null;
+  } catch {
+    return null;
+  }
+}
+
+async function upload(path: string, body: Buffer): Promise<boolean> {
+  const res = await fetch(`${URL_}/storage/v1/object/${BUCKET}/${path}`, {
+    method: "POST", headers: { ...auth(), "Content-Type": "image/webp", "x-upsert": "false", "Cache-Control": "max-age=31536000" },
+    body: new Uint8Array(body), cache: "no-store",
+  });
+  return res.ok;
+}
+
+async function removeImages(paths: string[]): Promise<void> {
+  if (!paths.length) return;
+  await fetch(`${URL_}/storage/v1/object/${BUCKET}`, {
+    method: "DELETE", headers: { ...auth(), "Content-Type": "application/json" }, body: JSON.stringify({ prefixes: paths }), cache: "no-store",
+  }).catch(() => undefined);
+}
+
+async function rest(method: string, path: string, body?: unknown, prefer = "return=minimal"): Promise<Response> {
+  return fetch(`${URL_}/rest/v1/${path}`, {
+    method, headers: { ...auth(), "Content-Type": "application/json", Prefer: prefer },
+    body: body === undefined ? undefined : JSON.stringify(body), cache: "no-store",
+  });
+}
+
+export async function appsToday(authorId: string): Promise<number> {
+  const since = new Date(Date.now() - 86_400_000).toISOString();
+  const res = await fetch(
+    `${URL_}/rest/v1/posts?select=id&author_id=eq.${authorId}&head=eq.${encodeURIComponent("앱")}&created_at=gte.${encodeURIComponent(since)}`,
+    { headers: { ...auth(), Prefer: "count=exact", Range: "0-0" }, cache: "no-store" },
+  );
+  return Number((res.headers.get("content-range") || "").split("/")[1] || 0);
+}
+
+export type SaveResult = { id: number } | { error: "image" | "save" };
+
+/** 그림 저장 → 글 → 앱 정보 순서. 중간에 실패하면 앞에서 만든 것을 지움. */
+export async function saveApp(authorId: string, v: AppInput, icon: Uint8Array | null, shots: Uint8Array[]): Promise<SaveResult> {
+  if (!URL_ || !SECRET) return { error: "save" };
+  const dir = randomBytes(12).toString("hex");
+  const made: string[] = [];
+  const iconW = icon ? await reencode(icon, "icon") : null;
+  if (icon && !iconW) return { error: "image" };
+  const shotW: Buffer[] = [];
+  for (const s of shots.slice(0, APP_LIMITS.shots)) {
+    const w = await reencode(s, "shot");
+    if (!w) return { error: "image" };
+    shotW.push(w);
+  }
+  let iconPath: string | null = null;
+  if (iconW) {
+    iconPath = `${dir}/icon.webp`;
+    if (!(await upload(iconPath, iconW))) return { error: "save" };
+    made.push(iconPath);
+  }
+  const shotPaths: string[] = [];
+  for (let i = 0; i < shotW.length; i++) {
+    const p = `${dir}/s${i + 1}.webp`;
+    if (!(await upload(p, shotW[i]))) { await removeImages(made); return { error: "save" }; }
+    made.push(p); shotPaths.push(p);
+  }
+  const postRes = await rest("POST", "posts", { author_id: authorId, head: "앱", title: v.name, body: v.body }, "return=representation");
+  const id = postRes.ok ? ((await postRes.json()) as { id: number }[])[0]?.id : undefined;
+  if (!id) { await removeImages(made); return { error: "save" }; }
+  const appRes = await rest("POST", "apps", { post_id: id, category: v.category, tagline: v.tagline, url: v.url, icon: iconPath, shots: shotPaths, maker: v.maker });
+  if (!appRes.ok) {
+    await rest("DELETE", `posts?id=eq.${id}`);
+    await removeImages(made);
+    return { error: "save" };
+  }
+  return { id };
+}

@@ -3,6 +3,9 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import CommentActions from "@/components/CommentActions";
 import CommentForm from "@/components/CommentForm";
+import { AppIcon } from "@/components/AppCard";
+import GradeCard from "@/components/GradeCard";
+import { imageUrl } from "@/lib/app";
 import ReportButton from "@/components/ReportButton";
 import VoteBox from "@/components/VoteBox";
 import { getMyVote, getPost, listComments } from "@/lib/db";
@@ -26,39 +29,47 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   const key = voterKeyFromHeaders((n) => h.get(n));
   const mine = key ? await getMyVote(post.id, key) : 0;
   const card = post.card;
+  const app = post.head === "앱" ? post.app : null;
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 
   return (
     <div className="wrap layout">
       <main className="main post">
-        <Link href="/" className="small">← 메인</Link>
-        <h1 style={{ marginTop: 10 }}><span className={`head h-${post.head}`} style={{ fontSize: 13, verticalAlign: "middle", marginRight: 6 }}>{post.head}</span>{post.title}</h1>
+        {app ? <Link href="/apps" className="small">← 앱</Link> : <Link href="/" className="small">← 메인</Link>}
+        {app ? (
+          <div className="app-head">
+            <AppIcon path={app.icon} name={post.title} size={72} />
+            <div className="app-t">
+              <h1>{post.title}</h1>
+              <span className="app-line">{app.tagline}</span>
+              <span className="app-meta"><Link href={`/apps?c=${encodeURIComponent(app.category)}`}>{app.category}</Link>{app.maker === "intro" && <span>소개</span>}</span>
+            </div>
+            {app.url && <a className="btn app-open" href={app.url} target="_blank" rel="noopener noreferrer nofollow ugc">열기</a>}
+          </div>
+        ) : (
+          <h1 style={{ marginTop: 10 }}><span className={`head h-${post.head}`} style={{ fontSize: 13, verticalAlign: "middle", marginRight: 6 }}>{post.head}</span>{post.title}</h1>
+        )}
         <div className="meta">
-          <span className="member" style={{ color: "var(--ink)" }}>{post.author?.nickname ?? "탈퇴"}</span>
-          {card?.verified && <span className="verified">주인 인증</span>}
+          <span className="member" style={{ color: "var(--ink)" }}>{app?.maker === "intro" ? "소개 " : ""}{post.author?.nickname ?? "탈퇴"}</span>
           <span>{shortTime(post.created_at)}</span>
           <span>조회 {post.views}</span>
           <span>추천 {post.up}</span>
           <span>댓글 {post.comment_count}</span>
           <ReportButton target="post" targetId={post.id} />
         </div>
+        {app && app.shots.length > 0 && (
+          <div className="app-gallery" aria-label="사진">
+            {app.shots.map((p, i) => {
+              const src = imageUrl(base, p);
+              // eslint-disable-next-line @next/next/no-img-element
+              return src ? <img key={p} src={src} alt={`${post.title} 사진 ${i + 1}`} loading="lazy" /> : null;
+            })}
+          </div>
+        )}
         <article>{post.body}</article>
         <VoteBox postId={post.id} up={post.up} down={post.down} mine={mine} />
 
-        {card && (
-          <section className="box dark" aria-label="점수 카드">
-            <h2>점수</h2>
-            <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
-              {typeof card.prev_score === "number" && <span style={{ fontFamily: "Orbitron", color: "#9A9AC4", textDecoration: "line-through" }}>{card.prev_score}</span>}
-              <span style={{ fontFamily: "Orbitron", fontWeight: 900, fontSize: 52, color: "var(--yellow)" }}>{card.score ?? "보류"}</span>
-              <span style={{ fontFamily: "'Black Han Sans'", color: "var(--yellow)" }}>점</span>
-            </div>
-            <span className="small">{card.scope}</span>
-            {Object.keys(card.by_group).length > 0 && (
-              <span className="small">남은 것: {Object.entries(card.by_group).map(([g, n]) => `${g} ${n}`).join(" · ")}</span>
-            )}
-            <Link href="/score" className="btn yellow">내 것도 점검</Link>
-          </section>
-        )}
+        {card?.verified && app?.maker !== "intro" && <GradeCard card={card} />}
 
         <section className="comments" aria-label="댓글">
           <div style={{ padding: "10px 2px", fontWeight: 700, fontSize: 14 }}>댓글 {comments.length}</div>

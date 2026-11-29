@@ -19,7 +19,6 @@ export default function PostRow({ p }: { p: Row }) {
         <span className={`head h-${p.head}`}>{p.head}</span>
         <span className="title">{p.title}</span>
         {p.comment_count > 0 && <span className="cc" aria-label={`댓글 ${p.comment_count}`}><Bubble />{p.comment_count}</span>}
-        {p.card && typeof p.card.score === "number" && <span className="badge" aria-label={`점수 ${p.card.score}`}>{p.card.score}</span>}
       </span>
       <span className="meta">
         <span className="member">{p.author?.nickname ?? "탈퇴"}</span>

@@ -4,19 +4,37 @@ import json, http.server, datetime
 now=datetime.datetime.now(datetime.timezone.utc)
 def t(m): return (now-datetime.timedelta(minutes=m)).isoformat()
 posts=[
- dict(id=7,head="자랑",title="커서로 만든 가계부 앱 점수 92 나옴",comment_count=4,card=dict(score=92,prev_score=74,scope="놓치기 쉬운 18가지 중 11가지 점검",verified=True,by_group={"보안":1}),author=dict(nickname="코딩하는곰"),created_at=t(5),views=41,up=12,down=0),
+ dict(id=7,head="자랑",title="커서로 만든 가계부 앱 점수 92 나옴",comment_count=4,card=dict(verified=True,grades=[dict(key="secrets",name="비밀값 관리",grade="A"),dict(key="web",name="웹 기본 보안",grade="S"),dict(key="stability",name="실행 안정성",grade="B")],prev_grades=dict(secrets="F")),author=dict(nickname="코딩하는곰"),created_at=t(5),views=41,up=12,down=0),
  dict(id=6,head="질문",title="Supabase RLS 켜니까 글이 안 보여요 어디를 봐야 하나요",comment_count=7,card=None,author=dict(nickname="초보바이버"),created_at=t(32),views=88,up=3,down=0),
  dict(id=5,head="정보",title="Vercel 환경 변수에 키 넣을 때 NEXT_PUBLIC 붙이면 안 되는 것들 정리",comment_count=12,card=None,author=dict(nickname="밤샘개발"),created_at=t(95),views=230,up=27,down=1),
- dict(id=4,head="점수",title="노션 연동 스크립트 점수 61 — 에러 삼키는 곳이 많았네요",comment_count=2,card=dict(score=61,prev_score=None,scope="놓치기 쉬운 18가지 중 9가지 점검",verified=True,by_group={"완성도":2}),author=dict(nickname="자동화덕후"),created_at=t(300),views=57,up=5,down=0),
+ dict(id=4,head="잡담",title="노션 연동 스크립트 고쳤더니 에러 처리 B → A",comment_count=2,card=None,author=dict(nickname="자동화덕후"),created_at=t(300),views=57,up=5,down=0),
  dict(id=3,head="잡담",title="바이브 코딩 3주차 후기",comment_count=0,card=None,author=dict(nickname="무경"),created_at=t(1500),views=19,up=1,down=0),
  dict(id=2,head="질문",title="클로드 코드로 만든 크롬 확장도 점검되나요?",comment_count=1,card=None,author=dict(nickname="확장러"),created_at=t(3000),views=33,up=0,down=0),
  dict(id=1,head="정보",title="안녕하세요",comment_count=1,card=None,author=dict(nickname="무경"),created_at=t(4400),views=0,up=1,down=0),
 ]
+apps=[
+ dict(id=11,title="가계부 요정",up=14,comment_count=3,created_at=t(40),app=dict(category="금융",tagline="영수증 찍으면 알아서 분류되는 가계부",url="https://gagyebu.example.com",icon="m/icon1.webp",shots=["m/s1.webp","m/s2.webp","m/s3.webp"],maker="self")),
+ dict(id=12,title="단어 폭탄",up=6,comment_count=1,created_at=t(200),app=dict(category="게임",tagline="60초 안에 끝말잇기로 폭탄 넘기기",url=None,icon="m/icon2.webp",shots=[],maker="intro")),
+ dict(id=13,title="공부 타이머",up=2,comment_count=0,created_at=t(900),app=dict(category="생산성",tagline="뽀모도로 + 과목별 기록",url="https://timer.example.com",icon=None,shots=[],maker="self")),
+ dict(id=14,title="AI 회의록 정리기",up=21,comment_count=8,created_at=t(1600),app=dict(category="AI",tagline="녹음 올리면 할 일만 뽑아 줌",url="https://notes.example.com",icon="m/icon3.webp",shots=["m/s2.webp"],maker="self")),
+]
+COLORS=["#B0244A","#FFC72C","#2F6F5E","#3A4A8C","#8C5A2B"]
 class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
-        if "/auth/v1/user" in self.path and self.headers.get("Authorization"):  # 화면 확인용 가짜 로그인 (닉네임 없는 새 회원)
+        if "/storage/v1/object/public/" in self.path:  # 가짜 그림 (색 사각형 SVG)
+            n=sum(map(ord,self.path))%len(COLORS); tall="/s" in self.path.rsplit("/",1)[-1][:2]
+            w,h=(390,780) if tall else (256,256)
+            svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}"><rect width="100%" height="100%" fill="{COLORS[n]}"/><rect x="{w*0.15}" y="{h*0.12}" width="{w*0.7}" height="{h*0.1}" rx="8" fill="#fff" opacity=".6"/></svg>'.encode()
+            self.send_response(200); self.send_header("Content-Type","image/svg+xml"); self.end_headers(); self.wfile.write(svg); return
+        if "/rest/v1/posts" in self.path and "apps!inner" in self.path:
+            data=apps
+        elif "/rest/v1/posts" in self.path and "id=eq.11" in self.path:
+            a=apps[0]; data=[dict(id=11,head="앱",title=a["title"],views=120,up=a["up"],down=0,comment_count=3,created_at=a["created_at"],author=dict(nickname="코딩하는곰"),card=posts[0]["card"],app=a["app"],body="영수증 사진을 찍으면 날짜·가게·금액을 읽어서 식비·교통·생활로 나눠 줍니다.\n커서로 2주 만들었고 Supabase 씀.")]
+        elif "/auth/v1/user" in self.path and self.headers.get("Authorization"):  # 화면 확인용 가짜 로그인 (닉네임 없는 새 회원)
             data={"id":"00000000-0000-4000-8000-000000000001"}
-        elif "/rest/v1/posts" in self.path: data=[dict(x,body="커서로 만들었고 Supabase 씀.\n키 노출 고치고 다시 내니 74 → 92.") for x in posts]
+        elif "/rest/v1/posts" in self.path: data=[dict(x,app=None,body="커서로 만들었고 Supabase 씀.\n키 노출 고치고 다시 점검하니 비밀값 관리 F → A.") for x in posts]
+        elif "/rest/v1/profiles" in self.path and "MOCK_NICK" in __import__("os").environ:
+            data=[dict(id="00000000-0000-4000-8000-000000000001",nickname=__import__("os").environ["MOCK_NICK"])]
         elif "/rest/v1/comments" in self.path: data=[dict(id=1,author_id=None,anon_nick="손님",anon_no=1,body="오 저도 해봐야겠네요",created_at=posts[0]["created_at"],author=None),dict(id=2,author_id="u",anon_nick=None,anon_no=None,body="RLS 확인해 보세요",created_at=posts[0]["created_at"],author=dict(nickname="밤샘개발")),dict(id=3,author_id=None,anon_nick="손님",anon_no=2,body="점수 몇 나왔어요?",created_at=posts[0]["created_at"],author=None)]
         else: data=[]
         body=json.dumps(data).encode()

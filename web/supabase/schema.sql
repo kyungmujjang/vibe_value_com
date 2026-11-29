@@ -225,3 +225,57 @@ revoke all on function public.set_anon_no() from public, anon, authenticated;
 -- grant select (anon_no) on public.comments to anon, authenticated;
 -- update public.comments set anon_nick = '손님' where anon_nick = 'ㅇㅇ';   -- 기본 이름 ㅇㅇ → 손님
 -- notify pgrst, 'reload schema';
+
+-- ═══ 2026-11-29: 점수 카드 → 등급, 앱 게시판, 가입 안 마친 로그인 30일 삭제 ═══
+-- 순서 주의: 이 부분을 먼저 실행한 뒤에 웹을 배포할 것 (웹이 grades·apps 열을 읽음).
+
+-- ── 점수 카드 = 등급 묶음 (총점 없음). 경보 이름·구멍 내용은 넣지 않고 묶음 이름·등급 글자만 ──
+alter table public.score_cards add column if not exists grades jsonb not null default '[]'::jsonb;  -- [{"key":"web","name":"웹 기본 보안","grade":"A"}]
+alter table public.score_cards add column if not exists prev_grades jsonb;                          -- {"web":"B"} 고치기 전 (F → A 표시용)
+grant select (grades, prev_grades) on public.score_cards to anon, authenticated;
+
+-- ── 앱 게시판: 글(posts) 한 줄 + 앱 정보(apps) 한 줄. 추천·댓글·신고는 글 것을 그대로 씀 ──
+alter table public.posts drop constraint if exists posts_head_check;
+alter table public.posts add constraint posts_head_check check (head in ('잡담', '질문', '정보', '자랑', '점수', '앱'));
+create table if not exists public.apps (
+  post_id bigint primary key references public.posts(id) on delete cascade,
+  category text not null check (category in ('게임', '금융', '생산성', '교육', '건강', '생활', '쇼핑', 'AI', '개발 도구', '기타')),
+  tagline text not null check (char_length(tagline) between 1 and 60),
+  url text check (url is null or (char_length(url) <= 200 and url ~ '^https://')),
+  icon text check (icon is null or icon ~ '^[a-z0-9/-]{1,80}\.webp$'),      -- 저장소 경로만 (주소 전체 아님)
+  shots text[] not null default '{}' check (cardinality(shots) <= 5),
+  maker text not null default 'self' check (maker in ('self', 'intro'))  -- 직접 만듦 / 남의 앱 소개 (소개 글엔 등급 안 붙음)
+);
+alter table public.apps add column if not exists maker text not null default 'self' check (maker in ('self', 'intro'));
+create index if not exists apps_by_category on public.apps (category);
+alter table public.apps enable row level security;
+revoke all on public.apps from anon, authenticated;
+grant select (post_id, category, tagline, url, icon, shots, maker) on public.apps to anon, authenticated;
+grant select, insert, update, delete on public.apps to service_role;
+drop policy if exists "앱 읽기" on public.apps;
+create policy "앱 읽기" on public.apps for select to anon, authenticated using (true);
+
+-- 앱 사진 저장소: 공개 읽기 (주소를 아는 사람은 볼 수 있음), 쓰기는 서버(secret 키)만. 서버가 다시 저장한 webp만, 1장 1MB 이하.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+  values ('app-images', 'app-images', true, 1048576, array['image/webp'])
+  on conflict (id) do update set public = true, file_size_limit = 1048576, allowed_mime_types = array['image/webp'];
+
+-- ── 가입을 안 마친 로그인 기록(닉네임·동의 없음)은 30일 뒤 삭제 (처리방침 2번) ──
+create or replace function public.purge_unfinished_signups() returns int
+language plpgsql security definer set search_path = public, auth as $$
+declare n int;
+begin
+  delete from auth.users u
+   where u.created_at < now() - interval '30 days'
+     and not exists (select 1 from public.profiles p where p.id = u.id);
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke all on function public.purge_unfinished_signups() from public, anon, authenticated;
+create extension if not exists pg_cron;
+select cron.schedule('purge-unfinished-signups', '17 3 * * *', 'select public.purge_unfinished_signups()');  -- 매일 새벽(UTC 3:17)
+
+-- 신고 사유에 '사칭' 추가 (남의 앱을 자기 것처럼 올림)
+alter table public.reports drop constraint if exists reports_reason_check;
+alter table public.reports add constraint reports_reason_check check (reason in ('스팸·광고', '욕설·혐오', '개인정보·비밀 키', '남의 앱 점수', '사칭', '기타'));
+notify pgrst, 'reload schema';

@@ -1,3 +1,4 @@
+import Link from "next/link";
 // 무료 점검 결과 (2026-11-29): 무엇이 문제인지만. 근거·위치·고치는 법은 유료 정밀 점검에서.
 // 경보(지금 고칠 것) → 등급 묶음(등급이 나온 것만) → 그 밖·다듬기(안 된 것만). 색은 검정·회색 + 문제만 버건디.
 export type Grade = "S" | "A" | "B" | "C" | "F";
@@ -11,7 +12,8 @@ export type QuickResult = {
   polish: { name: string; ok: boolean }[];
 };
 
-export default function QuickResultView({ result, target }: { result: QuickResult; target: string }) {
+/** shareUrl이 있으면(배포 주소 점검 + 앱 등록이 열려 있을 때) 앱 게시판 등록으로 바로 이어짐. */
+export default function QuickResultView({ result, target, shareUrl = "" }: { result: QuickResult; target: string; shareUrl?: string }) {
   const graded = result.grades.filter((g) => g.grade);
   const misc = [...result.others, ...result.polish].filter((o) => !o.ok);
   return (
@@ -35,6 +37,7 @@ export default function QuickResultView({ result, target }: { result: QuickResul
           <span className="qr-m qr-bad">{o.name === "내 개인정보" || o.name === "넓은 권한" ? "있음" : "안 됨"}</span>
         </div>
       ))}
+      {shareUrl && !result.blocked && <Link href={`/apps/new?url=${encodeURIComponent(shareUrl)}`} className="btn qr-share">앱 게시판에 올리기</Link>}
     </section>
   );
 }
