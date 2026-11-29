@@ -44,6 +44,39 @@ export async function signOut(access: string): Promise<void> {
   } catch {}
 }
 
+/** 토큰 주인의 id (없거나 틀린 토큰이면 null). */
+export async function userIdOf(access: string): Promise<string | null> {
+  try {
+    const res = await fetch(`${URL_}/auth/v1/user`, { headers: { apikey: PUB, Authorization: `Bearer ${access}` }, cache: "no-store" });
+    if (!res.ok) return null;
+    const id = ((await res.json()) as { id?: string }).id;
+    return id && /^[0-9a-f-]{36}$/.test(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+/** VIBEL 가입(닉네임·동의)을 마쳤는지. 확인 못 하면 null. */
+export async function hasProfile(id: string): Promise<boolean | null> {
+  try {
+    const res = await fetch(`${URL_}/rest/v1/profiles?select=id&id=eq.${id}`, { headers: { apikey: PUB }, cache: "no-store" });
+    if (!res.ok) return null;
+    return ((await res.json()) as unknown[]).length > 0;
+  } catch {
+    return null;
+  }
+}
+
+/** 가입을 마치지 않고 나간 사람: 공급자 로그인 기록(auth.users, 이메일 포함)을 바로 지움. 가입을 마친 사람은 절대 안 지움. */
+export async function dropUnfinishedSignup(access: string): Promise<void> {
+  if (!SECRET) return;
+  const id = await userIdOf(access);
+  if (!id || (await hasProfile(id)) !== false) return;
+  try {
+    await fetch(`${URL_}/auth/v1/admin/users/${id}`, { method: "DELETE", headers: { apikey: SECRET, Authorization: `Bearer ${SECRET}` }, cache: "no-store" });
+  } catch {}
+}
+
 /** 지금 로그인한 사람 (요청마다 한 번만 확인). 토큰 서명·만료 확인은 Supabase가 한다. */
 export const currentUser = cache(async (): Promise<Me | null> => {
   if (!loginEnabled()) return null;

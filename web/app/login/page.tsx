@@ -8,7 +8,8 @@ export const dynamic = "force-dynamic";
 export default async function Login({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
   const sp = await searchParams;
   const next = safeNext(sp.next);
-  if (await currentUser()) redirect(next);
+  const me = await currentUser();
+  if (me) redirect(me.nickname ? next : `/onboarding?next=${encodeURIComponent(next)}`);
   return (
     <div className="wrap layout">
       <main className="main" style={{ maxWidth: 420, margin: "0 auto" }}>

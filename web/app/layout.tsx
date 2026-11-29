@@ -37,9 +37,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <Link href="/?tab=question">질문</Link>
               <Link href="/score">점검</Link>
             </nav>
-            {me ? (
+            {me?.nickname ? (
               <form action="/auth/logout" method="post" className="auth">
-                {me.nickname ? <span className="login">{me.nickname}</span> : <Link href="/onboarding" className="login">가입 마치기</Link>}
+                <span className="login">{me.nickname}</span>
                 <button type="submit" className="login" style={{ background: "none", border: "none", cursor: "pointer", font: "inherit", fontSize: 13 }}>로그아웃</button>
               </form>
             ) : loginEnabled() ? (

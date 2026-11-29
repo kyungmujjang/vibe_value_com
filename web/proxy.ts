@@ -1,7 +1,7 @@
 // 요청마다: 로그인 토큰이 곧 만료되면 refresh 토큰으로 새로 받아 쿠키를 바꿈 (서버 화면은 쿠키를 못 쓰므로 여기서).
 import { NextResponse, type NextRequest } from "next/server";
-import { REFRESH_MAX_AGE, cookieOpts, refreshTokens } from "@/lib/auth";
-import { COOKIE, isLoginPath, isWritePath, loginEnabled, needsRefresh, writeEnabled } from "@/lib/session";
+import { REFRESH_MAX_AGE, cookieOpts, dropUnfinishedSignup, refreshTokens } from "@/lib/auth";
+import { COOKIE, isLoginPath, isWritePath, loginEnabled, needsRefresh, staysInSignup, writeEnabled } from "@/lib/session";
 
 export async function proxy(req: NextRequest) {
   if (!loginEnabled()) {
@@ -13,6 +13,16 @@ export async function proxy(req: NextRequest) {
     return res;
   }
   if (!writeEnabled() && isWritePath(req.nextUrl.pathname)) return new NextResponse("Not Found", { status: 404 });
+  // 가입 중에 다른 화면으로 이동 = 가입 처음으로 (로그인 기록 지우고 쿠키 삭제). 링크 미리 받기(prefetch)는 이동이 아니므로 제외
+  const prefetch = req.headers.get("next-router-prefetch") || /prefetch/i.test(req.headers.get("purpose") || req.headers.get("sec-purpose") || "");
+  if (req.cookies.has(COOKIE.onboarding) && !staysInSignup(req.nextUrl.pathname) && !prefetch) {
+    const access = req.cookies.get(COOKIE.access)?.value;
+    if (access) await dropUnfinishedSignup(access);
+    for (const c of [COOKIE.access, COOKIE.refresh, COOKIE.onboarding]) req.cookies.delete(c);
+    const res = NextResponse.next({ request: { headers: req.headers } });
+    for (const c of [COOKIE.access, COOKIE.refresh, COOKIE.onboarding]) res.cookies.delete(c);
+    return res;
+  }
   const refresh = req.cookies.get(COOKIE.refresh)?.value;
   const access = req.cookies.get(COOKIE.access)?.value;
   if (!refresh || !needsRefresh(access)) return NextResponse.next();

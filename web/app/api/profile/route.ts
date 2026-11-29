@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createProfile, currentUser } from "@/lib/auth";
-import { TERMS_VERSION, checkAgree, checkNickname, sameOrigin } from "@/lib/session";
+import { COOKIE, TERMS_VERSION, checkAgree, checkNickname, sameOrigin } from "@/lib/session";
 
 export async function POST(req: NextRequest) {
   if (!sameOrigin(req.headers.get("origin"), req.headers.get("host"))) return NextResponse.json({ error: "잘못된 요청" }, { status: 403 });
@@ -18,5 +18,7 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json({ error: "저장 실패" }, { status: 503 });
   }
-  return NextResponse.json({ ok: true });
+  const done = NextResponse.json({ ok: true });
+  done.cookies.delete(COOKIE.onboarding); // 가입 끝
+  return done;
 }
