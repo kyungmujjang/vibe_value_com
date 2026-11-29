@@ -35,7 +35,7 @@ def test_url_quick_finds_key_and_only_quick_items():
     assert sorted(r.item_id for r in res) == list(quick.QUICK_URL_ITEMS)
     card = quick.summarize(res, "quick_url")
     assert [a["id"] for a in card["alarms"]] == [1] and card["alarms"][0]["reissue"]
-    assert card["keys"] and KEY not in card["keys"][0] and quick.REISSUE in card["notices"]
+    assert KEY not in str(card)  # 가린 값도 안 내보냄 (2026-11-29: 세부는 유료)
     assert not card["clear"] and "score" not in card  # 총점 없음 (2026-11-29)
     assert card["grades"][0]["key"] == "secrets" and card["grades"][0]["grade"] == "F"
 
@@ -56,7 +56,7 @@ def test_url_card_has_web_grade_and_policy(monkeypatch):
     card = quick.summarize(res, "quick_url", extra=extra)
     g = {x["key"]: x for x in card["grades"]}
     assert g["web"]["grade"] == "B"           # https + 넘김 + HSTS 1년이지만 헤더 없음
-    assert g["policy"]["grade"] is None and g["policy"]["note"] == "정밀 점검에서"  # 링크 없음 → 없음이라 하지 않음
+    assert g["policy"]["grade"] is None  # 링크 없음 → 없음이라 하지 않음 (화면엔 안 보임)
     assert card["clear"] and card["alarms"] == []
 
 
@@ -65,7 +65,7 @@ def test_code_card_groups():
     card = quick.summarize(quick.code_results(code), "quick_code", code=code)
     keys = [g["key"] for g in card["grades"]]
     assert "secrets" in keys and "stability" in keys
-    assert all(set(g) == {"key", "name", "grade", "cells", "note"} for g in card["grades"])
+    assert all(set(g) == {"key", "name", "grade"} for g in card["grades"])
 
 
 def test_deadline_turns_slow_items_into_unknown_not_pass():
@@ -85,7 +85,7 @@ def test_code_quick_items_and_no_network(monkeypatch):
     res = quick.code_results(code)
     assert {r.item_id for r in res} <= set(quick.QUICK_CODE_ITEMS)
     card = quick.summarize(res, "quick_code", code=code)
-    assert card["keys"] and card["alarms"][0]["id"] == 1
+    assert card["alarms"][0]["id"] == 1 and card["alarms"][0]["reissue"] and KEY[:10] not in str(card)
     assert {r.item_id for r in res}.isdisjoint({13, 20, 22, 23})  # 파일 한 장이면 저장소 단위 항목은 안 봄, 23 무료판은 뺌
 
 
@@ -223,5 +223,6 @@ def test_11_lite(text, want):
 def test_summary_has_no_evidence_besides_keys():
     fetch, request = fake_net()
     card = quick.summarize(quick.url_results(SITE, fetch=fetch, request=request), "quick_url")
-    assert KEY not in str({k: v for k, v in card.items() if k != "keys"})
-    assert set(card) == {"mode", "seconds", "alarms", "keys", "clear", "blocked", "grades", "others", "polish", "notices"}
+    assert KEY[:10] not in str(card)
+    assert set(card) == {"mode", "seconds", "alarms", "clear", "blocked", "grades", "others", "polish"}
+    assert all(set(g) == {"key", "name", "grade"} for g in card["grades"])  # 칸·빠진 것은 유료에서

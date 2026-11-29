@@ -77,9 +77,7 @@ ALARM_TITLES = {1: "AI·개발 서비스 키 노출", 2: "결제·로그인 비�
                 5: "AI 비용 제한 없음", 11: "확인 없이 삭제", 17: "에러 화면에 서버 내부 정보"}
 OTHER_TITLES = {8: "넓은 권한", 19: "내 개인정보"}
 POLISH_TITLES = {24: "공유 미리보기", 26: "배포 마무리"}
-KEY_ITEMS = (1, 2, 3, 4)  # 키 노출·.env 파일은 무료에서도 위치와 재발급 안내까지 (안전 예외)
-REISSUE = "노출된 키 = 남이 이미 봤을 수 있음 → 지금 재발급 (폐기 후 새로 발급)"
-UPSELL = "정밀 점검 10가지 더"
+KEY_ITEMS = (1, 2, 3, 4)  # 키 노출·.env 파일: 경보 이름에 "재발급"만 붙임 (2026-11-29, 위치는 유료에서)
 
 # CLAUDE.md 점검 항목 표의 "묶음"
 GROUP = {**{i: "비밀값·비용" for i in (1, 2, 3, 4, 5)}, **{i: "데이터·권한" for i in (6, 7, 8, 9, 10)},
@@ -247,11 +245,11 @@ def code_results(code: CodeInput) -> list[CheckResult]:
 
 def summarize(results: list[CheckResult], mode: str, seconds: Optional[float] = None,
               extra: Optional[list] = None, code: Optional[CodeInput] = None) -> dict:
-    """결과 카드 (2026-11-29): 총점 없음. 경보 → 등급 묶음 → 그 밖 → 다듬기. 키 노출 말고는 근거를 내보내지 않는다."""
+    """결과 카드 (2026-11-29): 총점 없음. 경보 → 등급 묶음 → 그 밖 → 다듬기.
+    **무엇이 문제인지만** (사용자 결정): 근거·위치는 키 노출(가린 값)도 내보내지 않음 → 세부·고치는 법은 유료. 키 노출은 경보 이름 + 재발급."""
     st = {r.item_id: r.status for r in results}
     fails = {r.item_id for r in results if r.status is Status.FAIL}
     alarms = [{"id": i, "title": ALARM_TITLES[i], "reissue": i in KEY_ITEMS} for i in ALARM_ITEMS if i in fails]
-    keys = [e for r in results if r.status is Status.FAIL and r.item_id in KEY_ITEMS for e in r.evidence]
     groups: list = []
     if code is not None:
         ai = grades.ai_cost_group(st.get(5))
@@ -269,15 +267,13 @@ def summarize(results: list[CheckResult], mode: str, seconds: Optional[float] = 
         "mode": mode,
         "seconds": seconds,
         "alarms": alarms,
-        "keys": keys,
         "clear": not alarms and not unknown_alarm,
         "blocked": any("자동 요청을 막음" in e or "HTTP 403" in e for r in results if r.item_id in (1, 24) for e in r.evidence),   # "키·DB 노출 못 찾음" 표시 여부 (확인 못 한 경보 항목이 있으면 단정 안 함)
-        "grades": [g.as_dict() for g in groups],
+        "grades": [{"key": g.key, "name": g.name, "grade": g.grade} for g in groups],  # 칸·빠진 것 같은 세부는 유료에서
         "others": [{"name": t, "ok": st[i] is Status.PASS} for i, t in OTHER_TITLES.items()
                    if st.get(i) in (Status.PASS, Status.FAIL)],
         "polish": [{"name": t, "ok": st[i] is Status.PASS} for i, t in POLISH_TITLES.items()
                    if st.get(i) in (Status.PASS, Status.FAIL)],
-        "notices": ([REISSUE] if keys else []) + [UPSELL],
     }
 
 

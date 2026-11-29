@@ -94,7 +94,7 @@ def test_05_is_critical_now_and_shows_as_alarm():
     assert quick.summarize(cosmetic, "quick_code")["alarms"] == []  # 버전 고정·다른 PC 실행은 경보가 아님
 
 
-def test_free_card_shows_env_file_location_as_safety_exception():
+def test_free_card_shows_env_file_as_alarm_without_location():
     res = quick.code_results(repo((".env", "OPENAI_API_KEY=" + J("abc", "realvalue9")), ("a.py", "print(1)")))
     card = quick.summarize(res, "quick_code")
-    assert any(".env" in k for k in card["keys"]) and quick.REISSUE in card["notices"]
+    assert [a["id"] for a in card["alarms"]] == [4] and card["alarms"][0]["reissue"] and "realvalue9" not in str(card)
