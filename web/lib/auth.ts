@@ -44,6 +44,29 @@ export async function signOut(access: string): Promise<void> {
   } catch {}
 }
 
+/** 토큰 주인의 id (없거나 틀린 토큰이면 null). */
+export async function userIdOf(access: string): Promise<string | null> {
+  try {
+    const res = await fetch(`${URL_}/auth/v1/user`, { headers: { apikey: PUB, Authorization: `Bearer ${access}` }, cache: "no-store" });
+    if (!res.ok) return null;
+    const id = ((await res.json()) as { id?: string }).id;
+    return id && /^[0-9a-f-]{36}$/.test(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+/** VIBEL 가입(닉네임·동의)을 마쳤는지. 확인 못 하면 null. */
+export async function hasProfile(id: string): Promise<boolean | null> {
+  try {
+    const res = await fetch(`${URL_}/rest/v1/profiles?select=id&id=eq.${id}`, { headers: { apikey: PUB }, cache: "no-store" });
+    if (!res.ok) return null;
+    return ((await res.json()) as unknown[]).length > 0;
+  } catch {
+    return null;
+  }
+}
+
 /** 지금 로그인한 사람 (요청마다 한 번만 확인). 토큰 서명·만료 확인은 Supabase가 한다. */
 export const currentUser = cache(async (): Promise<Me | null> => {
   if (!loginEnabled()) return null;

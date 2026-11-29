@@ -77,6 +77,28 @@ def test_policy_spa_shell_with_title_only_is_not_graded():
     assert g.grade is None and g.note == "정밀 점검에서"
 
 
+def test_policy_in_page_section_by_anchor():
+    """처리방침이 같은 화면의 숨은 대화 상자(#policy)에 있음 (eoltype 실측) → 요청 없이 그 부분만 읽음."""
+    home = ('<a class="plink" href="#policy">개인정보 처리방침</a><div id="policy" hidden><div><section>'
+            + POLICY + '</section></div></div><div id="other"><p>보유 기간 문의: x@y.kr</p></div>')
+    def no_fetch(u):
+        raise AssertionError("요청하면 안 됨")
+    g = grades.policy_group("https://a.kr/", [("https://a.kr/", home)], no_fetch)
+    assert g.grade == "S"
+    bare = '<a href="#">개인정보처리방침</a>' + "<p>본문</p>" * 100  # JS로 여는 링크 → 판정 안 함
+    assert grades.policy_group("https://a.kr/", [("https://a.kr/", bare)], no_fetch).note == "정밀 점검에서"
+
+
+def test_secrets_group_no_env_reads_is_not_penalized():
+    """환경 변수를 안 읽는 코드(비밀값 안 씀)는 '환경 변수로 읽음'·'.env.example' 칸이 해당 없음 (등급 평가 세트에서 B로 나오던 것)."""
+    from scanner.code_input import CodeFile, CodeInput
+    zip_like = CodeInput([CodeFile("main.py", "print(1)\n"), CodeFile(".gitignore", ".env\n")], True, [])
+    g = grades.secrets_group(zip_like, alarm=False)
+    assert g.grade == "A" and [c.name for c in g.cells] == ["키 노출 없음", ".gitignore에 .env"]
+    with_env = CodeInput(zip_like.files + [CodeFile("a.py", "import os\nos.environ['K']\n"), CodeFile(".env.example", "K=\n")], True, [])
+    assert grades.secrets_group(with_env, alarm=False).grade == "S"
+
+
 def test_secrets_group_paste_vs_zip():
     from scanner.code_input import from_pasted
     paste = from_pasted([("a.py", "import os\nk=os.environ['K']\n")])

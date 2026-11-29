@@ -7,7 +7,8 @@ export const dynamic = "force-dynamic";
 
 // 회원가입: 공급자 계정으로 시작 → 돌아오면 /onboarding(닉네임 + 필수 동의)에서 가입 끝
 export default async function Signup() {
-  if (await currentUser()) redirect("/");
+  const me = await currentUser();
+  if (me) redirect(me.nickname ? "/" : "/onboarding");
   return (
     <div className="wrap layout">
       <main className="main" style={{ maxWidth: 420, margin: "0 auto" }}>

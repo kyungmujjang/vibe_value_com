@@ -90,3 +90,4 @@ test("글쓰기 주소", async () => {
   assert.ok(isWritePath("/write") && isWritePath("/api/posts") && !isWritePath("/writer") && !isWritePath("/login"));
   assert.ok(isLoginPath("/signup") && isLoginPath("/onboarding"));
 });
+
