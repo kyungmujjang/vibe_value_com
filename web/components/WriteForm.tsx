@@ -34,7 +34,7 @@ export default function WriteForm() {
       <label htmlFor="body" className="sr">내용</label>
       <textarea id="body" className="input" rows={14} maxLength={10000} value={body} onChange={(e) => setBody(e.target.value)} />
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <span className="small" style={{ flex: 1 }}>점수 글은 점수 내기 결과에서 · 키·비밀번호 붙여 넣지 말 것</span>
+        <span className="small" style={{ flex: 1 }}>점수 글은 점검 결과에서 · 키·비밀번호 붙여 넣지 말 것</span>
         <button type="submit" className="btn" disabled={busy} style={{ minHeight: 44 }}>등록</button>
       </div>
       {msg && <span className="err" role="alert">{msg}</span>}

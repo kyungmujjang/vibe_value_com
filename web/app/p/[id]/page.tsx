@@ -56,7 +56,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
             {Object.keys(card.by_group).length > 0 && (
               <span className="small">남은 것: {Object.entries(card.by_group).map(([g, n]) => `${g} ${n}`).join(" · ")}</span>
             )}
-            <Link href="/score" className="btn yellow">내 것도 점수 내기</Link>
+            <Link href="/score" className="btn yellow">내 것도 점검</Link>
           </section>
         )}
 
