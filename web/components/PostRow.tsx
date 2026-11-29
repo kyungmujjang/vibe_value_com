@@ -15,15 +15,19 @@ function Bubble() {
 export default function PostRow({ p }: { p: Row }) {
   return (
     <Link href={`/p/${p.id}`} className="row">
-      <span className="t">
-        <span className={`head h-${p.head}`}>{p.head}</span>
-        <span className="title">{p.title}</span>
-        {p.comment_count > 0 && <span className="cc" aria-label={`댓글 ${p.comment_count}`}><Bubble />{p.comment_count}</span>}
+      <span className="row-l">
+        <span className="t">
+          <span className={`head h-${p.head}`}>{p.head}</span>
+          <span className="title">{p.title}</span>
+          {p.comment_count > 0 && <span className="cc" aria-label={`댓글 ${p.comment_count}`}><Bubble />{p.comment_count}</span>}
+        </span>
+        <span className="meta">
+          <span className="member">{p.author?.nickname ?? "탈퇴"}</span>
+          <span>{shortTime(p.created_at)}</span>
+        </span>
       </span>
-      <span className="meta">
-        <span className="member">{p.author?.nickname ?? "탈퇴"}</span>
-        <span>{shortTime(p.created_at)}</span>
-        <span>조회 {p.views}</span>
+      <span className="row-r">
+        <span className="views" aria-label={`조회 ${p.views}`}>{p.views}</span>
         <span className="up" aria-label={`추천 ${p.up}`}><Banana size={15} peeled={p.up >= BEST_MIN_UP} />{p.up}</span>
       </span>
     </Link>
