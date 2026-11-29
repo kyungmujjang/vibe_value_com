@@ -243,12 +243,14 @@ create table if not exists public.apps (
   tagline text not null check (char_length(tagline) between 1 and 60),
   url text check (url is null or (char_length(url) <= 200 and url ~ '^https://')),
   icon text check (icon is null or icon ~ '^[a-z0-9/-]{1,80}\.webp$'),      -- 저장소 경로만 (주소 전체 아님)
-  shots text[] not null default '{}' check (cardinality(shots) <= 5)
+  shots text[] not null default '{}' check (cardinality(shots) <= 5),
+  maker text not null default 'self' check (maker in ('self', 'intro'))  -- 직접 만듦 / 남의 앱 소개 (소개 글엔 등급 안 붙음)
 );
+alter table public.apps add column if not exists maker text not null default 'self' check (maker in ('self', 'intro'));
 create index if not exists apps_by_category on public.apps (category);
 alter table public.apps enable row level security;
 revoke all on public.apps from anon, authenticated;
-grant select (post_id, category, tagline, url, icon, shots) on public.apps to anon, authenticated;
+grant select (post_id, category, tagline, url, icon, shots, maker) on public.apps to anon, authenticated;
 grant select, insert, update, delete on public.apps to service_role;
 drop policy if exists "앱 읽기" on public.apps;
 create policy "앱 읽기" on public.apps for select to anon, authenticated using (true);
@@ -272,4 +274,8 @@ end $$;
 revoke all on function public.purge_unfinished_signups() from public, anon, authenticated;
 create extension if not exists pg_cron;
 select cron.schedule('purge-unfinished-signups', '17 3 * * *', 'select public.purge_unfinished_signups()');  -- 매일 새벽(UTC 3:17)
+
+-- 신고 사유에 '사칭' 추가 (남의 앱을 자기 것처럼 올림)
+alter table public.reports drop constraint if exists reports_reason_check;
+alter table public.reports add constraint reports_reason_check check (reason in ('스팸·광고', '욕설·혐오', '개인정보·비밀 키', '남의 앱 점수', '사칭', '기타'));
 notify pgrst, 'reload schema';

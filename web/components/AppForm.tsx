@@ -2,7 +2,7 @@
 // 앱 등록 양식. 그림은 브라우저에서 먼저 줄여 보냄(요청 상한 4MB) → 서버가 다시 그려 저장.
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { APP_LIMITS, CATEGORIES } from "@/lib/app";
+import { APP_LIMITS, CATEGORIES, MAKERS, type Maker } from "@/lib/app";
 
 type Pic = { blob: Blob; url: string };
 
@@ -31,6 +31,7 @@ export default function AppForm({ initialUrl }: { initialUrl: string }) {
   const [name, setName] = useState("");
   const [tagline, setTagline] = useState("");
   const [category, setCategory] = useState("");
+  const [maker, setMaker] = useState<Maker | "">("");
   const [url, setUrl] = useState(initialUrl);
   const [body, setBody] = useState("");
   const [icon, setIcon] = useState<Pic | null>(null);
@@ -55,7 +56,7 @@ export default function AppForm({ initialUrl }: { initialUrl: string }) {
     if (out.length) setShots((s) => [...s, ...out]);
   }
 
-  const ready = name.trim() && tagline.trim() && category && body.trim() && !busy;
+  const ready = name.trim() && tagline.trim() && category && maker && body.trim() && !busy;
 
   return (
     <form
@@ -65,7 +66,7 @@ export default function AppForm({ initialUrl }: { initialUrl: string }) {
         e.preventDefault();
         setBusy(true); setMsg("");
         const fd = new FormData();
-        fd.set("name", name); fd.set("tagline", tagline); fd.set("category", category); fd.set("url", url); fd.set("body", body);
+        fd.set("name", name); fd.set("tagline", tagline); fd.set("category", category); fd.set("url", url); fd.set("body", body); fd.set("maker", maker);
         if (icon) fd.set("icon", icon.blob, "icon");
         shots.forEach((s, i) => fd.append("shots", s.blob, `s${i}`));
         const res = await fetch("/api/apps", { method: "POST", body: fd }).catch(() => null);
@@ -88,6 +89,11 @@ export default function AppForm({ initialUrl }: { initialUrl: string }) {
           <label htmlFor="at" className="sr">한 줄 소개</label>
           <input id="at" className="input" placeholder="한 줄 소개" maxLength={APP_LIMITS.tagline} value={tagline} onChange={(e) => setTagline(e.target.value)} />
         </div>
+      </div>
+      <div className="cats" role="radiogroup" aria-label="만든 사람">
+        {(Object.keys(MAKERS) as Maker[]).map((m) => (
+          <button key={m} type="button" role="radio" aria-checked={maker === m} className={maker === m ? "on" : ""} onClick={() => setMaker(m)}>{MAKERS[m]}</button>
+        ))}
       </div>
       <div className="cats" role="radiogroup" aria-label="카테고리">
         {CATEGORIES.map((c) => (

@@ -23,7 +23,7 @@ export function cleanQuery(q: unknown): string {
   return q.replace(/[*,().:"'\\%_<>[\]{}|;&=!?#\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 30);
 }
 
-export const REPORT_REASONS = ["스팸·광고", "욕설·혐오", "개인정보·비밀 키", "남의 앱 점수", "기타"] as const;
+export const REPORT_REASONS = ["스팸·광고", "욕설·혐오", "개인정보·비밀 키", "남의 앱 점수", "사칭", "기타"] as const;
 export type ReportTarget = "post" | "comment";
 
 export function checkReport(d: { target?: unknown; targetId?: unknown; reason?: unknown }):

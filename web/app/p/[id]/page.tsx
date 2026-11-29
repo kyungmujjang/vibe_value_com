@@ -42,7 +42,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
             <div className="app-t">
               <h1>{post.title}</h1>
               <span className="app-line">{app.tagline}</span>
-              <span className="app-meta"><Link href={`/apps?c=${encodeURIComponent(app.category)}`}>{app.category}</Link></span>
+              <span className="app-meta"><Link href={`/apps?c=${encodeURIComponent(app.category)}`}>{app.category}</Link>{app.maker === "intro" && <span>소개</span>}</span>
             </div>
             {app.url && <a className="btn app-open" href={app.url} target="_blank" rel="noopener noreferrer nofollow ugc">열기</a>}
           </div>
@@ -50,7 +50,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
           <h1 style={{ marginTop: 10 }}><span className={`head h-${post.head}`} style={{ fontSize: 13, verticalAlign: "middle", marginRight: 6 }}>{post.head}</span>{post.title}</h1>
         )}
         <div className="meta">
-          <span className="member" style={{ color: "var(--ink)" }}>{post.author?.nickname ?? "탈퇴"}</span>
+          <span className="member" style={{ color: "var(--ink)" }}>{app?.maker === "intro" ? "소개 " : ""}{post.author?.nickname ?? "탈퇴"}</span>
           <span>{shortTime(post.created_at)}</span>
           <span>조회 {post.views}</span>
           <span>추천 {post.up}</span>
@@ -69,7 +69,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
         <article>{post.body}</article>
         <VoteBox postId={post.id} up={post.up} down={post.down} mine={mine} />
 
-        {card?.verified && <GradeCard card={card} />}
+        {card?.verified && app?.maker !== "intro" && <GradeCard card={card} />}
 
         <section className="comments" aria-label="댓글">
           <div style={{ padding: "10px 2px", fontWeight: 700, fontSize: 14 }}>댓글 {comments.length}</div>

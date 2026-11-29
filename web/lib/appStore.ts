@@ -88,7 +88,7 @@ export async function saveApp(authorId: string, v: AppInput, icon: Uint8Array | 
   const postRes = await rest("POST", "posts", { author_id: authorId, head: "앱", title: v.name, body: v.body }, "return=representation");
   const id = postRes.ok ? ((await postRes.json()) as { id: number }[])[0]?.id : undefined;
   if (!id) { await removeImages(made); return { error: "save" }; }
-  const appRes = await rest("POST", "apps", { post_id: id, category: v.category, tagline: v.tagline, url: v.url, icon: iconPath, shots: shotPaths });
+  const appRes = await rest("POST", "apps", { post_id: id, category: v.category, tagline: v.tagline, url: v.url, icon: iconPath, shots: shotPaths, maker: v.maker });
   if (!appRes.ok) {
     await rest("DELETE", `posts?id=eq.${id}`);
     await removeImages(made);

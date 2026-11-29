@@ -23,6 +23,7 @@ export default function AppCard({ a }: { a: AppRow }) {
         <span className="app-line">{a.app.tagline}</span>
         <span className="app-meta">
           <span>{a.app.category}</span>
+          {a.app.maker === "intro" && <span>소개</span>}
           <span className="up" aria-label={`추천 ${a.up}`}><Banana size={14} />{a.up}</span>
         </span>
       </span>
