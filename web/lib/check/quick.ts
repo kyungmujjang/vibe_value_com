@@ -1,0 +1,450 @@
+// 무료 코드 점검 — 브라우저판 (2026-11-29, 사용자 결정). 붙여 넣은 코드는 서버로 보내지 않고 여기서 점검한다.
+// 규칙 글자(정규식·목록)는 파이썬 점검기(scanner/)에서 뽑은 rules.gen.json만 쓴다 → 규칙은 한 벌.
+// 이 파일은 "어느 규칙을 어떤 순서로 쓰나"만 옮긴 것: scanner/quick.py code_results + summarize (붙여넣기 = complete=False).
+// 파이썬과 결과가 같은지는 `python3 -m eval.parity_js`로 실제 파일 수백 개를 넣어 대조한다. 파이썬 쪽 판정을 바꾸면 여기도 같이.
+import R from "./rules.gen.json" with { type: "json" };
+
+export type Status = "통과" | "실패" | "확인 불가" | "해당 없음" | "미점검";
+type Rx = { source: string; flags: string };
+type Src = [string, string];
+type Pair = [string, Rx];
+const pairs = (x: unknown) => x as Pair[]; // JSON의 [이름, 정규식] 목록
+
+const PASS: Status = "통과", FAIL: Status = "실패", NA: Status = "해당 없음", NC: Status = "미점검";
+
+const cache = new Map<string, RegExp>();
+function re(r: Rx, extra = ""): RegExp {
+  const k = r.source + "\u0000" + r.flags + extra;
+  let x = cache.get(k);
+  if (!x) { x = new RegExp(r.source, r.flags + extra); cache.set(k, x); }
+  x.lastIndex = 0;
+  return x;
+}
+const search = (r: Rx, s: string) => re(r).test(s);
+const all = (r: Rx, s: string) => Array.from(s.matchAll(re(r, "g")));
+/** 파이썬 re.match: 맨 앞에서만. */
+const matchStart = (r: Rx, s: string) => re(r, "y").test(s);
+/** 파이썬 re.fullmatch */
+const full = (r: Rx, s: string) => new RegExp(`^(?:${r.source})$`, r.flags.replace("m", "")).test(s);
+const W = "\\p{L}\\p{N}_";
+const escapeRe = (s: string) => s.replace(/[\^$\\.*+?()[\]{}|/]/g, "\\$&");
+const cp = (s: string) => Array.from(s); // 파이썬 글자 단위(코드 포인트)
+
+/** 파이썬 str.splitlines() */
+export function splitlines(s: string): string[] {
+  const out = s.split(/\r\n|[\n\r\u000b\u000c\u001c\u001d\u001e\u0085\u2028\u2029]/);
+  if (out.length && out[out.length - 1] === "") out.pop();
+  return out;
+}
+const pyStrip = (s: string) => s.replace(/^[\s\u001c-\u001f\u0085]+|[\s\u001c-\u001f\u0085]+$/gu, "");
+const pyLstrip = (s: string) => s.replace(/^[\s\u001c-\u001f\u0085]+/u, "");
+const indentOf = (s: string) => s.length - pyLstrip(s).length;
+const rfind = (s: string, sub: string, start: number, end: number) => {
+  const from = end - sub.length;
+  if (from < start) return -1;
+  const i = s.lastIndexOf(sub, from);
+  return i >= start ? i : -1;
+};
+const baseName = (p: string) => p.split("/").filter(Boolean).pop() ?? "";
+const parts = (p: string) => p.split("/").filter((x) => x && x !== ".");
+const suffix = (p: string) => { const n = baseName(p); const i = n.lastIndexOf("."); return i > 0 ? n.slice(i) : ""; };
+const endsWithAny = (p: string, ext: readonly string[]) => ext.some((e) => p.endsWith(e));
+
+// ── 입력 (scanner/code_input.py from_pasted) ──
+export type CodeFile = { path: string; text: string };
+export class CodeInputError extends Error {}
+
+export function notebookToCode(text: string): string {
+  let nb: unknown;
+  try { nb = JSON.parse(text); } catch { return text; }
+  if (!nb || typeof nb !== "object" || Array.isArray(nb) || !("cells" in nb)) return text;
+  const cells = (nb as { cells: unknown }).cells;
+  if (!Array.isArray(cells)) return text;
+  const lines = (v: unknown) => splitlines(Array.isArray(v) ? v.join("") : v ? String(v) : "");
+  const out: string[] = [];
+  cells.forEach((c, i) => {
+    if (!c || typeof c !== "object" || Array.isArray(c)) return;
+    const cell = c as Record<string, unknown>;
+    const kind = cell.cell_type;
+    out.push(`# %% [셀 ${i + 1}: ${kind === undefined ? "None" : String(kind)}]`);
+    if (kind === "code") {
+      for (const ln of lines(cell.source)) out.push(/^[!%]/.test(pyLstrip(ln)) ? "# " + ln : ln);
+      for (const o of (Array.isArray(cell.outputs) ? cell.outputs : [])) {
+        if (!o || typeof o !== "object" || Array.isArray(o)) continue;
+        const oo = o as Record<string, unknown>;
+        const data = oo.data && typeof oo.data === "object" ? (oo.data as Record<string, unknown>) : {};
+        const txt = oo.text || data["text/plain"] || "";
+        for (const ln of lines(txt)) out.push("# [출력] " + ln);
+      }
+    } else {
+      for (const ln of lines(cell.source)) out.push("# " + ln);
+    }
+  });
+  return out.join("\n") + "\n";
+}
+
+export function fromPasted(files: [string, string][]): CodeFile[] {
+  const I = R.input;
+  if (files.length > I.maxFiles) throw new CodeInputError(`파일이 너무 많음 (${files.length}개 > ${I.maxFiles}개)`);
+  const out: CodeFile[] = [];
+  let total = 0;
+  for (let [path, text] of files) {
+    path = path.replace(/\\/g, "/").replace(/^\/+/, "");
+    if (parts(path).includes("..")) throw new CodeInputError(`잘못된 파일 이름: ${path}`);
+    const ps = parts(path);
+    if (ps.slice(0, -1).some((p) => I.skipDirs.includes(p)) || I.binaryExt.includes(suffix(path).toLowerCase())) continue;
+    if (text.includes("\u0000")) throw new CodeInputError(`글자 파일이 아님: ${path}`);
+    const size = new TextEncoder().encode(text).length;
+    if (size > I.maxFileBytes) throw new CodeInputError(`파일이 너무 큼: ${path} (${Math.floor(size / 1000)}KB)`);
+    total += size;
+    if (total > I.maxTotalBytes) throw new CodeInputError("전체 크기가 너무 큼");
+    out.push({ path, text: path.toLowerCase().endsWith(".ipynb") ? notebookToCode(text) : text });
+  }
+  return out;
+}
+
+const isLock = (f: CodeFile) => R.input.lockfiles.includes(baseName(f.path));
+const sources = (files: CodeFile[]): Src[] => files.filter((f) => !isLock(f)).map((f) => [f.path, f.text]);
+
+// ── 1·2·3 키 ──
+function c01(srcs: Src[]): Status {
+  const ph = (v: string) => search(R.c01.placeholder, v) || new Set(cp(v).slice(-12)).size <= 2;
+  for (const [, t] of srcs) {
+    for (const [, p] of pairs(R.c01.patterns)) if (search(p, t)) return FAIL;
+    for (const [, p] of pairs(R.c01.extra)) for (const m of all(p, t)) if (!ph(m[0])) return FAIL;
+  }
+  return PASS;
+}
+
+function classifyName(name: string): Rx | null {
+  const spaced = name.replace(/([a-z0-9])([A-Z])/g, "$1 $2");
+  const t = new Set(spaced.toLowerCase().split(/[^A-Za-z0-9]+/).filter(Boolean));
+  const low = name.toLowerCase();
+  const has = (w: string) => t.has(w) || low.includes(w);
+  if (has("kakao") && has("admin")) return R.c02.hex32;
+  if (has("kakao") && has("secret")) return R.c02.alnum;
+  if (has("naver") && has("secret")) return R.c02.alnum;
+  if ((has("portone") || has("iamport") || t.has("imp")) && has("secret")) return R.c02.alnum;
+  return null;
+}
+
+function c02(srcs: Src[]): Status {
+  const real = (v: string) => !search(R.c02.placeholder, v) && new Set(cp(v)).size > 2;
+  for (const [, t] of srcs) {
+    if (search(R.c02.toss, t) || search(R.c02.kakaoAk, t)) return FAIL;
+    for (const r of [R.c02.namedQuoted, R.c02.namedEnv]) {
+      for (const m of all(r, t)) {
+        const name = m.groups!.name, val = m.groups!.val;
+        const shape = classifyName(name);
+        if (shape && full(shape, val) && real(val)) return FAIL;
+      }
+    }
+  }
+  return PASS;
+}
+
+function jwtRole(token: string): unknown {
+  try {
+    const part = token.split(".")[1];
+    if (part === undefined) return null;
+    const b64 = (part + "=".repeat((4 - (part.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/");
+    const bin = atob(b64);
+    const payload = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
+    return payload && typeof payload === "object" && !Array.isArray(payload) ? (payload as Record<string, unknown>).role : null;
+  } catch { return null; }
+}
+
+function c03(srcs: Src[]): Status {
+  for (const [, t] of srcs) {
+    for (const m of all(R.c03.jwt, t)) if (jwtRole(m[0]) === "service_role") return FAIL;
+    if (search(R.c03.sbSecret, t)) return FAIL;
+    if (search(R.c03.serviceAccount, t) && search(R.c03.privateKey, t)) return FAIL;
+    for (const m of all(R.c03.dbUrl, t)) {
+      if (search(R.c03.pwPlaceholder, m.groups!.pw) || matchStart(R.c03.localHost, m.groups!.host)) continue;
+      return FAIL;
+    }
+  }
+  return PASS;
+}
+
+// ── 4 .env 파일 (무료: 지금 파일만) ──
+function c04(files: CodeFile[]): Status {
+  for (const f of files) {
+    const name = baseName(f.path);
+    const env = matchStart(R.c04.envName, name) && !search(R.c04.notReal, name);
+    if (!(env || (name === "secrets.toml" && parts(f.path).includes(".streamlit")))) continue;
+    for (const m of all(R.c04.line, f.text)) {
+      if (!matchStart(R.c04.placeholder, pyStrip(m[2].split(" #")[0]))) return FAIL;
+    }
+  }
+  return NC;
+}
+
+// ── 공통: 코드 파일, HTML ──
+const codeSrcs = (srcs: Src[]) => srcs.filter(([p]) => endsWithAny(p, R.lite.codeExt));
+function selfContainedHtml(srcs: Src[]): boolean {
+  if (srcs.length !== 1) return false;
+  const [p, t] = srcs[0];
+  return /\.html?$/.test(p.toLowerCase()) && !search(R.paths.localScript, t) && !search(R.paths.localImport, t);
+}
+function htmlEntry(srcs: Src[]): Src | null {
+  const c = srcs.filter(([p, t]) => /\.html?$/.test(p.toLowerCase()) && search(R.paths.head, t));
+  if (!c.length) return null;
+  const key = ([p]: Src): [number, number, string] => [baseName(p).toLowerCase() !== "index.html" ? 1 : 0, p.split("/").length - 1, p];
+  return c.reduce((a, b) => {
+    const ka = key(a), kb = key(b);
+    for (let i = 0; i < 3; i++) if (ka[i] !== kb[i]) return ka[i] < kb[i] ? a : b;
+    return a;
+  });
+}
+
+// ── 5·11 가벼운 판정 ──
+function c05(srcs: Src[], complete: boolean): Status {
+  const cs = codeSrcs(srcs);
+  if (!cs.some(([, t]) => R.lite.loc5.some((p) => search(p, t)))) return NA;
+  if (cs.some(([, t]) => search(R.lite.limitHint, t))) return NC;
+  if (!(complete || selfContainedHtml(srcs))) return NC;
+  return FAIL;
+}
+
+function onlyRegenerates(text: string): boolean {
+  if (search(R.lite.loopDelete, text) || new RegExp(`(?:(?<=[${W}])(?![${W}])|(?<![${W}])(?=[${W}]))rm\\s+-[a-z]*r|Remove-Item(?:(?<=[${W}])(?![${W}])|(?<![${W}])(?=[${W}]))[^\\n]*-Recurse`, "u").test(text)) return false;
+  const targets = all(R.lite.rmTarget, text).map((m) => pyStrip(m[1]));
+  if (!targets.length) return false;
+  const made = all(R.lite.mkdir, text).map((m) => m[1]).join(" ");
+  return targets.every((t) => t && new RegExp(`(?<![${W}.])${escapeRe(t)}(?![${W}])`, "u").test(made));
+}
+
+function c11(srcs: Src[]): Status {
+  const cs = codeSrcs(srcs);
+  const bulk = cs.filter(([, t]) => (search(R.lite.bulkDelete, t) || search(R.lite.loopDelete, t)) && !onlyRegenerates(t)).map(([p]) => p);
+  if (!bulk.length) {
+    const locs = (p: string) => [...R.lite.loc11, ...(p.endsWith(".gs") ? R.lite.loc11gs : [])];
+    return cs.some(([p, t]) => locs(p).some((r) => search(r, t))) ? NC : PASS;
+  }
+  const byPath = new Map(cs);
+  return bulk.some((p) => !search(R.lite.confirmHint, byPath.get(p) ?? "")) ? FAIL : NC;
+}
+
+// ── 8 넓은 권한 ──
+function c08(srcs: Src[], complete: boolean): Status {
+  const C = R.c08;
+  let declared = false;
+  for (const [path, text] of srcs) {
+    if (C.docExt.includes(suffix(path).toLowerCase()) || search(C.testFile, path)) continue;
+    const name = baseName(path), ps = parts(path);
+    const workflow = ps[0] === ".github" && ps[1] === "workflows";
+    if (name in C.configFiles || workflow) declared = true;
+    const spans = /\.(py|ipynb)$/.test(path) ? all(C.pyDoc, text).map((m) => [m.index!, m.index! + m[0].length]) : [];
+    const inComment = (pos: number) => {
+      if (spans.some(([a, b]) => a <= pos && pos < b)) return true;
+      const start = rfind(text, "\n", 0, pos) + 1;
+      return matchStart(C.commentLine, text.slice(start, pos + 1));
+    };
+    const applies = (kind: string) => {
+      if (kind === "Tauri") return name === "tauri.conf.json" || ps.includes("capabilities");
+      if (kind === "Electron") return search(C.electron, text);
+      if (kind === "Deno" || kind === "Docker") return C.scriptFiles.includes(name) || C.scriptExt.includes(suffix(path).toLowerCase());
+      if (kind === "GitHub Actions") return workflow;
+      return true;
+    };
+    for (const [kind, p] of pairs(C.broad)) {
+      if (!applies(kind)) continue;
+      if (all(p, text).some((m) => !inComment(m.index!))) return FAIL;
+    }
+    for (const [kind, p] of pairs(C.declared)) {
+      if (kind === "GitHub Actions 권한" && !applies("GitHub Actions")) continue;
+      if (all(p, text).some((m) => !inComment(m.index!))) declared = true;
+    }
+  }
+  if (declared) return PASS;
+  return complete ? NA : NC;
+}
+
+// ── 19 내 개인정보, 21 다른 PC ──
+function localPaths(text: string): string[] {
+  return all(R.paths.local, text).map((m) => m[1]).filter((u) => !R.paths.placeholderUsers.includes(u.toLowerCase()));
+}
+
+function publicContact(text: string, pos: number): boolean {
+  let start = rfind(text, "\n", 0, pos);
+  for (let i = 0; i < 2; i++) start = rfind(text, "\n", 0, Math.max(0, start));
+  let end = pos;
+  for (let i = 0; i < 3; i++) { const n = text.indexOf("\n", end + 1); end = n === -1 ? text.length : n; }
+  return search(R.c19.contactHint, text.slice(Math.max(0, start), end));
+}
+
+function c19(srcs: Src[]): Status {
+  const C = R.c19;
+  const fake = (a: string, b: string) => C.fakePhone.some(([x, y]) => x === a && y === b) || new Set(cp(a + b)).size === 1;
+  for (const [, text] of srcs) {
+    const found: string[] = [];
+    for (const m of all(C.email, text)) {
+      const user = m[1], domain = m[2], tld = m[3].toLowerCase(), at = m.index!;
+      const before = text.slice(Math.max(0, at - 3), at);
+      if (C.fileTld.includes(tld) || search(C.reserved, domain) || matchStart(C.noreplyUser, user) || before.endsWith("//") || user.includes(":")) continue;
+      if (before.endsWith(":") && text.slice(Math.max(0, at - 80), at).includes("://")) continue;
+      if (publicContact(text, at)) continue;
+      found.push("이메일");
+    }
+    for (const m of all(C.phone, text)) if (!fake(m[2], m[3])) found.push("휴대폰");
+    for (const _ of localPaths(text)) found.push("경로");
+    const phones = new Set(all(C.phone, text).filter((m) => !fake(m[2], m[3])).map((m) => m[0]));
+    const emails = new Set(all(C.email, text).map((m) => m[0].toLowerCase()));
+    const listing = new Set<string>();
+    if (phones.size >= C.listingMin) listing.add("휴대폰");
+    if (emails.size >= C.listingMin) listing.add("이메일");
+    if (found.some((k) => !listing.has(k))) return FAIL;
+  }
+  return PASS;
+}
+
+const c21 = (srcs: Src[]): Status => (srcs.some(([, t]) => localPaths(t).length > 0) ? FAIL : PASS);
+
+// ── 24 제목·미리보기 (HTML 글자) ──
+const ENT: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", middot: "·", hellip: "…", ndash: "–", mdash: "—", copy: "©", reg: "®", trade: "™" };
+export function unescapeHtml(s: string): string {
+  return s.replace(/&(#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);?/g, (all, e: string) => {
+    if (e[0] === "#") {
+      const n = e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "�";
+    }
+    return e in ENT ? ENT[e] : all;
+  });
+}
+
+function c24(html: string): Status {
+  const C = R.c24;
+  const t = re(C.title).exec(html);
+  const title = t ? pyStrip(unescapeHtml(t[1])) : null;
+  const og: Record<string, string> = {};
+  for (const tag of all(C.meta, html)) {
+    const attrs: Record<string, string> = {};
+    for (const a of all(C.attr, tag[0])) attrs[a[1].toLowerCase()] = a[2] || a[3] || a[4] || "";
+    const key = (attrs.property || attrs.name || "").toLowerCase();
+    if (key.startsWith("og:") && !(key in og)) og[key] = pyStrip(unescapeHtml(attrs.content || ""));
+  }
+  const bad = title === null || C.defaultTitles.includes(title.toLowerCase()) || !og["og:title"] || !og["og:image"];
+  return bad ? FAIL : PASS;
+}
+
+// ── 30 에러 삼키기 ──
+function pyHits(text: string): boolean {
+  const C = R.c30, lines = splitlines(text);
+  for (let i = 0; i < lines.length; i++) {
+    const m = re(C.pyExcept).exec(lines[i]);
+    if (!m) continue;
+    const indent = m[1].length, rest = pyStrip(m[2]);
+    if (rest) {
+      if (!matchStart(C.pyEmpty, rest)) continue;
+    } else {
+      const body: string[] = [];
+      for (const nxt of lines.slice(i + 1)) {
+        const s = pyStrip(nxt);
+        if (!s) continue;
+        if (s.startsWith("#")) { body.push(s); continue; }
+        if (indentOf(nxt) <= indent) break;
+        body.push(s);
+      }
+      if (!body.length || !body.every((b) => matchStart(C.pyEmpty, b))) continue;
+    }
+    for (let j = i - 1; j > Math.max(-1, i - C.lookback); j--) {
+      const s = lines[j], st = pyStrip(s);
+      if (st && indentOf(s) === indent && st.startsWith("try")) {
+        if (search(C.io, lines.slice(j, i).join("\n"))) return true;
+        break;
+      }
+      if (st && indentOf(s) < indent) break;
+    }
+  }
+  return false;
+}
+
+function jsHits(text: string): boolean {
+  for (const m of all(R.c30.jsEmptyCatch, text)) {
+    const start = rfind(text, "try", Math.max(0, m.index! - R.c30.tryWindow), m.index!);
+    if (start !== -1 && search(R.c30.io, text.slice(start, m.index!))) return true;
+  }
+  return false;
+}
+
+function c30(srcs: Src[]): Status {
+  const C = R.c30;
+  const cs = srcs.filter(([p]) => endsWithAny(p, [...C.pyExt, ...C.jsExt]));
+  if (!cs.length) return NC;
+  return cs.some(([p, t]) => (endsWithAny(p, C.pyExt) ? pyHits(t) : jsHits(t))) ? FAIL : PASS;
+}
+
+// ── 31 사업자 정보 (붙여넣기: 없음을 단정하지 않음) ──
+function hasBizNo(text: string): boolean {
+  if (search(R.c31.ftcLink, text)) return true;
+  for (const m of all(R.c31.bizLabel, text)) {
+    const end = m.index! + m[0].length;
+    const r = re(R.c31.bizNo, "g");
+    r.lastIndex = end;
+    if (r.exec(text.slice(0, end + R.c31.labelWindow))) return true;
+  }
+  return false;
+}
+
+function c31(srcs: Src[], complete: boolean): Status {
+  const texts = srcs.map(([, t]) => t);
+  if (!texts.length) return NC;
+  if (!pairs(R.c31.payment).some(([, p]) => texts.some((t) => search(p, t)))) return NA;
+  if (texts.reduce((n, t) => n + all(R.c31.hangul, t).length, 0) < 20) return NA;
+  if (texts.some(hasBizNo)) return PASS;
+  return complete ? FAIL : NC;
+}
+
+// ── 결과 묶기 (scanner/quick.py summarize + scanner/grades.py) ──
+export type Grade = "S" | "A" | "B" | "C" | "F";
+export type QuickResult = {
+  mode: "quick_code"; seconds: number | null;
+  alarms: { id: number; title: string; reissue: boolean }[]; clear: boolean; blocked: boolean;
+  grades: { key: string; name: string; grade: Grade | null }[];
+  others: { name: string; ok: boolean }[]; polish: { name: string; ok: boolean }[];
+};
+
+export function codeResults(files: CodeFile[], complete = false): Map<number, Status> {
+  const srcs = sources(files);
+  const st = new Map<number, Status>([
+    [1, c01(srcs)], [2, c02(srcs)], [3, c03(srcs)], [4, c04(files)], [5, c05(srcs, complete)], [8, c08(srcs, complete)],
+    [11, c11(srcs)], [19, c19(srcs)], [21, c21(srcs)], [30, c30(srcs)], [31, c31(srcs, complete)],
+  ]);
+  const entry = htmlEntry(srcs);
+  if (entry) st.set(24, c24(entry[1]));
+  return st;
+}
+
+export function summarize(st: Map<number, Status>, files: CodeFile[], seconds: number | null = null): QuickResult {
+  const S = R.summary;
+  const fails = new Set([...st].filter(([, s]) => s === FAIL).map(([i]) => i));
+  const alarms = S.alarmItems.filter((i) => fails.has(i)).map((i) => ({ id: i, title: (S.alarmTitles as Record<string, string>)[String(i)], reissue: S.keyItems.includes(i) }));
+  const ok = (s: Status | undefined): boolean | null => (s === undefined || s === NC || s === "확인 불가" ? null : s === NA ? true : s === PASS);
+  type G = { key: string; name: string; grade: Grade | null };
+  const groups: G[] = [];
+  const s5 = st.get(5);
+  if (s5 !== undefined && s5 !== NA) groups.push({ key: "ai_cost", name: "AI 비용", grade: s5 === FAIL ? "F" : null });
+  const keyAlarm = S.keyItems.some((i) => fails.has(i));
+  groups.push({ key: "secrets", name: "비밀값 관리", grade: keyAlarm ? "F" : "A" }); // 붙여넣기: 칸 = 키 노출 없음(+환경 변수로 읽음) → 경보 아니면 A
+  const req = [ok(st.get(30)), ok(st.get(13)), ok(st.get(21))];
+  const missing = req.filter((x) => x === false).length;
+  groups.push({ key: "stability", name: "실행 안정성", grade: missing >= 3 ? "C" : missing ? "B" : req.includes(null) ? null : ok(st.get(20)) === true ? "S" : "A" });
+  const s31 = st.get(31);
+  if (s31 !== undefined && s31 !== NA) groups.push({ key: "business", name: "사업자 정보", grade: s31 === FAIL ? "F" : s31 === PASS ? "A" : null });
+  const order: Record<string, number> = { F: 0, C: 1, B: 2, A: 3, S: 4, null: 5 };
+  groups.sort((a, b) => order[String(a.grade)] - order[String(b.grade)]);
+  const pf = (m: Record<string, string>) => Object.entries(m).filter(([i]) => st.get(+i) === PASS || st.get(+i) === FAIL).map(([i, name]) => ({ name, ok: st.get(+i) === PASS }));
+  const unknownAlarm = S.alarmItems.some((i) => st.get(i) === "확인 불가");
+  void files;
+  return { mode: "quick_code", seconds, alarms, clear: !alarms.length && !unknownAlarm, blocked: false, grades: groups, others: pf(S.otherTitles), polish: pf(S.polishTitles) };
+}
+
+/** 붙여 넣은 코드 점검 (브라우저 안). 입력 상한을 넘으면 CodeInputError. */
+export function quickCode(files: [string, string][]): QuickResult {
+  const t = typeof performance !== "undefined" ? performance.now() : Date.now();
+  const f = fromPasted(files);
+  const st = codeResults(f);
+  const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+  return summarize(st, f, Math.round(now - t) / 1000);
+}

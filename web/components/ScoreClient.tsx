@@ -3,6 +3,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import QuickResultView, { type QuickResult } from "@/components/QuickResult";
 import { guessInput } from "@/lib/scoreInput";
+import { CodeInputError, quickCode } from "@/lib/check/quick";
 
 // 점검: 칸 하나에 배포 주소 또는 코드 (2026-11-29 사용자 결정 — 탭·안내 줄 없음)
 function ScoreInner({ canShare }: { canShare: boolean }) {
@@ -18,11 +19,19 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
   async function run(raw: string) {
     const input = guessInput(raw);
     if (!input) return;
-    setLoading(true); setErr(""); setResult(null);
+    setErr(""); setResult(null);
+    if (input.code !== undefined) {
+      // 코드는 서버로 보내지 않고 이 브라우저에서 점검 (2026-11-29)
+      setShareUrl(""); setTarget(input.filename);
+      try { setResult(quickCode([[input.filename, input.code]]) as unknown as QuickResult); }
+      catch (e) { setErr(e instanceof CodeInputError ? e.message : "점검 실패"); }
+      return;
+    }
+    setLoading(true);
     setShareUrl(input.url || "");
     setTarget(input.url ? input.url.replace(/^https?:\/\//, "").replace(/\/$/, "") : input.filename);
     try {
-      const res = await fetch("/api/score", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) });
+      const res = await fetch("/api/score", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: input.url }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) setErr(data.error || "점검 실패");
       else setResult(data as QuickResult);
