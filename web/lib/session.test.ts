@@ -78,3 +78,15 @@ test("켤 공급자: 기본 GitHub만, 모르는 이름·중복은 버림", () =
   assert.deepEqual(enabledProviders("github, Kakao,google,naver,kakao,__proto__"), ["github", "kakao", "google"]);
   assert.deepEqual(enabledProviders(""), []);
 });
+
+test("가입 동의는 셋 다 true여야", async () => {
+  const { checkAgree } = await import("./session.ts");
+  assert.ok(checkAgree({ terms: true, privacy: true, age: true }));
+  for (const bad of [{ terms: true, privacy: true }, { terms: true, privacy: true, age: "true" }, null, undefined, "yes"]) assert.equal(checkAgree(bad), false);
+});
+
+test("글쓰기 주소", async () => {
+  const { isWritePath, isLoginPath } = await import("./session.ts");
+  assert.ok(isWritePath("/write") && isWritePath("/api/posts") && !isWritePath("/writer") && !isWritePath("/login"));
+  assert.ok(isLoginPath("/signup") && isLoginPath("/onboarding"));
+});

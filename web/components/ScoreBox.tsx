@@ -18,10 +18,9 @@ export default function ScoreBox() {
         }}
       >
         <label htmlFor="scoreUrl" className="sr">점수 낼 배포 주소</label>
-        <input id="scoreUrl" className="input" placeholder="배포 주소 · 코드는 다음 화면" value={url} onChange={(e) => setUrl(e.target.value)} />
+        <input id="scoreUrl" className="input" placeholder="배포 주소" value={url} onChange={(e) => setUrl(e.target.value)} />
         <button type="submit" className="btn">점검</button>
       </form>
-      <span className="small">가입 없이 · 하루 3번 · 코드 저장 안 함</span>
     </section>
   );
 }
