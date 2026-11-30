@@ -107,18 +107,26 @@ export async function drawShareImage(grades: ShareGrade[]): Promise<Blob> {
   return await new Promise<Blob>((ok, bad) => c.toBlob((b) => (b ? ok(b) : bad(new Error("toBlob"))), "image/png"));
 }
 
-/** 공유: 휴대폰은 공유 창(파일 공유 지원 시), 아니면 이미지 저장. 성공하면 true. */
-export async function shareGrades(grades: ShareGrade[]): Promise<boolean> {
-  const blob = await drawShareImage(grades);
-  const file = new File([blob], "vibel-grades.png", { type: "image/png" });
-  const nav = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean };
-  if (nav.share && nav.canShare?.({ files: [file] })) {
-    try { await nav.share({ files: [file] }); return true; }
-    catch (e) { if (e instanceof DOMException && e.name === "AbortError") return false; }
-  }
+// 공유 전 미리보기 (2026-12-01 사용자 결정: 무엇이 공유되는지 먼저 보여 줌) → 미리보기 창에서 공유·저장을 고름.
+const FILE_NAME = "vibel-grades.png";
+type ShareNav = Navigator & { canShare?: (d: { files: File[] }) => boolean };
+
+/** 이 기기에서 이미지 파일 공유 창을 쓸 수 있나 (휴대폰·아이패드 대부분). */
+export function canShareImage(blob: Blob): boolean {
+  const nav = navigator as ShareNav;
+  try { return Boolean(typeof nav.canShare === "function" && nav.canShare({ files: [new File([blob], FILE_NAME, { type: "image/png" })] })); } catch { return false; }
+}
+
+/** 공유 창(인스타그램 등). 사용자가 닫으면 false. */
+export async function shareImage(blob: Blob): Promise<boolean> {
+  try { await navigator.share({ files: [new File([blob], FILE_NAME, { type: "image/png" })] }); return true; }
+  catch { return false; }
+}
+
+/** 이미지 파일로 저장 (내려받기). */
+export function saveImage(blob: Blob): void {
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = "vibel-grades.png";
+  a.href = URL.createObjectURL(blob); a.download = FILE_NAME;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  return true;
 }

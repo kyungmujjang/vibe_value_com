@@ -410,3 +410,15 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 @media (prefers-reduced-motion: reduce) {
   .qr.holo::after, .holo .qr-tile, .holo .qr-t-S, .holo .qr-t-S .qr-g, .holo .qr-spark { animation: none !important; }
 }
+
+/* ── 공유 미리보기 창 (2026-12-01 사용자 결정: 공유 전에 이미지를 보여 줌) ── */
+.sp-back { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgba(18,4,8,.72); backdrop-filter: blur(4px); }
+.sp { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(420px, 100%); max-height: 100%; }
+.sp-img { display: block; width: auto; max-width: 100%; max-height: calc(100dvh - 140px); aspect-ratio: 9 / 16; border-radius: 16px; box-shadow: 0 0 30px rgba(255,199,44,.35), 0 20px 50px rgba(0,0,0,.5); }
+.sp-acts { display: flex; gap: 8px; width: 100%; }
+.sp-acts .btn { flex: 1; min-height: 48px; font-size: 15px; }
+.sp-acts .btn.ghost { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,241,176,.55); }
+.sp-go { background: linear-gradient(180deg, #FFF1B0, #FFC72C); color: #2A0A14; font-weight: 900; }
+.sp-go:hover { background: #FFC72C; color: #2A0A14; }
+.sp-x { position: absolute; top: -6px; right: -6px; z-index: 1; width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(18,4,8,.8); cursor: pointer; display: grid; place-items: center; }
+.sp-x svg { width: 20px; height: 20px; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; fill: none; }

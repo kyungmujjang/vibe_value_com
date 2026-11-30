@@ -18,6 +18,8 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
   const [shareUrl, setShareUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
+  // 결과를 받은 입력 그대로면 위 버튼이 "다시 받기" (2026-12-01 사용자 결정: 아래 따로 두지 않음). 글을 고치면 다시 "성적표 받기"
+  const [ranText, setRanText] = useState<string | null>(null);
   // 서버 쪽 실패(입력으로 못 고치는 것)는 글자 없이 버튼만 "다시 받기"로 (버튼 옆 결과 문구 금지 규칙, 2026-11-30)
   const [failed, setFailed] = useState(false);
   const started = useRef(false);
@@ -37,6 +39,7 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
   async function pickFiles(list: FileList | File[] | null) {
     const files = list ? Array.from(list) : [];
     if (!files.length) return;
+    setRanText(null);
     const zip = files.find((f) => /\.zip$/i.test(f.name));
     if (zip) return local({ kind: "zip", buf: await zip.arrayBuffer() }, zip.name);
     const withPath = files.map((f) => ({ path: (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name, file: f }));
@@ -51,6 +54,7 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
     const input = guessInput(raw);
     if (!input) return;
     if (input.error) { setResult(null); setFailed(false); setErr(input.error); return; }
+    setRanText(raw);
     // 파일 이름은 언어 짐작용(점검기에 넘김)일 뿐 — 화면 제목은 사실대로 "붙여넣은 코드" (2026-11-30)
     if (input.code !== undefined) return local({ kind: "paste", files: [[input.filename, input.code]] }, "붙여넣은 코드");
     setErr(""); setFailed(false); setResult(null);
@@ -91,18 +95,14 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
             <button type="button" className="btn ghost" disabled={loading} onClick={() => fileIn.current?.click()}>zip·파일 올리기</button>
             {canDir && <button type="button" className="btn ghost" disabled={loading} onClick={() => dirIn.current?.click()}>폴더</button>}
             {/* 채점 중에도 검정 그대로 + 버튼 안 움직임(꺼진 버튼과 구분, 2026-11-30). 누르기만 막음 */}
-            <button type="submit" className={`btn primary${loading ? " busy" : ""}`} disabled={!text.trim()} aria-busy={loading} aria-disabled={loading}>{loading ? "채점 중" : failed ? "다시 받기" : "성적표 받기"}</button>
+            <button type="submit" className={`btn primary${loading ? " busy" : ""}`} disabled={!text.trim()} aria-busy={loading} aria-disabled={loading}>{loading ? "채점 중" : failed || (result && ranText === text) ? "다시 받기" : "성적표 받기"}</button>
           </div>
           <input ref={fileIn} type="file" multiple className="sr" tabIndex={-1} aria-hidden="true" onChange={(e) => { pickFiles(e.target.files); e.target.value = ""; }} />
           <input ref={dirIn} type="file" className="sr" tabIndex={-1} aria-hidden="true" {...({ webkitdirectory: "" } as object)} onChange={(e) => { pickFiles(e.target.files); e.target.value = ""; }} />
         </form>
         <div aria-live="polite">
         {result && <QuickResultView result={result} target={target} canShare={canShare} shareUrl={result.mode === "quick_url" ? shareUrl : ""}
-          onRetry={() => {
-            // 주소 점검은 같은 주소로 다시 (고친 뒤 확인), 코드는 칸 비우고 새로 붙여넣기 (2026-11-30)
-            if (result.mode === "quick_url" && shareUrl) { setText(shareUrl); run(shareUrl); return; }
-            setResult(null); setText(""); setErr(""); setFailed(false); inRef.current?.focus();
-          }} />}
+ />}
         </div>
       </main>
     </div>
