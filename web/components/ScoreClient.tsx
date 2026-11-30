@@ -18,6 +18,8 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
   const [shareUrl, setShareUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
+  // 서버 쪽 실패(입력으로 못 고치는 것)는 글자 없이 버튼만 "다시 점검"으로 (버튼 옆 결과 문구 금지 규칙, 2026-11-30)
+  const [failed, setFailed] = useState(false);
   const started = useRef(false);
   const fileIn = useRef<HTMLInputElement>(null);
   const dirIn = useRef<HTMLInputElement>(null);
@@ -25,9 +27,9 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
   useEffect(() => { setCanDir("webkitdirectory" in document.createElement("input") && !/iPad|iPhone|Android/i.test(navigator.userAgent)); }, []);
 
   async function local(job: Job, label: string) {
-    setErr(""); setResult(null); setShareUrl(""); setTarget(label); setLoading(true);
+    setErr(""); setFailed(false); setResult(null); setShareUrl(""); setTarget(label); setLoading(true);
     try { setResult((await runCheck(job)) as unknown as QuickResult); }
-    catch (e) { setErr(e instanceof Error ? e.message : "점검 실패"); }
+    catch (e) { const m = e instanceof Error ? e.message : ""; if (m && m !== "점검 실패") setErr(m); else setFailed(true); }
     finally { setLoading(false); }
   }
 
@@ -48,17 +50,19 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
     const input = guessInput(raw);
     if (!input) return;
     if (input.code !== undefined) return local({ kind: "paste", files: [[input.filename, input.code]] }, input.filename);
-    setErr(""); setResult(null);
+    setErr(""); setFailed(false); setResult(null);
     setLoading(true);
     setShareUrl(input.url || "");
     setTarget(input.url ? input.url.replace(/^https?:\/\//, "").replace(/\/$/, "") : input.filename);
     try {
       const res = await fetch("/api/score", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: input.url }) });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) setErr(data.error || "점검 실패");
+      // 사용자가 입력을 고치거나 알아야 하는 것만 글자로: 주소 형식·길이(400·413), 하루 횟수 다 씀(429 "다 씀"). 나머지는 "다시 점검".
+      const userFixable = res.status === 400 || res.status === 413 || (res.status === 429 && /다 씀/.test(data.error || ""));
+      if (!res.ok) { if (userFixable && data.error) setErr(data.error); else setFailed(true); }
       else setResult(data as QuickResult);
     } catch {
-      setErr("점검 실패");
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -77,18 +81,18 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
         <form className="box" style={{ marginTop: 14 }} onSubmit={(e) => { e.preventDefault(); run(text); }}
           onDragOver={(e) => e.preventDefault()} onDrop={(e) => { if (e.dataTransfer.files.length) { e.preventDefault(); pickFiles(e.dataTransfer.files); } }}>
           <label htmlFor="in" className="sr">배포 주소 또는 코드</label>
-          <textarea id="in" className="input qr-in" rows={text.includes("\n") ? 10 : 2} value={text} onChange={(e) => setText(e.target.value)}
-            placeholder={"배포 주소·코드 붙여넣기\n또는 zip·파일 끌어다 놓기"} spellCheck={false} />
+          <textarea id="in" className="input qr-in" rows={text.includes("\n") ? 10 : 2} value={text} onChange={(e) => { setText(e.target.value); setErr(""); setFailed(false); }}
+            placeholder="배포 주소나 코드를 여기에 붙여넣기" spellCheck={false} />
+          {err && <span className="err" role="alert">{err}</span>}
           <div className="qr-actions">
             <button type="button" className="btn ghost" disabled={loading} onClick={() => fileIn.current?.click()}>zip·파일 올리기</button>
             {canDir && <button type="button" className="btn ghost" disabled={loading} onClick={() => dirIn.current?.click()}>폴더</button>}
-            <button type="submit" className="btn yellow" disabled={loading || !text.trim()}>{loading ? "점검 중" : "점검"}</button>
+            <button type="submit" className="btn primary" disabled={loading || !text.trim()}>{loading ? "점검 중" : failed ? "다시 점검" : "점검"}</button>
           </div>
           <input ref={fileIn} type="file" multiple className="sr" tabIndex={-1} aria-hidden="true" onChange={(e) => { pickFiles(e.target.files); e.target.value = ""; }} />
           <input ref={dirIn} type="file" className="sr" tabIndex={-1} aria-hidden="true" {...({ webkitdirectory: "" } as object)} onChange={(e) => { pickFiles(e.target.files); e.target.value = ""; }} />
-          {err && <span className="err" role="alert">{err}</span>}
         </form>
-        {result && <QuickResultView result={result} target={target} shareUrl={canShare && result.mode === "quick_url" ? shareUrl : ""} />}
+        {result && <QuickResultView result={result} target={target} canShare={canShare} shareUrl={result.mode === "quick_url" ? shareUrl : ""} />}
       </main>
     </div>
   );

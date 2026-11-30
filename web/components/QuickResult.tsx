@@ -12,22 +12,31 @@ export type QuickResult = {
   polish: { name: string; ok: boolean }[];
 };
 
-/** shareUrl이 있으면(배포 주소 점검 + 앱 등록이 열려 있을 때) 앱 게시판 등록으로 바로 이어짐. */
-export default function QuickResultView({ result, target, shareUrl = "" }: { result: QuickResult; target: string; shareUrl?: string }) {
+/** canShare(앱 등록이 열려 있음)면 결과 아래 "프로젝트에 올리기" → 앱 글쓰기. 배포 주소 점검이면 shareUrl을 채워 넘김 (2026-11-30 사용자 결정: 코드 점검도 버튼).
+ *  등급이 안 나온 묶음(무료에서 판정 못 함)은 숨기지 않고 흐리게 "정밀 점검에서" — 안 본 것이 "문제 없음"으로 읽히지 않게 (2026-11-30). */
+export default function QuickResultView({ result, target, shareUrl = "", canShare = false }: { result: QuickResult; target: string; shareUrl?: string; canShare?: boolean }) {
   const graded = result.grades.filter((g) => g.grade);
+  const unjudged = result.grades.filter((g) => !g.grade);
   const misc = [...result.others, ...result.polish].filter((o) => !o.ok);
   return (
     <section className="qr" aria-label="점검 결과">
       <h2 className="qr-h">{target}</h2>
       {result.blocked && <div className="qr-ok qr-first qr-mut">자동 점검을 막은 사이트</div>}
       {result.alarms.map((a, i) => (
-        <div key={a.id} className={`qr-al${i === 0 ? " qr-first" : ""}`}><b>{a.title}{a.reissue ? " · 재발급" : ""}</b></div>
+        <div key={a.id} className="qr-al"><b>{a.title}{a.reissue ? " · 재발급" : ""}</b></div>
       ))}
       {result.clear && !result.blocked && <div className="qr-ok qr-first">키·DB 노출 못 찾음</div>}
       {graded.map((g) => (
         <div key={g.key} className="qr-row">
           <span className={`qr-g${g.grade === "F" ? " qr-f" : ""}`}>{g.grade}</span>
           <span className="qr-n">{g.name}</span>
+        </div>
+      ))}
+      {unjudged.map((g) => (
+        <div key={g.key} className="qr-row qr-na">
+          <span className="qr-g" />
+          <span className="qr-n">{g.name}</span>
+          <span className="qr-m">정밀 점검에서</span>
         </div>
       ))}
       {misc.map((o) => (
@@ -37,7 +46,7 @@ export default function QuickResultView({ result, target, shareUrl = "" }: { res
           <span className="qr-m qr-bad">{o.name === "내 개인정보" || o.name === "넓은 권한" ? "있음" : "안 됨"}</span>
         </div>
       ))}
-      {shareUrl && !result.blocked && <Link href={`/apps/new?url=${encodeURIComponent(shareUrl)}`} className="btn qr-share">프로젝트에 올리기</Link>}
+      {canShare && !result.blocked && <Link href={shareUrl ? `/apps/new?url=${encodeURIComponent(shareUrl)}` : "/apps/new"} className="btn ghost qr-share">프로젝트에 올리기</Link>}
     </section>
   );
 }
