@@ -105,7 +105,7 @@ export async function saveApp(authorId: string, v: AppInput, icon: Uint8Array | 
   const postRes = await rest("POST", "posts", { author_id: authorId, head: "앱", title: v.name, body: v.body }, "return=representation");
   const id = postRes.ok ? ((await postRes.json()) as { id: number }[])[0]?.id : undefined;
   if (!id) { await removeImages(made); return { error: "save" }; }
-  const appRes = await rest("POST", "apps", { post_id: id, category: v.category, tagline: v.tagline, url: v.url, icon: iconPath, shots: shotPaths, maker: v.maker });
+  const appRes = await rest("POST", "apps", { post_id: id, category: v.category, tagline: v.tagline, url: v.url, icon: iconPath, shots: shotPaths });
   if (!appRes.ok) {
     await rest("DELETE", `posts?id=eq.${id}`);
     await removeImages(made);
@@ -142,7 +142,7 @@ export async function updateApp(id: number, authorId: string, v: AppInput,
     made.push(p); shots.push(p);
   }
   const pr = await rest("PATCH", `posts?id=eq.${id}&author_id=eq.${authorId}`, { title: v.name, body: v.body, edited_at: new Date().toISOString() });
-  const ar = pr.ok ? await rest("PATCH", `apps?post_id=eq.${id}`, { category: v.category, tagline: v.tagline, url: v.url, icon, shots, maker: v.maker, link_checked_at: null }) : pr;
+  const ar = pr.ok ? await rest("PATCH", `apps?post_id=eq.${id}`, { category: v.category, tagline: v.tagline, url: v.url, icon, shots, link_checked_at: null }) : pr;
   if (!ar.ok) { await removeImages(made); return { error: "save" }; }
   const gone = [...(cur.icon && cur.icon !== icon ? [cur.icon] : []), ...cur.shots.filter((p) => !shots.includes(p))];
   await removeImages(gone);

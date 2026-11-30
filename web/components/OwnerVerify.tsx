@@ -1,5 +1,5 @@
 "use client";
-// 앱 주인 인증 (내 앱 글, 직접 만듦·주소 있음일 때만 보임). 인증하면 서버가 점검한 등급이 글에 붙음.
+// 앱 주인 인증 (내 프로젝트 글, 주소 있음일 때만 보임). 인증하면 서버가 점검한 등급이 글에 붙음.
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 

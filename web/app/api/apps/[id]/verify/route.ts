@@ -20,7 +20,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     if (body.action === "start") {
       if (!allow(`vs:${me.id}`, 10, 60_000)) return fail(429, "잠시 뒤 다시");
       const c = await startClaim(id, me.id);
-      return c ? NextResponse.json(c) : fail(403, "직접 만든 프로젝트 주소가 있는 내 글만");
+      return c ? NextResponse.json(c) : fail(403, "주소가 있는 내 글만");
     }
     if (body.action === "check") {
       if (!allow(`vc:${id}`, 1, 20_000)) return fail(429, "잠시 뒤 다시");
@@ -29,7 +29,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       const r = await verifyAndGrade(id, me.id);
       if (r.status === "not-found") return fail(400, "인증 글자를 못 찾음");
       if (r.status === "no-claim") return fail(400, "인증 글자부터 받기");
-      if (r.status === "no-app") return fail(403, "직접 만든 프로젝트 주소가 있는 내 글만");
+      if (r.status === "no-app") return fail(403, "주소가 있는 내 글만");
       if (r.status === "scan-failed") return fail(502, "점검 실패");
       return NextResponse.json(r);
     }

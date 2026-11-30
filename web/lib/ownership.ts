@@ -17,11 +17,11 @@ const rest = (method: string, path: string, body?: unknown, prefer?: string) =>
   fetch(`${URL_}/rest/v1/${path}`, { method, headers: H(prefer), body: body === undefined ? undefined : JSON.stringify(body), cache: "no-store" });
 
 
-/** 앱 글 주인·직접 만듦·주소 있음 확인 → (주소, 호스트). 아니면 null. */
+/** 앱 글 글쓴이·주소 있음 확인 → (주소, 호스트). 아니면 null. */
 async function ownApp(postId: number, ownerId: string): Promise<{ url: string; host: string } | null> {
-  const r = await rest("GET", `posts?select=id,app:apps!inner(url,maker)&id=eq.${postId}&author_id=eq.${ownerId}&head=eq.${encodeURIComponent("앱")}`);
-  const row = r.ok ? ((await r.json()) as { app: { url: string | null; maker: string } }[])[0] : undefined;
-  if (!row?.app.url || row.app.maker !== "self") return null;
+  const r = await rest("GET", `posts?select=id,app:apps!inner(url)&id=eq.${postId}&author_id=eq.${ownerId}&head=eq.${encodeURIComponent("앱")}`);
+  const row = r.ok ? ((await r.json()) as { app: { url: string | null } }[])[0] : undefined;
+  if (!row?.app.url) return null;
   return { url: row.app.url, host: new URL(row.app.url).hostname.toLowerCase() };
 }
 

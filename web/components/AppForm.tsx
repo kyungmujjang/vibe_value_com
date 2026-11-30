@@ -2,7 +2,7 @@
 // 앱 등록 양식. 그림은 브라우저에서 먼저 줄여 보냄(요청 상한 4MB) → 서버가 다시 그려 저장.
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { APP_LIMITS, CATEGORIES, MAKERS, type Maker } from "@/lib/app";
+import { APP_LIMITS, CATEGORIES } from "@/lib/app";
 
 type Pic = { blob: Blob; url: string };
 
@@ -27,7 +27,7 @@ async function shrink(file: File, max: number, square: boolean): Promise<Pic | n
 }
 
 export type AppEdit = {
-  id: number; name: string; tagline: string; category: string; maker: Maker; url: string; body: string;
+  id: number; name: string; tagline: string; category: string; url: string; body: string;
   icon: { path: string; url: string } | null; shots: { path: string; url: string }[];
 };
 
@@ -36,7 +36,6 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
   const [name, setName] = useState(edit?.name ?? "");
   const [tagline, setTagline] = useState(edit?.tagline ?? "");
   const [category, setCategory] = useState(edit?.category ?? "");
-  const [maker, setMaker] = useState<Maker | "">(edit?.maker ?? "");
   const [url, setUrl] = useState(edit?.url ?? initialUrl);
   const [body, setBody] = useState(edit?.body ?? "");
   const [icon, setIcon] = useState<Pic | null>(null);
@@ -63,7 +62,7 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
     if (out.length) setShots((s) => [...s, ...out]);
   }
 
-  const ready = name.trim() && tagline.trim() && category && maker && body.trim() && shots.length + oldShots.length > 0 && !busy; // 사진 1장 이상 필수 (2026-11-30)
+  const ready = name.trim() && tagline.trim() && category && body.trim() && shots.length + oldShots.length > 0 && !busy; // 사진 1장 이상 필수 (2026-11-30)
 
   return (
     <form
@@ -73,7 +72,7 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
         e.preventDefault();
         setBusy(true); setMsg("");
         const fd = new FormData();
-        fd.set("name", name); fd.set("tagline", tagline); fd.set("category", category); fd.set("url", url); fd.set("body", body); fd.set("maker", maker);
+        fd.set("name", name); fd.set("tagline", tagline); fd.set("category", category); fd.set("url", url); fd.set("body", body);
         if (icon) fd.set("icon", icon.blob, "icon");
         shots.forEach((s, i) => fd.append("shots", s.blob, `s${i}`));
         if (edit) { fd.set("keepIcon", oldIcon && !icon ? "1" : "0"); fd.set("keepShots", JSON.stringify(oldShots.map((s) => s.path))); }
@@ -97,11 +96,6 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
           <label htmlFor="at" className="sr">한 줄 소개</label>
           <input id="at" className="input" placeholder="한 줄 소개" maxLength={APP_LIMITS.tagline} value={tagline} onChange={(e) => setTagline(e.target.value)} />
         </div>
-      </div>
-      <div className="cats" role="radiogroup" aria-label="만든 사람">
-        {(Object.keys(MAKERS) as Maker[]).map((m) => (
-          <button key={m} type="button" role="radio" aria-checked={maker === m} className={maker === m ? "on" : ""} onClick={() => setMaker(m)}>{MAKERS[m]}</button>
-        ))}
       </div>
       <div className="cats" role="radiogroup" aria-label="카테고리">
         {CATEGORIES.map((c) => (

@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
   if (!me.nickname) return fail(403, "가입 먼저");
   let form: FormData;
   try { form = await req.formData(); } catch { return fail(400, "잘못된 요청"); }
-  const v = validateApp(Object.fromEntries(["name", "tagline", "category", "url", "body", "maker"].map((k) => [k, form.get(k)])));
+  const v = validateApp(Object.fromEntries(["name", "tagline", "category", "url", "body"].map((k) => [k, form.get(k)])));
   if (!v.ok) return fail(400, v.error);
   const icon = await bytes(form.get("icon"));
   const shotsRaw = form.getAll("shots");
