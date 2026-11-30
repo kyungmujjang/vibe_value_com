@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-// 무료 평가 결과 (2026-11-29, 2026-11-30 등급 옆 이유·날짜·결과 이상함): 무엇이 문제인지만. 근거·위치·고치는 법은 유료 정밀 평가에서.
+// 무료 평가 결과 (2026-11-29, 2026-11-30 등급 옆 이유·날짜): 무엇이 문제인지만. 근거·위치·고치는 법은 유료 정밀 평가에서.
 // 경보(지금 고칠 것) → 등급 묶음(등급이 나온 것만, 옆에 빠진 칸 이름) → 그 밖·다듬기(안 된 것만). 색은 검정·회색 + 문제만 버건디.
 export type Grade = "S" | "A" | "B" | "C" | "F";
 export type QuickResult = {
@@ -15,20 +15,6 @@ export type QuickResult = {
 };
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; };
-
-/** "결과 이상함": 평가 종류·호스트·묶음 등급만 보냄 (코드는 안 보냄). 상태는 버튼 글자로만. */
-function Feedback({ result, target }: { result: QuickResult; target: string }) {
-  const [state, setState] = useState<"" | "busy" | "sent">("");
-  return (
-    <button type="button" className="linkbtn small qr-fb" disabled={state !== ""}
-      onClick={async () => {
-        setState("busy");
-        const res = await fetch("/api/feedback", { method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ mode: result.mode, target: result.mode === "quick_url" ? target : undefined, grades: result.grades.map((g) => ({ key: g.key, grade: g.grade })) }) }).catch(() => null);
-        setState(res?.ok ? "sent" : "");
-      }}>{state === "sent" ? "보냄" : "결과 이상함"}</button>
-  );
-}
 
 /** shareUrl이 있으면(배포 주소 평가 + 글쓰기가 열려 있을 때) 프로젝트 글쓰기로 바로 이어짐. */
 export default function QuickResultView({ result, target, shareUrl = "" }: { result: QuickResult; target: string; shareUrl?: string }) {
@@ -58,7 +44,6 @@ export default function QuickResultView({ result, target, shareUrl = "" }: { res
           <span className="qr-m qr-bad">{o.name === "내 개인정보" || o.name === "넓은 권한" ? "있음" : "안 됨"}</span>
         </div>
       ))}
-      <div className="qr-foot"><Feedback result={result} target={target} /></div>
       {shareUrl && !result.blocked && <Link href={`/apps/new?url=${encodeURIComponent(shareUrl)}`} className="btn qr-share">프로젝트 글로 올리기</Link>}
     </section>
   );
