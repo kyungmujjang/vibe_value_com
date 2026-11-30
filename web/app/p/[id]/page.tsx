@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { headLabel } from "@/lib/boards";
+import { BOARDS, headLabel } from "@/lib/boards";
+import BoardNav, { BoardMenuButton } from "@/components/BoardNav";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import CommentActions from "@/components/CommentActions";
+import CommentMenu from "@/components/CommentActions";
 import CommentForm from "@/components/CommentForm";
 import { AppIcon } from "@/components/AppCard";
 import { imageUrl } from "@/lib/app";
@@ -34,18 +35,25 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   const key = voterKeyFromHeaders((n) => h.get(n));
   const mine = key ? await getMyVote(post.id, key) : 0;
   const me = await currentUser();
-  const mineOwn = writeEnabled() && me?.id === post.author_id;
+  const mineOwn = Boolean(me && writeEnabled() && me.id === post.author_id);
   const canEdit = mineOwn && canOpenEdit(post.created_at);
   const card = post.card;
   const app = post.head === "앱" ? post.app : null;
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
   // "주인 인증" 표시: 주인 인증했고 인증한 호스트가 지금 주소와 같을 때만 (주소를 바꾸면 다시 인증). 점검 등급은 글에 안 붙임 (2026-11-30)
   const showCard = Boolean(app && card && ownerVerified(app, card));
+  // 글이 속한 게시판 (2026-11-30: 글을 열어도 왼쪽 게시판 목록과 "← 게시판"으로 맥락 유지)
+  const board = post.head === "앱" ? BOARDS.find((b) => b.key === "apps")! : BOARDS.find((b) => b.head === post.head) ?? BOARDS[0];
+  const backHref = board.href ?? (board.key === "all" ? "/" : `/?b=${board.key}`);
 
   return (
-    <div className="wrap layout">
+    <div className="wrap layout board">
+      <BoardNav current={board.key} />
       <main className="main post">
-        {app ? <Link href="/apps" className="small">← 프로젝트</Link> : <Link href="/" className="small">← 메인</Link>}
+        <div className="post-top">
+          <BoardMenuButton />
+          <Link href={backHref} className="back">← {board.label}</Link>
+        </div>
         {app ? (
           <div className="app-head">
             <AppIcon path={app.icon} name={post.title} size={72} />
@@ -57,16 +65,13 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
             {app.url && !app.link_hidden && <a className="btn app-open" href={app.url} target="_blank" rel="noopener noreferrer nofollow ugc">열기</a>}
           </div>
         ) : (
-          <h1 style={{ marginTop: 10 }}><span className={`head h-${post.head}`} style={{ fontSize: 13, verticalAlign: "middle", marginRight: 6 }}>{headLabel(post.head)}</span>{post.title}</h1>
+          <h1 className="post-h"><span className={`head h-${post.head}`}>{headLabel(post.head)}</span>{post.title}</h1>
         )}
         <div className="meta">
-          <span className="member" style={{ color: "var(--ink)" }}>{post.author?.nickname ?? "탈퇴"}</span>
+          <span className="member">{post.author?.nickname ?? "탈퇴"}</span>
           <span>{shortTime(post.created_at)}{post.edited_at ? " · 수정됨" : ""}</span>
           <span>조회 {post.views}</span>
-          <span>추천 {post.up}</span>
-          <span>댓글 {post.comment_count}</span>
-          {mineOwn && <PostOwnerActions id={post.id} canEdit={canEdit} back={post.head === "앱" ? "/apps" : "/"} />}
-          <ReportButton target="post" targetId={post.id} />
+          <a href="#comments">댓글 {comments.length}</a>
         </div>
         {app && app.shots.length > 0 && (
           <div className="app-gallery" aria-label="사진">
@@ -78,24 +83,27 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
           </div>
         )}
         <article>{post.body}</article>
-        <VoteBox postId={post.id} up={post.up} down={post.down} mine={mine} />
+        <VoteBox postId={post.id} up={post.up} mine={mine} />
+        <div className="post-acts">
+          {mineOwn && <PostOwnerActions id={post.id} canEdit={canEdit} back={backHref} />}
+          <ReportButton target="post" targetId={post.id} />
+        </div>
 
         {mineOwn && app?.url && !showCard && <OwnerVerify postId={post.id} />}
 
-        <section className="comments" aria-label="댓글">
-          <div style={{ padding: "10px 2px", fontWeight: 700, fontSize: 14 }}>댓글 {comments.length}</div>
+        <section className="comments" id="comments" aria-label="댓글">
+          <h2 className="comments-h">댓글 {comments.length}</h2>
           {comments.map((c) => (
             <div key={c.id} className="comment">
-              <span className="small">
-                {c.author_id ? <b style={{ color: "var(--ink)" }}>{c.author?.nickname ?? "탈퇴"}</b> : <span>{c.anon_nick}<span className="tag">{c.anon_no}</span></span>}
-                {"  "}{shortTime(c.created_at)}
-                {!c.author_id && <CommentActions id={c.id} body={c.body} />}
-                <ReportButton target="comment" targetId={c.id} />
-              </span>
+              <div className="c-h">
+                {c.author_id ? <b className="c-who">{c.author?.nickname ?? "탈퇴"}</b> : <span className="c-who anon">{c.anon_nick}<span className="tag">{c.anon_no}</span></span>}
+                <span className="c-time">{shortTime(c.created_at)}</span>
+              </div>
               <span className="body">{c.body}</span>
+              <CommentMenu id={c.id} body={c.body} canEdit={!c.author_id ? "anon" : me?.nickname && me.id === c.author_id ? "member" : null} />
             </div>
           ))}
-          <CommentForm postId={post.id} siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""} />
+          <CommentForm postId={post.id} siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""} member={me?.nickname ?? null} />
         </section>
       </main>
     </div>

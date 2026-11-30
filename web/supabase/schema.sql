@@ -321,3 +321,7 @@ revoke all on public.ownership from anon, authenticated;
 grant select, insert, update, delete on public.ownership to service_role;
 notify pgrst, 'reload schema';
 
+-- ── 스킬 공유 게시판 (2026-11-30): 말머리 '스킬' 추가. 머지 전에 Supabase SQL Editor에서 먼저 실행 ──
+alter table public.posts drop constraint if exists posts_head_check;
+alter table public.posts add constraint posts_head_check check (head in ('잡담', '질문', '정보', '후기', '협업', '자랑', '스킬', '공지', '점수', '앱'));
+notify pgrst, 'reload schema';

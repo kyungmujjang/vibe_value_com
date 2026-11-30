@@ -17,7 +17,7 @@ export default function ScoreBox() {
           router.push(v ? `/score?url=${encodeURIComponent(v)}` : "/score");
         }}
       >
-        <label htmlFor="scoreUrl" className="sr">점수 낼 배포 주소</label>
+        <label htmlFor="scoreUrl" className="sr">평가할 배포 주소</label>
         <input id="scoreUrl" className="input" placeholder="배포 주소" value={url} onChange={(e) => setUrl(e.target.value)} />
         <button type="submit" className="btn">평가</button>
       </form>

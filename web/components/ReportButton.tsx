@@ -3,13 +3,11 @@ import { useState } from "react";
 
 const REASONS = ["스팸·광고", "욕설·혐오", "개인정보·비밀 키", "남의 앱 점수", "기타"];
 
-// 글·댓글 신고. 같은 대상은 한 번만 저장 (서버). 자동 가림 없음.
-// 안내·결과 문구 없음: 사유를 고르기 전엔 신고 버튼이 꺼져 있고, 접수되면 버튼 글자가 "신고됨"으로 바뀜.
-export default function ReportButton({ target, targetId }: { target: "post" | "comment"; targetId: number }) {
-  const [open, setOpen] = useState(false);
+/** 신고 양식만 (사유 고르기 + 신고 + 취소). 접수되면 onDone, 실패하면 양식 그대로 → 다시 누르면 됨. */
+export function ReportForm({ target, targetId, onDone, onCancel }: { target: "post" | "comment"; targetId: number; onDone: () => void; onCancel: () => void }) {
   const [reason, setReason] = useState("");
-  const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false); // 실패하면 버튼이 "다시 신고" (2026-11-30, 다른 버튼과 같은 규칙)
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -17,14 +15,32 @@ export default function ReportButton({ target, targetId }: { target: "post" | "c
     setBusy(true);
     try {
       const res = await fetch("/api/reports", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ target, targetId, reason }) });
-      if (res.ok || res.status === 409) { setDone(true); setOpen(false); }
+      if (res.ok || res.status === 409) onDone();
+      else setFailed(true);
     } catch {
-      /* 실패하면 양식이 그대로 남음 → 다시 누르면 됨 */
+      setFailed(true);
     } finally {
       setBusy(false);
     }
   }
 
+  return (
+    <form onSubmit={submit} className="report">
+      <select className="input" value={reason} onChange={(e) => setReason(e.target.value)} aria-label="신고 사유">
+        <option value="">사유</option>
+        {REASONS.map((r) => <option key={r} value={r}>{r}</option>)}
+      </select>
+      <button type="submit" className="btn" disabled={busy || !reason}>{failed ? "다시 신고" : "신고"}</button>
+      <button type="button" className="btn ghost" onClick={onCancel}>취소</button>
+    </form>
+  );
+}
+
+// 글 신고 버튼. 같은 대상은 한 번만 저장 (서버). 자동 가림 없음.
+// 안내·결과 문구 없음: 사유를 고르기 전엔 신고 버튼이 꺼져 있고, 접수되면 버튼 글자가 "신고됨"으로 바뀜.
+export default function ReportButton({ target, targetId }: { target: "post" | "comment"; targetId: number }) {
+  const [open, setOpen] = useState(false);
+  const [done, setDone] = useState(false);
   if (!open) {
     return (
       <span className="c-acts">
@@ -32,14 +48,5 @@ export default function ReportButton({ target, targetId }: { target: "post" | "c
       </span>
     );
   }
-  return (
-    <form onSubmit={submit} className="report">
-      <select className="input" value={reason} onChange={(e) => setReason(e.target.value)} aria-label="신고 사유">
-        <option value="">사유</option>
-        {REASONS.map((r) => <option key={r} value={r}>{r}</option>)}
-      </select>
-      <button type="submit" className="btn" disabled={busy || !reason}>신고</button>
-      <button type="button" className="btn ghost" onClick={() => setOpen(false)}>취소</button>
-    </form>
-  );
+  return <ReportForm target={target} targetId={targetId} onDone={() => { setDone(true); setOpen(false); }} onCancel={() => setOpen(false)} />;
 }
