@@ -48,14 +48,27 @@ export async function drawShareImage(grades: ShareGrade[]): Promise<Blob> {
   }
   // 카드 테두리 (금빛)
   g.beginPath(); g.roundRect(70, 140, W - 140, H - 280, 56);
-  g.lineWidth = 10; g.strokeStyle = rainbow(g, 0, 0, W, 0, [YELLOW, "#FFF6D0", YELLOW]); g.stroke();
+  g.save(); g.shadowColor = YELLOW; g.shadowBlur = 40;
+  g.lineWidth = 10; g.strokeStyle = rainbow(g, 0, 0, W, 0, [YELLOW, "#FFF6D0", YELLOW]); g.stroke(); g.restore();
+  g.beginPath(); g.roundRect(84, 154, W - 168, H - 308, 46); g.lineWidth = 2; g.strokeStyle = "rgba(255,241,176,.45)"; g.stroke();
+  // 홀로그램 광택: 카드 안을 사선으로 가로지르는 무지개 띠 (2026-11-30 "더 화려하게")
+  g.save(); g.beginPath(); g.roundRect(70, 140, W - 140, H - 280, 56); g.clip(); g.globalCompositeOperation = "screen";
+  for (const [off, a] of [[-300, 0.16], [520, 0.10]] as const) {
+    const sh = g.createLinearGradient(off, 0, off + 900, 700);
+    ["transparent", "#FF5FA2", "#FFC72C", "#7CFFB2", "#5FD0FF", "#B78CFF", "transparent"].forEach((c, k, arr) => sh.addColorStop(k / (arr.length - 1), c));
+    g.globalAlpha = a; g.fillStyle = sh; g.fillRect(0, 0, W, H);
+  }
+  g.restore();
+  // 배경 반짝이 (자리 고정 — 같은 성적이면 같은 그림)
+  for (const [x, y, r] of [[930, 300, 14], [180, 470, 10], [960, 1560, 12], [150, 1640, 9], [560, 250, 8], [880, 900, 7]] as const) sparkle(g, x, y, r, "rgba(255,246,208,.9)");
 
   // 로고 + 제목
   const lx = 130, ly = 210, ls = 72;
   g.fillStyle = BRAND; g.beginPath(); g.moveTo(lx, ly); g.lineTo(lx + ls, ly); g.lineTo(lx, ly + ls); g.closePath(); g.fill();
   g.fillStyle = YELLOW; g.beginPath(); g.moveTo(lx + ls, ly); g.lineTo(lx + ls, ly + ls); g.lineTo(lx, ly + ls); g.closePath(); g.fill();
   g.fillStyle = "#fff"; g.font = `900 64px ${sans}`; g.textBaseline = "middle"; g.textAlign = "left"; g.fillText("VIBEL", lx + ls + 26, ly + ls / 2 + 2);
-  g.fillStyle = YELLOW; g.font = `900 96px ${sans}`; g.textBaseline = "alphabetic"; g.fillText("성적표", 130, 430);
+  g.save(); g.shadowColor = "rgba(255,199,44,.6)"; g.shadowBlur = 30; g.fillStyle = rainbow(g, 0, 340, 0, 440, ["#FFF6D0", YELLOW, "#C98A12"]);
+  g.font = `900 110px ${sans}`; g.textBaseline = "alphabetic"; g.fillText("성적표", 130, 440); g.restore();
 
   const rows = grades.slice(0, 7);
   const top = 500, room = H - 300 - top - 120;
@@ -65,8 +78,13 @@ export async function drawShareImage(grades: ShareGrade[]): Promise<Blob> {
     const L = LOOK[r.grade] || LOOK.B;
     const y = top + i * rowH, x = 130, w = W - 260;
     g.beginPath(); g.roundRect(x, y, w, tileH, 40); g.fillStyle = L.tile; g.fill();
-    g.lineWidth = L.edge === "rainbow" ? 6 : 3;
-    g.strokeStyle = L.edge === "rainbow" ? rainbow(g, x, y, x + w, y + tileH, L.stops) : L.edge; g.stroke();
+    g.save(); g.shadowColor = L.glow; g.shadowBlur = r.grade === "S" ? 40 : 24;
+    g.lineWidth = L.edge === "rainbow" ? 7 : 4;
+    g.strokeStyle = L.edge === "rainbow" ? rainbow(g, x, y, x + w, y + tileH, L.stops) : L.edge; g.stroke(); g.restore();
+    if (r.grade === "S") { // 타일 안 무지개 광택
+      g.save(); g.beginPath(); g.roundRect(x, y, w, tileH, 40); g.clip(); g.globalAlpha = 0.18; g.globalCompositeOperation = "screen";
+      g.fillStyle = rainbow(g, x, y, x + w, y + tileH, ["transparent", ...L.stops, "transparent"]); g.fillRect(x, y, w, tileH); g.restore();
+    }
     if (r.grade === "F") { // 경고 사선 줄무늬
       g.save(); g.beginPath(); g.roundRect(x, y, w, tileH, 40); g.clip(); g.globalAlpha = 0.12; g.fillStyle = "#FF3B6B";
       for (let k = -tileH; k < w; k += 56) { g.beginPath(); g.moveTo(x + k, y + tileH); g.lineTo(x + k + 28, y + tileH); g.lineTo(x + k + 28 + tileH, y); g.lineTo(x + k + tileH, y); g.closePath(); g.fill(); }

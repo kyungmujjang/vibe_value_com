@@ -86,7 +86,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
         <VoteBox postId={post.id} up={post.up} mine={mine} />
         <div className="post-acts">
           {mineOwn && <PostOwnerActions id={post.id} canEdit={canEdit} back={backHref} />}
-          <ReportButton target="post" targetId={post.id} />
+          <ReportButton target="post" targetId={post.id} withLink={Boolean(app?.url && !app.link_hidden)} />
         </div>
 
         {mineOwn && app?.url && !showCard && <OwnerVerify postId={post.id} />}

@@ -60,8 +60,8 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
     try {
       const res = await fetch("/api/score", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: input.url }) });
       const data = await res.json().catch(() => ({}));
-      // 사용자가 입력을 고치거나 알아야 하는 것만 글자로: 주소 형식·길이(400·413), 하루 횟수 다 씀(429 "다 씀"). 나머지는 "다시 받기".
-      const userFixable = res.status === 400 || res.status === 413 || (res.status === 429 && /다 씀/.test(data.error || ""));
+      // 사용자가 입력을 고치거나 알아야 하는 것만 글자로: 주소 형식·길이(400·413), 하루 횟수 너무 많음(429 "너무 많음"). 나머지는 "다시 받기".
+      const userFixable = res.status === 400 || res.status === 413 || (res.status === 429 && /너무 많음/.test(data.error || ""));
       if (!res.ok) { if (userFixable && data.error) setErr(data.error); else setFailed(true); }
       else setResult(data as QuickResult);
     } catch {
@@ -98,7 +98,11 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
         </form>
         <div aria-live="polite">
         {result && <QuickResultView result={result} target={target} canShare={canShare} shareUrl={result.mode === "quick_url" ? shareUrl : ""}
-          onRetry={() => { setResult(null); setText(""); setErr(""); setFailed(false); inRef.current?.focus(); }} />}
+          onRetry={() => {
+            // 주소 점검은 같은 주소로 다시 (고친 뒤 확인), 코드는 칸 비우고 새로 붙여넣기 (2026-11-30)
+            if (result.mode === "quick_url" && shareUrl) { setText(shareUrl); run(shareUrl); return; }
+            setResult(null); setText(""); setErr(""); setFailed(false); inRef.current?.focus();
+          }} />}
         </div>
       </main>
     </div>
