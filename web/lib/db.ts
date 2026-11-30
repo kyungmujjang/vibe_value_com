@@ -113,6 +113,13 @@ export async function insertAnonComment(c: { postId: number; nick: string; pwHas
   if (post[0]) await write("PATCH", `posts?id=eq.${c.postId}`, { comment_count: post[0].comment_count + 1 });
 }
 
+/** 회원 댓글 (2026-11-30): 닉네임은 profiles에서, 비밀번호·IP 해시 없음. */
+export async function insertMemberComment(c: { postId: number; authorId: string; body: string }) {
+  await write("POST", "comments", { post_id: c.postId, author_id: c.authorId, body: c.body });
+  const post = await read<{ comment_count: number }[]>(`posts?select=comment_count&id=eq.${c.postId}`);
+  if (post[0]) await write("PATCH", `posts?id=eq.${c.postId}`, { comment_count: post[0].comment_count + 1 });
+}
+
 // ── 비회원 댓글 수정·삭제 (서버 전용, secret 키) ──
 async function adminFetch(method: string, path: string, body?: unknown): Promise<Response> {
   if (!URL_ || !SECRET) throw new Error("서버 쓰기 설정 없음");

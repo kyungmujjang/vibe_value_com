@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
   const data = await readJson(req);
   if (!data) return fail(400, "잘못된 요청");
   const postId = Number(data.postId);
-  const kind = data.kind === 1 || data.kind === -1 ? data.kind : null;
+  const kind = data.kind === 1 ? 1 : null; // 비추(오이)는 2026-11-30에 뺌 — 추천만
   if (!Number.isSafeInteger(postId) || postId <= 0 || !kind) return fail(400, "잘못된 요청");
 
   if (!allow(`vt:${v.ipHash}`, 10, 60_000)) return fail(429, "잠시 뒤 다시");

@@ -10,9 +10,9 @@ export default function PostOwnerActions({ id, canEdit, back }: { id: number; ca
   const [busy, setBusy] = useState(false);
   useEffect(() => { if (!arm) return; const t = setTimeout(() => setArm(false), 4000); return () => clearTimeout(t); }, [arm]);
   return (
-    <>
-      {canEdit && <Link href={`/p/${id}/edit`} className="small">수정</Link>}
-      <button type="button" className={`linkbtn small${arm ? " danger" : ""}`} disabled={busy}
+    <span className="c-acts">
+      {canEdit && <Link href={`/p/${id}/edit`}>수정</Link>}
+      <button type="button" className={arm ? "danger" : ""} disabled={busy}
         onClick={async () => {
           if (!arm) { setArm(true); return; }
           setBusy(true);
@@ -20,6 +20,6 @@ export default function PostOwnerActions({ id, canEdit, back }: { id: number; ca
           setBusy(false); setArm(false);
           if (res?.ok) { router.push(back); router.refresh(); }
         }}>{arm ? "삭제 확인" : "삭제"}</button>
-    </>
+    </span>
   );
 }
