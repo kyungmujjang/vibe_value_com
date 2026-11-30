@@ -37,7 +37,7 @@ export default function QuickResultView({ result, target, shareUrl = "" }: { res
           <span className="qr-m qr-bad">{o.name === "내 개인정보" || o.name === "넓은 권한" ? "있음" : "안 됨"}</span>
         </div>
       ))}
-      {shareUrl && !result.blocked && <Link href={`/apps/new?url=${encodeURIComponent(shareUrl)}`} className="btn qr-share">앱 게시판에 올리기</Link>}
+      {shareUrl && !result.blocked && <Link href={`/apps/new?url=${encodeURIComponent(shareUrl)}`} className="btn qr-share">프로젝트에 올리기</Link>}
     </section>
   );
 }

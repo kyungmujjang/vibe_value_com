@@ -92,8 +92,8 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
           <input type="file" accept="image/png,image/jpeg,image/webp" className="sr" onChange={(e) => pickIcon(e.target.files)} />
         </label>
         <div className="app-form-names">
-          <label htmlFor="an" className="sr">앱 이름</label>
-          <input id="an" className="input" placeholder="앱 이름" maxLength={APP_LIMITS.name} value={name} onChange={(e) => setName(e.target.value)} />
+          <label htmlFor="an" className="sr">이름</label>
+          <input id="an" className="input" placeholder="이름" maxLength={APP_LIMITS.name} value={name} onChange={(e) => setName(e.target.value)} />
           <label htmlFor="at" className="sr">한 줄 소개</label>
           <input id="at" className="input" placeholder="한 줄 소개" maxLength={APP_LIMITS.tagline} value={tagline} onChange={(e) => setTagline(e.target.value)} />
         </div>
@@ -108,8 +108,8 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
           <button key={c} type="button" role="radio" aria-checked={category === c} className={category === c ? "on" : ""} onClick={() => setCategory(c)}>{c}</button>
         ))}
       </div>
-      <label htmlFor="au" className="sr">앱 주소</label>
-      <input id="au" className="input" placeholder="앱 주소 (https://…)" maxLength={APP_LIMITS.url} value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" />
+      <label htmlFor="au" className="sr">주소</label>
+      <input id="au" className="input" placeholder="주소 (https://…)" maxLength={APP_LIMITS.url} value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" />
       <div className="app-shots">
         {oldShots.map((s, i) => (
           <span key={s.path} className="app-shot">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { headLabel } from "@/lib/boards";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import CommentActions from "@/components/CommentActions";
@@ -46,7 +47,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   return (
     <div className="wrap layout">
       <main className="main post">
-        {app ? <Link href="/apps" className="small">← 앱</Link> : <Link href="/" className="small">← 메인</Link>}
+        {app ? <Link href="/apps" className="small">← 프로젝트</Link> : <Link href="/" className="small">← 메인</Link>}
         {app ? (
           <div className="app-head">
             <AppIcon path={app.icon} name={post.title} size={72} />
@@ -58,7 +59,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
             {app.url && !app.link_hidden && <a className="btn app-open" href={app.url} target="_blank" rel="noopener noreferrer nofollow ugc">열기</a>}
           </div>
         ) : (
-          <h1 style={{ marginTop: 10 }}><span className={`head h-${post.head}`} style={{ fontSize: 13, verticalAlign: "middle", marginRight: 6 }}>{post.head}</span>{post.title}</h1>
+          <h1 style={{ marginTop: 10 }}><span className={`head h-${post.head}`} style={{ fontSize: 13, verticalAlign: "middle", marginRight: 6 }}>{headLabel(post.head)}</span>{post.title}</h1>
         )}
         <div className="meta">
           <span className="member" style={{ color: "var(--ink)" }}>{app?.maker === "intro" ? "소개 " : ""}{post.author?.nickname ?? "탈퇴"}</span>

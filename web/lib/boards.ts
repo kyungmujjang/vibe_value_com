@@ -1,6 +1,9 @@
 // 게시판 목록 (2026-11-29, 사용자: 네이버 카페 PC판처럼 왼쪽에 게시판을 주르륵, 전체글이 맨 위).
 // head = 글의 말머리(DB posts.head). href가 있으면 다른 화면으로 가는 칸.
 export type Board = { key: string; label: string; head?: string; best?: true; href?: string };
+
+/** 말머리 화면 이름 (DB 값 "앱"은 그대로, 화면엔 "프로젝트" — 2026-11-30 사용자: "앱"은 모바일만 같음). */
+export const headLabel = (h: string) => (h === "앱" ? "프로젝트" : h);
 export type BoardGroup = { title: string | null; boards: Board[] };
 
 export const BOARD_GROUPS: BoardGroup[] = [
@@ -17,11 +20,11 @@ export const BOARD_GROUPS: BoardGroup[] = [
     { key: "team", label: "협업·구인", head: "협업" },
   ] },
   { title: "결과물", boards: [
-    { key: "apps", label: "앱", href: "/apps" },
+    { key: "apps", label: "프로젝트", href: "/apps" },
     { key: "show", label: "자랑", head: "자랑" },
   ] },
   { title: "점검", boards: [
-    { key: "check", label: "내 코드·앱 점검", href: "/score" },
+    { key: "check", label: "내 코드·사이트 점검", href: "/score" },
   ] },
 ];
 

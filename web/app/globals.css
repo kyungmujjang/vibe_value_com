@@ -202,6 +202,13 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 .bnav a { display: flex; align-items: center; min-height: 36px; padding: 0 10px; font-size: 14px; color: var(--ink); text-decoration: none; border-radius: 8px; }
 .bnav a:hover { background: var(--soft); }
 .bnav a.on { font-weight: 900; color: var(--brand); background: var(--brand-soft); }
+.bnav-i { display: flex; flex-direction: column; }
+.bnav a.open, .bnav-drawer a.open { font-weight: 900; color: var(--brand); }
+.bnav-sub { display: flex; flex-direction: column; margin: 2px 0 4px 10px; padding-left: 8px; border-left: 2px solid var(--line); }
+.bnav .bnav-sub a { min-height: 32px; font-size: 13px; color: var(--muted); }
+.bnav .bnav-sub a.on { color: var(--brand); }
+.bnav-drawer .bnav-sub a { font-size: 14px; color: var(--muted); }
+.bnav-drawer .bnav-sub a.on { color: var(--brand); }
 .bnav-btn, .bnav-shade, .bnav-drawer { display: none; }
 @media (max-width: 860px) {
   .layout.board { flex-direction: column; flex-wrap: wrap; align-items: stretch; }

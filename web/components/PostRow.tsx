@@ -3,6 +3,7 @@ import type { PostRow as Row } from "@/lib/db";
 import { BEST_MIN_UP } from "@/lib/post";
 import { shortTime } from "@/lib/time";
 import { Banana } from "./VoteIcons";
+import { headLabel } from "@/lib/boards";
 
 function Bubble() {
   return (
@@ -17,7 +18,7 @@ export default function PostRow({ p, pinned = false }: { p: Row; pinned?: boolea
     <Link href={`/p/${p.id}`} className={`row${pinned ? " pinned" : ""}`}>
       <span className="row-l">
         <span className="t">
-          <span className={`head h-${p.head}`}>{p.head}</span>
+          <span className={`head h-${p.head}`}>{headLabel(p.head)}</span>
           <span className="title">{p.title}</span>
           {p.comment_count > 0 && <span className="cc" aria-label={`댓글 ${p.comment_count}`}><Bubble />{p.comment_count}</span>}
         </span>

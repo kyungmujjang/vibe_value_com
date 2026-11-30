@@ -2,6 +2,7 @@
 // 게시판 목록: 컴퓨터 = 왼쪽에 주르륵 (네이버 카페 PC판처럼), 휴대폰 = ☰ 버튼을 누르면 왼쪽에서 밀려 나오는 서랍.
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { CATEGORIES } from "@/lib/app";
 import { BOARD_GROUPS } from "@/lib/boards";
 
 const OPEN = "vibel:boards"; // ☰ 버튼(게시판 제목 옆) → 서랍 열기
@@ -15,23 +16,44 @@ export function BoardMenuButton() {
   );
 }
 
-function List({ current, onPick }: { current: string; onPick?: () => void }) {
+type Props = { current: string; sub?: string };
+
+/** 프로젝트 칸 아래 카테고리: 프로젝트 화면에서만 펼침 (2026-11-30 사용자). */
+function Cats({ sub, onPick }: { sub?: string; onPick?: () => void }) {
+  return (
+    <div className="bnav-sub">
+      <Link href="/apps" onClick={onPick} className={!sub ? "on" : ""} aria-current={!sub ? "page" : undefined}>전체</Link>
+      {CATEGORIES.map((c) => (
+        <Link key={c} href={`/apps?c=${encodeURIComponent(c)}`} onClick={onPick} className={sub === c ? "on" : ""} aria-current={sub === c ? "page" : undefined}>{c}</Link>
+      ))}
+    </div>
+  );
+}
+
+function List({ current, sub, onPick }: Props & { onPick?: () => void }) {
   return (
     <>
       {BOARD_GROUPS.map((g, i) => (
         <div key={i} className="bnav-g">
           {g.title && <div className="bnav-t">{g.title}</div>}
-          {g.boards.map((b) => (
-            <Link key={b.key} href={b.href ?? (b.key === "all" ? "/" : `/?b=${b.key}`)} onClick={onPick}
-              className={b.key === current ? "on" : ""} aria-current={b.key === current ? "page" : undefined}>{b.label}</Link>
-          ))}
+          {g.boards.map((b) => {
+            const on = b.key === current;
+            const open = on && b.key === "apps";
+            return (
+              <div key={b.key} className="bnav-i">
+                <Link href={b.href ?? (b.key === "all" ? "/" : `/?b=${b.key}`)} onClick={onPick}
+                  className={on && !open ? "on" : open ? "open" : ""} aria-current={on && !open ? "page" : undefined}>{b.label}</Link>
+                {open && <Cats sub={sub} onPick={onPick} />}
+              </div>
+            );
+          })}
         </div>
       ))}
     </>
   );
 }
 
-export default function BoardNav({ current }: { current: string }) {
+export default function BoardNav({ current, sub }: Props) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const on = () => setOpen(true);
@@ -47,13 +69,13 @@ export default function BoardNav({ current }: { current: string }) {
   }, [open]);
   return (
     <>
-      <nav className="bnav" aria-label="게시판"><List current={current} /></nav>
+      <nav className="bnav" aria-label="게시판"><List current={current} sub={sub} /></nav>
       <div className={`bnav-shade${open ? " open" : ""}`} onClick={() => setOpen(false)} aria-hidden="true" />
       <nav id="bnav-drawer" className={`bnav-drawer${open ? " open" : ""}`} aria-label="게시판" aria-hidden={!open} inert={!open}>
         <button type="button" className="bnav-close" aria-label="닫기" onClick={() => setOpen(false)}>
           <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
         </button>
-        <List current={current} onPick={() => setOpen(false)} />
+        <List current={current} sub={sub} onPick={() => setOpen(false)} />
       </nav>
     </>
   );

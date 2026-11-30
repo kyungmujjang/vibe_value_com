@@ -43,8 +43,8 @@ export function validateApp(d: Record<string, unknown>): { ok: true; value: AppI
   const tagline = oneLine(d.tagline);
   const body = typeof d.body === "string" ? d.body.replace(CONTROL, "").replace(/\r\n/g, "\n").trim() : "";
   const category = typeof d.category === "string" && (CATEGORIES as readonly string[]).includes(d.category) ? (d.category as Category) : null;
-  if (!name) return { ok: false, error: "앱 이름 없음" };
-  if ([...name].length > APP_LIMITS.name) return { ok: false, error: `앱 이름은 ${APP_LIMITS.name}자까지` };
+  if (!name) return { ok: false, error: "이름 없음" };
+  if ([...name].length > APP_LIMITS.name) return { ok: false, error: `이름은 ${APP_LIMITS.name}자까지` };
   if (!tagline) return { ok: false, error: "한 줄 소개 없음" };
   if ([...tagline].length > APP_LIMITS.tagline) return { ok: false, error: `한 줄 소개는 ${APP_LIMITS.tagline}자까지` };
   if (!category) return { ok: false, error: "카테고리 선택" };
