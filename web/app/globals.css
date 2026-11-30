@@ -43,6 +43,9 @@ a:hover { color: var(--brand); }
 .btn.yellow { background: var(--yellow); color: var(--ink); font-weight: 900; }
 .btn.yellow:hover { background: #FFD65E; color: var(--ink); }
 .btn.ghost { background: #fff; color: var(--ink); border: 1px solid #E2D6DA; font-weight: 500; }
+.btn:disabled, .btn:disabled:hover { opacity: .35; cursor: not-allowed; background: var(--brand); color: #fff; }
+.btn.ghost:disabled, .btn.ghost:disabled:hover { background: #fff; color: var(--ink); }
+.btn.yellow:disabled, .btn.yellow:disabled:hover { background: var(--yellow); color: var(--ink); }
 .btn.ghost:hover { background: var(--soft); color: var(--ink); }
 /* 로그인 버튼: 카카오·구글 버튼 가이드 색 (카카오 #FEE500 + 검정 85%, 구글 흰 바탕 + 테두리) */
 .btn.login-kakao, .btn.login-kakao:hover { background: #FEE500; color: rgba(0,0,0,.85); }
