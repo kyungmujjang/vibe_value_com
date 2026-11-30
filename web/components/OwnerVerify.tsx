@@ -35,6 +35,18 @@ export default function OwnerVerify({ postId, verified }: { postId: number; veri
           <button type="button" className="btn ghost ov-copy" onClick={async () => { try { await navigator.clipboard.writeText(meta); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* 길게 눌러 복사 */ } }}>{copied ? "복사됨" : "복사"}</button>
           <div className="ov-t">또는 파일 /.well-known/vibel-verify.txt</div>
           <code className="ov-code">{token}</code>
+          <details className="ov-help">
+            <summary>넣는 곳</summary>
+            <ol>
+              <li>복사 → 첫 화면 HTML의 &lt;head&gt; 안에 붙여넣기 → 배포</li>
+              <li>Vite·React·HTML: <code>index.html</code></li>
+              <li>Next.js: <code>app/layout.tsx</code> metadata <code>other: {"{"} &quot;vibel-verify&quot;: &quot;…&quot; {"}"}</code></li>
+              <li>SvelteKit: <code>src/app.html</code> · Astro: 공통 레이아웃</li>
+              <li>못 찾으면 AI 코딩 도구에: &quot;첫 화면 HTML &lt;head&gt;에 이 줄 그대로 넣어 줘&quot;</li>
+              <li>JS로 나중에 넣은 줄은 인정 안 됨</li>
+              <li>인증 후에도 지우지 않기 (다시 점검 때 확인)</li>
+            </ol>
+          </details>
           <button type="button" className="btn" disabled={busy} onClick={() => call("check")}>{busy ? "확인 중" : "확인"}</button>
         </div>
       )}
