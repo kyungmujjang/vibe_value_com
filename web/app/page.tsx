@@ -2,7 +2,7 @@ import Link from "next/link";
 import BoardNav, { BoardMenuButton } from "@/components/BoardNav";
 import PostRow from "@/components/PostRow";
 import { boardOf } from "@/lib/boards";
-import { configured, listPosts, type PostRow as Row } from "@/lib/db";
+import { configured, listNotices, listPosts, type PostRow as Row } from "@/lib/db";
 import { cleanQuery } from "@/lib/post";
 import { writeEnabled } from "@/lib/session";
 
@@ -15,10 +15,12 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
   const q = cleanQuery(sp.q);
   const keep = (more: Record<string, string>) => new URLSearchParams({ ...(board.key !== "all" ? { b: board.key } : {}), ...(q ? { q } : {}), ...more });
   let posts: Row[] = [];
+  let notices: Row[] = [];
   let failed = false;
   if (configured()) {
     try {
-      posts = await listPosts({ page, head: board.head, best: board.best, q });
+      const pin = board.key === "all" && page === 1 && !q; // 전체글 첫 쪽에만 공지 고정
+      [posts, notices] = await Promise.all([listPosts({ page, head: board.head, best: board.best, q }), pin ? listNotices(2) : Promise.resolve([])]);
     } catch {
       failed = true;
     }
@@ -42,7 +44,8 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
         </form>
         {failed && <p className="empty">글을 불러오지 못함</p>}
         {!failed && posts.length === 0 && <p className="empty">{q ? `"${q}" 결과 없음` : "글 없음"}</p>}
-        {posts.map((p) => <PostRow key={p.id} p={p} />)}
+        {notices.map((p) => <PostRow key={`n${p.id}`} p={p} pinned />)}
+        {posts.filter((p) => !notices.some((n) => n.id === p.id)).map((p) => <PostRow key={p.id} p={p} />)}
         <nav className="pager" aria-label="쪽">
           {page > 1 && <Link href={`/?${keep({ page: String(page - 1) })}`}>이전</Link>}
           <Link href="#" className="on" aria-current="page">{page}</Link>

@@ -11,6 +11,9 @@ import VoteBox from "@/components/VoteBox";
 import { getMyVote, getPost, listComments } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
 import { writeEnabled } from "@/lib/session";
+import { canOpenEdit } from "@/lib/post";
+import PostOwnerActions from "@/components/PostOwnerActions";
+import OwnerVerify from "@/components/OwnerVerify";
 import { voterKeyFromHeaders } from "@/lib/visitor";
 import { shortTime } from "@/lib/time";
 
@@ -31,10 +34,14 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   const key = voterKeyFromHeaders((n) => h.get(n));
   const mine = key ? await getMyVote(post.id, key) : 0;
   const me = await currentUser();
-  const canEdit = writeEnabled() && me?.id === post.author_id && post.head !== "앱";
+  const mineOwn = writeEnabled() && me?.id === post.author_id;
+  const canEdit = mineOwn && canOpenEdit(post.created_at);
   const card = post.card;
   const app = post.head === "앱" ? post.app : null;
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  // 등급 카드: 주인 인증 + 직접 만듦 + 인증한 호스트가 지금 앱 주소와 같을 때만 (주소를 바꾸면 다시 인증)
+  const appHost = app?.url ? new URL(app.url).hostname.toLowerCase() : null;
+  const showCard = Boolean(card?.verified && app?.maker === "self" && appHost && card.target_host === appHost);
 
   return (
     <div className="wrap layout">
@@ -48,7 +55,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
               <span className="app-line">{app.tagline}</span>
               <span className="app-meta"><Link href={`/apps?c=${encodeURIComponent(app.category)}`}>{app.category}</Link>{app.maker === "intro" && <span>소개</span>}</span>
             </div>
-            {app.url && <a className="btn app-open" href={app.url} target="_blank" rel="noopener noreferrer nofollow ugc">열기</a>}
+            {app.url && !app.link_hidden && <a className="btn app-open" href={app.url} target="_blank" rel="noopener noreferrer nofollow ugc">열기</a>}
           </div>
         ) : (
           <h1 style={{ marginTop: 10 }}><span className={`head h-${post.head}`} style={{ fontSize: 13, verticalAlign: "middle", marginRight: 6 }}>{post.head}</span>{post.title}</h1>
@@ -59,7 +66,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
           <span>조회 {post.views}</span>
           <span>추천 {post.up}</span>
           <span>댓글 {post.comment_count}</span>
-          {canEdit && <Link href={`/p/${post.id}/edit`} className="small">수정</Link>}
+          {mineOwn && <PostOwnerActions id={post.id} canEdit={canEdit} back={post.head === "앱" ? "/apps" : "/"} />}
           <ReportButton target="post" targetId={post.id} />
         </div>
         {app && app.shots.length > 0 && (
@@ -74,7 +81,8 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
         <article>{post.body}</article>
         <VoteBox postId={post.id} up={post.up} down={post.down} mine={mine} />
 
-        {card?.verified && app?.maker !== "intro" && <GradeCard card={card} />}
+        {showCard && card && <GradeCard card={card} />}
+        {mineOwn && app?.maker === "self" && app.url && <OwnerVerify postId={post.id} verified={showCard} />}
 
         <section className="comments" aria-label="댓글">
           <div style={{ padding: "10px 2px", fontWeight: 700, fontSize: 14 }}>댓글 {comments.length}</div>

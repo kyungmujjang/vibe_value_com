@@ -12,9 +12,9 @@ function Bubble() {
   );
 }
 
-export default function PostRow({ p }: { p: Row }) {
+export default function PostRow({ p, pinned = false }: { p: Row; pinned?: boolean }) {
   return (
-    <Link href={`/p/${p.id}`} className="row">
+    <Link href={`/p/${p.id}`} className={`row${pinned ? " pinned" : ""}`}>
       <span className="row-l">
         <span className="t">
           <span className={`head h-${p.head}`}>{p.head}</span>

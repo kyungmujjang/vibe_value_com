@@ -83,6 +83,13 @@ export function notebookToCode(text: string): string {
   return out.join("\n") + "\n";
 }
 
+/** 점검에서 빼는 경로 (node_modules 등 폴더 안, 그림·글꼴 같은 바이너리 확장자). */
+export function skipPath(path: string): boolean {
+  const ps = parts(path);
+  return ps.slice(0, -1).some((p) => R.input.skipDirs.includes(p)) || R.input.binaryExt.includes(suffix(path).toLowerCase());
+}
+export const normalize = (path: string, text: string) => (path.toLowerCase().endsWith(".ipynb") ? notebookToCode(text) : text);
+
 export function fromPasted(files: [string, string][]): CodeFile[] {
   const I = R.input;
   if (files.length > I.maxFiles) throw new CodeInputError(`파일이 너무 많음 (${files.length}개 > ${I.maxFiles}개)`);
@@ -91,14 +98,13 @@ export function fromPasted(files: [string, string][]): CodeFile[] {
   for (let [path, text] of files) {
     path = path.replace(/\\/g, "/").replace(/^\/+/, "");
     if (parts(path).includes("..")) throw new CodeInputError(`잘못된 파일 이름: ${path}`);
-    const ps = parts(path);
-    if (ps.slice(0, -1).some((p) => I.skipDirs.includes(p)) || I.binaryExt.includes(suffix(path).toLowerCase())) continue;
+    if (skipPath(path)) continue;
     if (text.includes("\u0000")) throw new CodeInputError(`글자 파일이 아님: ${path}`);
     const size = new TextEncoder().encode(text).length;
     if (size > I.maxFileBytes) throw new CodeInputError(`파일이 너무 큼: ${path} (${Math.floor(size / 1000)}KB)`);
     total += size;
     if (total > I.maxTotalBytes) throw new CodeInputError("전체 크기가 너무 큼");
-    out.push({ path, text: path.toLowerCase().endsWith(".ipynb") ? notebookToCode(text) : text });
+    out.push({ path, text: normalize(path, text) });
   }
   return out;
 }
@@ -299,7 +305,80 @@ function c19(srcs: Src[]): Status {
   return PASS;
 }
 
-const c21 = (srcs: Src[]): Status => (srcs.some(([, t]) => localPaths(t).length > 0) ? FAIL : PASS);
+const find = (files: CodeFile[], name: string) => files.filter((f) => baseName(f.path) === name);
+const stem = (p: string) => { const n = baseName(p); const s = suffix(p); return s ? n.slice(0, -s.length) : n; };
+
+/** 외부 패키지 이름 (scanner/checks/check_21_portability.py external_imports). */
+function externalImports(files: CodeFile[]): string[] {
+  const C = R.c21, PY = R.input.pyExt, JS = R.input.jsExt;
+  const local = new Set<string>([...files.filter((f) => endsWithAny(f.path, PY)).map((f) => stem(f.path)),
+    ...files.filter((f) => parts(f.path).length > 1).map((f) => parts(f.path)[0])]);
+  const found: string[] = [];
+  for (const f of files) {
+    if (isLock(f)) continue;
+    if (endsWithAny(f.path, JS)) {
+      for (const m of all(C.jsImport, f.text)) {
+        const spec = m[1];
+        if (["http:", "https:", "node:", "data:", "/", "~", "@/", "#"].some((p) => spec.startsWith(p))) continue;
+        const name = spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0];
+        if (!C.nodeBuiltins.includes(name)) found.push(name);
+      }
+    } else if (endsWithAny(f.path, PY)) {
+      for (const m of all(C.pyImport, f.text)) {
+        const mod = m[1] || m[2];
+        if (!C.stdlib.includes(mod) && !local.has(mod) && mod !== "__future__") found.push(mod);
+      }
+    }
+  }
+  return [...new Set(found)];
+}
+
+function c21(files: CodeFile[], srcs: Src[], complete: boolean): Status {
+  if (srcs.some(([, t]) => localPaths(t).length > 0)) return FAIL;
+  if (!complete) return PASS;
+  const hasList = R.c21.depLists.some((n) => find(files, n).length > 0)
+    || files.some((f) => f.path.endsWith(".ipynb") && search(R.c21.pipInNotebook, f.text));
+  return externalImports(files).length && !hasList ? FAIL : PASS;
+}
+
+function c13(files: CodeFile[], complete: boolean): Status {
+  const C = R.c13;
+  const results: boolean[] = []; // lockfile 있음?
+  const npmDeps = find(files, "package.json").some((f) => {
+    try { const d = JSON.parse(f.text); return d && typeof d === "object" && !Array.isArray(d) && (truthy(d.dependencies) || truthy(d.devDependencies)); } catch { return false; }
+  });
+  const has = (names: string[]) => names.some((n) => find(files, n).length > 0);
+  if (npmDeps) results.push(has(C.npmLocks));
+  const reqs: string[] = [];
+  for (const f of files) {
+    if (!full(C.reqFile, baseName(f.path))) continue;
+    for (const raw of splitlines(f.text)) {
+      const line = pyStrip(raw.split("#")[0]);
+      if (line && !["-", "git+", "http"].some((p) => line.startsWith(p))) reqs.push(line);
+    }
+  }
+  const pyproject = find(files, "pyproject.toml").length > 0 || find(files, "Pipfile").length > 0;
+  if (reqs.length || pyproject) results.push(has(C.pyLocks) || (reqs.length > 0 && reqs.every((r) => r.includes("=="))));
+  if (!results.length) {
+    if (!externalImports(files).length) return NA;
+    return complete ? FAIL : "확인 불가";
+  }
+  if (results.every(Boolean)) return PASS;
+  return complete ? FAIL : "확인 불가";
+}
+/** 파이썬 참거짓 (빈 객체·빈 배열·빈 글자는 거짓) */
+const truthy = (v: unknown) => (Array.isArray(v) ? v.length > 0 : v && typeof v === "object" ? Object.keys(v).length > 0 : Boolean(v));
+
+function c20(files: CodeFile[], complete: boolean): Status {
+  if (!complete) return NC;
+  const tops = files.filter((f) => parts(f.path).length === 1 && search(R.c20.readme, baseName(f.path)));
+  if (!tops.length) return FAIL;
+  tops.sort((a, b) => {
+    const ka = baseName(a.path).toLowerCase().endsWith(".md") ? 0 : 1, kb = baseName(b.path).toLowerCase().endsWith(".md") ? 0 : 1;
+    return ka !== kb ? ka - kb : a.path < b.path ? -1 : a.path > b.path ? 1 : 0;
+  });
+  return search(R.c20.runHint, tops[0].text) ? PASS : FAIL;
+}
 
 // ── 24 제목·미리보기 (HTML 글자) ──
 const ENT: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", middot: "·", hellip: "…", ndash: "–", mdash: "—", copy: "©", reg: "®", trade: "™" };
@@ -409,14 +488,15 @@ export function codeResults(files: CodeFile[], complete = false): Map<number, St
   const srcs = sources(files);
   const st = new Map<number, Status>([
     [1, c01(srcs)], [2, c02(srcs)], [3, c03(srcs)], [4, c04(files)], [5, c05(srcs, complete)], [8, c08(srcs, complete)],
-    [11, c11(srcs)], [19, c19(srcs)], [21, c21(srcs)], [30, c30(srcs)], [31, c31(srcs, complete)],
+    [11, c11(srcs)], [19, c19(srcs)], [21, c21(files, srcs, complete)], [30, c30(srcs)], [31, c31(srcs, complete)],
   ]);
+  if (complete) { st.set(13, c13(files, complete)); st.set(20, c20(files, complete)); }
   const entry = htmlEntry(srcs);
   if (entry) st.set(24, c24(entry[1]));
   return st;
 }
 
-export function summarize(st: Map<number, Status>, files: CodeFile[], seconds: number | null = null): QuickResult {
+export function summarize(st: Map<number, Status>, files: CodeFile[], seconds: number | null = null, complete = false): QuickResult {
   const S = R.summary;
   const fails = new Set([...st].filter(([, s]) => s === FAIL).map(([i]) => i));
   const alarms = S.alarmItems.filter((i) => fails.has(i)).map((i) => ({ id: i, title: (S.alarmTitles as Record<string, string>)[String(i)], reissue: S.keyItems.includes(i) }));
@@ -426,7 +506,16 @@ export function summarize(st: Map<number, Status>, files: CodeFile[], seconds: n
   const s5 = st.get(5);
   if (s5 !== undefined && s5 !== NA) groups.push({ key: "ai_cost", name: "AI 비용", grade: s5 === FAIL ? "F" : null });
   const keyAlarm = S.keyItems.some((i) => fails.has(i));
-  groups.push({ key: "secrets", name: "비밀값 관리", grade: keyAlarm ? "F" : "A" }); // 붙여넣기: 칸 = 키 노출 없음(+환경 변수로 읽음) → 경보 아니면 A
+  // scanner/grades.py secrets_group: 칸 = 키 노출 없음 (+환경 변수로 읽음) (+프로젝트 전체면 .gitignore에 .env, 보너스 .env.example)
+  const readsEnv = files.some((f) => search(S.readsEnv, f.text));
+  const cells: { ok: boolean; bonus?: boolean }[] = [{ ok: !keyAlarm }, ...(readsEnv ? [{ ok: true }] : [])];
+  if (complete) {
+    const gi = files.find((f) => baseName(f.path) === ".gitignore");
+    cells.push({ ok: gi ? search(S.gitignoreEnv, gi.text) : false });
+    if (readsEnv) cells.push({ ok: files.some((f) => S.envExamples.includes(baseName(f.path))), bonus: true });
+  }
+  const reqMiss = cells.filter((c) => !c.bonus && !c.ok).length, bonus = cells.filter((c) => c.bonus);
+  groups.push({ key: "secrets", name: "비밀값 관리", grade: keyAlarm ? "F" : reqMiss >= 3 ? "C" : reqMiss ? "B" : bonus.length && bonus.every((c) => c.ok) ? "S" : "A" });
   const req = [ok(st.get(30)), ok(st.get(13)), ok(st.get(21))];
   const missing = req.filter((x) => x === false).length;
   groups.push({ key: "stability", name: "실행 안정성", grade: missing >= 3 ? "C" : missing ? "B" : req.includes(null) ? null : ok(st.get(20)) === true ? "S" : "A" });
@@ -436,8 +525,15 @@ export function summarize(st: Map<number, Status>, files: CodeFile[], seconds: n
   groups.sort((a, b) => order[String(a.grade)] - order[String(b.grade)]);
   const pf = (m: Record<string, string>) => Object.entries(m).filter(([i]) => st.get(+i) === PASS || st.get(+i) === FAIL).map(([i, name]) => ({ name, ok: st.get(+i) === PASS }));
   const unknownAlarm = S.alarmItems.some((i) => st.get(i) === "확인 불가");
-  void files;
   return { mode: "quick_code", seconds, alarms, clear: !alarms.length && !unknownAlarm, blocked: false, grades: groups, others: pf(S.otherTitles), polish: pf(S.polishTitles) };
+}
+
+/** 프로젝트 전체(zip·폴더) 점검: complete=True (lockfile·README·의존성 목록이 없다고 단정할 수 있음). */
+export function quickProject(files: CodeFile[]): QuickResult {
+  const t = typeof performance !== "undefined" ? performance.now() : Date.now();
+  const st = codeResults(files, true);
+  const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+  return summarize(st, files, Math.round(now - t) / 1000, true);
 }
 
 /** 붙여 넣은 코드 점검 (브라우저 안). 입력 상한을 넘으면 CodeInputError. */

@@ -287,3 +287,36 @@ alter table public.posts add constraint posts_head_check check (head in ('잡담
 alter table public.posts add column if not exists edited_at timestamptz;
 grant select (edited_at) on public.posts to anon, authenticated;
 notify pgrst, 'reload schema';
+
+-- ── 앱 링크 안전 (2026-11-29): 매일 다시 확인한 시각, 링크 숨김(위험·"악성 링크" 신고 3건), 신고 사유 "악성 링크" ──
+alter table public.apps add column if not exists link_checked_at timestamptz;
+alter table public.apps add column if not exists link_hidden boolean not null default false;
+grant select (link_hidden) on public.apps to anon, authenticated;
+alter table public.reports drop constraint if exists reports_reason_check;
+alter table public.reports add constraint reports_reason_check check (reason in ('스팸·광고', '욕설·혐오', '개인정보·비밀 키', '남의 앱 점수', '사칭', '악성 링크', '기타'));
+notify pgrst, 'reload schema';
+
+-- ── 같은 주소 점검 결과 10분 재사용 (2026-11-29): 서버(secret 키)만 읽고 씀, 10분 지난 줄은 쓸 때마다 지움 ──
+create table if not exists public.score_cache (
+  key text primary key check (char_length(key) <= 500),
+  result jsonb not null,
+  at timestamptz not null default now()
+);
+alter table public.score_cache enable row level security;
+revoke all on public.score_cache from anon, authenticated;
+grant select, insert, update, delete on public.score_cache to service_role;
+notify pgrst, 'reload schema';
+
+-- ── 앱 주인 인증 (2026-11-29): 인증 글자(meta 태그·/.well-known/vibel-verify.txt). 서버만 읽고 씀 ──
+create table if not exists public.ownership (
+  post_id bigint primary key references public.posts(id) on delete cascade,
+  owner_id uuid not null references public.profiles(id) on delete cascade,
+  host text not null check (char_length(host) <= 255),
+  token text not null check (char_length(token) between 20 and 64),
+  verified_at timestamptz,
+  created_at timestamptz not null default now()
+);
+alter table public.ownership enable row level security;
+revoke all on public.ownership from anon, authenticated;
+grant select, insert, update, delete on public.ownership to service_role;
+notify pgrst, 'reload schema';

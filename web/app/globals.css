@@ -226,3 +226,21 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 .row-r .views { min-width: 28px; text-align: right; }
 .row-r .up { display: inline-flex; align-items: center; gap: 2px; min-width: 36px; justify-content: flex-end; }
 @media (max-width: 860px) { .layout.board > * { min-width: 0; max-width: 100%; } .layout.board .main { flex: none; width: 100%; } }
+.qr-actions { display: flex; gap: 8px; }
+.qr-actions .btn { min-height: 44px; }
+.qr-actions .btn.yellow { flex: 1; }
+.linkbtn { font: inherit; background: none; border: none; padding: 0; color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; min-height: 32px; }
+.linkbtn.danger { color: var(--brand); font-weight: 700; }
+.row.pinned { background: var(--soft); }
+.row.pinned .title { font-weight: 700; }
+/* ── 주인 인증 (2026-11-29) ── */
+.ov { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.ov > .btn { min-height: 44px; align-self: flex-start; }
+.ov-box { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.ov-t { font-size: 13px; color: var(--muted); }
+.ov-code { font-family: ui-monospace, monospace; font-size: 12px; padding: 10px; background: var(--soft); border-radius: 8px; overflow-wrap: anywhere; user-select: all; }
+.ov-copy { align-self: flex-start; min-height: 36px; }
+.ov-box > .btn:last-child { min-height: 44px; }
+.ov-alarm { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-left: 3px solid var(--brand); }
+.ov-alarm b { color: var(--brand); }
+.ov-alarm span { font-size: 13px; color: var(--muted); }

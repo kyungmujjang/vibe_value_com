@@ -26,16 +26,23 @@ async function shrink(file: File, max: number, square: boolean): Promise<Pic | n
   return { blob, url: URL.createObjectURL(blob) };
 }
 
-export default function AppForm({ initialUrl }: { initialUrl: string }) {
+export type AppEdit = {
+  id: number; name: string; tagline: string; category: string; maker: Maker; url: string; body: string;
+  icon: { path: string; url: string } | null; shots: { path: string; url: string }[];
+};
+
+export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string; edit?: AppEdit }) {
   const router = useRouter();
-  const [name, setName] = useState("");
-  const [tagline, setTagline] = useState("");
-  const [category, setCategory] = useState("");
-  const [maker, setMaker] = useState<Maker | "">("");
-  const [url, setUrl] = useState(initialUrl);
-  const [body, setBody] = useState("");
+  const [name, setName] = useState(edit?.name ?? "");
+  const [tagline, setTagline] = useState(edit?.tagline ?? "");
+  const [category, setCategory] = useState(edit?.category ?? "");
+  const [maker, setMaker] = useState<Maker | "">(edit?.maker ?? "");
+  const [url, setUrl] = useState(edit?.url ?? initialUrl);
+  const [body, setBody] = useState(edit?.body ?? "");
   const [icon, setIcon] = useState<Pic | null>(null);
   const [shots, setShots] = useState<Pic[]>([]);
+  const [oldIcon, setOldIcon] = useState(edit?.icon ?? null);
+  const [oldShots, setOldShots] = useState(edit?.shots ?? []);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -46,7 +53,7 @@ export default function AppForm({ initialUrl }: { initialUrl: string }) {
   }
   async function pickShots(f: FileList | null) {
     if (!f) return;
-    const room = APP_LIMITS.shots - shots.length;
+    const room = APP_LIMITS.shots - shots.length - oldShots.length;
     const out: Pic[] = [];
     for (const file of Array.from(f).slice(0, room)) {
       const p = await shrink(file, 1280, false);
@@ -69,17 +76,18 @@ export default function AppForm({ initialUrl }: { initialUrl: string }) {
         fd.set("name", name); fd.set("tagline", tagline); fd.set("category", category); fd.set("url", url); fd.set("body", body); fd.set("maker", maker);
         if (icon) fd.set("icon", icon.blob, "icon");
         shots.forEach((s, i) => fd.append("shots", s.blob, `s${i}`));
-        const res = await fetch("/api/apps", { method: "POST", body: fd }).catch(() => null);
+        if (edit) { fd.set("keepIcon", oldIcon && !icon ? "1" : "0"); fd.set("keepShots", JSON.stringify(oldShots.map((s) => s.path))); }
+        const res = await fetch(edit ? `/api/apps/${edit.id}` : "/api/apps", { method: edit ? "PATCH" : "POST", body: fd }).catch(() => null);
         const data = res ? await res.json().catch(() => ({})) : {};
         setBusy(false);
-        if (res?.ok && data.id) router.push(`/p/${data.id}`); else setMsg(data.error || "저장 실패");
+        if (res?.ok && data.id) { router.push(`/p/${data.id}`); router.refresh(); } else setMsg(data.error || "저장 실패");
       }}
     >
       <div className="app-form-top">
         <label className="app-pick-icon" aria-label="아이콘">
-          {icon
+          {icon || oldIcon
             // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={icon.url} alt="" />
+            ? <img src={(icon ?? oldIcon)!.url} alt="" />
             : <span>아이콘</span>}
           <input type="file" accept="image/png,image/jpeg,image/webp" className="sr" onChange={(e) => pickIcon(e.target.files)} />
         </label>
@@ -103,6 +111,13 @@ export default function AppForm({ initialUrl }: { initialUrl: string }) {
       <label htmlFor="au" className="sr">앱 주소</label>
       <input id="au" className="input" placeholder="앱 주소 (https://…)" maxLength={APP_LIMITS.url} value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" />
       <div className="app-shots">
+        {oldShots.map((s, i) => (
+          <span key={s.path} className="app-shot">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={s.url} alt={`사진 ${i + 1}`} />
+            <button type="button" aria-label={`사진 ${i + 1} 빼기`} onClick={() => setOldShots((all) => all.filter((x) => x !== s))}>×</button>
+          </span>
+        ))}
         {shots.map((s, i) => (
           <span key={s.url} className="app-shot">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -110,9 +125,9 @@ export default function AppForm({ initialUrl }: { initialUrl: string }) {
             <button type="button" aria-label={`사진 ${i + 1} 빼기`} onClick={() => setShots((all) => all.filter((x) => x !== s))}>×</button>
           </span>
         ))}
-        {shots.length < APP_LIMITS.shots && (
+        {shots.length + oldShots.length < APP_LIMITS.shots && (
           <label className="app-shot app-shot-add">
-            <span>사진 {shots.length}/{APP_LIMITS.shots}</span>
+            <span>사진 {shots.length + oldShots.length}/{APP_LIMITS.shots}</span>
             <input type="file" accept="image/png,image/jpeg,image/webp" multiple className="sr" onChange={(e) => { pickShots(e.target.files); e.target.value = ""; }} />
           </label>
         )}
@@ -120,7 +135,7 @@ export default function AppForm({ initialUrl }: { initialUrl: string }) {
       <label htmlFor="ab" className="sr">설명</label>
       <textarea id="ab" className="input" rows={10} placeholder="설명" maxLength={APP_LIMITS.body} value={body} onChange={(e) => setBody(e.target.value)} />
       <div style={{ display: "flex", justifyContent: "flex-end" }}>
-        <button type="submit" className="btn" disabled={!ready} style={{ minHeight: 44 }}>{busy ? "등록 중" : "등록"}</button>
+        <button type="submit" className="btn" disabled={!ready} style={{ minHeight: 44 }}>{busy ? (edit ? "수정 중" : "등록 중") : edit ? "수정" : "등록"}</button>
       </div>
       {msg && <span className="err" role="alert">{msg}</span>}
     </form>

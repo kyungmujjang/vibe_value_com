@@ -5,13 +5,14 @@ import { clientIp, hashIp } from "@/lib/comment";
 import { allow } from "@/lib/guard";
 import { bumpLimit } from "@/lib/limit";
 import { sameOrigin } from "@/lib/session";
+import { getCached, putCached } from "@/lib/scoreCache";
+import { scanUrl } from "@/lib/scanner";
 
-const SCANNER = process.env.SCANNER_URL || "http://127.0.0.1:8000";
-const SCANNER_TOKEN = process.env.SCANNER_TOKEN || ""; // 점검 서버 열쇠 (서버 전용, 점검 서버의 VIBE_SCANNER_TOKEN과 같은 값)
 const SALT = process.env.IP_HASH_SALT || "";
 const PROD = process.env.NODE_ENV === "production";
 const MAX_REQUEST = 4_000; // 주소만 받음
 const DAILY = Number(process.env.FREE_DAILY_LIMIT || 3);
+// 같은 주소 결과 10분 재사용 (2026-11-29): DB(lib/scoreCache.ts, 서버가 여러 대여도 같이 씀). 재사용하면 하루 횟수를 쓰지 않음.
 
 function fail(status: number, error: string) {
   return NextResponse.json({ error }, { status });
@@ -32,12 +33,13 @@ export async function POST(req: NextRequest) {
   const ipHash = hashIp(clientIp((n) => req.headers.get(n)) || "unknown", SALT || "dev-salt");
   if (!allow(`s:${ipHash}`, 2, 10_000)) return fail(429, "잠시 뒤 다시"); // 한 서버 안 빠른 연타
 
-  let path: string, payload: unknown;
+  let payload: { url: string };
   if (typeof data.url === "string" && data.url.trim()) {
     const url = data.url.trim();
     if (url.length > 2000) return fail(400, "주소가 너무 김");
-    path = "/quick/url";
     payload = { url };
+    const hit = await getCached(url);
+    if (hit) return NextResponse.json(hit);
   } else {
     return fail(400, "주소 없음");
   }
@@ -46,21 +48,8 @@ export async function POST(req: NextRequest) {
   if (ok === false) return fail(429, `오늘 무료 점검 ${DAILY}번 다 씀`);
   if (ok === null && PROD) return fail(503, "잠시 뒤 다시");
 
-  try {
-    const res = await fetch(`${SCANNER}${path}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-Scanner-Token": SCANNER_TOKEN },
-      body: JSON.stringify(payload),
-      cache: "no-store",
-      signal: AbortSignal.timeout(20_000),
-    });
-    const out = await res.json().catch(() => null);
-    if (!res.ok || !out) {
-      const detail = out && typeof out.detail === "string" ? out.detail.slice(0, 120) : "점검 실패";
-      return fail(res.status === 400 ? 400 : 502, detail);
-    }
-    return NextResponse.json(out);
-  } catch {
-    return fail(504, "점검 서버 응답 없음");
-  }
+  const r = await scanUrl(payload.url);
+  if (!r.ok) return fail(r.status, r.error);
+  if (!r.out.blocked) await putCached(payload.url, r.out);
+  return NextResponse.json(r.out);
 }

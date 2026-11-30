@@ -1,8 +1,10 @@
 import { notFound, redirect } from "next/navigation";
 import WriteForm from "@/components/WriteForm";
+import AppForm from "@/components/AppForm";
+import { imageUrl } from "@/lib/app";
 import { currentUser } from "@/lib/auth";
 import { getPost } from "@/lib/db";
-import { NOTICE, WRITE_HEADS } from "@/lib/post";
+import { NOTICE, WRITE_HEADS, canOpenEdit } from "@/lib/post";
 import { isAdmin } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -13,8 +15,23 @@ export default async function EditPost({ params }: { params: Promise<{ id: strin
   const me = await currentUser();
   if (!me) redirect(`/login?next=/p/${id}/edit`);
   const post = await getPost(id).catch(() => null);
-  if (!post || post.author_id !== me.id || post.head === "앱") notFound();
+  if (!post || post.author_id !== me.id) notFound();
+  if (!canOpenEdit(post.created_at)) redirect(`/p/${id}`); // 올린 뒤 5분이 지나면 수정 못 함
   const heads = isAdmin(me.nickname) ? [...WRITE_HEADS, NOTICE] : [...WRITE_HEADS];
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  const img = (p: string | null) => { const u = imageUrl(base, p); return u && p ? { path: p, url: u } : null; };
+  if (post.head === "앱" && post.app) {
+    const a = post.app;
+    return (
+      <div className="wrap layout">
+        <main className="main" style={{ maxWidth: 760, margin: "0 auto" }}>
+          <div className="boardHead"><h1>앱 수정</h1></div>
+          <AppForm edit={{ id: post.id, name: post.title, tagline: a.tagline, category: a.category, maker: a.maker, url: a.url ?? "", body: post.body,
+            icon: img(a.icon), shots: a.shots.map(img).filter((x): x is { path: string; url: string } => x !== null) }} />
+        </main>
+      </div>
+    );
+  }
   return (
     <div className="wrap layout">
       <main className="main" style={{ maxWidth: 760, margin: "0 auto" }}>

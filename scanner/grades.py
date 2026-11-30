@@ -191,6 +191,10 @@ def policy_group(url: str, sources: list[tuple[str, str]], fetch) -> Group:
 _READS_ENV = re.compile(r"os\.environ|os\.getenv|getenv\(|process\.env|import\.meta\.env|st\.secrets|PropertiesService|dotenv|load_dotenv")
 
 
+_GITIGNORE_ENV = re.compile(r"(?m)^\s*/?\.env\b")
+ENV_EXAMPLES = (".env.example", ".env.sample", ".env.template")
+
+
 def secrets_group(code, alarm: bool) -> Group:
     files = {f.path for f in code.files}
     texts = [f.text for f in code.files]
@@ -201,9 +205,9 @@ def secrets_group(code, alarm: bool) -> Group:
     # (2026-11-29 등급 평가 세트: 키 없는 정답지 6곳이 이 칸 때문에 B로 나왔음)
     cells = [Cell("키 노출 없음", not alarm)] + ([Cell("환경 변수로 읽음", True)] if reads_env else [])
     if complete:  # 붙여넣기(일부 파일)는 .gitignore·.env.example이 없다고 단정 못 하므로 칸을 두지 않음 → 최고 A
-        cells.append(Cell(".gitignore에 .env", bool(re.search(r"(?m)^\s*/?\.env\b", gitignore)) if gitignore is not None else False))
+        cells.append(Cell(".gitignore에 .env", bool(_GITIGNORE_ENV.search(gitignore)) if gitignore is not None else False))
         if reads_env:
-            cells.append(Cell(".env.example", any(p.rsplit("/", 1)[-1] in (".env.example", ".env.sample", ".env.template") for p in files),
+            cells.append(Cell(".env.example", any(p.rsplit("/", 1)[-1] in ENV_EXAMPLES for p in files),
                               bonus=True))
     return Group("secrets", "비밀값 관리", grade_cells(cells, alarm), cells, "키 노출" if alarm else missing_note(cells))
 
