@@ -36,7 +36,7 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
           <h1>{board.label}</h1>
           <span className="grow" />
           <SearchToggle target="bsearch" initiallyOpen={!!q} />
-          {writeEnabled() && <Link href="/write" className="btn">글쓰기</Link>}
+          {writeEnabled() && <Link href={board.head && board.head !== "공지" ? `/write?head=${encodeURIComponent(board.head)}` : "/write"} className="btn">글쓰기</Link>}
         </div>
         <form id="bsearch" className={`search${q ? " open" : ""}`} role="search" action="/" method="get">
           {board.key !== "all" && <input type="hidden" name="b" value={board.key} />}

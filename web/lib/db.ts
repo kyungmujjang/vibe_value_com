@@ -9,7 +9,7 @@ const PUB = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
 const SECRET = process.env.SUPABASE_SECRET_KEY || "";
 
 export const PAGE_SIZE = 30;
-export const HEADS = ["잡담", "질문", "정보", "후기", "협업", "자랑", "공지", "앱"] as const;
+export const HEADS = ["잡담", "질문", "정보", "후기", "협업", "자랑", "스킬", "공지", "앱"] as const;
 
 /** 점수 카드 = 등급 묶음 (2026-11-29). 묶음 이름·등급 글자만 — 경보 이름·구멍 내용은 저장하지 않음. */
 export type Grade = "S" | "A" | "B" | "C" | "F";
