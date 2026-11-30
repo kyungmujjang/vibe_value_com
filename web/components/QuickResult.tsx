@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
-import { shareGrades, type ShareGrade } from "@/lib/shareImage";
+import { useEffect, useRef, useState } from "react";
+import { canShareImage, drawShareImage, saveImage, shareImage, type ShareGrade } from "@/lib/shareImage";
 // 무료 평가 결과 (2026-11-29, 2026-11-30 등급 옆 이유·날짜): 무엇이 문제인지만. 근거·위치·고치는 법은 유료 정밀 평가에서.
 // 경보(지금 고칠 것) → 등급 묶음(등급이 나온 것만, 옆에 빠진 칸 이름) → 판정 못 한 묶음(흐리게) → 그 밖·다듬기(안 된 것만). 색은 검정·회색 + 문제만 버건디.
 export type Grade = "S" | "A" | "B" | "C" | "F";
@@ -19,17 +19,48 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}.${d.getMo
 
 /** canShare(앱 등록이 열려 있음)면 결과 아래 "프로젝트에 올리기" → 앱 글쓰기. 배포 주소 평가면 shareUrl을 채워 넘김 (2026-11-30 사용자 결정: 코드 평가도 버튼).
  *  등급이 안 나온 묶음(무료에서 판정 못 함)은 숨기지 않고 흐리게 "정밀 평가에서" — 안 본 것이 "문제 없음"으로 읽히지 않게 (2026-11-30). */
-/** 결과 아래 버튼 세 개 (2026-11-30 사용자 결정: 결과가 좋든 나쁘든 항상) — 공유(등급만 그린 이미지) · 프로젝트에 올리기(글쓰기가 열려 있을 때) · 다시 평가. */
-function ResultActions({ grades, uploadHref, onRetry }: { grades: ShareGrade[]; uploadHref: string; onRetry?: () => void }) {
-  const [state, setState] = useState<"" | "busy" | "done">("");
+/** 공유 미리보기 창: 그려진 성적표 이미지를 먼저 보여 주고 공유·저장 (2026-12-01 사용자 결정). Esc·바깥 누르면 닫힘. */
+function SharePreview({ blob, onClose }: { blob: Blob; onClose: () => void }) {
+  const [src] = useState(() => URL.createObjectURL(blob));
+  const [canNative] = useState(() => canShareImage(blob));
+  const [done, setDone] = useState<"" | "share" | "save">("");
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("keydown", onKey); URL.revokeObjectURL(src); };
+  }, [onClose, src]);
+  return (
+    <div className="sp-back" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="sp" role="dialog" aria-modal="true" aria-label="공유할 성적표 이미지">
+        <button ref={closeRef} type="button" className="sp-x" aria-label="닫기" onClick={onClose}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="sp-img" src={src} alt="성적표 이미지" />
+        <div className="sp-acts">
+          {canNative && <button type="button" className="btn sp-go" onClick={async () => { if (await shareImage(blob)) setDone("share"); }}>{done === "share" ? "공유됨" : "공유"}</button>}
+          <button type="button" className={`btn${canNative ? " ghost" : " sp-go"}`} onClick={() => { saveImage(blob); setDone("save"); }}>{done === "save" ? "저장됨" : "저장"}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** 결과 아래 버튼 (2026-11-30 사용자 결정: 결과가 좋든 나쁘든 항상) — 공유(미리보기 → 공유·저장) · 프로젝트에 올리기(글쓰기가 열려 있을 때).
+ *  "다시 받기"는 위 입력칸의 "성적표 받기" 버튼이 바뀌어 맡음 (2026-12-01 사용자 결정, 아래 따로 두지 않음). */
+function ResultActions({ grades, uploadHref }: { grades: ShareGrade[]; uploadHref: string }) {
+  const [busy, setBusy] = useState(false);
+  const [blob, setBlob] = useState<Blob | null>(null);
   return (
     <div className="qr-acts">
-      <button type="button" className="btn ghost" disabled={state === "busy"}
-        onClick={async () => { setState("busy"); try { setState((await shareGrades(grades)) ? "done" : ""); } catch { setState(""); } }}>
-        {state === "done" ? "공유됨" : "공유"}
+      <button type="button" className="btn ghost" disabled={busy}
+        onClick={async () => { setBusy(true); try { setBlob(await drawShareImage(grades)); } catch { /* 그대로 두면 다시 누름 */ } finally { setBusy(false); } }}>
+        공유
       </button>
       {uploadHref && <Link href={uploadHref} className="btn ghost">프로젝트에 올리기</Link>}
-      {onRetry && <button type="button" className="btn ghost" onClick={onRetry}>다시 받기</button>}
+      {blob && <SharePreview blob={blob} onClose={() => setBlob(null)} />}
     </div>
   );
 }
@@ -41,7 +72,7 @@ function Spark({ className }: { className: string }) {
 
 // 홀로그램 성적표 (2026-11-30 사용자 결정 "웹/공유카드 모두 화려하게"): 공유 이미지(lib/shareImage.ts)와 같은 모양.
 // 짙은 버건디 + 사선 빛줄기 + 금테, 등급마다 효과 — S 무지개·반짝이, A 금, B 은, C 동, F 빨간 경고 줄무늬.
-export default function QuickResultView({ result, target, shareUrl = "", canShare = false, onRetry }: { result: QuickResult; target: string; shareUrl?: string; canShare?: boolean; onRetry?: () => void }) {
+export default function QuickResultView({ result, target, shareUrl = "", canShare = false }: { result: QuickResult; target: string; shareUrl?: string; canShare?: boolean }) {
   const graded = result.grades.filter((g) => g.grade);
   const unjudged = result.grades.filter((g) => !g.grade);
   const misc = [...result.others, ...result.polish].filter((o) => !o.ok);
@@ -85,7 +116,7 @@ export default function QuickResultView({ result, target, shareUrl = "", canShar
       )}
       <div className="qr-foot">문제 못 찾음 ≠ 안전 보증</div>
       <ResultActions grades={graded.map((g) => ({ name: g.name, grade: g.grade as string }))}
-        uploadHref={canShare ? (shareUrl ? `/apps/new?url=${encodeURIComponent(shareUrl)}` : "/apps/new") : ""} onRetry={onRetry} />
+        uploadHref={canShare ? (shareUrl ? `/apps/new?url=${encodeURIComponent(shareUrl)}` : "/apps/new") : ""} />
     </section>
   );
 }
