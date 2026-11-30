@@ -44,6 +44,7 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
   const [oldShots, setOldShots] = useState(edit?.shots ?? []);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [tried, setTried] = useState(false); // 등록을 한 번 눌렀으면 빈 필수 칸을 빨갛게 (2026-11-30 사용자)
 
   async function pickIcon(f: FileList | null) {
     if (!f?.[0]) return;
@@ -62,7 +63,9 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
     if (out.length) setShots((s) => [...s, ...out]);
   }
 
-  const ready = name.trim() && tagline.trim() && category && body.trim() && shots.length + oldShots.length > 0 && !busy; // 사진 1장 이상 필수 (2026-11-30)
+  const miss = { name: !name.trim(), tagline: !tagline.trim(), category: !category, body: !body.trim(), shots: shots.length + oldShots.length === 0 }; // 사진 1장 이상 필수 (2026-11-30)
+  const need = (k: keyof typeof miss) => tried && miss[k];
+  const ph = (k: keyof typeof miss, label: string) => (need(k) ? "입력 필수" : label);
 
   return (
     <form
@@ -70,6 +73,8 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
       style={{ marginTop: 14 }}
       onSubmit={async (e) => {
         e.preventDefault();
+        if (busy) return;
+        if (Object.values(miss).some(Boolean)) { setTried(true); return; }
         setBusy(true); setMsg("");
         const fd = new FormData();
         fd.set("name", name); fd.set("tagline", tagline); fd.set("category", category); fd.set("url", url); fd.set("body", body);
@@ -92,15 +97,16 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
         </label>
         <div className="app-form-names">
           <label htmlFor="an" className="sr">이름</label>
-          <input id="an" className="input" placeholder="이름" maxLength={APP_LIMITS.name} value={name} onChange={(e) => setName(e.target.value)} />
+          <input id="an" className={`input${need("name") ? " need" : ""}`} placeholder={ph("name", "이름")} maxLength={APP_LIMITS.name} value={name} onChange={(e) => setName(e.target.value)} />
           <label htmlFor="at" className="sr">한 줄 소개</label>
-          <input id="at" className="input" placeholder="한 줄 소개" maxLength={APP_LIMITS.tagline} value={tagline} onChange={(e) => setTagline(e.target.value)} />
+          <input id="at" className={`input${need("tagline") ? " need" : ""}`} placeholder={ph("tagline", "한 줄 소개")} maxLength={APP_LIMITS.tagline} value={tagline} onChange={(e) => setTagline(e.target.value)} />
         </div>
       </div>
-      <div className="cats" role="radiogroup" aria-label="카테고리">
+      <div className={`cats${need("category") ? " need" : ""}`} role="radiogroup" aria-label="카테고리" aria-invalid={need("category") || undefined}>
         {CATEGORIES.map((c) => (
           <button key={c} type="button" role="radio" aria-checked={category === c} className={category === c ? "on" : ""} onClick={() => setCategory(c)}>{c}</button>
         ))}
+        {need("category") && <span className="need-t">카테고리 선택 필수</span>}
       </div>
       <label htmlFor="au" className="sr">주소</label>
       <input id="au" className="input" placeholder="주소 (https://…)" maxLength={APP_LIMITS.url} value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" />
@@ -120,16 +126,16 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
           </span>
         ))}
         {shots.length + oldShots.length < APP_LIMITS.shots && (
-          <label className="app-shot app-shot-add">
-            <span>사진 {shots.length + oldShots.length}/{APP_LIMITS.shots}{shots.length + oldShots.length === 0 ? " · 필수" : ""}</span>
+          <label className={`app-shot app-shot-add${need("shots") ? " need" : ""}`}>
+            <span>{need("shots") ? "사진 필수" : `사진 ${shots.length + oldShots.length}/${APP_LIMITS.shots}`}</span>
             <input type="file" accept="image/png,image/jpeg,image/webp" multiple className="sr" onChange={(e) => { pickShots(e.target.files); e.target.value = ""; }} />
           </label>
         )}
       </div>
       <label htmlFor="ab" className="sr">설명</label>
-      <textarea id="ab" className="input" rows={10} placeholder="설명" maxLength={APP_LIMITS.body} value={body} onChange={(e) => setBody(e.target.value)} />
+      <textarea id="ab" className={`input${need("body") ? " need" : ""}`} rows={10} placeholder={ph("body", "설명")} maxLength={APP_LIMITS.body} value={body} onChange={(e) => setBody(e.target.value)} />
       <div style={{ display: "flex", justifyContent: "flex-end" }}>
-        <button type="submit" className="btn" disabled={!ready} style={{ minHeight: 44 }}>{busy ? (edit ? "수정 중" : "등록 중") : edit ? "수정" : "등록"}</button>
+        <button type="submit" className="btn" disabled={busy} style={{ minHeight: 44 }}>{busy ? (edit ? "수정 중" : "등록 중") : edit ? "수정" : "등록"}</button>
       </div>
       {msg && <span className="err" role="alert">{msg}</span>}
     </form>
