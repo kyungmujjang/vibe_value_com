@@ -37,6 +37,7 @@ export async function POST(req: NextRequest) {
     if (b === false) return fail(413, "사진 용량 초과");
     if (b) shots.push(b);
   }
+  if (!shots.length) return fail(400, "사진 1장 이상");
   if (icon === false) return fail(413, "아이콘 용량 초과");
   if (!allow(`app:${me.id}`, 1, 60_000)) return fail(429, "1분에 1개");
   if (v.value.url) {

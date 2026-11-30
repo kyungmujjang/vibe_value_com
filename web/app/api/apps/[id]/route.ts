@@ -33,6 +33,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const icon = await bytes(form.get("icon"));
   const shots: Uint8Array[] = [];
   for (const s of form.getAll("shots").slice(0, APP_LIMITS.shots)) { const b = await bytes(s); if (b === false) return fail(413, "사진 용량 초과"); if (b) shots.push(b); }
+  if (keepShots.length + shots.length === 0) return fail(400, "사진 1장 이상");
   if (icon === false) return fail(413, "아이콘 용량 초과");
   if (v.value.url) { const link = await checkLink(v.value.url); if (link.ok === false) return fail(400, link.reason); }
   try {

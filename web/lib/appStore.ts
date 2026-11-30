@@ -83,6 +83,7 @@ export async function saveApp(authorId: string, v: AppInput, icon: Uint8Array | 
   const made: string[] = [];
   const iconW = icon ? await reencode(icon, "icon") : null;
   if (icon && !iconW) return { error: "image" };
+  if (!shots.length) return { error: "image" };
   const shotW: Buffer[] = [];
   for (const s of shots.slice(0, APP_LIMITS.shots)) {
     const w = await reencode(s, "shot");
@@ -125,7 +126,7 @@ export async function updateApp(id: number, authorId: string, v: AppInput,
   const cur = a.ok ? ((await a.json()) as { icon: string | null; shots: string[] }[])[0] : undefined;
   if (!cur) return { error: "forbidden" };
   const keepShots = keep.shots.filter((p) => cur.shots.includes(p));
-  if (keepShots.length + newShots.length > APP_LIMITS.shots) return { error: "image" };
+  if (keepShots.length + newShots.length > APP_LIMITS.shots || keepShots.length + newShots.length === 0) return { error: "image" };
   const iconW = newIcon ? await reencode(newIcon, "icon") : null;
   if (newIcon && !iconW) return { error: "image" };
   const shotW: Buffer[] = [];

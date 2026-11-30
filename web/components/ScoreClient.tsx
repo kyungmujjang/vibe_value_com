@@ -78,9 +78,9 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
           onDragOver={(e) => e.preventDefault()} onDrop={(e) => { if (e.dataTransfer.files.length) { e.preventDefault(); pickFiles(e.dataTransfer.files); } }}>
           <label htmlFor="in" className="sr">배포 주소 또는 코드</label>
           <textarea id="in" className="input qr-in" rows={text.includes("\n") ? 10 : 2} value={text} onChange={(e) => setText(e.target.value)}
-            placeholder={"배포 주소나 코드를 여기에 붙여넣기\n예) https://my-app.vercel.app"} spellCheck={false} />
+            placeholder={"배포 주소·코드 붙여넣기\n또는 zip·파일 끌어다 놓기"} spellCheck={false} />
           <div className="qr-actions">
-            <button type="button" className="btn ghost" disabled={loading} onClick={() => fileIn.current?.click()}>파일·zip</button>
+            <button type="button" className="btn ghost" disabled={loading} onClick={() => fileIn.current?.click()}>zip·파일 올리기</button>
             {canDir && <button type="button" className="btn ghost" disabled={loading} onClick={() => dirIn.current?.click()}>폴더</button>}
             <button type="submit" className="btn yellow" disabled={loading || !text.trim()}>{loading ? "점검 중" : "점검"}</button>
           </div>

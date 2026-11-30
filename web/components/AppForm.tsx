@@ -63,7 +63,7 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
     if (out.length) setShots((s) => [...s, ...out]);
   }
 
-  const ready = name.trim() && tagline.trim() && category && maker && body.trim() && !busy;
+  const ready = name.trim() && tagline.trim() && category && maker && body.trim() && shots.length + oldShots.length > 0 && !busy; // 사진 1장 이상 필수 (2026-11-30)
 
   return (
     <form
@@ -127,7 +127,7 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
         ))}
         {shots.length + oldShots.length < APP_LIMITS.shots && (
           <label className="app-shot app-shot-add">
-            <span>사진 {shots.length + oldShots.length}/{APP_LIMITS.shots}</span>
+            <span>사진 {shots.length + oldShots.length}/{APP_LIMITS.shots}{shots.length + oldShots.length === 0 ? " · 필수" : ""}</span>
             <input type="file" accept="image/png,image/jpeg,image/webp" multiple className="sr" onChange={(e) => { pickShots(e.target.files); e.target.value = ""; }} />
           </label>
         )}
