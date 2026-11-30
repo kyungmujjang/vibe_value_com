@@ -79,16 +79,11 @@ export async function verifyAndGrade(postId: number, ownerId: string): Promise<V
   if (alarms.length) return { status: "alarm", alarms: alarms.map((a) => a.title) };
   const grades = ((scan.out.grades as { key: string; name: string; grade: string | null }[] | undefined) ?? [])
     .filter((g) => g.grade).map((g) => ({ key: g.key, name: g.name, grade: g.grade as string }));
-  // 지난 카드가 있으면 고치기 전 등급(F → A 표시용)으로 남김
+  // 다시 점검하면 지금 등급으로 덮어씀 (2026-11-30 사용자 결정: 고친 기록 "F → A"는 어디에도 안 보임). 옛 기록 칸도 비움.
   const p = await rest("GET", `posts?select=score_card_id&id=eq.${postId}`);
   const cardId = p.ok ? ((await p.json()) as { score_card_id: string | null }[])[0]?.score_card_id : null;
   if (cardId) {
-    const c = await rest("GET", `score_cards?select=grades,prev_grades&id=eq.${cardId}`);
-    const old = c.ok ? ((await c.json()) as { grades: { key: string; grade: string }[]; prev_grades: Record<string, string> | null }[])[0] : undefined;
-    const prev: Record<string, string> = { ...(old?.prev_grades ?? {}) };
-    for (const g of old?.grades ?? []) if (grades.find((n) => n.key === g.key)?.grade !== g.grade) prev[g.key] = g.grade;
-    for (const g of grades) if (prev[g.key] === g.grade) delete prev[g.key];
-    await rest("PATCH", `score_cards?id=eq.${cardId}`, { grades, prev_grades: Object.keys(prev).length ? prev : null, verified: true, target_host: app.host }, "return=minimal");
+    await rest("PATCH", `score_cards?id=eq.${cardId}`, { grades, prev_grades: null, verified: true, target_host: app.host }, "return=minimal");
   } else {
     const c = await rest("POST", "score_cards", { owner_id: ownerId, target_host: app.host, verified: true, scope: "", grades });
     const id = c.ok ? ((await c.json()) as { id: string }[])[0]?.id : undefined;
