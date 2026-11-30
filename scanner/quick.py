@@ -269,7 +269,8 @@ def summarize(results: list[CheckResult], mode: str, seconds: Optional[float] = 
         "alarms": alarms,
         "clear": not alarms and not unknown_alarm,
         "blocked": any("자동 요청을 막음" in e or "HTTP 403" in e for r in results if r.item_id in (1, 24) for e in r.evidence),   # "키·DB 노출 못 찾음" 표시 여부 (확인 못 한 경보 항목이 있으면 단정 안 함)
-        "grades": [{"key": g.key, "name": g.name, "grade": g.grade} for g in groups],  # 칸·빠진 것 같은 세부는 유료에서
+        # 등급 옆 이유 = 빠진 칸 이름만 (2026-11-30 사용자 결정, 11-29 "빠진 칸은 유료"를 바꿈). 근거·위치·고치는 법은 유료 그대로
+        "grades": [{"key": g.key, "name": g.name, "grade": g.grade, "why": grades.why(g)} for g in groups],
         "others": [{"name": t, "ok": st[i] is Status.PASS} for i, t in OTHER_TITLES.items()
                    if st.get(i) in (Status.PASS, Status.FAIL)],
         "polish": [{"name": t, "ok": st[i] is Status.PASS} for i, t in POLISH_TITLES.items()

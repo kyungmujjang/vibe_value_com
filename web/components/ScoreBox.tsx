@@ -2,13 +2,13 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-// 게시판 옆 점검 칸: 주소를 넣으면 /score 로 넘겨 바로 점검
+// 게시판 옆 평가 칸: 주소를 넣으면 /score 로 넘겨 바로 평가
 export default function ScoreBox() {
   const router = useRouter();
   const [url, setUrl] = useState("");
   return (
     <section className="box score-in">
-      <h2>점검</h2>
+      <h2>평가</h2>
       <form
         className="inline"
         onSubmit={(e) => {
@@ -19,7 +19,7 @@ export default function ScoreBox() {
       >
         <label htmlFor="scoreUrl" className="sr">점수 낼 배포 주소</label>
         <input id="scoreUrl" className="input" placeholder="배포 주소" value={url} onChange={(e) => setUrl(e.target.value)} />
-        <button type="submit" className="btn">점검</button>
+        <button type="submit" className="btn">평가</button>
       </form>
     </section>
   );

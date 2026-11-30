@@ -201,3 +201,17 @@ export async function addReport(r: { target: "post" | "comment"; targetId: numbe
   const old = new Date(Date.now() - 90 * 86400_000).toISOString();
   await adminFetch("DELETE", `reports?created_at=lt.${encodeURIComponent(old)}`).catch(() => undefined);
 }
+
+/** 평가 결과 "결과 이상함" 저장 (2026-11-30). 호스트·묶음 등급만, 90일 지난 줄은 지움. */
+export async function addEvalFeedback(f: { mode: "quick_url" | "quick_code"; host: string | null; grades: { key: string; grade: string | null }[]; reporterKey: string }): Promise<void> {
+  if (!URL_ || !SECRET) throw new Error("서버 쓰기 설정 없음");
+  const res = await fetch(`${URL_}/rest/v1/eval_feedback`, {
+    method: "POST",
+    headers: { apikey: SECRET, Authorization: `Bearer ${SECRET}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify({ mode: f.mode, host: f.host, grades: f.grades, reporter_key: f.reporterKey.slice(0, 128) }),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`DB 쓰기 실패 ${res.status}`);
+  const old = new Date(Date.now() - 90 * 86400_000).toISOString();
+  await adminFetch("DELETE", `eval_feedback?created_at=lt.${encodeURIComponent(old)}`).catch(() => undefined);
+}

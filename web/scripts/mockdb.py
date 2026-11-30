@@ -42,5 +42,11 @@ class H(http.server.BaseHTTPRequestHandler):
         else: data=[]
         body=json.dumps(data).encode()
         self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers(); self.wfile.write(body)
+    def do_POST(self):  # 쓰기 흉내 (화면 확인용): rpc/bump_limit = true, 나머지는 성공만 돌려줌
+        n = int(self.headers.get("Content-Length") or 0); self.rfile.read(n)
+        body = b"true" if "/rpc/bump_limit" in self.path else b"[]"
+        self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers(); self.wfile.write(body)
+    do_PATCH = do_POST
+    do_DELETE = do_POST
     def log_message(self,*a): pass
 http.server.HTTPServer(("127.0.0.1",5498),H).serve_forever()

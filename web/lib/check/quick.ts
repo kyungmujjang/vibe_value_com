@@ -480,7 +480,7 @@ export type Grade = "S" | "A" | "B" | "C" | "F";
 export type QuickResult = {
   mode: "quick_code"; seconds: number | null;
   alarms: { id: number; title: string; reissue: boolean }[]; clear: boolean; blocked: boolean;
-  grades: { key: string; name: string; grade: Grade | null }[];
+  grades: { key: string; name: string; grade: Grade | null; why: string }[];
   others: { name: string; ok: boolean }[]; polish: { name: string; ok: boolean }[];
 };
 
@@ -501,26 +501,48 @@ export function summarize(st: Map<number, Status>, files: CodeFile[], seconds: n
   const fails = new Set([...st].filter(([, s]) => s === FAIL).map(([i]) => i));
   const alarms = S.alarmItems.filter((i) => fails.has(i)).map((i) => ({ id: i, title: (S.alarmTitles as Record<string, string>)[String(i)], reissue: S.keyItems.includes(i) }));
   const ok = (s: Status | undefined): boolean | null => (s === undefined || s === NC || s === "확인 불가" ? null : s === NA ? true : s === PASS);
-  type G = { key: string; name: string; grade: Grade | null };
+  type G = { key: string; name: string; grade: Grade | null; why: string };
+  type Cell = { name: string; ok: boolean | null; bonus?: boolean };
+  // scanner/grades.py grade_cells·missing_note·why 와 같게
+  const gradeCells = (cells: Cell[], alarm = false): Grade | null => {
+    if (alarm) return "F";
+    const req = cells.filter((c) => !c.bonus);
+    const missing = req.filter((c) => c.ok === false).length;
+    if (missing >= 3) return "C";
+    if (missing) return "B";
+    if (req.some((c) => c.ok === null)) return null;
+    const bonus = cells.filter((c) => c.bonus);
+    return bonus.length && bonus.every((c) => c.ok === true) ? "S" : "A";
+  };
+  const missingNote = (cells: Cell[]) => { const m = cells.filter((c) => c.ok === false && !c.bonus).map((c) => c.name); return m.length ? m.join(" · ") + " 빠짐" : ""; };
+  const why = (grade: Grade | null, note: string, cells: Cell[]) => {
+    if (grade === "B" || grade === "C" || grade === "F") return note;
+    if (grade === "A") { const m = cells.filter((c) => c.ok === false).map((c) => c.name); return m.length ? "S까지 " + m.join(" · ") : ""; }
+    return "";
+  };
+  const group = (key: string, name: string, grade: Grade | null, cells: Cell[], note: string): G => ({ key, name, grade, why: why(grade, note, cells) });
   const groups: G[] = [];
   const s5 = st.get(5);
-  if (s5 !== undefined && s5 !== NA) groups.push({ key: "ai_cost", name: "AI 비용", grade: s5 === FAIL ? "F" : null });
+  if (s5 !== undefined && s5 !== NA) groups.push(s5 === FAIL ? group("ai_cost", "AI 비용", "F", [{ name: "제한 단서", ok: false }], "제한 0개") : group("ai_cost", "AI 비용", null, [], "정밀 점검에서"));
   const keyAlarm = S.keyItems.some((i) => fails.has(i));
   // scanner/grades.py secrets_group: 칸 = 키 노출 없음 (+환경 변수로 읽음) (+프로젝트 전체면 .gitignore에 .env, 보너스 .env.example)
   const readsEnv = files.some((f) => search(S.readsEnv, f.text));
-  const cells: { ok: boolean; bonus?: boolean }[] = [{ ok: !keyAlarm }, ...(readsEnv ? [{ ok: true }] : [])];
+  const cells: Cell[] = [{ name: "키 노출 없음", ok: !keyAlarm }, ...(readsEnv ? [{ name: "환경 변수로 읽음", ok: true }] : [])];
   if (complete) {
     const gi = files.find((f) => baseName(f.path) === ".gitignore");
-    cells.push({ ok: gi ? search(S.gitignoreEnv, gi.text) : false });
-    if (readsEnv) cells.push({ ok: files.some((f) => S.envExamples.includes(baseName(f.path))), bonus: true });
+    cells.push({ name: ".gitignore에 .env", ok: gi ? search(S.gitignoreEnv, gi.text) : false });
+    if (readsEnv) cells.push({ name: ".env.example", ok: files.some((f) => S.envExamples.includes(baseName(f.path))), bonus: true });
   }
-  const reqMiss = cells.filter((c) => !c.bonus && !c.ok).length, bonus = cells.filter((c) => c.bonus);
-  groups.push({ key: "secrets", name: "비밀값 관리", grade: keyAlarm ? "F" : reqMiss >= 3 ? "C" : reqMiss ? "B" : bonus.length && bonus.every((c) => c.ok) ? "S" : "A" });
-  const req = [ok(st.get(30)), ok(st.get(13)), ok(st.get(21))];
-  const missing = req.filter((x) => x === false).length;
-  groups.push({ key: "stability", name: "실행 안정성", grade: missing >= 3 ? "C" : missing ? "B" : req.includes(null) ? null : ok(st.get(20)) === true ? "S" : "A" });
+  const sg = gradeCells(cells, keyAlarm);
+  groups.push(group("secrets", "비밀값 관리", sg, cells, keyAlarm ? "키 노출" : missingNote(cells)));
+  const stab: Cell[] = [{ name: "에러 처리", ok: ok(st.get(30)) }, { name: "버전 고정", ok: ok(st.get(13)) }, { name: "다른 PC 실행", ok: ok(st.get(21)) },
+    { name: "README 실행법", ok: ok(st.get(20)), bonus: true }];
+  groups.push(group("stability", "실행 안정성", gradeCells(stab), stab, missingNote(stab)));
   const s31 = st.get(31);
-  if (s31 !== undefined && s31 !== NA) groups.push({ key: "business", name: "사업자 정보", grade: s31 === FAIL ? "F" : s31 === PASS ? "A" : null });
+  if (s31 !== undefined && s31 !== NA) {
+    groups.push(s31 === FAIL ? group("business", "사업자 정보", "F", [{ name: "사업자등록번호", ok: false }], "사업자등록번호 없음")
+      : s31 === PASS ? group("business", "사업자 정보", "A", [{ name: "사업자등록번호", ok: true }], "") : group("business", "사업자 정보", null, [], "확인 불가"));
+  }
   const order: Record<string, number> = { F: 0, C: 1, B: 2, A: 3, S: 4, null: 5 };
   groups.sort((a, b) => order[String(a.grade)] - order[String(b.grade)]);
   const pf = (m: Record<string, string>) => Object.entries(m).filter(([i]) => st.get(+i) === PASS || st.get(+i) === FAIL).map(([i, name]) => ({ name, ok: st.get(+i) === PASS }));

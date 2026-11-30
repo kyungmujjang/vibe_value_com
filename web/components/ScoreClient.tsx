@@ -8,8 +8,8 @@ import type { Job } from "@/lib/check/worker";
 
 const TEXT_EXT = /\.(py|ipynb|js|mjs|cjs|jsx|ts|tsx|vue|svelte|html?|gs|json|toml|ya?ml|txt|md|env|sh|cfg|ini|lock)$|(^|\/)\.env[^/]*$|(^|\/)\.gitignore$/i;
 
-// 점검: 칸 하나에 배포 주소 또는 코드 (2026-11-29 사용자 결정 — 탭·안내 줄 없음).
-// 코드·파일·zip·폴더는 서버로 보내지 않고 이 브라우저의 일꾼(lib/check/worker.ts)이 점검. 배포 주소만 서버.
+// 평가: 칸 하나에 배포 주소 또는 코드 (2026-11-29 사용자 결정 — 탭·안내 줄 없음).
+// 코드·파일·zip·폴더는 서버로 보내지 않고 이 브라우저의 일꾼(lib/check/worker.ts)이 평가. 배포 주소만 서버.
 function ScoreInner({ canShare }: { canShare: boolean }) {
   const sp = useSearchParams();
   const [text, setText] = useState(sp.get("url") ?? "");
@@ -27,7 +27,7 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
   async function local(job: Job, label: string) {
     setErr(""); setResult(null); setShareUrl(""); setTarget(label); setLoading(true);
     try { setResult((await runCheck(job)) as unknown as QuickResult); }
-    catch (e) { setErr(e instanceof Error ? e.message : "점검 실패"); }
+    catch (e) { setErr(e instanceof Error ? e.message : "평가 실패"); }
     finally { setLoading(false); }
   }
 
@@ -55,10 +55,10 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
     try {
       const res = await fetch("/api/score", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: input.url }) });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) setErr(data.error || "점검 실패");
+      if (!res.ok) setErr(data.error || "평가 실패");
       else setResult(data as QuickResult);
     } catch {
-      setErr("점검 실패");
+      setErr("평가 실패");
     } finally {
       setLoading(false);
     }
@@ -73,7 +73,7 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
   return (
     <div className="wrap layout">
       <main className="main" style={{ maxWidth: 720, margin: "0 auto" }}>
-        <div className="boardHead"><h1>점검</h1></div>
+        <div className="boardHead"><h1>평가</h1></div>
         <form className="box" style={{ marginTop: 14 }} onSubmit={(e) => { e.preventDefault(); run(text); }}
           onDragOver={(e) => e.preventDefault()} onDrop={(e) => { if (e.dataTransfer.files.length) { e.preventDefault(); pickFiles(e.dataTransfer.files); } }}>
           <label htmlFor="in" className="sr">배포 주소 또는 코드</label>
@@ -82,7 +82,7 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
           <div className="qr-actions">
             <button type="button" className="btn ghost" disabled={loading} onClick={() => fileIn.current?.click()}>zip·파일 올리기</button>
             {canDir && <button type="button" className="btn ghost" disabled={loading} onClick={() => dirIn.current?.click()}>폴더</button>}
-            <button type="submit" className="btn yellow" disabled={loading || !text.trim()}>{loading ? "점검 중" : "점검"}</button>
+            <button type="submit" className="btn yellow" disabled={loading || !text.trim()}>{loading ? "평가 중" : "평가"}</button>
           </div>
           <input ref={fileIn} type="file" multiple className="sr" tabIndex={-1} aria-hidden="true" onChange={(e) => { pickFiles(e.target.files); e.target.value = ""; }} />
           <input ref={dirIn} type="file" className="sr" tabIndex={-1} aria-hidden="true" {...({ webkitdirectory: "" } as object)} onChange={(e) => { pickFiles(e.target.files); e.target.value = ""; }} />

@@ -320,3 +320,19 @@ alter table public.ownership enable row level security;
 revoke all on public.ownership from anon, authenticated;
 grant select, insert, update, delete on public.ownership to service_role;
 notify pgrst, 'reload schema';
+
+-- ── 평가 결과 "결과 이상함" (2026-11-30, 등급 신뢰도 ⑥): 오탐 모으기. 서버(secret 키)만 쓰고 읽음, 90일 뒤 삭제 ──
+-- 코드 평가는 코드·파일 이름을 안 받음(묶음 이름·등급만). 주소 평가는 호스트만.
+create table if not exists public.eval_feedback (
+  id bigint generated always as identity primary key,
+  mode text not null check (mode in ('quick_url', 'quick_code')),
+  host text check (host is null or char_length(host) <= 255),
+  grades jsonb not null default '[]'::jsonb,
+  reporter_key text not null check (char_length(reporter_key) <= 128),  -- 'ip:' || IP 해시
+  created_at timestamptz not null default now()
+);
+alter table public.eval_feedback enable row level security;
+revoke all on public.eval_feedback from anon, authenticated;
+grant select, insert, delete on public.eval_feedback to service_role;
+grant usage, select on all sequences in schema public to service_role;
+notify pgrst, 'reload schema';

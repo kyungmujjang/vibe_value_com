@@ -51,6 +51,17 @@ def grade_cells(cells: list[Cell], alarm: bool = False) -> Optional[str]:
     return "S" if bonus and all(c.ok is True for c in bonus) else "A"
 
 
+def why(g: Group) -> str:
+    """등급 옆 한 줄 이유 (2026-11-30 사용자: 등급 신뢰도 ① — 빠진 칸 이름만 무료로, 고치는 법·근거는 유료).
+    S = 없음, A = S까지 모자란 칸, B·C·F = 빠진 칸(note), 등급 없음 = 없음."""
+    if g.grade in ("B", "C", "F"):
+        return g.note
+    if g.grade == "A":
+        m = [c.name for c in g.cells if c.ok is False]
+        return "S까지 " + " · ".join(m) if m else ""
+    return ""
+
+
 def missing_note(cells: list[Cell]) -> str:
     miss = [c.name for c in cells if c.ok is False and not c.bonus]
     return " · ".join(miss) + " 빠짐" if miss else ""
@@ -60,6 +71,32 @@ def missing_note(cells: list[Cell]) -> str:
 
 _MAX_AGE = re.compile(r"max-age\s*=\s*\"?(\d+)", re.IGNORECASE)
 _CSP_REAL = re.compile(r"(?:^|;)\s*(?:default|script)-src\b", re.IGNORECASE)
+
+
+# 브라우저 HSTS 미리 등록(preload) 목록에 통째로 든 최상위 도메인·플랫폼 도메인 (2026-11-30, Mozilla Observatory 대조에서 발견).
+# 이 주소들은 브라우저가 처음부터 https로만 열어서 http 넘김·HSTS 머리글이 없어도 암호화 안 된 접속이 생기지 않음 → 칸을 채운 것으로 봄
+# ("플랫폼 기본값도 인정" 사용자 결정). 출처: Chromium transport_security_state_static.json (TLD 전체 preload + 플랫폼 도메인).
+PRELOADED_TLDS = frozenset({"app", "dev", "page", "new", "day", "foo", "how", "soy", "boo", "rsvp", "meme", "mov", "zip", "nexus",
+                            "ing", "phd", "prof", "esq", "channel", "dad", "bank", "insurance", "gle", "google"})
+PRELOADED_SUFFIXES = ("firebaseapp.com", "github.io")
+
+
+def hsts_preloaded(host: str) -> bool:
+    host = (host or "").lower().rstrip(".")
+    return host.rsplit(".", 1)[-1] in PRELOADED_TLDS or any(host == s or host.endswith("." + s) for s in PRELOADED_SUFFIXES)
+
+
+_META_CSP = re.compile(r"""<meta\b[^>]*http-equiv\s*=\s*["']?content-security-policy["']?[^>]*>""", re.IGNORECASE)
+_CONTENT = re.compile(r"""content\s*=\s*(["'])(.*?)\1""", re.IGNORECASE | re.DOTALL)
+
+
+def _meta_csp(html: str) -> str:
+    """첫 화면 HTML의 <meta http-equiv="Content-Security-Policy"> 내용. script-src·default-src는 meta로도 브라우저가 지킴."""
+    for m in _META_CSP.finditer(html[:200_000]):
+        c = _CONTENT.search(m.group(0))
+        if c:
+            return c.group(2)
+    return ""
 
 
 def _with_scheme(url: str, scheme: str) -> str:
@@ -78,10 +115,11 @@ def web_facts(url: str, request) -> dict:
         if r.status < 400:
             hsts = r.header("strict-transport-security")
             m = _MAX_AGE.search(hsts)
-            facts.update(https=True, hsts_age=int(m.group(1)) if m else 0, preload="preload" in hsts.lower(),
+            pre = hsts_preloaded(urlsplit(url).hostname or "")
+            facts.update(https=True, hsts_age=int(m.group(1)) if m else 0, preload="preload" in hsts.lower() or pre, preloaded=pre,
                          frame=frame_protection(r) is not None,
                          nosniff=r.header("x-content-type-options").strip().lower() == "nosniff",
-                         csp=bool(_CSP_REAL.search(r.header("content-security-policy"))))
+                         csp=bool(_CSP_REAL.search(r.header("content-security-policy")) or _CSP_REAL.search(_meta_csp(getattr(r, "text", "") or ""))))
     except Exception:
         pass
     try:
@@ -101,7 +139,9 @@ def web_facts(url: str, request) -> dict:
 
 def web_basic(f: dict) -> Group:
     https, redirect = f.get("https"), f.get("redirect")
-    six = f.get("hsts_age", 0) >= HALF_YEAR
+    if f.get("preloaded") and https:  # 브라우저가 https로만 엶 → http 넘김·HSTS 칸은 채운 것으로
+        redirect = True
+    six = f.get("hsts_age", 0) >= HALF_YEAR or bool(f.get("preloaded") and https)
     frame, nosniff = bool(f.get("frame")), bool(f.get("nosniff"))
     extra = bool(f.get("csp")) or bool(f.get("preload"))
     cells = [Cell("https", https), Cell("http 넘김", redirect), Cell("HSTS 6개월+", six if https else None),
@@ -110,7 +150,7 @@ def web_basic(f: dict) -> Group:
     if https is None:
         return Group("web", "웹 기본 보안", None, cells, "응답 없음")
     if https is False:
-        g = "F"
+        return Group("web", "웹 기본 보안", "F", cells, "https 없음")
     elif redirect is False:
         g = "C"
     elif not (six and (frame or nosniff)):
@@ -129,10 +169,16 @@ _POLICY_LINK = re.compile(r"""href=["']([^"']+)["'][^>]*>\s*(?:<[^>]+>\s*)*[^<]*
 _POLICY_PATH = re.compile(r"""["']((?:\.?/)?(?:privacy(?:-policy)?|policy/privacy|policies/privacy)(?:\.html)?)["']""", re.IGNORECASE)
 POLICY_CELLS = {
     # 날짜가 붙어 있어야 인정 ("시행일은 오픈 전에 정해요" 같은 초안은 빼기 — vibecode 실측)
-    "시행일": re.compile(r"(?:시행|공고|적용)\s*(?:일(?:자)?)?\s*[:：]?\s*\d{4}\s*[.년/-]|\d{4}\s*[.년/-]\s*\d{1,2}\s*[.월/-]\s*\d{1,2}\s*일?\s*(?:부터\s*)?(?:시행|적용)|effective\s*(?:date)?\s*[:：]?\s*\w", re.I),
-    "수집 항목": re.compile(r"수집\s*(?:하는|항목|하여|합니다)|처리\s*하는\s*개인\s*정보|개인정보\s*(?:의\s*)?항목", re.I),
+    # 2026-11-30 넓힘: 개정·수정·최종 변경일 + 날짜, "2025. 3. 1. 시행", "2026년 11월 28일 : 처음 시행", Last updated
+    "시행일": re.compile(r"(?:시행|공고|적용|개정|수정|업데이트|최종\s*변경)\s*(?:일(?:자)?)?\s*[:：]?\s*\d{4}\s*[.년/-]"
+                      r"|\d{4}\s*[.년/-]\s*\d{1,2}\s*[.월/-]\s*\d{1,2}\s*[.일]?\s*[:：]?\s*(?:처음\s*|부터\s*)?(?:시행|적용)"
+                      r"|effective\s*(?:date)?\s*[:：]?\s*\w|last\s*(?:updated|modified)\s*[:：]?\s*\w", re.I),
+    # 2026-11-30 넓힘 (실제 사이트 plainfeed·hanpanthe 놓침): "처리하는 정보", "받는 정보", "최소 수집", "저장하는 정보"
+    "수집 항목": re.compile(r"수집\s*(?:하는|항목|하여|합니다)|최소\s*수집|(?:처리|수집|저장|받는)\s*(?:하는\s*)?(?:개인\s*)?정보|개인정보\s*(?:의\s*)?항목", re.I),
     "보유 기간": re.compile(r"보유\s*(?:및\s*이용\s*)?기간|보관\s*기간|파기", re.I),
-    "문의처": re.compile(r"보호\s*책임자|담당\s*부서|문의\s*처|문의\s*[:：]|[\w.+-]+@[\w-]+\.[\w.]+", re.I),
+    # 2026-11-30 넓힘: "연락처 텔레그램 @…"(hanpanthe), "이메일: …", Cloudflare가 가린 이메일 "[email protected]"
+    "문의처": re.compile(r"보호\s*책임자|담당\s*부서|문의\s*처|문의\s*[:：]|[\w.+-]+@[\w-]+\.[\w.]+|연락\s*처\s*[:：]?\s*(?:텔레그램|카카오톡?|디스코드|이메일|@)"
+                      r"|이메일\s*[:：]\s*\S|\[email[\s\xa0]*protected\]", re.I),
 }
 POLICY_BONUS = ("국외 이전·위탁", re.compile(r"국외\s*이전|처리\s*위탁|위탁", re.I))
 MIN_TEXT = 150  # 글자가 이보다 적거나 "개인정보" 글자가 없으면 JS로 그리는 껍데기로 보고 판정하지 않음 (정답지 10호 처리방침 1.1KB도 읽혀야 함)

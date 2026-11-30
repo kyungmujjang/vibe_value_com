@@ -65,7 +65,28 @@ def test_code_card_groups():
     card = quick.summarize(quick.code_results(code), "quick_code", code=code)
     keys = [g["key"] for g in card["grades"]]
     assert "secrets" in keys and "stability" in keys
-    assert all(set(g) == {"key", "name", "grade"} for g in card["grades"])
+    assert all(set(g) == {"key", "name", "grade", "why"} for g in card["grades"])
+
+
+def test_grade_why_lists_only_missing_cell_names():
+    from scanner import grades
+    g = grades.web_basic({"https": True, "redirect": False, "hsts_age": 31536000, "frame": True, "nosniff": True, "csp": True})
+    assert g.grade == "C" and grades.why(g) == "http 넘김 빠짐"
+    a = grades.web_basic({"https": True, "redirect": True, "hsts_age": 31536000, "frame": True, "nosniff": False})
+    assert a.grade == "A" and grades.why(a) == "S까지 nosniff · CSP·preload"
+    s = grades.web_basic({"https": True, "redirect": True, "hsts_age": 31536000, "frame": True, "nosniff": True, "csp": True})
+    assert s.grade == "S" and grades.why(s) == ""
+    f = grades.web_basic({"https": False})
+    assert f.grade == "F" and grades.why(f) == "https 없음"
+
+
+def test_policy_effective_date_variants():
+    from scanner.grades import POLICY_CELLS
+    p = POLICY_CELLS["시행일"]
+    for t in ("2026년 11월 28일 : 처음 시행", "최종 수정일 2025.02.03", "개정일 2025-02-03", "2025. 3. 1. 시행", "Last updated: March 1"):
+        assert p.search(t), t
+    for t in ("시행일은 오픈 전에 정해요", "수정할 수 있습니다 2025년"):
+        assert not p.search(t), t
 
 
 def test_deadline_turns_slow_items_into_unknown_not_pass():
@@ -225,4 +246,45 @@ def test_summary_has_no_evidence_besides_keys():
     card = quick.summarize(quick.url_results(SITE, fetch=fetch, request=request), "quick_url")
     assert KEY[:10] not in str(card)
     assert set(card) == {"mode", "seconds", "alarms", "clear", "blocked", "grades", "others", "polish"}
-    assert all(set(g) == {"key", "name", "grade"} for g in card["grades"])  # 칸·빠진 것은 유료에서
+    assert all(set(g) == {"key", "name", "grade", "why"} for g in card["grades"])
+
+
+def test_grade_why_lists_only_missing_cell_names():
+    from scanner import grades
+    g = grades.web_basic({"https": True, "redirect": False, "hsts_age": 31536000, "frame": True, "nosniff": True, "csp": True})
+    assert g.grade == "C" and grades.why(g) == "http 넘김 빠짐"
+    a = grades.web_basic({"https": True, "redirect": True, "hsts_age": 31536000, "frame": True, "nosniff": False})
+    assert a.grade == "A" and grades.why(a) == "S까지 nosniff · CSP·preload"
+    s = grades.web_basic({"https": True, "redirect": True, "hsts_age": 31536000, "frame": True, "nosniff": True, "csp": True})
+    assert s.grade == "S" and grades.why(s) == ""
+    f = grades.web_basic({"https": False})
+    assert f.grade == "F" and grades.why(f) == "https 없음"
+
+
+def test_policy_effective_date_variants():
+    from scanner.grades import POLICY_CELLS
+    p = POLICY_CELLS["시행일"]
+    for t in ("2026년 11월 28일 : 처음 시행", "최종 수정일 2025.02.03", "개정일 2025-02-03", "2025. 3. 1. 시행", "Last updated: March 1"):
+        assert p.search(t), t
+    for t in ("시행일은 오픈 전에 정해요", "수정할 수 있습니다 2025년"):
+        assert not p.search(t), t  # 칸·빠진 것은 유료에서
+
+
+def test_policy_items_and_contact_variants():
+    from scanner.grades import POLICY_CELLS
+    items, contact = POLICY_CELLS["수집 항목"], POLICY_CELLS["문의처"]
+    for t in ("1. 처리하는 정보 정보 언제 왜 닉네임", "최소 수집 : 유튜브 읽기 전용 권한", "받는 정보: 닉네임"):
+        assert items.search(t), t
+    for t in ("6. 연락처 텔레그램 @insaengbeting", "문의 이메일: [email\xa0protected]", "이메일: help@x.kr"):
+        assert contact.search(t), t
+    assert not contact.search("이름, 연락처, 이메일, 결제 정보는 받지 않습니다")
+
+
+def test_hsts_preloaded_platforms_and_meta_csp():
+    from scanner import grades
+    assert grades.hsts_preloaded("card-for-me.sam030216.workers.dev") and grades.hsts_preloaded("plainfeed.app")
+    assert grades.hsts_preloaded("x.github.io") and not grades.hsts_preloaded("codinggunghap.com")
+    g = grades.web_basic({"https": True, "redirect": False, "hsts_age": 0, "preloaded": True, "preload": True,
+                          "frame": True, "nosniff": True, "csp": True})
+    assert g.grade == "S", g
+    assert grades._meta_csp('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'">') == "default-src 'none'"

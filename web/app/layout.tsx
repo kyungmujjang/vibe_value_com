@@ -7,7 +7,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "VIBEL",
   description: "바이브 코딩 커뮤니티 · 바이브 코딩할 때 놓치기 쉬운 18가지, 몇 초 만에 점수",
-  openGraph: { title: "VIBEL", description: "바이브 코딩 커뮤니티 · 내 프로그램 점검", type: "website" },
+  openGraph: { title: "VIBEL", description: "바이브 코딩 커뮤니티 · 내 프로그램 평가", type: "website" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
@@ -34,7 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <nav className="nav" aria-label="게시판">
               <Link href="/">메인</Link>
               <Link href="/apps">프로젝트</Link>
-              <Link href="/score">점검</Link>
+              <Link href="/score">평가</Link>
             </nav>
             {me?.nickname ? (
               <form action="/auth/logout" method="post" className="auth">

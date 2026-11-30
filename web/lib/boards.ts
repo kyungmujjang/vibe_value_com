@@ -23,8 +23,8 @@ export const BOARD_GROUPS: BoardGroup[] = [
     { key: "apps", label: "프로젝트", href: "/apps" },
     { key: "show", label: "자랑", head: "자랑" },
   ] },
-  { title: "점검", boards: [
-    { key: "check", label: "내 코드·사이트 점검", href: "/score" },
+  { title: "평가", boards: [
+    { key: "check", label: "내 코드·사이트 평가", href: "/score" },
   ] },
 ];
 
