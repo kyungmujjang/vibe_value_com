@@ -1,7 +1,8 @@
 "use client";
 // 앱 등록 양식. 그림은 브라우저에서 먼저 줄여 보냄(요청 상한 4MB) → 서버가 다시 그려 저장.
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { takeShot } from "@/lib/shotHandoff";
 import { APP_LIMITS, CATEGORIES } from "@/lib/app";
 
 type Pic = { blob: Blob; url: string };
@@ -44,6 +45,11 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
   const [oldShots, setOldShots] = useState(edit?.shots ?? []);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  // 성적표에서 "프로젝트에 올리기"로 왔으면 첫 화면 사진을 사진 칸에 미리 넣음 (2026-12-01 사용자 결정, 빼기 가능)
+  useEffect(() => {
+    if (edit) return;
+    takeShot().then(async (b) => { if (!b) return; const p = await shrink(new File([b], "first-screen.jpg", { type: "image/jpeg" }), 1280, false); if (p) setShots((s) => (s.length ? s : [p])); });
+  }, [edit]);
   const [tried, setTried] = useState(false); // 등록을 한 번 눌렀으면 빈 필수 칸을 빨갛게 (2026-11-30 사용자)
 
   async function pickIcon(f: FileList | null) {

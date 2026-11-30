@@ -1,7 +1,11 @@
 "use client";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { canShareImage, drawShareImage, saveImage, shareImage, type ShareGrade } from "@/lib/shareImage";
+import { stashShot } from "@/lib/shotHandoff";
+
+/** 첫 화면 사진 상태: 불러오는 중 / 받음 (못 찍으면 null로 숨김). */
+export type Shot = { state: "loading" } | { state: "ok"; src: string; blob: Blob };
 // 무료 평가 결과 (2026-11-29, 2026-11-30 등급 옆 이유·날짜): 무엇이 문제인지만. 근거·위치·고치는 법은 유료 정밀 평가에서.
 // 경보(지금 고칠 것) → 등급 묶음(등급이 나온 것만, 옆에 빠진 칸 이름) → 판정 못 한 묶음(흐리게) → 그 밖·다듬기(안 된 것만). 색은 검정·회색 + 문제만 버건디.
 export type Grade = "S" | "A" | "B" | "C" | "F";
@@ -50,7 +54,8 @@ function SharePreview({ blob, onClose }: { blob: Blob; onClose: () => void }) {
 
 /** 결과 아래 버튼 (2026-11-30 사용자 결정: 결과가 좋든 나쁘든 항상) — 공유(미리보기 → 공유·저장) · 프로젝트에 올리기(글쓰기가 열려 있을 때).
  *  "다시 받기"는 위 입력칸의 "성적표 받기" 버튼이 바뀌어 맡음 (2026-12-01 사용자 결정, 아래 따로 두지 않음). */
-function ResultActions({ grades, uploadHref }: { grades: ShareGrade[]; uploadHref: string }) {
+function ResultActions({ grades, uploadHref, shotBlob }: { grades: ShareGrade[]; uploadHref: string; shotBlob?: Blob }) {
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [blob, setBlob] = useState<Blob | null>(null);
   return (
@@ -59,7 +64,10 @@ function ResultActions({ grades, uploadHref }: { grades: ShareGrade[]; uploadHre
         onClick={async () => { setBusy(true); try { setBlob(await drawShareImage(grades)); } catch { /* 그대로 두면 다시 누름 */ } finally { setBusy(false); } }}>
         공유
       </button>
-      {uploadHref && <Link href={uploadHref} className="btn ghost">프로젝트에 올리기</Link>}
+      {uploadHref && (
+        // 첫 화면 사진이 있으면 글쓰기 사진 칸으로 넘김 (lib/shotHandoff.ts)
+        <button type="button" className="btn ghost" onClick={async () => { if (shotBlob) await stashShot(shotBlob).catch(() => undefined); router.push(uploadHref); }}>프로젝트에 올리기</button>
+      )}
       {blob && <SharePreview blob={blob} onClose={() => setBlob(null)} />}
     </div>
   );
@@ -72,7 +80,7 @@ function Spark({ className }: { className: string }) {
 
 // 홀로그램 성적표 (2026-11-30 사용자 결정 "웹/공유카드 모두 화려하게"): 공유 이미지(lib/shareImage.ts)와 같은 모양.
 // 짙은 버건디 + 사선 빛줄기 + 금테, 등급마다 효과 — S 무지개·반짝이, A 금, B 은, C 동, F 빨간 경고 줄무늬.
-export default function QuickResultView({ result, target, shareUrl = "", canShare = false }: { result: QuickResult; target: string; shareUrl?: string; canShare?: boolean }) {
+export default function QuickResultView({ result, target, shareUrl = "", canShare = false, shot = null }: { result: QuickResult; target: string; shareUrl?: string; canShare?: boolean; shot?: Shot | null }) {
   const graded = result.grades.filter((g) => g.grade);
   const unjudged = result.grades.filter((g) => !g.grade);
   const misc = [...result.others, ...result.polish].filter((o) => !o.ok);
@@ -85,6 +93,9 @@ export default function QuickResultView({ result, target, shareUrl = "", canShar
       </div>
       <div className="qr-title">성적표</div>
       <h2 className="qr-h">{target}</h2>
+      {shot?.state === "loading" && <div className="qr-shot qr-shot-wait" role="img" aria-label="첫 화면 불러오는 중" />}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {shot?.state === "ok" && <img className="qr-shot" src={shot.src} alt={`${target} 첫 화면`} />}
       {result.blocked && <div className="qr-note">자동 채점을 막은 사이트</div>}
       {result.alarms.map((a) => (
         <div key={a.id} className="qr-al"><b>{a.title}{a.reissue ? " · 재발급" : ""}</b></div>
@@ -114,9 +125,8 @@ export default function QuickResultView({ result, target, shareUrl = "", canShar
           {misc.map((o) => <li key={o.name}><span>{o.name}</span><b>{o.name === "내 개인정보" || o.name === "넓은 권한" ? "있음" : "안 됨"}</b></li>)}
         </ul>
       )}
-      <div className="qr-foot">문제 못 찾음 ≠ 안전 보증</div>
       <ResultActions grades={graded.map((g) => ({ name: g.name, grade: g.grade as string }))}
-        uploadHref={canShare ? (shareUrl ? `/apps/new?url=${encodeURIComponent(shareUrl)}` : "/apps/new") : ""} />
+        uploadHref={canShare ? (shareUrl ? `/apps/new?url=${encodeURIComponent(shareUrl)}` : "/apps/new") : ""} shotBlob={shot?.state === "ok" ? shot.blob : undefined} />
     </section>
   );
 }

@@ -101,8 +101,7 @@ export async function drawShareImage(grades: ShareGrade[]): Promise<Blob> {
   });
   if (!rows.length) { g.fillStyle = "rgba(255,255,255,.7)"; g.font = `700 56px ${sans}`; g.textBaseline = "middle"; g.textAlign = "left"; g.fillText("등급 없음", 130, top + 80); }
 
-  g.fillStyle = "rgba(255,255,255,.6)"; g.font = `500 38px ${sans}`; g.textAlign = "center"; g.textBaseline = "alphabetic";
-  g.fillText("문제 못 찾음 ≠ 안전 보증", W / 2, H - 200);
+  // "문제 못 찾음 ≠ 안전 보증"은 카드 밖(성적표 화면 아래)으로 옮김 (2026-12-01 사용자 결정)
 
   return await new Promise<Blob>((ok, bad) => c.toBlob((b) => (b ? ok(b) : bad(new Error("toBlob"))), "image/png"));
 }
