@@ -38,10 +38,10 @@ export default async function Apps({ searchParams }: { searchParams: Promise<{ c
             <Link href={href({ sort: "best", page: undefined })} className={sort === "best" ? "on" : ""}>추천순</Link>
           </nav>
           <span style={{ flex: 1 }} />
-          {writeEnabled() && <Link href="/apps/new" className="btn">등록</Link>}
+          {writeEnabled() && <Link href="/apps/new" className="btn">글쓰기</Link>}
         </div>
         {failed && <p className="empty">앱을 불러오지 못함</p>}
-        {!failed && apps.length === 0 && <p className="empty">등록된 것 없음</p>}
+        {!failed && apps.length === 0 && <p className="empty">글 없음</p>}
         <div className="app-grid">{apps.map((a) => <AppCard key={a.id} a={a} />)}</div>
         <nav className="pager" aria-label="쪽">
           {page > 1 && <Link href={href({ page: String(page - 1) })}>이전</Link>}

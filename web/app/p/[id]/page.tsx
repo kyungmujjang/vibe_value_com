@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import CommentActions from "@/components/CommentActions";
 import CommentForm from "@/components/CommentForm";
 import { AppIcon } from "@/components/AppCard";
-import GradeCard from "@/components/GradeCard";
 import { imageUrl } from "@/lib/app";
 import ReportButton from "@/components/ReportButton";
 import VoteBox from "@/components/VoteBox";
@@ -40,7 +39,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   const card = post.card;
   const app = post.head === "앱" ? post.app : null;
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-  // 등급 카드·"주인 인증" 표시: 주인 인증했고 인증한 호스트가 지금 주소와 같을 때만 (주소를 바꾸면 다시 인증)
+  // "주인 인증" 표시: 주인 인증했고 인증한 호스트가 지금 주소와 같을 때만 (주소를 바꾸면 다시 인증). 점검 등급은 글에 안 붙임 (2026-11-30)
   const showCard = Boolean(app && card && ownerVerified(app, card));
 
   return (
@@ -81,8 +80,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
         <article>{post.body}</article>
         <VoteBox postId={post.id} up={post.up} down={post.down} mine={mine} />
 
-        {showCard && card && <GradeCard card={card} />}
-        {mineOwn && app?.url && <OwnerVerify postId={post.id} verified={showCard} />}
+        {mineOwn && app?.url && !showCard && <OwnerVerify postId={post.id} />}
 
         <section className="comments" aria-label="댓글">
           <div style={{ padding: "10px 2px", fontWeight: 700, fontSize: 14 }}>댓글 {comments.length}</div>
