@@ -19,7 +19,7 @@ export function guessInput(raw: string): { url?: string; code?: string; filename
   const t = raw.trim();
   if (!t) return null;
   const oneLine = !/\n/.test(t);
-  if (oneLine && LOCAL.test(t)) return { filename: "", error: "localhost 주소는 평가 안 됨" };
+  if (oneLine && LOCAL.test(t)) return { filename: "", error: "localhost 주소는 채점 안 됨" };
   if (!/\s/.test(t) && URL_LIKE.test(t)) {
     const url = /^https?:\/\//i.test(t) ? t : `https://${t}`;
     return { url, filename: "" };

@@ -163,6 +163,47 @@ def web_basic(f: dict) -> Group:
     return Group("web", "웹 기본 보안", g, cells, " · ".join(miss) + " 빠짐" if miss and https else "")
 
 
+# ---------- 노출 방지·배포 완성도 (주소, 2026-11-30 사용자: 주소 평가 등급 늘리기) ----------
+# 이미 하는 검사(1·2·3·17·24·26번)의 결과를 등급 묶음으로 묶기만 함 — 요청 추가 없음 (og:description만 받은 HTML에서 읽음).
+
+_OG_DESC = re.compile(r"""<meta\b[^>]*(?:property|name)\s*=\s*["'](?:og:description|description)["'][^>]*content\s*=\s*["'][^"']{5,}""", re.IGNORECASE)
+_OG_DESC2 = re.compile(r"""<meta\b[^>]*content\s*=\s*["'][^"']{5,}["'][^>]*(?:property|name)\s*=\s*["'](?:og:description|description)["']""", re.IGNORECASE)
+
+
+def _ok_r(r) -> Optional[bool]:
+    return _ok(r.status) if r is not None else None
+
+
+def exposure_group(results: dict) -> Group:
+    """노출 방지 = 키 노출(1·2·3) + 에러 속 서버 정보(17). 하나라도 실패 = 경보 = F. 다 통과 = A (무료에서 볼 보너스 칸 없음)."""
+    cells = [Cell("AI·개발 키", _ok_r(results.get(1))), Cell("결제·로그인 키", _ok_r(results.get(2))),
+             Cell("DB 관리자 키", _ok_r(results.get(3))), Cell("에러 속 서버 정보", _ok_r(results.get(17)))]
+    bad = [c.name for c in cells if c.ok is False]
+    if bad:
+        return Group("exposure", "노출 방지", "F", cells, " · ".join(bad) + " 노출")
+    return Group("exposure", "노출 방지", grade_cells(cells), cells, "")
+
+
+def finish_group(results: dict, html: str) -> Group:
+    """배포 완성도 = 제목·미리보기(24) + 테스트 키·개발 빌드 흔적(26), 보너스 미리보기 설명."""
+    r24, r26 = results.get(24), results.get(26)
+    ev24 = " ".join(r24.evidence) if r24 is not None else ""
+    ev26 = " ".join(r26.evidence) if r26 is not None else ""
+
+    def sub(r, ev, *bad_words):
+        if r is None or _ok(r.status) is None:
+            return None
+        return not any(w in ev for w in bad_words) if _ok(r.status) is False else True
+    cells = [Cell("제목", sub(r24, ev24, "<title> 없음", "기본값")), Cell("미리보기 제목", sub(r24, ev24, "og:title 없음")),
+             Cell("미리보기 이미지", sub(r24, ev24, "og:image")), Cell("테스트 키 없음", sub(r26, ev26, "테스트 키")),
+             Cell("개발 빌드 흔적 없음", sub(r26, ev26, "개발용 빌드", "디버그")),
+             Cell("미리보기 설명", bool(_OG_DESC.search(html or "") or _OG_DESC2.search(html or "")) if html else None, bonus=True)]
+    say = {"제목": "기본 제목", "미리보기 제목": "미리보기 제목 없음", "미리보기 이미지": "미리보기 이미지 없음",
+           "테스트 키 없음": "테스트 키 남음", "개발 빌드 흔적 없음": "개발 흔적 남음"}
+    note = " · ".join(say[c.name] for c in cells if c.ok is False and not c.bonus)
+    return Group("finish", "배포 완성도", grade_cells(cells), cells, note)
+
+
 # ---------- 처리방침 (주소, 무료는 정적 페이지만) ----------
 
 _POLICY_LINK = re.compile(r"""href=["']([^"']+)["'][^>]*>\s*(?:<[^>]+>\s*)*[^<]*(?:개인\s*정보\s*처리\s*방침|privacy)""", re.IGNORECASE)

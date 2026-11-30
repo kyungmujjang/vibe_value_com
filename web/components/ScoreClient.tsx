@@ -18,7 +18,7 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
   const [shareUrl, setShareUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
-  // 서버 쪽 실패(입력으로 못 고치는 것)는 글자 없이 버튼만 "다시 평가"으로 (버튼 옆 결과 문구 금지 규칙, 2026-11-30)
+  // 서버 쪽 실패(입력으로 못 고치는 것)는 글자 없이 버튼만 "다시 받기"로 (버튼 옆 결과 문구 금지 규칙, 2026-11-30)
   const [failed, setFailed] = useState(false);
   const started = useRef(false);
   const fileIn = useRef<HTMLInputElement>(null);
@@ -30,7 +30,7 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
   async function local(job: Job, label: string) {
     setErr(""); setFailed(false); setResult(null); setShareUrl(""); setTarget(label); setLoading(true);
     try { setResult((await runCheck(job)) as unknown as QuickResult); }
-    catch (e) { const m = e instanceof Error ? e.message : ""; if (m && m !== "평가 실패") setErr(m); else setFailed(true); }
+    catch (e) { const m = e instanceof Error ? e.message : ""; if (m && m !== "채점 실패") setErr(m); else setFailed(true); }
     finally { setLoading(false); }
   }
 
@@ -60,7 +60,7 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
     try {
       const res = await fetch("/api/score", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: input.url }) });
       const data = await res.json().catch(() => ({}));
-      // 사용자가 입력을 고치거나 알아야 하는 것만 글자로: 주소 형식·길이(400·413), 하루 횟수 다 씀(429 "다 씀"). 나머지는 "다시 평가".
+      // 사용자가 입력을 고치거나 알아야 하는 것만 글자로: 주소 형식·길이(400·413), 하루 횟수 다 씀(429 "다 씀"). 나머지는 "다시 받기".
       const userFixable = res.status === 400 || res.status === 413 || (res.status === 429 && /다 씀/.test(data.error || ""));
       if (!res.ok) { if (userFixable && data.error) setErr(data.error); else setFailed(true); }
       else setResult(data as QuickResult);
@@ -80,7 +80,7 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
   return (
     <div className="wrap layout">
       <main className="main" style={{ maxWidth: 720, margin: "0 auto" }}>
-        <div className="boardHead"><h1>평가</h1></div>
+        <div className="boardHead"><h1>성적표</h1></div>
         <form className="box" style={{ marginTop: 14 }} onSubmit={(e) => { e.preventDefault(); if (!loading) run(text); }}
           onDragOver={(e) => e.preventDefault()} onDrop={(e) => { if (e.dataTransfer.files.length) { e.preventDefault(); pickFiles(e.dataTransfer.files); } }}>
           <label htmlFor="in" className="sr">배포 주소 또는 코드</label>
@@ -90,8 +90,8 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
           <div className="qr-actions">
             <button type="button" className="btn ghost" disabled={loading} onClick={() => fileIn.current?.click()}>zip·파일 올리기</button>
             {canDir && <button type="button" className="btn ghost" disabled={loading} onClick={() => dirIn.current?.click()}>폴더</button>}
-            {/* 평가 중에도 검정 그대로 + 버튼 안 움직임(꺼진 버튼과 구분, 2026-11-30). 누르기만 막음 */}
-            <button type="submit" className={`btn primary${loading ? " busy" : ""}`} disabled={!text.trim()} aria-busy={loading} aria-disabled={loading}>{loading ? "평가 중" : failed ? "다시 평가" : "평가"}</button>
+            {/* 채점 중에도 검정 그대로 + 버튼 안 움직임(꺼진 버튼과 구분, 2026-11-30). 누르기만 막음 */}
+            <button type="submit" className={`btn primary${loading ? " busy" : ""}`} disabled={!text.trim()} aria-busy={loading} aria-disabled={loading}>{loading ? "채점 중" : failed ? "다시 받기" : "성적표 받기"}</button>
           </div>
           <input ref={fileIn} type="file" multiple className="sr" tabIndex={-1} aria-hidden="true" onChange={(e) => { pickFiles(e.target.files); e.target.value = ""; }} />
           <input ref={dirIn} type="file" className="sr" tabIndex={-1} aria-hidden="true" {...({ webkitdirectory: "" } as object)} onChange={(e) => { pickFiles(e.target.files); e.target.value = ""; }} />

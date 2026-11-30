@@ -1,11 +1,34 @@
-// 점검 결과 공유 이미지 (2026-11-30 사용자 결정: 결과가 좋든 나쁘든 공유 가능, 이미지에는 등급만).
+// 성적표 공유 이미지 (2026-11-30 사용자 결정: 결과가 좋든 나쁘든 공유 가능, 이미지에는 등급만).
 // 묶음 이름 + 등급 글자만 그림. 경보 이름·주소·코드·파일 이름은 넣지 않음 (구멍 내용 비공개 원칙).
 // 브라우저 안에서 canvas로 그림 → 휴대폰은 공유 창(인스타그램 등), 안 되면 이미지 저장.
 
 export type ShareGrade = { name: string; grade: string };
 
 const W = 1080, H = 1920;
-const INK = "#23191D", MUTED = "#6E6168", BRAND = "#B0244A", YELLOW = "#FFC72C", LINE = "#ECE8EA";
+const BRAND = "#B0244A", YELLOW = "#FFC72C";
+
+// 등급마다 다른 효과 (2026-11-30 사용자 결정: 홀로그램 카드 + 등급별로 효과가 달라야 함)
+// S 무지개 홀로그램 · A 금 · B 은 · C 동 · F 빨간 경고
+type Look = { stops: string[]; glow: string; edge: string; tile: string };
+const LOOK: Record<string, Look> = {
+  S: { stops: ["#FF5FA2", "#FFC72C", "#7CFFB2", "#5FD0FF", "#B78CFF"], glow: "#FFFFFF", edge: "rainbow", tile: "rgba(255,255,255,.14)" },
+  A: { stops: ["#FFF1B0", "#FFC72C", "#C98A12"], glow: "#FFC72C", edge: "#FFC72C", tile: "rgba(255,199,44,.10)" },
+  B: { stops: ["#FFFFFF", "#C9D1DC", "#8A95A5"], glow: "#DDE6F2", edge: "#C9D1DC", tile: "rgba(255,255,255,.07)" },
+  C: { stops: ["#F3C29A", "#C77B45", "#7E4524"], glow: "#C77B45", edge: "#B06B3A", tile: "rgba(199,123,69,.08)" },
+  F: { stops: ["#FF8FA8", "#FF3B6B", "#B0244A"], glow: "#FF3B6B", edge: "#FF3B6B", tile: "rgba(255,59,107,.12)" },
+};
+
+function rainbow(g: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, stops: string[]) {
+  const gr = g.createLinearGradient(x0, y0, x1, y1);
+  stops.forEach((c, i) => gr.addColorStop(i / (stops.length - 1), c));
+  return gr;
+}
+
+function sparkle(g: CanvasRenderingContext2D, x: number, y: number, r: number, color: string) {
+  g.save(); g.fillStyle = color; g.shadowColor = color; g.shadowBlur = 18; g.beginPath();
+  for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4, rad = k % 2 ? r * 0.28 : r; g.lineTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad); }
+  g.closePath(); g.fill(); g.restore();
+}
 
 export async function drawShareImage(grades: ShareGrade[]): Promise<Blob> {
   const c = document.createElement("canvas");
@@ -14,36 +37,54 @@ export async function drawShareImage(grades: ShareGrade[]): Promise<Blob> {
   if (!g) throw new Error("canvas");
   try { await document.fonts?.ready; } catch { /* 글꼴 못 기다려도 그림 */ }
   const sans = "'Noto Sans KR', system-ui, sans-serif";
-  g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
 
-  // 등급 줄 수에 맞춰 가운데 정렬 (줄이 적으면 아래가 텅 비던 것)
-  const rows = grades.slice(0, 7);
-  const rowH = 170;
-  const blockH = 72 + 210 + 140 + Math.max(1, rows.length) * rowH + 120 + 40;
-  const oy = Math.max(120, Math.round((H - blockH) / 2)) - 140;
-  // 로고: 대각선 두 색 정사각형 + VIBEL
-  const lx = 96, ly = 140 + oy, ls = 72;
+  // 바탕: 짙은 버건디 그라데이션 + 사선 빛줄기
+  const bg = g.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, "#2A0A14"); bg.addColorStop(0.55, "#5E1027"); bg.addColorStop(1, "#120408");
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 14; i++) {
+    g.save(); g.globalAlpha = 0.07; g.translate(W / 2, H / 2); g.rotate(-0.5);
+    g.fillStyle = i % 2 ? YELLOW : "#fff"; g.fillRect(-1400 + i * 210, -1400, 90, 2800); g.restore();
+  }
+  // 카드 테두리 (금빛)
+  g.beginPath(); g.roundRect(70, 140, W - 140, H - 280, 56);
+  g.lineWidth = 10; g.strokeStyle = rainbow(g, 0, 0, W, 0, [YELLOW, "#FFF6D0", YELLOW]); g.stroke();
+
+  // 로고 + 제목
+  const lx = 130, ly = 210, ls = 72;
   g.fillStyle = BRAND; g.beginPath(); g.moveTo(lx, ly); g.lineTo(lx + ls, ly); g.lineTo(lx, ly + ls); g.closePath(); g.fill();
   g.fillStyle = YELLOW; g.beginPath(); g.moveTo(lx + ls, ly); g.lineTo(lx + ls, ly + ls); g.lineTo(lx, ly + ls); g.closePath(); g.fill();
-  g.fillStyle = INK; g.font = `900 64px 'Orbitron', ${sans}`; g.textBaseline = "middle"; g.fillText("VIBEL", lx + ls + 28, ly + ls / 2 + 2);
+  g.fillStyle = "#fff"; g.font = `900 64px ${sans}`; g.textBaseline = "middle"; g.textAlign = "left"; g.fillText("VIBEL", lx + ls + 26, ly + ls / 2 + 2);
+  g.fillStyle = YELLOW; g.font = `900 96px ${sans}`; g.textBaseline = "alphabetic"; g.fillText("성적표", 130, 430);
 
-  g.font = `900 88px ${sans}`; g.textBaseline = "alphabetic"; g.fillText("평가 등급", 96, 420 + oy);
-  g.fillStyle = INK; g.fillRect(96, 470 + oy, W - 192, 6);
-
-  const top = 560 + oy;
+  const rows = grades.slice(0, 7);
+  const top = 500, room = H - 300 - top - 120;
+  const rowH = Math.min(320, Math.floor(room / Math.max(1, rows.length)));
+  const tileH = rowH - 30, big = Math.min(200, Math.round(tileH * 0.72));
   rows.forEach((r, i) => {
-    const y = top + i * rowH;
-    g.fillStyle = r.grade === "F" ? BRAND : INK;
-    g.font = `900 120px ${sans}`; g.textBaseline = "middle"; g.textAlign = "center";
-    g.fillText(r.grade, 96 + 60, y + rowH / 2);
-    g.textAlign = "left"; g.fillStyle = INK; g.font = `700 60px ${sans}`;
-    g.fillText(r.name, 96 + 170, y + rowH / 2 + 2);
-    g.fillStyle = LINE; g.fillRect(96, y + rowH - 2, W - 192, 2);
+    const L = LOOK[r.grade] || LOOK.B;
+    const y = top + i * rowH, x = 130, w = W - 260;
+    g.beginPath(); g.roundRect(x, y, w, tileH, 40); g.fillStyle = L.tile; g.fill();
+    g.lineWidth = L.edge === "rainbow" ? 6 : 3;
+    g.strokeStyle = L.edge === "rainbow" ? rainbow(g, x, y, x + w, y + tileH, L.stops) : L.edge; g.stroke();
+    if (r.grade === "F") { // 경고 사선 줄무늬
+      g.save(); g.beginPath(); g.roundRect(x, y, w, tileH, 40); g.clip(); g.globalAlpha = 0.12; g.fillStyle = "#FF3B6B";
+      for (let k = -tileH; k < w; k += 56) { g.beginPath(); g.moveTo(x + k, y + tileH); g.lineTo(x + k + 28, y + tileH); g.lineTo(x + k + 28 + tileH, y); g.lineTo(x + k + tileH, y); g.closePath(); g.fill(); }
+      g.restore();
+    }
+    const cx = x + 170, cy = y + tileH / 2;
+    g.save(); g.shadowColor = L.glow; g.shadowBlur = r.grade === "S" ? 70 : 45;
+    g.fillStyle = rainbow(g, cx - big / 2, cy - big / 2, cx + big / 2, cy + big / 2, L.stops);
+    g.font = `900 ${big}px ${sans}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(r.grade, cx, cy + big * 0.04); g.restore();
+    if (r.grade === "S") { sparkle(g, cx + big * 0.55, cy - big * 0.45, 26, "#fff"); sparkle(g, cx - big * 0.55, cy + big * 0.4, 18, "#FFF6D0"); sparkle(g, x + w - 70, y + 50, 16, "#fff"); }
+    if (r.grade === "A") sparkle(g, cx + big * 0.5, cy - big * 0.42, 18, "#FFF1B0");
+    g.fillStyle = "#fff"; g.font = `800 ${Math.min(64, Math.round(tileH * 0.25))}px ${sans}`; g.textAlign = "left"; g.textBaseline = "middle";
+    g.fillText(r.name, x + 330, cy + 2);
   });
-  if (!rows.length) { g.fillStyle = MUTED; g.font = `700 56px ${sans}`; g.textBaseline = "middle"; g.fillText("등급 없음", 96, top + 80); }
+  if (!rows.length) { g.fillStyle = "rgba(255,255,255,.7)"; g.font = `700 56px ${sans}`; g.textBaseline = "middle"; g.textAlign = "left"; g.fillText("등급 없음", 130, top + 80); }
 
-  g.fillStyle = MUTED; g.font = `500 40px ${sans}`; g.textBaseline = "alphabetic"; g.textAlign = "left";
-  g.fillText("문제 못 찾음 ≠ 안전 보증", 96, top + Math.max(1, rows.length) * rowH + 120);
+  g.fillStyle = "rgba(255,255,255,.6)"; g.font = `500 38px ${sans}`; g.textAlign = "center"; g.textBaseline = "alphabetic";
+  g.fillText("문제 못 찾음 ≠ 안전 보증", W / 2, H - 200);
 
   return await new Promise<Blob>((ok, bad) => c.toBlob((b) => (b ? ok(b) : bad(new Error("toBlob"))), "image/png"));
 }

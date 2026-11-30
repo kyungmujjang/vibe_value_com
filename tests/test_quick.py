@@ -37,7 +37,12 @@ def test_url_quick_finds_key_and_only_quick_items():
     assert [a["id"] for a in card["alarms"]] == [1] and card["alarms"][0]["reissue"]
     assert KEY not in str(card)  # 가린 값도 안 내보냄 (2026-11-29: 세부는 유료)
     assert not card["clear"] and "score" not in card  # 총점 없음 (2026-11-29)
-    assert card["grades"][0]["key"] == "secrets" and card["grades"][0]["grade"] == "F"
+    # 주소 평가의 키 노출 = "노출 방지" 묶음 F (2026-11-30, 옛 "비밀값 관리" F 한 줄을 대체)
+    res2, extra = quick._url_all(SITE, fetch=fetch, request=request)
+    card2 = quick.summarize(res2, "quick_url", extra=extra)
+    g = {x["key"]: x for x in card2["grades"]}
+    assert g["exposure"]["grade"] == "F" and "AI·개발 키" in g["exposure"]["why"] and KEY not in str(card2)
+    assert card2["grades"][0]["grade"] == "F"
 
 
 def test_details_are_hidden_except_keys():
@@ -288,3 +293,13 @@ def test_hsts_preloaded_platforms_and_meta_csp():
                           "frame": True, "nosniff": True, "csp": True})
     assert g.grade == "S", g
     assert grades._meta_csp('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'">') == "default-src 'none'"
+
+
+def test_finish_group_cells_from_24_26():
+    from scanner import grades
+    r = {24: CheckResult(24, Status.FAIL, ["og:image 없음 (공유 미리보기 이미지)"]), 26: CheckResult(26, Status.FAIL, ["토스페이먼츠 테스트 키 노출: test_ck_..."])}
+    g = grades.finish_group(r, '<meta property="og:description" content="좋은 앱입니다">')
+    assert g.grade == "B" and g.note == "미리보기 이미지 없음 · 테스트 키 남음"
+    ok = {24: CheckResult(24, Status.PASS, []), 26: CheckResult(26, Status.PASS, [])}
+    assert grades.finish_group(ok, '<meta name="description" content="좋은 앱입니다">').grade == "S"
+    assert grades.finish_group(ok, "<html></html>").grade == "A"

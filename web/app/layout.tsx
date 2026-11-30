@@ -7,8 +7,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "VIBEL",
-  description: "바이브 코딩 커뮤니티 · 내 프로그램 평가",
-  openGraph: { title: "VIBEL", description: "바이브 코딩 커뮤니티 · 내 프로그램 평가", type: "website" },
+  description: "바이브 코딩 커뮤니티 · 내 프로그램 성적표",
+  openGraph: { title: "VIBEL", description: "바이브 코딩 커뮤니티 · 내 프로그램 성적표", type: "website" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };

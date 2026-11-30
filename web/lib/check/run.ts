@@ -7,12 +7,12 @@ export const TIME_LIMIT_MS = 8000;
 export function runCheck(job: Job): Promise<QuickResult> {
   return new Promise((resolve, reject) => {
     const w = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
-    const timer = setTimeout(() => { w.terminate(); reject(new Error("평가 시간 초과 (파일을 줄여서 다시)")); }, TIME_LIMIT_MS);
+    const timer = setTimeout(() => { w.terminate(); reject(new Error("채점 시간 초과 (파일을 줄여서 다시)")); }, TIME_LIMIT_MS);
     w.onmessage = (e: MessageEvent<{ ok: boolean; result?: QuickResult; error?: string }>) => {
       clearTimeout(timer); w.terminate();
-      if (e.data.ok && e.data.result) resolve(e.data.result); else reject(new Error(e.data.error || "평가 실패"));
+      if (e.data.ok && e.data.result) resolve(e.data.result); else reject(new Error(e.data.error || "채점 실패"));
     };
-    w.onerror = () => { clearTimeout(timer); w.terminate(); reject(new Error("평가 실패")); };
+    w.onerror = () => { clearTimeout(timer); w.terminate(); reject(new Error("채점 실패")); };
     w.postMessage(job, job.kind === "zip" ? [job.buf] : []);
   });
 }

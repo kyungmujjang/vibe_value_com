@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
   }
   // 하루 횟수는 DB에서 셈 (서버마다 따로 세지 않게). 입력이 맞는 요청만 셈
   const ok = await bumpLimit(`score:${ipHash}`, DAILY);
-  if (ok === false) return fail(429, `오늘 무료 평가 ${DAILY}번 다 씀`);
+  if (ok === false) return fail(429, `오늘 무료 성적표 ${DAILY}번 다 씀`);
   if (ok === null && PROD) return fail(503, "잠시 뒤 다시");
 
   const r = await scanUrl(payload.url);

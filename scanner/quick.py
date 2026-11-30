@@ -150,7 +150,8 @@ def _url_all(url: str, deadline: float = URL_DEADLINE, fetch=None, request=None)
         f31 = ex.submit(_safe, 31, lambda: check_31_business_info.check(url, page=page, fetch=fetch))  # 약관·회사 페이지 GET 최대 4번
         fpol = ex.submit(lambda: grades.policy_group(url, page.sources, fetch))         # 처리방침 링크 GET 1번
         out += [f14.result(), f15.result(), f17.result(), f24.result(), _check_26(page), f31.result()]
-        extra = []
+        byid = {r.item_id: r for r in out}
+        extra = [grades.exposure_group(byid), grades.finish_group(byid, dict(page.sources).get(url, ""))]
         for fut, name in ((fweb, "web"), (fpol, "policy")):
             try:
                 v = fut.result()
@@ -257,9 +258,9 @@ def summarize(results: list[CheckResult], mode: str, seconds: Optional[float] = 
         if st.get(31) not in (None, Status.NOT_APPLICABLE):
             groups.append(grades.business_group(st.get(31)))
     else:
-        groups += list(extra or []) + [grades.business_group(st.get(31))]
-        if any(i in fails for i in (1, 2, 3)):  # 주소 점검에선 코드를 못 보니 비밀값 묶음은 경보가 있을 때만 F로 보임
-            groups.insert(0, grades.Group("secrets", "비밀값 관리", "F", [grades.Cell("키 노출 없음", False)], "키 노출"))
+        groups += list(extra or [])
+        if st.get(31) is not Status.NOT_APPLICABLE:  # 결제가 없으면 묶음을 안 보임 (흐린 "정밀 채점에서"로 보이면 오해, 2026-11-30)
+            groups.append(grades.business_group(st.get(31)))
     order = {"F": 0, "C": 1, "B": 2, "A": 3, "S": 4, None: 5}
     groups.sort(key=lambda g: order[g.grade])
     unknown_alarm = [i for i in ALARM_ITEMS if st.get(i) is Status.UNKNOWN]
@@ -273,8 +274,9 @@ def summarize(results: list[CheckResult], mode: str, seconds: Optional[float] = 
         "grades": [{"key": g.key, "name": g.name, "grade": g.grade, "why": grades.why(g)} for g in groups],
         "others": [{"name": t, "ok": st[i] is Status.PASS} for i, t in OTHER_TITLES.items()
                    if st.get(i) in (Status.PASS, Status.FAIL)],
+        # 주소 평가는 24·26번이 "배포 완성도" 묶음으로 들어가므로 다듬기 줄에서 뺌 (2026-11-30)
         "polish": [{"name": t, "ok": st[i] is Status.PASS} for i, t in POLISH_TITLES.items()
-                   if st.get(i) in (Status.PASS, Status.FAIL)],
+                   if st.get(i) in (Status.PASS, Status.FAIL) and not (code is None and i in (24, 26))],
     }
 
 
