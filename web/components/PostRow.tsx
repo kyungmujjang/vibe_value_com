@@ -13,6 +13,15 @@ function Bubble() {
   );
 }
 
+function Eye() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+      <circle cx="8" cy="8" r="2" fill="currentColor" />
+    </svg>
+  );
+}
+
 export default function PostRow({ p, pinned = false }: { p: Row; pinned?: boolean }) {
   return (
     <Link href={`/p/${p.id}`} className={`row${pinned ? " pinned" : ""}`}>
@@ -28,7 +37,7 @@ export default function PostRow({ p, pinned = false }: { p: Row; pinned?: boolea
         </span>
       </span>
       <span className="row-r">
-        <span className="views" aria-label={`조회 ${p.views}`}>{p.views}</span>
+        <span className="views" aria-label={`조회 ${p.views}`}><Eye />{p.views}</span>
         <span className="up" aria-label={`추천 ${p.up}`}><Banana size={15} peeled={p.up >= BEST_MIN_UP} />{p.up}</span>
       </span>
     </Link>

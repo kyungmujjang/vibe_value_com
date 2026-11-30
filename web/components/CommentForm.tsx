@@ -82,7 +82,7 @@ export default function CommentForm({ postId, siteKey, member }: { postId: numbe
           <label className="field">닉네임
             <input className="input" value={nick} maxLength={12} onChange={(e) => edit(() => setNick(e.target.value))} />
           </label>
-          <label className="field">비밀번호 (수정·삭제용)
+          <label className="field">비밀번호 (수정·삭제용, 4자 이상)
             <input className="input" type="password" autoComplete="new-password" value={pw} maxLength={64} onChange={(e) => edit(() => setPw(e.target.value))} />
           </label>
         </div>

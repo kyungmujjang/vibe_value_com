@@ -10,6 +10,8 @@
 from __future__ import annotations
 
 import os
+import socket
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
@@ -50,5 +52,15 @@ def post_quick_url(body: UrlRequest) -> dict:
         check_url(url)
     except BlockedTarget as e:
         raise HTTPException(400, str(e))
-    return quick.quick_url(url)
+    # 사용자가 고칠 수 있는 원인은 400으로 알림 (2026-11-30): 주소 오타(이름을 못 찾음)·사이트가 응답하지 않음.
+    # 그냥 두면 등급이 전부 "정밀 점검에서"로 나와 무엇이 잘못됐는지 모름.
+    host = urlsplit(url).hostname or ""
+    try:
+        socket.getaddrinfo(host, None)
+    except OSError:
+        raise HTTPException(400, "주소를 찾을 수 없음")
+    out = quick.quick_url(url)
+    if not out.get("alarms") and not out.get("clear") and not out.get("blocked") and not any(g.get("grade") for g in out.get("grades", [])):
+        raise HTTPException(400, "사이트에 연결 안 됨")
+    return out
 

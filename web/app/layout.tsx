@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import NavLinks from "@/components/NavLinks";
 import { currentUser } from "@/lib/auth";
 import { loginEnabled } from "@/lib/session";
 import "./globals.css";
@@ -31,10 +32,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0H24L0 24Z" fill="#B0244A" /><path d="M24 0V24H0Z" fill="#FFC72C" /></svg>
               VIBEL
             </Link>
-            <nav className="nav" aria-label="주 메뉴">
-              <Link href="/apps">프로젝트</Link>
-              <Link href="/score">점검</Link>
-            </nav>
+            <NavLinks />
             {me?.nickname ? (
               <form action="/auth/logout" method="post" className="auth">
                 <span className="login">{me.nickname}</span>

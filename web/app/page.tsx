@@ -44,7 +44,7 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
           <button type="submit" className="btn ghost">검색</button>
           {q && <Link href={board.key !== "all" ? `/?b=${board.key}` : "/"} className="btn ghost">검색 지움</Link>}
         </form>
-        {failed && <p className="empty">글을 불러오지 못함</p>}
+        {failed && <div className="empty">글을 불러오지 못함<div><a href={`/?${keep({})}`} className="btn ghost retry">다시 불러오기</a></div></div>}
         {!failed && posts.length === 0 && <p className="empty">{q ? `"${q}" 결과 없음` : "글 없음"}</p>}
         {notices.map((p) => <PostRow key={`n${p.id}`} p={p} pinned />)}
         {posts.filter((p) => !notices.some((n) => n.id === p.id)).map((p) => <PostRow key={p.id} p={p} />)}

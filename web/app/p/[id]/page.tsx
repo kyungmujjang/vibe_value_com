@@ -3,7 +3,7 @@ import { BOARDS, headLabel } from "@/lib/boards";
 import BoardNav, { BoardMenuButton } from "@/components/BoardNav";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import CommentActions from "@/components/CommentActions";
+import CommentMenu from "@/components/CommentActions";
 import CommentForm from "@/components/CommentForm";
 import { AppIcon } from "@/components/AppCard";
 import GradeCard from "@/components/GradeCard";
@@ -100,12 +100,9 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
               <div className="c-h">
                 {c.author_id ? <b className="c-who">{c.author?.nickname ?? "탈퇴"}</b> : <span className="c-who anon">{c.anon_nick}<span className="tag">{c.anon_no}</span></span>}
                 <span className="c-time">{shortTime(c.created_at)}</span>
-                <span className="grow" />
-                <ReportButton target="comment" targetId={c.id} />
-                {!c.author_id && <CommentActions id={c.id} body={c.body} />}
-                {c.author_id && me?.nickname && me.id === c.author_id && <CommentActions id={c.id} body={c.body} member />}
               </div>
               <span className="body">{c.body}</span>
+              <CommentMenu id={c.id} body={c.body} canEdit={!c.author_id ? "anon" : me?.nickname && me.id === c.author_id ? "member" : null} />
             </div>
           ))}
           <CommentForm postId={post.id} siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""} member={me?.nickname ?? null} />

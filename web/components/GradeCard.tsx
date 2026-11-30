@@ -10,7 +10,6 @@ export default function GradeCard({ card }: { card: ScoreCard }) {
     <section className="qr gc" aria-label="점검 등급">
       <div className="gc-h">
         <h2>점검 등급</h2>
-        {card.verified && <span className="small">주인 인증</span>}
       </div>
       {rows.map((g, i) => (
         <div key={g.key} className={`qr-row${i === 0 ? " qr-first" : ""}`}>

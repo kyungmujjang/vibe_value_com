@@ -49,7 +49,8 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
   async function run(raw: string) {
     const input = guessInput(raw);
     if (!input) return;
-    if (input.code !== undefined) return local({ kind: "paste", files: [[input.filename, input.code]] }, input.filename);
+    // 파일 이름은 언어 짐작용(점검기에 넘김)일 뿐 — 화면 제목은 사실대로 "붙여넣은 코드" (2026-11-30)
+    if (input.code !== undefined) return local({ kind: "paste", files: [[input.filename, input.code]] }, "붙여넣은 코드");
     setErr(""); setFailed(false); setResult(null);
     setLoading(true);
     setShareUrl(input.url || "");
@@ -92,7 +93,9 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
           <input ref={fileIn} type="file" multiple className="sr" tabIndex={-1} aria-hidden="true" onChange={(e) => { pickFiles(e.target.files); e.target.value = ""; }} />
           <input ref={dirIn} type="file" className="sr" tabIndex={-1} aria-hidden="true" {...({ webkitdirectory: "" } as object)} onChange={(e) => { pickFiles(e.target.files); e.target.value = ""; }} />
         </form>
+        <div aria-live="polite">
         {result && <QuickResultView result={result} target={target} canShare={canShare} shareUrl={result.mode === "quick_url" ? shareUrl : ""} />}
+        </div>
       </main>
     </div>
   );

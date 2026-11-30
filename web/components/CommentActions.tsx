@@ -2,12 +2,12 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { userFixable } from "./CommentForm";
+import { ReportForm } from "./ReportButton";
 
-// 댓글 "수정 · 삭제": 비회원 댓글은 작성 때 정한 비밀번호로, 회원 본인 댓글(member)은 로그인으로 확인 (2026-11-30).
-// 서버 쪽 실패는 글자 없이 버튼이 "다시 수정·삭제", 비밀번호 틀림 같은 입력 오류만 짧게.
-export default function CommentActions({ id, body, member = false }: { id: number; body: string; member?: boolean }) {
+/** 댓글 수정·삭제 양식: 비회원 댓글은 작성 때 정한 비밀번호로, 회원 본인 댓글(member)은 로그인으로 확인 (2026-11-30).
+ *  서버 쪽 실패는 글자 없이 버튼이 "다시 수정·삭제", 비밀번호 틀림 같은 입력 오류만 짧게. */
+function EditForm({ id, body, member, mode, onClose }: { id: number; body: string; member: boolean; mode: "edit" | "delete"; onClose: () => void }) {
   const router = useRouter();
-  const [mode, setMode] = useState<"" | "edit" | "delete">("");
   const [pw, setPw] = useState("");
   const [text, setText] = useState(body);
   const [msg, setMsg] = useState("");
@@ -32,8 +32,7 @@ export default function CommentActions({ id, body, member = false }: { id: numbe
         if ((userFixable(res.status, data.error) || wrongPw) && data.error) setMsg(data.error);
         else setFailed(true);
       } else {
-        setMode("");
-        setPw("");
+        onClose();
         router.refresh();
       }
     } catch {
@@ -43,16 +42,6 @@ export default function CommentActions({ id, body, member = false }: { id: numbe
     }
   }
 
-  const open = (m: "edit" | "delete") => { setMode(m); setMsg(""); setFailed(false); };
-
-  if (!mode) {
-    return (
-      <span className="c-acts">
-        <button type="button" onClick={() => open("edit")}>수정</button>
-        <button type="button" onClick={() => open("delete")}>삭제</button>
-      </span>
-    );
-  }
   const label = mode === "edit" ? "수정" : "삭제";
   const ready = (member || pw.length >= 4) && (mode !== "edit" || text.trim().length > 0);
   return (
@@ -66,9 +55,43 @@ export default function CommentActions({ id, body, member = false }: { id: numbe
             onChange={(e) => { setPw(e.target.value); setMsg(""); }} aria-label="댓글 비밀번호" />
         )}
         <button type="submit" className="btn" disabled={busy || !ready}>{failed ? `다시 ${label}` : label}</button>
-        <button type="button" className="btn ghost" onClick={() => { setMode(""); setMsg(""); setFailed(false); }}>취소</button>
+        <button type="button" className="btn ghost" onClick={onClose}>취소</button>
       </div>
       {msg && <span className="err" role="alert">{msg}</span>}
     </form>
+  );
+}
+
+/** 댓글 하나의 "⋯" 메뉴 (2026-11-30 사용자 결정): 누르면 신고·수정·삭제가 펼쳐짐. 양식은 댓글 본문 아래에 열림.
+ *  canEdit: "anon"(비회원 댓글, 비밀번호) · "member"(내 회원 댓글) · null(남의 회원 댓글 — 신고만). */
+export default function CommentMenu({ id, body, canEdit }: { id: number; body: string; canEdit: "anon" | "member" | null }) {
+  const [state, setState] = useState<"" | "menu" | "report" | "edit" | "delete">("");
+  const [reported, setReported] = useState(false);
+  const close = () => setState("");
+  return (
+    <>
+      <span className="c-ctl">
+        {state === "menu" ? (
+          <span className="c-acts">
+            <button type="button" disabled={reported} onClick={() => setState("report")}>{reported ? "신고됨" : "신고"}</button>
+            {canEdit && <button type="button" onClick={() => setState("edit")}>수정</button>}
+            {canEdit && <button type="button" onClick={() => setState("delete")}>삭제</button>}
+            <button type="button" aria-label="메뉴 닫기" onClick={close}>
+              <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+            </button>
+          </span>
+        ) : (
+          <span className="c-acts">
+            <button type="button" aria-label="댓글 메뉴" aria-expanded={state !== ""} onClick={() => setState(state === "" ? "menu" : "")}>
+              <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="10" r="1.6" fill="currentColor" /><circle cx="10" cy="10" r="1.6" fill="currentColor" /><circle cx="15.5" cy="10" r="1.6" fill="currentColor" /></svg>
+            </button>
+          </span>
+        )}
+      </span>
+      {state === "report" && <div className="c-form"><ReportForm target="comment" targetId={id} onDone={() => { setReported(true); close(); }} onCancel={close} /></div>}
+      {(state === "edit" || state === "delete") && canEdit && (
+        <div className="c-form"><EditForm id={id} body={body} member={canEdit === "member"} mode={state} onClose={close} /></div>
+      )}
+    </>
   );
 }
