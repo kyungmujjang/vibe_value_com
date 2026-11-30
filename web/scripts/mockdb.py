@@ -4,7 +4,7 @@ import json, http.server, datetime
 now=datetime.datetime.now(datetime.timezone.utc)
 def t(m): return (now-datetime.timedelta(minutes=m)).isoformat()
 posts=[
- dict(id=7,head="자랑",title="커서로 만든 가계부 앱 점수 92 나옴",comment_count=4,card=dict(verified=True,grades=[dict(key="secrets",name="비밀값 관리",grade="A"),dict(key="web",name="웹 기본 보안",grade="S"),dict(key="stability",name="실행 안정성",grade="B")],prev_grades=dict(secrets="F")),author=dict(nickname="코딩하는곰"),created_at=t(5),views=41,up=12,down=0),
+ dict(id=7,head="자랑",title="커서로 만든 가계부 앱 점수 92 나옴",comment_count=4,card=dict(verified=True,grades=[dict(key="secrets",name="비밀값 관리",grade="A"),dict(key="web",name="웹 기본 보안",grade="S"),dict(key="stability",name="실행 안정성",grade="B")]),author=dict(nickname="코딩하는곰"),created_at=t(5),views=41,up=12,down=0),
  dict(id=6,head="질문",title="Supabase RLS 켜니까 글이 안 보여요 어디를 봐야 하나요",comment_count=7,card=None,author=dict(nickname="초보바이버"),created_at=t(32),views=88,up=3,down=0),
  dict(id=5,head="정보",title="Vercel 환경 변수에 키 넣을 때 NEXT_PUBLIC 붙이면 안 되는 것들 정리",comment_count=12,card=None,author=dict(nickname="밤샘개발"),created_at=t(95),views=230,up=27,down=1),
  dict(id=4,head="잡담",title="노션 연동 스크립트 고쳤더니 에러 처리 B → A",comment_count=2,card=None,author=dict(nickname="자동화덕후"),created_at=t(300),views=57,up=5,down=0),
@@ -42,5 +42,11 @@ class H(http.server.BaseHTTPRequestHandler):
         else: data=[]
         body=json.dumps(data).encode()
         self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers(); self.wfile.write(body)
+    def do_POST(self):  # 쓰기 흉내 (화면 확인용): rpc/bump_limit = true, 나머지는 성공만 돌려줌
+        n = int(self.headers.get("Content-Length") or 0); self.rfile.read(n)
+        body = b"true" if "/rpc/bump_limit" in self.path else b"[]"
+        self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers(); self.wfile.write(body)
+    do_PATCH = do_POST
+    do_DELETE = do_POST
     def log_message(self,*a): pass
 http.server.HTTPServer(("127.0.0.1",5498),H).serve_forever()

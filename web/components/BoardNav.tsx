@@ -1,7 +1,7 @@
 "use client";
 // 게시판 목록: 컴퓨터 = 왼쪽에 주르륵 (네이버 카페 PC판처럼), 휴대폰 = ☰ 버튼을 누르면 왼쪽에서 밀려 나오는 서랍.
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CATEGORIES } from "@/lib/app";
 import { BOARD_GROUPS } from "@/lib/boards";
 
@@ -55,8 +55,10 @@ function List({ current, sub, onPick }: Props & { onPick?: () => void }) {
 
 export default function BoardNav({ current, sub }: Props) {
   const [open, setOpen] = useState(false);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const back = useRef<HTMLElement | null>(null); // 열기 전 초점 (닫으면 돌려놓음)
   useEffect(() => {
-    const on = () => setOpen(true);
+    const on = () => { back.current = document.activeElement as HTMLElement | null; setOpen(true); };
     window.addEventListener(OPEN, on);
     return () => window.removeEventListener(OPEN, on);
   }, []);
@@ -65,14 +67,15 @@ export default function BoardNav({ current, sub }: Props) {
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("keydown", esc);
     document.body.style.overflow = "hidden";
-    return () => { document.removeEventListener("keydown", esc); document.body.style.overflow = ""; };
+    requestAnimationFrame(() => closeRef.current?.focus()); // 키보드 초점을 서랍 안으로 (2026-11-30)
+    return () => { document.removeEventListener("keydown", esc); document.body.style.overflow = ""; back.current?.focus?.(); };
   }, [open]);
   return (
     <>
       <nav className="bnav" aria-label="게시판"><List current={current} sub={sub} /></nav>
       <div className={`bnav-shade${open ? " open" : ""}`} onClick={() => setOpen(false)} aria-hidden="true" />
-      <nav id="bnav-drawer" className={`bnav-drawer${open ? " open" : ""}`} aria-label="게시판" aria-hidden={!open} inert={!open}>
-        <button type="button" className="bnav-close" aria-label="닫기" onClick={() => setOpen(false)}>
+      <nav id="bnav-drawer" className={`bnav-drawer${open ? " open" : ""}`} aria-label="게시판 목록" aria-hidden={!open} inert={!open} role="dialog" aria-modal="true">
+        <button type="button" ref={closeRef} className="bnav-close" aria-label="닫기" onClick={() => setOpen(false)}>
           <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
         </button>
         <List current={current} sub={sub} onPick={() => setOpen(false)} />

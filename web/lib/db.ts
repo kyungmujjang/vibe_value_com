@@ -9,11 +9,11 @@ const PUB = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
 const SECRET = process.env.SUPABASE_SECRET_KEY || "";
 
 export const PAGE_SIZE = 30;
-export const HEADS = ["잡담", "질문", "정보", "후기", "협업", "자랑", "공지", "앱"] as const;
+export const HEADS = ["잡담", "질문", "정보", "후기", "협업", "자랑", "스킬", "공지", "앱"] as const;
 
 /** 점수 카드 = 등급 묶음 (2026-11-29). 묶음 이름·등급 글자만 — 경보 이름·구멍 내용은 저장하지 않음. */
 export type Grade = "S" | "A" | "B" | "C" | "F";
-export type ScoreCard = { verified: boolean; target_host: string | null; grades: { key: string; name: string; grade: Grade | null }[]; prev_grades: Record<string, Grade> | null };
+export type ScoreCard = { verified: boolean; target_host: string | null; grades: { key: string; name: string; grade: Grade | null }[] };
 export type AppInfo = { category: string; tagline: string; url: string | null; icon: string | null; shots: string[]; link_hidden?: boolean };
 export type PostRow = {
   id: number; head: string; title: string; views: number; up: number; down: number; comment_count: number; created_at: string;
@@ -29,7 +29,7 @@ export function ownerVerified(app: { url: string | null } | null, card: { verifi
 }
 export type CommentRow = { id: number; author_id: string | null; anon_nick: string | null; anon_no: number | null; body: string; created_at: string; author: { nickname: string } | null };
 
-const POST_COLS = "id,head,title,views,up,down,comment_count,created_at,author:profiles(nickname),card:score_cards(verified,target_host,grades,prev_grades)";
+const POST_COLS = "id,head,title,views,up,down,comment_count,created_at,author:profiles(nickname),card:score_cards(verified,target_host,grades)";
 const APP_COLS = "app:apps(category,tagline,url,icon,shots,link_hidden)";
 
 export function configured(): boolean {
@@ -109,6 +109,13 @@ export async function insertAnonComment(c: { postId: number; nick: string; pwHas
   await write("POST", "comments", {
     post_id: c.postId, anon_nick: c.nick, anon_pw_hash: c.pwHash, ip_hash: c.ipHash, body: c.body,
   });
+  const post = await read<{ comment_count: number }[]>(`posts?select=comment_count&id=eq.${c.postId}`);
+  if (post[0]) await write("PATCH", `posts?id=eq.${c.postId}`, { comment_count: post[0].comment_count + 1 });
+}
+
+/** 회원 댓글 (2026-11-30): 닉네임은 profiles에서, 비밀번호·IP 해시 없음. */
+export async function insertMemberComment(c: { postId: number; authorId: string; body: string }) {
+  await write("POST", "comments", { post_id: c.postId, author_id: c.authorId, body: c.body });
   const post = await read<{ comment_count: number }[]>(`posts?select=comment_count&id=eq.${c.postId}`);
   if (post[0]) await write("PATCH", `posts?id=eq.${c.postId}`, { comment_count: post[0].comment_count + 1 });
 }

@@ -22,9 +22,10 @@ export const BOARD_GROUPS: BoardGroup[] = [
   { title: "결과물", boards: [
     { key: "apps", label: "프로젝트", href: "/apps" },
     { key: "show", label: "자랑", head: "자랑" },
+    { key: "skill", label: "스킬 공유", head: "스킬" }, // Claude 스킬·Cursor 규칙 같은 AI 코딩 도구 설정 공유 (2026-11-30)
   ] },
-  { title: "점검", boards: [
-    { key: "check", label: "내 코드·사이트 점검", href: "/score" },
+  { title: "평가", boards: [
+    { key: "check", label: "내 코드·사이트 평가", href: "/score" },
   ] },
 ];
 

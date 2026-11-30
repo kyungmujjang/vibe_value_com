@@ -53,8 +53,8 @@ async function rest(method: string, path: string, body?: unknown, prefer = "retu
  *  글쓴이 조건을 DB 삭제 조건에 같이 넣어, 남의 글이면 한 줄도 안 지워짐. 댓글·추천·앱 정보는 DB가 같이 지움(on delete cascade). */
 export async function deleteOwnPost(id: number, authorId: string): Promise<boolean> {
   if (!URL_ || !SECRET) return false;
-  const own = await rest("GET", `posts?select=id,head&id=eq.${id}&author_id=eq.${authorId}`, undefined, "return=representation");
-  const rows = own.ok ? ((await own.json()) as { id: number; head: string }[]) : [];
+  const own = await rest("GET", `posts?select=id,head,score_card_id&id=eq.${id}&author_id=eq.${authorId}`, undefined, "return=representation");
+  const rows = own.ok ? ((await own.json()) as { id: number; head: string; score_card_id: string | null }[]) : [];
   if (!rows.length) return false;
   if (rows[0].head === "앱") {
     const a = await rest("GET", `apps?select=icon,shots&post_id=eq.${id}`, undefined, "return=representation");
@@ -62,7 +62,10 @@ export async function deleteOwnPost(id: number, authorId: string): Promise<boole
     if (app) await removeImages([...(app.icon ? [app.icon] : []), ...(app.shots || [])]);
   }
   const del = await rest("DELETE", `posts?id=eq.${id}&author_id=eq.${authorId}`, undefined, "return=representation");
-  return del.ok && ((await del.json()) as unknown[]).length === 1;
+  const ok = del.ok && ((await del.json()) as unknown[]).length === 1;
+  // 글에 붙었던 등급 카드도 지움 (score_cards는 공개 읽기라 글이 없어도 호스트·등급이 남으면 안 됨)
+  if (ok && rows[0].score_card_id) await rest("DELETE", `score_cards?id=eq.${rows[0].score_card_id}`);
+  return ok;
 }
 
 export async function appsToday(authorId: string): Promise<number> {

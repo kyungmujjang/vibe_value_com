@@ -1,5 +1,5 @@
-// 무료 점검 (배포 주소만): 점검 서버(FastAPI)의 /quick/url 로 넘김. 가입 없이 IP당 하루 3번.
-// 붙여 넣은 코드는 서버로 받지 않음 (2026-11-29) — 브라우저 안에서 점검(lib/check/quick.ts). 코드가 오면 거절.
+// 무료 평가 (배포 주소만): 평가 서버(FastAPI)의 /quick/url 로 넘김. 가입 없이 IP당 하루 3번.
+// 붙여 넣은 코드는 서버로 받지 않음 (2026-11-29) — 브라우저 안에서 평가(lib/check/quick.ts). 코드가 오면 거절.
 import { NextResponse, type NextRequest } from "next/server";
 import { clientIp, hashIp } from "@/lib/comment";
 import { allow } from "@/lib/guard";
@@ -19,7 +19,7 @@ function fail(status: number, error: string) {
 }
 
 export async function POST(req: NextRequest) {
-  // 우리 화면에서 온 요청만 (남이 스크립트로 우리 서버를 점검 통로로 쓰지 않게). 브라우저 POST는 Origin을 붙임.
+  // 우리 화면에서 온 요청만 (남이 스크립트로 우리 서버를 평가 통로로 쓰지 않게). 브라우저 POST는 Origin을 붙임.
   if (!sameOrigin(req.headers.get("origin"), req.headers.get("host"))) return fail(403, "잘못된 요청");
   if (!SALT && PROD) return fail(503, "서버 설정 없음");
   const raw = await req.text();
@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
   }
   // 하루 횟수는 DB에서 셈 (서버마다 따로 세지 않게). 입력이 맞는 요청만 셈
   const ok = await bumpLimit(`score:${ipHash}`, DAILY);
-  if (ok === false) return fail(429, `오늘 무료 점검 ${DAILY}번 다 씀`);
+  if (ok === false) return fail(429, `오늘 무료 평가 ${DAILY}번 다 씀`);
   if (ok === null && PROD) return fail(503, "잠시 뒤 다시");
 
   const r = await scanUrl(payload.url);

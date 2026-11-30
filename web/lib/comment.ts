@@ -30,6 +30,14 @@ export function validateAnonComment(input: CommentInput): { ok: true; value: Cle
   return { ok: true, value: { nick, password, body } };
 }
 
+/** 회원 댓글 본문 (2026-11-30): 길이·제어 문자만. 링크는 회원이라 허용. */
+export function validateMemberBody(body: unknown): { ok: true; value: string } | { ok: false; error: string } {
+  const v = typeof body === "string" ? body.replace(CONTROL, "").trim() : "";
+  if (!v) return { ok: false, error: "댓글 내용 없음" };
+  if ([...v].length > MAX_BODY) return { ok: false, error: `댓글은 ${MAX_BODY}자까지` };
+  return { ok: true, value: v };
+}
+
 /** 댓글 수정·삭제 요청: 비밀번호 형식만 (맞는지는 DB 해시와 비교). */
 export function checkPassword(pw: unknown): string | null {
   return typeof pw === "string" && pw.length >= MIN_PW && pw.length <= MAX_PW ? pw : null;

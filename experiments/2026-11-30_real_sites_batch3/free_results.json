@@ -1,0 +1,259 @@
+{
+ "https://codinggunghap.com/": {
+  "mode": "quick_url",
+  "seconds": 5.5,
+  "alarms": [],
+  "clear": true,
+  "blocked": false,
+  "grades": [
+   {
+    "key": "web",
+    "name": "웹 기본 보안",
+    "grade": "B",
+    "why": "HSTS · 끼워 넣기 방지 · nosniff 빠짐"
+   },
+   {
+    "key": "policy",
+    "name": "처리방침",
+    "grade": null,
+    "why": ""
+   },
+   {
+    "key": "business",
+    "name": "사업자 정보",
+    "grade": null,
+    "why": ""
+   }
+  ],
+  "others": [],
+  "polish": [
+   {
+    "name": "공유 미리보기",
+    "ok": false
+   },
+   {
+    "name": "배포 마무리",
+    "ok": true
+   }
+  ]
+ },
+ "https://bloomiworld.net/": {
+  "mode": "quick_url",
+  "seconds": 3.2,
+  "alarms": [],
+  "clear": true,
+  "blocked": false,
+  "grades": [
+   {
+    "key": "web",
+    "name": "웹 기본 보안",
+    "grade": "A",
+    "why": "S까지 CSP·preload"
+   },
+   {
+    "key": "policy",
+    "name": "처리방침",
+    "grade": "S",
+    "why": ""
+   },
+   {
+    "key": "business",
+    "name": "사업자 정보",
+    "grade": null,
+    "why": ""
+   }
+  ],
+  "others": [],
+  "polish": [
+   {
+    "name": "공유 미리보기",
+    "ok": true
+   },
+   {
+    "name": "배포 마무리",
+    "ok": true
+   }
+  ]
+ },
+ "https://rogue-survivor.netlify.app/": {
+  "mode": "quick_url",
+  "seconds": 1.4,
+  "alarms": [],
+  "clear": true,
+  "blocked": false,
+  "grades": [
+   {
+    "key": "web",
+    "name": "웹 기본 보안",
+    "grade": "B",
+    "why": "끼워 넣기 방지 · nosniff 빠짐"
+   },
+   {
+    "key": "policy",
+    "name": "처리방침",
+    "grade": null,
+    "why": ""
+   },
+   {
+    "key": "business",
+    "name": "사업자 정보",
+    "grade": null,
+    "why": ""
+   }
+  ],
+  "others": [],
+  "polish": [
+   {
+    "name": "공유 미리보기",
+    "ok": false
+   },
+   {
+    "name": "배포 마무리",
+    "ok": true
+   }
+  ]
+ },
+ "https://crowndare.onrender.com/": {
+  "mode": "quick_url",
+  "seconds": 1.4,
+  "alarms": [],
+  "clear": false,
+  "blocked": false,
+  "grades": [
+   {
+    "key": "web",
+    "name": "웹 기본 보안",
+    "grade": null,
+    "why": ""
+   },
+   {
+    "key": "policy",
+    "name": "처리방침",
+    "grade": null,
+    "why": ""
+   },
+   {
+    "key": "business",
+    "name": "사업자 정보",
+    "grade": null,
+    "why": ""
+   }
+  ],
+  "others": [],
+  "polish": []
+ },
+ "https://plainfeed.app/": {
+  "mode": "quick_url",
+  "seconds": 1.7,
+  "alarms": [],
+  "clear": true,
+  "blocked": false,
+  "grades": [
+   {
+    "key": "web",
+    "name": "웹 기본 보안",
+    "grade": "B",
+    "why": "HSTS · 끼워 넣기 방지 빠짐"
+   },
+   {
+    "key": "policy",
+    "name": "처리방침",
+    "grade": "A",
+    "why": "S까지 국외 이전·위탁"
+   },
+   {
+    "key": "business",
+    "name": "사업자 정보",
+    "grade": null,
+    "why": ""
+   }
+  ],
+  "others": [],
+  "polish": [
+   {
+    "name": "공유 미리보기",
+    "ok": true
+   },
+   {
+    "name": "배포 마무리",
+    "ok": true
+   }
+  ]
+ },
+ "https://hanpanthe.com/": {
+  "mode": "quick_url",
+  "seconds": 1.7,
+  "alarms": [],
+  "clear": true,
+  "blocked": false,
+  "grades": [
+   {
+    "key": "web",
+    "name": "웹 기본 보안",
+    "grade": "S",
+    "why": ""
+   },
+   {
+    "key": "policy",
+    "name": "처리방침",
+    "grade": "S",
+    "why": ""
+   },
+   {
+    "key": "business",
+    "name": "사업자 정보",
+    "grade": null,
+    "why": ""
+   }
+  ],
+  "others": [],
+  "polish": [
+   {
+    "name": "공유 미리보기",
+    "ok": true
+   },
+   {
+    "name": "배포 마무리",
+    "ok": true
+   }
+  ]
+ },
+ "https://narisecurity.blackmallangcow.com/": {
+  "mode": "quick_url",
+  "seconds": 2.9,
+  "alarms": [],
+  "clear": true,
+  "blocked": false,
+  "grades": [
+   {
+    "key": "web",
+    "name": "웹 기본 보안",
+    "grade": "S",
+    "why": ""
+   },
+   {
+    "key": "policy",
+    "name": "처리방침",
+    "grade": "S",
+    "why": ""
+   },
+   {
+    "key": "business",
+    "name": "사업자 정보",
+    "grade": null,
+    "why": ""
+   }
+  ],
+  "others": [],
+  "polish": [
+   {
+    "name": "공유 미리보기",
+    "ok": true
+   },
+   {
+    "name": "배포 마무리",
+    "ok": true
+   }
+  ]
+ }
+}

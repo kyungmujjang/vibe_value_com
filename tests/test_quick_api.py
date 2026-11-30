@@ -16,10 +16,11 @@ FAKE_KEY = "sk" + "-proj-" + "FAKE" + "x" * 28
 def env(monkeypatch):
     monkeypatch.delenv("VERCEL", raising=False)
     monkeypatch.setenv("VIBE_SCANNER_TOKEN", "t" * 40)
+    monkeypatch.setattr(quick_api.socket, "getaddrinfo", lambda *a, **k: [None])  # 테스트는 DNS를 실제로 풀지 않음
 
 
 def test_token_required(monkeypatch):
-    monkeypatch.setattr(quick, "quick_url", lambda url: {"grades": [], "url": url})
+    monkeypatch.setattr(quick, "quick_url", lambda url: {"grades": [], "clear": True, "url": url})
     body = {"url": "example.com"}
     assert client.post("/quick/url", json=body).status_code == 401
     assert client.post("/quick/url", json=body, headers={"X-Scanner-Token": "x" * 40}).status_code == 401
@@ -60,9 +61,27 @@ def test_internal_address_refused(monkeypatch):
 
 
 def test_url_calls_quick(monkeypatch):
-    monkeypatch.setattr(quick, "quick_url", lambda url: {"url": url})
+    monkeypatch.setattr(quick, "quick_url", lambda url: {"url": url, "clear": True})
     r = client.post("/quick/url", json={"url": "example.com"}, headers={"X-Scanner-Token": "t" * 40})
-    assert r.json() == {"url": "https://example.com"}
+    assert r.json() == {"url": "https://example.com", "clear": True}
+
+
+def test_unknown_host_is_user_fixable(monkeypatch):
+    """주소 오타는 400 "주소를 찾을 수 없음" — 웹이 입력칸 아래에 보여 줌 (2026-11-30)."""
+    def no_dns(*a, **k):
+        raise OSError("no such host")
+    monkeypatch.setattr(quick_api.socket, "getaddrinfo", no_dns)
+    r = client.post("/quick/url", json={"url": "no-such-host.example"}, headers={"X-Scanner-Token": "t" * 40})
+    assert r.status_code == 400 and r.json()["detail"] == "주소를 찾을 수 없음"
+
+
+def test_nothing_judged_means_unreachable(monkeypatch):
+    """아무것도 판정 못 했으면(사이트 무응답) 등급 없는 결과 대신 400 "사이트에 연결 안 됨"."""
+    monkeypatch.setattr(quick, "quick_url", lambda url: {"alarms": [], "clear": False, "blocked": False, "grades": [{"key": "web", "grade": None}]})
+    r = client.post("/quick/url", json={"url": "example.com"}, headers={"X-Scanner-Token": "t" * 40})
+    assert r.status_code == 400 and r.json()["detail"] == "사이트에 연결 안 됨"
+    monkeypatch.setattr(quick, "quick_url", lambda url: {"alarms": [], "clear": False, "blocked": False, "grades": [{"key": "web", "grade": "A"}]})
+    assert client.post("/quick/url", json={"url": "example.com"}, headers={"X-Scanner-Token": "t" * 40}).status_code == 200
 
 
 def test_no_browser_or_ai_libraries():

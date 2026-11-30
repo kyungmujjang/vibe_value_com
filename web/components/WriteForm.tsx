@@ -5,9 +5,9 @@ import { useState } from "react";
 type Edit = { id: number; head: string; title: string; body: string };
 
 /** 글쓰기·수정 같은 양식. heads = 고를 수 있는 말머리 (운영자는 공지 포함). */
-export default function WriteForm({ heads, edit }: { heads: string[]; edit?: Edit }) {
+export default function WriteForm({ heads, edit, initialHead }: { heads: string[]; edit?: Edit; initialHead?: string }) {
   const router = useRouter();
-  const [head, setHead] = useState<string>(edit && heads.includes(edit.head) ? edit.head : heads[0]);
+  const [head, setHead] = useState<string>(edit && heads.includes(edit.head) ? edit.head : initialHead && heads.includes(initialHead) ? initialHead : heads[0]);
   const [title, setTitle] = useState(edit?.title ?? "");
   const [body, setBody] = useState(edit?.body ?? "");
   const [msg, setMsg] = useState("");

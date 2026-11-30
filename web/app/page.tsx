@@ -1,6 +1,7 @@
 import Link from "next/link";
 import BoardNav, { BoardMenuButton } from "@/components/BoardNav";
 import PostRow from "@/components/PostRow";
+import SearchToggle from "@/components/SearchToggle";
 import { boardOf } from "@/lib/boards";
 import { configured, listNotices, listPosts, type PostRow as Row } from "@/lib/db";
 import { cleanQuery } from "@/lib/post";
@@ -33,24 +34,25 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
         <div className="boardHead">
           <BoardMenuButton />
           <h1>{board.label}</h1>
-          <span style={{ flex: 1 }} />
-          {writeEnabled() && <Link href="/write" className="btn">글쓰기</Link>}
+          <span className="grow" />
+          <SearchToggle target="bsearch" initiallyOpen={!!q} />
+          {writeEnabled() && <Link href={board.head && board.head !== "공지" ? `/write?head=${encodeURIComponent(board.head)}` : "/write"} className="btn">글쓰기</Link>}
         </div>
-        <form className="search" role="search" action="/" method="get">
+        <form id="bsearch" className={`search${q ? " open" : ""}`} role="search" action="/" method="get">
           {board.key !== "all" && <input type="hidden" name="b" value={board.key} />}
           <input className="input" type="search" name="q" defaultValue={q} maxLength={30} placeholder="제목·내용 검색" aria-label="검색어" />
           <button type="submit" className="btn ghost">검색</button>
-          {q && <Link href={board.key !== "all" ? `/?b=${board.key}` : "/"} className="small">검색 지움</Link>}
+          {q && <Link href={board.key !== "all" ? `/?b=${board.key}` : "/"} className="btn ghost">검색 지움</Link>}
         </form>
-        {failed && <p className="empty">글을 불러오지 못함</p>}
+        {failed && <div className="empty">글을 불러오지 못함<div><a href={`/?${keep({})}`} className="btn ghost retry">다시 불러오기</a></div></div>}
         {!failed && posts.length === 0 && <p className="empty">{q ? `"${q}" 결과 없음` : "글 없음"}</p>}
         {notices.map((p) => <PostRow key={`n${p.id}`} p={p} pinned />)}
         {posts.filter((p) => !notices.some((n) => n.id === p.id)).map((p) => <PostRow key={p.id} p={p} />)}
-        <nav className="pager" aria-label="쪽">
+        {(page > 1 || posts.length >= 30) && <nav className="pager" aria-label="쪽">
           {page > 1 && <Link href={`/?${keep({ page: String(page - 1) })}`}>이전</Link>}
-          <Link href="#" className="on" aria-current="page">{page}</Link>
+          <span className="on" aria-current="page">{page}</span>
           {posts.length >= 30 && <Link href={`/?${keep({ page: String(page + 1) })}`}>다음</Link>}
-        </nav>
+        </nav>}
       </main>
     </div>
   );

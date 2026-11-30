@@ -1,0 +1,562 @@
+[
+ {
+  "host": "codinggunghap.com",
+  "our_grade": "B",
+  "why": "HSTS · 끼워 넣기 방지 · nosniff 빠짐",
+  "moz_grade": "D",
+  "moz_score": 30,
+  "ours": {
+   "HSTS 6개월+": false,
+   "끼워 넣기 방지": false,
+   "nosniff": false,
+   "http 넘김": true,
+   "CSP 있음": false
+  },
+  "mozilla": {
+   "HSTS 6개월+": false,
+   "끼워 넣기 방지": false,
+   "nosniff": false,
+   "http 넘김": true,
+   "CSP 있음": false
+  },
+  "mozilla_raw": {
+   "content-security-policy": "csp-not-implemented",
+   "cookies": "cookies-not-found",
+   "cross-origin-embedder-policy": "coep-not-implemented",
+   "cross-origin-opener-policy": "coop-not-implemented",
+   "cross-origin-resource-sharing": "cross-origin-resource-sharing-not-implemented",
+   "redirection": "redirection-to-https",
+   "referrer-policy": "referrer-policy-not-implemented",
+   "strict-transport-security": "hsts-not-implemented",
+   "subresource-integrity": "sri-implemented-and-external-scripts-loaded-securely",
+   "x-content-type-options": "x-content-type-options-not-implemented",
+   "x-frame-options": "x-frame-options-not-implemented",
+   "cross-origin-resource-policy": "corp-not-implemented"
+  }
+ },
+ {
+  "host": "bloomiworld.net",
+  "our_grade": "A",
+  "why": "S까지 CSP·preload",
+  "moz_grade": "B+",
+  "moz_score": 80,
+  "ours": {
+   "HSTS 6개월+": true,
+   "끼워 넣기 방지": true,
+   "nosniff": true,
+   "http 넘김": true,
+   "CSP 있음": false
+  },
+  "mozilla": {
+   "HSTS 6개월+": true,
+   "끼워 넣기 방지": true,
+   "nosniff": true,
+   "http 넘김": true,
+   "CSP 있음": false
+  },
+  "mozilla_raw": {
+   "content-security-policy": "csp-implemented-with-unsafe-inline",
+   "cookies": "cookies-not-found",
+   "cross-origin-embedder-policy": "coep-not-implemented",
+   "cross-origin-opener-policy": "coop-not-implemented",
+   "cross-origin-resource-sharing": "cross-origin-resource-sharing-not-implemented",
+   "redirection": "redirection-to-https",
+   "referrer-policy": "referrer-policy-private",
+   "strict-transport-security": "hsts-implemented-max-age-at-least-six-months",
+   "subresource-integrity": "sri-implemented-and-external-scripts-loaded-securely",
+   "x-content-type-options": "x-content-type-options-nosniff",
+   "x-frame-options": "x-frame-options-implemented-via-csp",
+   "cross-origin-resource-policy": "corp-not-implemented"
+  }
+ },
+ {
+  "host": "rogue-survivor.netlify.app",
+  "our_grade": "B",
+  "why": "끼워 넣기 방지 · nosniff 빠짐",
+  "moz_grade": "C-",
+  "moz_score": 45,
+  "ours": {
+   "HSTS 6개월+": true,
+   "끼워 넣기 방지": false,
+   "nosniff": false,
+   "http 넘김": true,
+   "CSP 있음": false
+  },
+  "mozilla": {
+   "HSTS 6개월+": true,
+   "끼워 넣기 방지": false,
+   "nosniff": false,
+   "http 넘김": true,
+   "CSP 있음": false
+  },
+  "mozilla_raw": {
+   "content-security-policy": "csp-not-implemented",
+   "cookies": "cookies-not-found",
+   "cross-origin-embedder-policy": "coep-not-implemented",
+   "cross-origin-opener-policy": "coop-not-implemented",
+   "cross-origin-resource-sharing": "cross-origin-resource-sharing-not-implemented",
+   "redirection": "redirection-all-redirects-preloaded",
+   "referrer-policy": "referrer-policy-not-implemented",
+   "strict-transport-security": "hsts-preloaded",
+   "subresource-integrity": "sri-not-implemented-but-external-scripts-loaded-securely",
+   "x-content-type-options": "x-content-type-options-not-implemented",
+   "x-frame-options": "x-frame-options-not-implemented",
+   "cross-origin-resource-policy": "corp-not-implemented"
+  }
+ },
+ {
+  "host": "plainfeed.app",
+  "our_grade": "A",
+  "why": "S까지 끼워 넣기 방지",
+  "moz_grade": "C",
+  "moz_score": 50,
+  "ours": {
+   "HSTS 6개월+": true,
+   "끼워 넣기 방지": false,
+   "nosniff": true,
+   "http 넘김": true,
+   "CSP 있음": false
+  },
+  "mozilla": {
+   "HSTS 6개월+": true,
+   "끼워 넣기 방지": false,
+   "nosniff": true,
+   "http 넘김": true,
+   "CSP 있음": false
+  },
+  "mozilla_raw": {
+   "content-security-policy": "csp-not-implemented",
+   "cookies": "cookies-not-found",
+   "cross-origin-embedder-policy": "coep-not-implemented",
+   "cross-origin-opener-policy": "coop-not-implemented",
+   "cross-origin-resource-sharing": "cross-origin-resource-sharing-not-implemented",
+   "redirection": "redirection-all-redirects-preloaded",
+   "referrer-policy": "referrer-policy-private",
+   "strict-transport-security": "hsts-preloaded",
+   "subresource-integrity": "sri-not-implemented-but-external-scripts-loaded-securely",
+   "x-content-type-options": "x-content-type-options-nosniff",
+   "x-frame-options": "x-frame-options-not-implemented",
+   "cross-origin-resource-policy": "corp-not-implemented"
+  }
+ },
+ {
+  "host": "hanpanthe.com",
+  "our_grade": "S",
+  "why": "",
+  "moz_grade": "A+",
+  "moz_score": 110,
+  "ours": {
+   "HSTS 6개월+": true,
+   "끼워 넣기 방지": true,
+   "nosniff": true,
+   "http 넘김": true,
+   "CSP 있음": true
+  },
+  "mozilla": {
+   "HSTS 6개월+": true,
+   "끼워 넣기 방지": true,
+   "nosniff": true,
+   "http 넘김": true,
+   "CSP 있음": true
+  },
+  "mozilla_raw": {
+   "content-security-policy": "csp-implemented-with-unsafe-inline-in-style-src-only",
+   "cookies": "cookies-not-found",
+   "cross-origin-embedder-policy": "coep-not-implemented",
+   "cross-origin-opener-policy": "coop-not-implemented",
+   "cross-origin-resource-sharing": "cross-origin-resource-sharing-not-implemented",
+   "redirection": "redirection-to-https",
+   "referrer-policy": "referrer-policy-private",
+   "strict-transport-security": "hsts-implemented-max-age-at-least-six-months",
+   "subresource-integrity": "sri-not-implemented-but-all-scripts-loaded-from-secure-origin",
+   "x-content-type-options": "x-content-type-options-nosniff",
+   "x-frame-options": "x-frame-options-implemented-via-csp",
+   "cross-origin-resource-policy": "corp-not-implemented"
+  }
+ },
+ {
+  "host": "narisecurity.blackmallangcow.com",
+  "our_grade": "S",
+  "why": "",
+  "moz_grade": "A+",
+  "moz_score": 110,
+  "ours": {
+   "HSTS 6개월+": true,
+   "끼워 넣기 방지": true,
+   "nosniff": true,
+   "http 넘김": true,
+   "CSP 있음": true
+  },
+  "mozilla": {
+   "HSTS 6개월+": true,
+   "끼워 넣기 방지": true,
+   "nosniff": true,
+   "http 넘김": true,
+   "CSP 있음": true
+  },
+  "mozilla_raw": {
+   "content-security-policy": "csp-implemented-with-unsafe-inline-in-style-src-only",
+   "cookies": "cookies-not-found",
+   "cross-origin-embedder-policy": "coep-not-implemented",
+   "cross-origin-opener-policy": "coop-not-implemented",
+   "cross-origin-resource-sharing": "cross-origin-resource-sharing-not-implemented",
+   "redirection": "redirection-to-https",
+   "referrer-policy": "referrer-policy-private",
+   "strict-transport-security": "hsts-implemented-max-age-at-least-six-months",
+   "subresource-integrity": "sri-not-implemented-but-all-scripts-loaded-from-secure-origin",
+   "x-content-type-options": "x-content-type-options-nosniff",
+   "x-frame-options": "x-frame-options-implemented-via-csp",
+   "cross-origin-resource-policy": "corp-not-implemented"
+  }
+ },
+ {
+  "host": "eoltype.vercel.app",
+  "our_grade": "B",
+  "why": "끼워 넣기 방지 · nosniff 빠짐",
+  "moz_grade": "C",
+  "moz_score": 50,
+  "ours": {
+   "HSTS 6개월+": true,
+   "끼워 넣기 방지": false,
+   "nosniff": false,
+   "http 넘김": true,
+   "CSP 있음": false
+  },
+  "mozilla": {
+   "HSTS 6개월+": true,
+   "끼워 넣기 방지": false,
+   "nosniff": false,
+   "http 넘김": true,
+   "CSP 있음": false
+  },
+  "mozilla_raw": {
+   "content-security-policy": "csp-implemented-with-unsafe-inline",
+   "cookies": "cookies-not-found",
+   "cross-origin-embedder-policy": "coep-not-implemented",
+   "cross-origin-opener-policy": "coop-not-implemented",
+   "cross-origin-resource-sharing": "cross-origin-resource-sharing-not-implemented",
+   "redirection": "redirection-all-redirects-preloaded",
+   "referrer-policy": "referrer-policy-unsafe",
+   "strict-transport-security": "hsts-preloaded",
+   "subresource-integrity": "sri-not-implemented-but-all-scripts-loaded-from-secure-origin",
+   "x-content-type-options": "x-content-type-options-not-implemented",
+   "x-frame-options": "x-frame-options-not-implemented",
+   "cross-origin-resource-policy": "corp-not-implemented"
+  }
+ },
+ {
+  "host": "ridm.ai",
+  "our_grade": "B",
+  "why": "HSTS · 끼워 넣기 방지 · nosniff 빠짐",
+  "moz_grade": "D+",
+  "moz_score": 40,
+  "ours": {
+   "HSTS 6개월+": false,
+   "끼워 넣기 방지": false,
+   "nosniff": false,
+   "http 넘김": true,
+   "CSP 있음": false
+  },
+  "mozilla": {
+   "HSTS 6개월+": false,
+   "끼워 넣기 방지": false,
+   "nosniff": false,
+   "http 넘김": true,
+   "CSP 있음": false
+  },
+  "mozilla_raw": {
+   "content-security-policy": "csp-not-implemented",
+   "cookies": "cookies-not-found",
+   "cross-origin-embedder-policy": "coep-not-implemented",
+   "cross-origin-opener-policy": "coop-not-implemented",
+   "cross-origin-resource-sharing": "cross-origin-resource-sharing-not-implemented",
+   "redirection": "redirection-to-https",
+   "referrer-policy": "referrer-policy-not-implemented",
+   "strict-transport-security": "hsts-implemented-max-age-less-than-six-months",
+   "subresource-integrity": "sri-implemented-and-external-scripts-loaded-securely",
+   "x-content-type-options": "x-content-type-options-not-implemented",
+   "x-frame-options": "x-frame-options-not-implemented",
+   "cross-origin-resource-policy": "corp-not-implemented"
+  }
+ },
+ {
+  "host": "jaram.ai",
+  "our_grade": "B",
+  "why": "HSTS · 끼워 넣기 방지 · nosniff 빠짐",
+  "moz_grade": "D",
+  "moz_score": 30,
+  "ours": {
+   "HSTS 6개월+": false,
+   "끼워 넣기 방지": false,
+   "nosniff": false,
+   "http 넘김": true,
+   "CSP 있음": false
+  },
+  "mozilla": {
+   "HSTS 6개월+": false,
+   "끼워 넣기 방지": false,
+   "nosniff": false,
+   "http 넘김": true,
+   "CSP 있음": false
+  },
+  "mozilla_raw": {
+   "content-security-policy": "csp-not-implemented",
+   "cookies": "cookies-not-found",
+   "cross-origin-embedder-policy": "coep-not-implemented",
+   "cross-origin-opener-policy": "coop-not-implemented",
+   "cross-origin-resource-sharing": "cross-origin-resource-sharing-not-implemented",
+   "redirection": "redirection-to-https",
+   "referrer-policy": "referrer-policy-private",
+   "strict-transport-security": "hsts-not-implemented",
+   "subresource-integrity": "sri-implemented-and-external-scripts-loaded-securely",
+   "x-content-type-options": "x-content-type-options-not-implemented",
+   "x-frame-options": "x-frame-options-not-implemented",
+   "cross-origin-resource-policy": "corp-not-implemented"
+  }
+ },
+ {
+  "host": "liferedux.ai",
+  "our_grade": "B",
+  "why": "HSTS · 끼워 넣기 방지 · nosniff 빠짐",
+  "moz_grade": "D",
+  "moz_score": 30,
+  "ours": {
+   "HSTS 6개월+": false,
+   "끼워 넣기 방지": false,
+   "nosniff": false,
+   "http 넘김": true,
+   "CSP 있음": false
+  },
+  "mozilla": {
+   "HSTS 6개월+": false,
+   "끼워 넣기 방지": false,
+   "nosniff": false,
+   "http 넘김": true,
+   "CSP 있음": false
+  },
+  "mozilla_raw": {
+   "content-security-policy": "csp-not-implemented",
+   "cookies": "cookies-not-found",
+   "cross-origin-embedder-policy": "coep-not-implemented",
+   "cross-origin-opener-policy": "coop-not-implemented",
+   "cross-origin-resource-sharing": "cross-origin-resource-sharing-not-implemented",
+   "redirection": "redirection-to-https",
+   "referrer-policy": "referrer-policy-not-implemented",
+   "strict-transport-security": "hsts-not-implemented",
+   "subresource-integrity": "sri-implemented-and-external-scripts-loaded-securely",
+   "x-content-type-options": "x-content-type-options-not-implemented",
+   "x-frame-options": "x-frame-options-not-implemented",
+   "cross-origin-resource-policy": "corp-not-implemented"
+  }
+ },
+ {
+  "host": "enghelper.com",
+  "our_grade": "A",
+  "why": "S까지 CSP·preload",
+  "moz_grade": "B",
+  "moz_score": 75,
+  "ours": {
+   "HSTS 6개월+": true,
+   "끼워 넣기 방지": true,
+   "nosniff": true,
+   "http 넘김": true,
+   "CSP 있음": false
+  },
+  "mozilla": {
+   "HSTS 6개월+": true,
+   "끼워 넣기 방지": true,
+   "nosniff": true,
+   "http 넘김": true,
+   "CSP 있음": false
+  },
+  "mozilla_raw": {
+   "content-security-policy": "csp-implemented-with-unsafe-inline",
+   "cookies": "cookies-secure-with-httponly-sessions",
+   "cross-origin-embedder-policy": "coep-not-implemented",
+   "cross-origin-opener-policy": "coop-not-implemented",
+   "cross-origin-resource-sharing": "cross-origin-resource-sharing-not-implemented",
+   "redirection": "redirection-to-https",
+   "referrer-policy": "referrer-policy-private",
+   "strict-transport-security": "hsts-implemented-max-age-at-least-six-months",
+   "subresource-integrity": "sri-not-implemented-but-external-scripts-loaded-securely",
+   "x-content-type-options": "x-content-type-options-nosniff",
+   "x-frame-options": "x-frame-options-implemented-via-csp",
+   "cross-origin-resource-policy": "corp-not-implemented"
+  }
+ },
+ {
+  "host": "atelierlaunch.kr",
+  "our_grade": "S",
+  "why": "",
+  "moz_grade": "A+",
+  "moz_score": 120,
+  "ours": {
+   "HSTS 6개월+": true,
+   "끼워 넣기 방지": true,
+   "nosniff": true,
+   "http 넘김": true,
+   "CSP 있음": true
+  },
+  "mozilla": {
+   "HSTS 6개월+": true,
+   "끼워 넣기 방지": true,
+   "nosniff": true,
+   "http 넘김": true,
+   "CSP 있음": true
+  },
+  "mozilla_raw": {
+   "content-security-policy": "csp-implemented-with-unsafe-inline-in-style-src-only",
+   "cookies": "cookies-not-found",
+   "cross-origin-embedder-policy": "coep-not-implemented",
+   "cross-origin-opener-policy": "coop-implemented-with-same-origin",
+   "cross-origin-resource-sharing": "cross-origin-resource-sharing-not-implemented",
+   "redirection": "redirection-to-https",
+   "referrer-policy": "referrer-policy-private",
+   "strict-transport-security": "hsts-implemented-max-age-at-least-six-months",
+   "subresource-integrity": "sri-not-implemented-but-all-scripts-loaded-from-secure-origin",
+   "x-content-type-options": "x-content-type-options-nosniff",
+   "x-frame-options": "x-frame-options-implemented-via-csp",
+   "cross-origin-resource-policy": "corp-not-implemented"
+  }
+ },
+ {
+  "host": "vibecode.kr",
+  "our_grade": "S",
+  "why": "",
+  "moz_grade": "A+",
+  "moz_score": 120,
+  "ours": {
+   "HSTS 6개월+": true,
+   "끼워 넣기 방지": true,
+   "nosniff": true,
+   "http 넘김": true,
+   "CSP 있음": true
+  },
+  "mozilla": {
+   "HSTS 6개월+": true,
+   "끼워 넣기 방지": true,
+   "nosniff": true,
+   "http 넘김": true,
+   "CSP 있음": true
+  },
+  "mozilla_raw": {
+   "content-security-policy": "csp-implemented-with-unsafe-inline-in-style-src-only",
+   "cookies": "cookies-not-found",
+   "cross-origin-embedder-policy": "coep-not-implemented",
+   "cross-origin-opener-policy": "coop-implemented-with-same-origin",
+   "cross-origin-resource-sharing": "cross-origin-resource-sharing-not-implemented",
+   "redirection": "redirection-to-https",
+   "referrer-policy": "referrer-policy-private",
+   "strict-transport-security": "hsts-implemented-max-age-at-least-six-months",
+   "subresource-integrity": "sri-not-implemented-but-all-scripts-loaded-from-secure-origin",
+   "x-content-type-options": "x-content-type-options-nosniff",
+   "x-frame-options": "x-frame-options-implemented-via-csp",
+   "cross-origin-resource-policy": "corp-not-implemented"
+  }
+ },
+ {
+  "host": "card-for-me.sam030216.workers.dev",
+  "our_grade": "S",
+  "why": "",
+  "moz_grade": "A+",
+  "moz_score": 125,
+  "ours": {
+   "HSTS 6개월+": true,
+   "끼워 넣기 방지": true,
+   "nosniff": true,
+   "http 넘김": true,
+   "CSP 있음": true
+  },
+  "mozilla": {
+   "HSTS 6개월+": true,
+   "끼워 넣기 방지": true,
+   "nosniff": true,
+   "http 넘김": true,
+   "CSP 있음": true
+  },
+  "mozilla_raw": {
+   "content-security-policy": "csp-implemented-with-no-unsafe-default-src-none",
+   "cookies": "cookies-not-found",
+   "cross-origin-embedder-policy": "coep-not-implemented",
+   "cross-origin-opener-policy": "coop-not-implemented",
+   "cross-origin-resource-sharing": "cross-origin-resource-sharing-not-implemented",
+   "redirection": "redirection-all-redirects-preloaded",
+   "referrer-policy": "referrer-policy-private",
+   "strict-transport-security": "hsts-preloaded",
+   "subresource-integrity": "sri-not-implemented-but-all-scripts-loaded-from-secure-origin",
+   "x-content-type-options": "x-content-type-options-nosniff",
+   "x-frame-options": "x-frame-options-implemented-via-csp",
+   "cross-origin-resource-policy": "corp-not-implemented"
+  }
+ },
+ {
+  "host": "vibe-value-com.vercel.app",
+  "our_grade": "S",
+  "why": "",
+  "moz_grade": "B",
+  "moz_score": 75,
+  "ours": {
+   "HSTS 6개월+": true,
+   "끼워 넣기 방지": true,
+   "nosniff": true,
+   "http 넘김": true,
+   "CSP 있음": false
+  },
+  "mozilla": {
+   "HSTS 6개월+": true,
+   "끼워 넣기 방지": true,
+   "nosniff": true,
+   "http 넘김": true,
+   "CSP 있음": false
+  },
+  "mozilla_raw": {
+   "content-security-policy": "csp-not-implemented",
+   "cookies": "cookies-not-found",
+   "cross-origin-embedder-policy": "coep-not-implemented",
+   "cross-origin-opener-policy": "coop-not-implemented",
+   "cross-origin-resource-sharing": "cross-origin-resource-sharing-not-implemented",
+   "redirection": "redirection-all-redirects-preloaded",
+   "referrer-policy": "referrer-policy-private",
+   "strict-transport-security": "hsts-preloaded",
+   "subresource-integrity": "sri-not-implemented-but-all-scripts-loaded-from-secure-origin",
+   "x-content-type-options": "x-content-type-options-nosniff",
+   "x-frame-options": "x-frame-options-sameorigin-or-deny",
+   "cross-origin-resource-policy": "corp-not-implemented"
+  }
+ },
+ {
+  "host": "m.naver.com",
+  "our_grade": "A",
+  "why": "S까지 nosniff · CSP·preload",
+  "moz_grade": "B-",
+  "moz_score": 65,
+  "ours": {
+   "HSTS 6개월+": true,
+   "끼워 넣기 방지": true,
+   "nosniff": false,
+   "http 넘김": true,
+   "CSP 있음": false
+  },
+  "mozilla": {
+   "HSTS 6개월+": true,
+   "끼워 넣기 방지": true,
+   "nosniff": false,
+   "http 넘김": true,
+   "CSP 있음": false
+  },
+  "mozilla_raw": {
+   "content-security-policy": "csp-implemented-with-unsafe-inline",
+   "cookies": "cookies-not-found",
+   "cross-origin-embedder-policy": "coep-not-implemented",
+   "cross-origin-opener-policy": "coop-not-implemented",
+   "cross-origin-resource-sharing": "cross-origin-resource-sharing-not-implemented",
+   "redirection": "redirection-to-https",
+   "referrer-policy": "referrer-policy-unsafe",
+   "strict-transport-security": "hsts-implemented-max-age-at-least-six-months",
+   "subresource-integrity": "sri-not-implemented-but-external-scripts-loaded-securely",
+   "x-content-type-options": "x-content-type-options-not-implemented",
+   "x-frame-options": "x-frame-options-implemented-via-csp",
+   "cross-origin-resource-policy": "corp-not-implemented"
+  }
+ }
+]

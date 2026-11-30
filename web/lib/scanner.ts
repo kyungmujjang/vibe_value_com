@@ -1,4 +1,4 @@
-// 점검 서버(FastAPI, vibel-scanner)의 무료 주소 점검 부르기 — /api/score와 소유 인증이 같이 씀. 서버 전용.
+// 평가 서버(FastAPI, vibel-scanner)의 무료 주소 평가 부르기 — /api/score와 소유 인증이 같이 씀. 서버 전용.
 import "server-only";
 
 const SCANNER = process.env.SCANNER_URL || "http://127.0.0.1:8000";
@@ -14,11 +14,11 @@ export async function scanUrl(url: string): Promise<ScanOut> {
     });
     const out = await res.json().catch(() => null);
     if (!res.ok || !out) {
-      const detail = out && typeof out.detail === "string" ? out.detail.slice(0, 120) : "점검 실패";
+      const detail = out && typeof out.detail === "string" ? out.detail.slice(0, 120) : "평가 실패";
       return { ok: false, status: res.status === 400 ? 400 : 502, error: detail };
     }
     return { ok: true, out };
   } catch {
-    return { ok: false, status: 504, error: "점검 서버 응답 없음" };
+    return { ok: false, status: 504, error: "평가 서버 응답 없음" };
   }
 }

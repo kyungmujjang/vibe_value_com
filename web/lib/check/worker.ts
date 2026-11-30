@@ -1,4 +1,4 @@
-// 점검을 화면과 따로 돌림 (2026-11-29): 큰 코드·zip이 와도 화면이 멈추지 않게. 시간이 넘으면 부르는 쪽이 이 일꾼을 끝냄.
+// 평가을 화면과 따로 돌림 (2026-11-29): 큰 코드·zip이 와도 화면이 멈추지 않게. 시간이 넘으면 부르는 쪽이 이 일꾼을 끝냄.
 import { CodeInputError, quickCode, quickProject } from "./quick.ts";
 import { fromEntries, fromZip, type Entry } from "./zip.ts";
 
@@ -22,6 +22,6 @@ self.onmessage = async (e: MessageEvent<Job>) => {
     }
     self.postMessage({ ok: true, result });
   } catch (err) {
-    self.postMessage({ ok: false, error: err instanceof CodeInputError ? err.message : "점검 실패" });
+    self.postMessage({ ok: false, error: err instanceof CodeInputError ? err.message : "평가 실패" });
   }
 };

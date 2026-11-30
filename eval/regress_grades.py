@@ -33,6 +33,10 @@ URL_TARGETS = {
     "liferedux": "https://liferedux.ai", "enghelper": "https://enghelper.com", "atelier": "https://atelierlaunch.kr",
     "vibel": "https://vibe-value-com.vercel.app", "vibecode": "https://vibecode.kr",
     "quasarzone": "https://quasarzone.com",
+    # 실제 사이트 3차 (2026-11-30, 사용자가 예시로 줌, 첫 화면·처리방침 읽기만) — 기대값은 손 확인 + Mozilla Observatory 칸 대조
+    "b3_coding": "https://codinggunghap.com", "b3_bloomi": "https://bloomiworld.net", "b3_rogue": "https://rogue-survivor.netlify.app",
+    "b3_crown": "https://crowndare.onrender.com", "b3_plain": "https://plainfeed.app", "b3_hanpan": "https://hanpanthe.com",
+    "b3_nari": "https://narisecurity.blackmallangcow.com",
 }  # 네이버는 이 클라우드 환경의 허용 목록에 없어 뺌 (2026-11-29 배포본 /api/score로 웹 A·처리방침 "정밀 점검에서" 확인)
 
 

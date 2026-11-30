@@ -87,21 +87,12 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
         if (res?.ok && data.id) { router.push(`/p/${data.id}`); router.refresh(); } else setMsg(data.error || "저장 실패");
       }}
     >
-      <div className="app-form-top">
-        <label className="app-pick-icon" aria-label="아이콘">
-          {icon || oldIcon
-            // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={(icon ?? oldIcon)!.url} alt="" />
-            : <span>아이콘</span>}
-          <input type="file" accept="image/png,image/jpeg,image/webp" className="sr" onChange={(e) => pickIcon(e.target.files)} />
-        </label>
-        <div className="app-form-names">
-          <label htmlFor="an" className="sr">이름</label>
-          <input id="an" className={`input${need("name") ? " need" : ""}`} placeholder={ph("name", "이름")} maxLength={APP_LIMITS.name} value={name} onChange={(e) => setName(e.target.value)} />
-          <label htmlFor="at" className="sr">한 줄 소개</label>
-          <input id="at" className={`input${need("tagline") ? " need" : ""}`} placeholder={ph("tagline", "한 줄 소개")} maxLength={APP_LIMITS.tagline} value={tagline} onChange={(e) => setTagline(e.target.value)} />
-        </div>
-      </div>
+      <label htmlFor="an" className="sr">제목</label>
+      <input id="an" className={`input${need("name") ? " need" : ""}`} placeholder={ph("name", "제목 (프로젝트 이름)")} maxLength={APP_LIMITS.name} value={name} onChange={(e) => setName(e.target.value)} />
+      <label htmlFor="at" className="sr">한 줄 소개</label>
+      <input id="at" className={`input${need("tagline") ? " need" : ""}`} placeholder={ph("tagline", "한 줄 소개")} maxLength={APP_LIMITS.tagline} value={tagline} onChange={(e) => setTagline(e.target.value)} />
+      <label htmlFor="ab" className="sr">설명</label>
+      <textarea id="ab" className={`input${need("body") ? " need" : ""}`} rows={12} placeholder={ph("body", "본문 — 무엇을 만들었나, 어떻게 만들었나")} maxLength={APP_LIMITS.body} value={body} onChange={(e) => setBody(e.target.value)} />
       <div className={`cats${need("category") ? " need" : ""}`} role="radiogroup" aria-label="카테고리" aria-invalid={need("category") || undefined}>
         {CATEGORIES.map((c) => (
           <button key={c} type="button" role="radio" aria-checked={category === c} className={category === c ? "on" : ""} onClick={() => setCategory(c)}>{c}</button>
@@ -109,8 +100,15 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
         {need("category") && <span className="need-t">카테고리 선택 필수</span>}
       </div>
       <label htmlFor="au" className="sr">주소</label>
-      <input id="au" className="input" placeholder="주소 (https://…)" maxLength={APP_LIMITS.url} value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" />
+      <input id="au" className="input" placeholder="주소 (https://…, 선택)" maxLength={APP_LIMITS.url} value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" />
       <div className="app-shots">
+        <label className="app-shot app-pick-icon" aria-label="아이콘">
+          {icon || oldIcon
+            // eslint-disable-next-line @next/next/no-img-element
+            ? <img src={(icon ?? oldIcon)!.url} alt="" />
+            : <span>아이콘<br />선택</span>}
+          <input type="file" accept="image/png,image/jpeg,image/webp" className="sr" onChange={(e) => pickIcon(e.target.files)} />
+        </label>
         {oldShots.map((s, i) => (
           <span key={s.path} className="app-shot">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -132,10 +130,8 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
           </label>
         )}
       </div>
-      <label htmlFor="ab" className="sr">설명</label>
-      <textarea id="ab" className={`input${need("body") ? " need" : ""}`} rows={10} placeholder={ph("body", "설명")} maxLength={APP_LIMITS.body} value={body} onChange={(e) => setBody(e.target.value)} />
       <div style={{ display: "flex", justifyContent: "flex-end" }}>
-        <button type="submit" className="btn" disabled={busy} style={{ minHeight: 44 }}>{busy ? (edit ? "수정 중" : "등록 중") : edit ? "수정" : "등록"}</button>
+        <button type="submit" className="btn" disabled={busy} style={{ minHeight: 44 }}>{busy ? (edit ? "수정 중" : "올리는 중") : edit ? "수정" : "올리기"}</button>
       </div>
       {msg && <span className="err" role="alert">{msg}</span>}
     </form>

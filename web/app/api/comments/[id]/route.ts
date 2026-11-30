@@ -2,7 +2,8 @@
 // 순서: 같은 사이트 → 크기 → 형식 → 시도 횟수 제한(메모리 1분 5번 + DB 하루 20번) → 댓글 확인 → 비밀번호 비교 → 처리.
 // 비밀번호 맞히기를 막으려고 틀린 경우도 횟수에 셈. 요청 본문은 로그에 안 남김.
 import { NextResponse, type NextRequest } from "next/server";
-import { checkPassword, clientIp, hashIp, validateEditBody, verifyPassword } from "@/lib/comment";
+import { currentUser } from "@/lib/auth";
+import { checkPassword, clientIp, hashIp, validateEditBody, validateMemberBody, verifyPassword } from "@/lib/comment";
 import { deleteComment, getCommentAuth, updateCommentBody } from "@/lib/db";
 import { allow } from "@/lib/guard";
 import { bumpLimit } from "@/lib/limit";
@@ -29,6 +30,29 @@ async function handle(req: NextRequest, params: Promise<{ id: string }>, mode: "
   } catch {
     return fail(400, "잘못된 요청");
   }
+
+  // 회원 본인 댓글 (2026-11-30): 로그인으로 확인, 비밀번호 없음. 링크 허용(회원).
+  const me = await currentUser();
+  if (me?.nickname && data.password === undefined) {
+    let mbody = "";
+    if (mode === "edit") {
+      const m = validateMemberBody(data.body);
+      if (!m.ok) return fail(400, m.error);
+      mbody = m.value;
+    }
+    if (!allow(`cme:${me.id}`, 10, 60_000)) return fail(429, "잠시 뒤 다시");
+    try {
+      const c = await getCommentAuth(id);
+      if (!c) return fail(404, "없는 댓글");
+      if (c.author_id !== me.id) return fail(403, "내 댓글 아님");
+      if (mode === "edit") await updateCommentBody(id, mbody);
+      else await deleteComment(id, c.post_id);
+    } catch {
+      return fail(503, mode === "edit" ? "수정 실패" : "삭제 실패");
+    }
+    return NextResponse.json({ ok: true });
+  }
+
   const pw = checkPassword(data.password);
   if (!pw) return fail(400, "비밀번호 4자 이상");
   let body = "";
