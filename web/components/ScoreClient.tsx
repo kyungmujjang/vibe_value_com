@@ -98,7 +98,11 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
         </form>
         <div aria-live="polite">
         {result && <QuickResultView result={result} target={target} canShare={canShare} shareUrl={result.mode === "quick_url" ? shareUrl : ""}
-          onRetry={() => { setResult(null); setText(""); setErr(""); setFailed(false); inRef.current?.focus(); }} />}
+          onRetry={() => {
+            // 주소 점검은 같은 주소로 다시 (고친 뒤 확인), 코드는 칸 비우고 새로 붙여넣기 (2026-11-30)
+            if (result.mode === "quick_url" && shareUrl) { setText(shareUrl); run(shareUrl); return; }
+            setResult(null); setText(""); setErr(""); setFailed(false); inRef.current?.focus();
+          }} />}
         </div>
       </main>
     </div>

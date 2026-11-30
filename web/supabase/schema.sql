@@ -325,3 +325,10 @@ notify pgrst, 'reload schema';
 alter table public.posts drop constraint if exists posts_head_check;
 alter table public.posts add constraint posts_head_check check (head in ('잡담', '질문', '정보', '후기', '협업', '자랑', '스킬', '공지', '점수', '앱'));
 notify pgrst, 'reload schema';
+
+-- ── 악성 링크 AI 검토 (2026-11-30): "악성 링크" 신고 3건 → AI가 보고 위험·모름이면 링크 숨김. 서버만 읽고 씀(공개 키 권한 없음) ──
+-- 머지 전에 Supabase SQL Editor에서 먼저 실행 (안 하면 검토 결과 저장이 실패해 링크가 안 숨겨짐)
+alter table public.apps add column if not exists link_review text check (char_length(link_review) <= 200);
+alter table public.apps add column if not exists link_review_n int;
+alter table public.apps add column if not exists link_reviewed_at timestamptz;
+notify pgrst, 'reload schema';
