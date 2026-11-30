@@ -6,7 +6,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "VIBEL",
-  description: "바이브 코딩 커뮤니티 · 바이브 코딩할 때 놓치기 쉬운 18가지, 몇 초 만에 점수",
+  description: "바이브 코딩 커뮤니티 · 내 프로그램 점검",
   openGraph: { title: "VIBEL", description: "바이브 코딩 커뮤니티 · 내 프로그램 점검", type: "website" },
 };
 
@@ -21,7 +21,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&family=Orbitron:wght@900&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Orbitron:wght@900&display=swap"
         />
       </head>
       <body>
@@ -31,8 +31,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0H24L0 24Z" fill="#B0244A" /><path d="M24 0V24H0Z" fill="#FFC72C" /></svg>
               VIBEL
             </Link>
-            <nav className="nav" aria-label="게시판">
-              <Link href="/">메인</Link>
+            <nav className="nav" aria-label="주 메뉴">
               <Link href="/apps">프로젝트</Link>
               <Link href="/score">점검</Link>
             </nav>
