@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { canShareImage, drawShareImage, saveImage, shareImage, type ShareGrade } from "@/lib/shareImage";
 import { stashShot } from "@/lib/shotHandoff";
 
-/** 첫 화면 사진 상태: 불러오는 중 / 받음 (못 찍으면 null로 숨김). */
+/** 첫 화면 사진 상태: 불러오는 중 / 받음 (못 찍으면 null로 숨김). 카드 밖에 따로 보여 줌 — 카드를 찍어 공유할 때 잘리지 않게 (2026-12-01 사용자). */
 export type Shot = { state: "loading" } | { state: "ok"; src: string; blob: Blob };
 // 무료 평가 결과 (2026-11-29, 2026-11-30 등급 옆 이유·날짜): 무엇이 문제인지만. 근거·위치·고치는 법은 유료 정밀 평가에서.
 // 경보(지금 고칠 것) → 등급 묶음(등급이 나온 것만, 옆에 빠진 칸 이름) → 판정 못 한 묶음(흐리게) → 그 밖·다듬기(안 된 것만). 색은 검정·회색 + 문제만 버건디.
@@ -93,9 +93,6 @@ export default function QuickResultView({ result, target, shareUrl = "", canShar
       </div>
       <div className="qr-title">성적표</div>
       <h2 className="qr-h">{target}</h2>
-      {shot?.state === "loading" && <div className="qr-shot qr-shot-wait" role="img" aria-label="첫 화면 불러오는 중" />}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {shot?.state === "ok" && <img className="qr-shot" src={shot.src} alt={`${target} 첫 화면`} />}
       {result.blocked && <div className="qr-note">자동 채점을 막은 사이트</div>}
       {result.alarms.map((a) => (
         <div key={a.id} className="qr-al"><b>{a.title}{a.reissue ? " · 재발급" : ""}</b></div>

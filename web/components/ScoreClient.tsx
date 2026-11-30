@@ -114,6 +114,15 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
           <input ref={dirIn} type="file" className="sr" tabIndex={-1} aria-hidden="true" {...({ webkitdirectory: "" } as object)} onChange={(e) => { pickFiles(e.target.files); e.target.value = ""; }} />
         </form>
         <div aria-live="polite">
+        {result && result.mode === "quick_url" && shot && (
+          // 첫 화면 사진은 성적표 카드 밖, 위에 따로 (2026-12-01 사용자: 카드 안이면 공유할 때 잘림)
+          <figure className="qr-shotbox">
+            {shot.state === "loading"
+              ? <div className="qr-shot qr-shot-wait" role="img" aria-label="첫 화면 불러오는 중" />
+              // eslint-disable-next-line @next/next/no-img-element
+              : <img className="qr-shot" src={shot.src} alt={`${target} 첫 화면`} />}
+          </figure>
+        )}
         {result && <QuickResultView result={result} target={target} canShare={canShare} shareUrl={result.mode === "quick_url" ? shareUrl : ""} shot={result.mode === "quick_url" ? shot : null}
  />}
         {result && <p className="qr-disclaim">문제 못 찾음 ≠ 안전 보증</p>}

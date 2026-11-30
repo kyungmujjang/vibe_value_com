@@ -254,12 +254,34 @@ def _section_by_id(html: str, frag: str) -> str:
     return html[m.end():]
 
 
-def policy_group(url: str, sources: list[tuple[str, str]], fetch) -> Group:
-    """첫 화면에서 처리방침 링크(같은 사이트) → GET 1번. 못 찾거나 JS 껍데기면 '없음'이 아니라 등급 없음(정밀 점검에서)."""
+# 개인정보를 받는 흔적 (2026-12-01 사용자 결정: 개인정보를 안 받는 사이트는 처리방침 의무가 없음 → 묶음을 안 보임).
+# HTML과 화면 JS 글자에서: 이메일·전화·비밀번호 입력칸(JSX로 묶인 꼴 포함), 로그인·가입 버튼·링크, 로그인 도구, 방문자 분석·광고 도구. 흔적이 하나라도 있으면 "정밀 점검에서".
+_PI_SIGNALS = re.compile(
+    r"""type\s*[=:]\s*\\?["'`]?(?:email|tel|password)\b|autocomplete\s*[=:]\s*\\?["'`]?(?:email|tel|username|current-password|new-password)"""
+    r"""|placeholder\s*[=:]\s*\\?["'`][^"'`]{0,30}(?:이메일|전화|휴대폰|연락처|비밀번호)"""
+    r"""|>\s*(?:로그인|회원\s*가입|가입하기|sign\s*in|log\s*in|sign\s*up)\s*<|href\s*=\s*["'][^"']*/(?:login|signin|sign-in|signup|sign-up|register)\b"""
+    r"|signInWith\w*|signUp\s*\(|auth\.sign_?in|Kakao\.Auth|kauth\.kakao\.com|nid\.naver\.com|naveridlogin|accounts\.google\.com/gsi"
+    r"|/api/auth/|clerk\.|auth0|firebase/auth|identitytoolkit"
+    r"|googletagmanager\.com|google-analytics\.com|gtag\s*\(|fbq\s*\(|connect\.facebook\.net|wcs\.naver\.net|wcs_do"
+    r"|clarity\.ms|hotjar|mixpanel|amplitude|t1\.daumcdn\.net/kas|kakaopixel|channel\.io|channeltalk|tawk\.to|crisp\.chat",
+    re.IGNORECASE)
+
+
+def collects_personal_info(sources: list[tuple[str, str]]) -> bool:
+    return any(_PI_SIGNALS.search(t or "") for _, t in sources)
+
+
+def policy_group(url: str, sources: list[tuple[str, str]], fetch) -> Optional[Group]:
+    """첫 화면에서 처리방침 링크(같은 사이트) → GET 1번. 못 찾거나 JS 껍데기면 '없음'이 아니라 등급 없음(정밀 점검에서).
+    링크도 없고 개인정보를 받는 흔적도 없으면 None = 묶음을 안 보임 (처리방침 의무가 없는 사이트, 2026-12-01)."""
     later = Group("policy", "처리방침", None, [], "정밀 점검에서")
     link = find_policy_link(url, sources)
     if not link:
-        return later
+        html = dict(sources).get(url, "")
+        # 숨기는 건 "확실히 안 받는" 경우만: 첫 화면을 제대로 받았고, 다른 사이트 처리방침 링크도 없고, 개인정보 흔적도 없을 때
+        if len(_visible_text(html)) < 30 or _POLICY_LINK.search(html) or collects_personal_info(sources):
+            return later
+        return None
     try:
         text = _visible_text(_section_by_id(dict(sources).get(url, ""), link[1:]) if link.startswith("#") else fetch(link))
     except Exception:

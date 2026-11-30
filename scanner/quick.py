@@ -155,7 +155,10 @@ def _url_all(url: str, deadline: float = URL_DEADLINE, fetch=None, request=None)
         for fut, name in ((fweb, "web"), (fpol, "policy")):
             try:
                 v = fut.result()
-                extra.append(grades.web_basic(v) if name == "web" else v)
+                if name == "web":
+                    extra.append(grades.web_basic(v))
+                elif v is not None:  # None = 처리방침 링크도 개인정보 흔적도 없음 → 묶음 안 보임 (2026-12-01)
+                    extra.append(v)
             except Exception:
                 extra.append(grades.Group(name, "웹 기본 보안" if name == "web" else "처리방침", None, [], "확인 불가"))
     return out, extra

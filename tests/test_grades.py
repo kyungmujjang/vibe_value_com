@@ -67,7 +67,8 @@ def test_policy_draft_without_date_is_B():
     ('<a href="https://other.example/privacy">개인정보처리방침</a>', POLICY),  # 다른 사이트
 ])
 def test_policy_not_found_is_not_a_fail(home, page):
-    g = grades.policy_group("https://a.kr/", [("https://a.kr/", home)], lambda u: page)
+    # 개인정보 입력칸이 있는 사이트 (흔적이 없으면 묶음 자체를 안 보임 — 아래 test_policy_hidden_when_no_personal_info)
+    g = grades.policy_group("https://a.kr/", [("https://a.kr/", home + '<input type="email">')], lambda u: page)
     assert g.grade is None and g.note == "정밀 점검에서"
 
 
@@ -85,7 +86,7 @@ def test_policy_in_page_section_by_anchor():
         raise AssertionError("요청하면 안 됨")
     g = grades.policy_group("https://a.kr/", [("https://a.kr/", home)], no_fetch)
     assert g.grade == "S"
-    bare = '<a href="#">개인정보처리방침</a>' + "<p>본문</p>" * 100  # JS로 여는 링크 → 판정 안 함
+    bare = '<a href="#">개인정보처리방침</a><input type="tel">' + "<p>본문</p>" * 100  # JS로 여는 링크 → 판정 안 함
     assert grades.policy_group("https://a.kr/", [("https://a.kr/", bare)], no_fetch).note == "정밀 점검에서"
 
 
@@ -104,3 +105,21 @@ def test_secrets_group_paste_vs_zip():
     paste = from_pasted([("a.py", "import os\nk=os.environ['K']\n")])
     assert grades.secrets_group(paste, alarm=False).grade == "A"
     assert grades.secrets_group(paste, alarm=True).grade == "F"
+
+
+def test_policy_hidden_when_no_personal_info():
+    """처리방침 링크도 없고 개인정보를 받는 흔적도 없으면 묶음을 안 보임 (2026-12-01 사용자 결정 — 처리방침 의무가 없는 사이트)."""
+    def no_fetch(u):
+        raise AssertionError("요청하면 안 됨")
+    calc = [("https://a.kr/", "<h1>바이브 코딩으로 만든 계산기</h1><p>숫자 두 개를 넣고 더하기를 누르면 됨</p><button>더하기</button>"),
+            ("https://a.kr/app.js", "console.log(1+1)")]
+    assert grades.policy_group("https://a.kr/", calc, no_fetch) is None
+    # 첫 화면을 못 받았거나(막힘·빈 화면) 다른 사이트 처리방침 링크가 있으면 숨기지 않음
+    assert grades.policy_group("https://a.kr/", [("https://a.kr/", "")], no_fetch).note == "정밀 점검에서"
+    ext = calc[0][1] + '<a href="https://other.kr/privacy">개인정보처리방침</a>'
+    assert grades.policy_group("https://a.kr/", [("https://a.kr/", ext)], no_fetch).note == "정밀 점검에서"
+    # 입력칸(HTML·JSX)·로그인 도구·분석 도구가 보이면 "정밀 점검에서" (없다고 단정하지 않음)
+    for sig in ('<input type="email">', 'jsx("input",{type:"password"})', "supabase.auth.signInWithOAuth({provider})",
+                '<script async src="https://www.googletagmanager.com/gtag/js?id=G-X"></script>', 'placeholder="휴대폰 번호"'):
+        g = grades.policy_group("https://a.kr/", [("https://a.kr/", "<h1>앱</h1>"), ("https://a.kr/x.js", sig)], no_fetch)
+        assert g is not None and g.note == "정밀 점검에서", sig

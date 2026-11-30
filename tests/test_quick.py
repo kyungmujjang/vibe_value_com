@@ -61,7 +61,8 @@ def test_url_card_has_web_grade_and_policy(monkeypatch):
     card = quick.summarize(res, "quick_url", extra=extra)
     g = {x["key"]: x for x in card["grades"]}
     assert g["web"]["grade"] == "B"           # https + 넘김 + HSTS 1년이지만 헤더 없음
-    assert g["policy"]["grade"] is None  # 링크 없음 → 없음이라 하지 않음 (화면엔 안 보임)
+    # 첫 화면이 짧아 "제대로 받았다"고 단정 못 함 → 숨기지 않고 등급 없음 (숨김 조건은 test_grades의 test_policy_hidden_when_no_personal_info)
+    assert g["policy"]["grade"] is None
     assert card["clear"] and card["alarms"] == []
 
 
