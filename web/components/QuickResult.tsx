@@ -29,7 +29,7 @@ function ResultActions({ grades, uploadHref, onRetry }: { grades: ShareGrade[]; 
         {state === "done" ? "공유됨" : "공유"}
       </button>
       {uploadHref && <Link href={uploadHref} className="btn ghost">프로젝트에 올리기</Link>}
-      {onRetry && <button type="button" className="btn ghost" onClick={onRetry}>다시 평가</button>}
+      {onRetry && <button type="button" className="btn ghost" onClick={onRetry}>다시 받기</button>}
     </div>
   );
 }
@@ -40,10 +40,10 @@ export default function QuickResultView({ result, target, shareUrl = "", canShar
   const misc = [...result.others, ...result.polish].filter((o) => !o.ok);
   const [date] = useState(today);
   return (
-    <section className="qr" aria-label="평가 결과">
+    <section className="qr" aria-label="성적표">
       <h2 className="qr-h">{target}</h2>
       <div className="qr-date">{date}</div>
-      {result.blocked && <div className="qr-ok qr-first qr-mut">자동 평가를 막은 사이트</div>}
+      {result.blocked && <div className="qr-ok qr-first qr-mut">자동 채점을 막은 사이트</div>}
       {result.alarms.map((a, i) => (
         <div key={a.id} className="qr-al"><b>{a.title}{a.reissue ? " · 재발급" : ""}</b></div>
       ))}
@@ -59,7 +59,7 @@ export default function QuickResultView({ result, target, shareUrl = "", canShar
         <div key={g.key} className="qr-row qr-na">
           <span className="qr-g" />
           <span className="qr-n">{g.name}</span>
-          <span className="qr-m">정밀 평가에서</span>
+          <span className="qr-m">정밀 채점에서</span>
         </div>
       ))}
       {misc.map((o) => (

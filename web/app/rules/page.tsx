@@ -22,7 +22,7 @@ export default function Rules() {
           <li>직접 만든 것도, 남이 만든 것 소개도 가능. "주인 인증" 표시는 주인 인증을 통과한 글에만</li>
           <li>만든 사람이 요청하면 소개 글 내림</li>
           <li>사진: 남의 저작물·선정적 그림·개인정보·비밀 키가 보이는 화면 금지</li>
-          <li>"주인 인증" 표시는 주인 인증을 통과한 글에만 (첫 화면 meta 태그나 /.well-known/vibel-verify.txt). 평가 결과는 글에 안 붙음</li>
+          <li>"주인 인증" 표시는 주인 인증을 통과한 글에만 (첫 화면 meta 태그나 /.well-known/vibel-verify.txt). 성적표는 글에 안 붙음</li>
           <li>등급 ≠ 안전 보증</li>
         </ul>
 

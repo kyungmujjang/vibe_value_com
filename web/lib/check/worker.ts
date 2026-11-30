@@ -22,6 +22,6 @@ self.onmessage = async (e: MessageEvent<Job>) => {
     }
     self.postMessage({ ok: true, result });
   } catch (err) {
-    self.postMessage({ ok: false, error: err instanceof CodeInputError ? err.message : "평가 실패" });
+    self.postMessage({ ok: false, error: err instanceof CodeInputError ? err.message : "채점 실패" });
   }
 };

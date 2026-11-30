@@ -21,8 +21,8 @@ test("코드는 코드로, 언어를 짐작해 파일 이름", () => {
 test("코드도 주소도 아닌 글은 입력 오류 (2026-11-30)", () => {
   assert.equal(guessInput("안녕하세요")?.error, "코드나 https 주소만");
   assert.equal(guessInput("점검 해 주세요\n부탁")?.error, "코드나 https 주소만");
-  assert.equal(guessInput("localhost:3000")?.error, "localhost 주소는 평가 안 됨");
-  assert.equal(guessInput("http://127.0.0.1:8000/api")?.error, "localhost 주소는 평가 안 됨");
+  assert.equal(guessInput("localhost:3000")?.error, "localhost 주소는 채점 안 됨");
+  assert.equal(guessInput("http://127.0.0.1:8000/api")?.error, "localhost 주소는 채점 안 됨");
   assert.equal(guessInput("https://my app.vercel.app")?.error, "주소 형식이 맞지 않음");
   assert.equal(guessInput("my-app.vercel.app 이거요")?.error, "주소 형식이 맞지 않음");
   // 진짜 코드는 그대로 코드

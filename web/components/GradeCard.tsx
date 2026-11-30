@@ -7,9 +7,9 @@ export default function GradeCard({ card }: { card: ScoreCard }) {
   const rows = (card.grades || []).filter((g) => g.grade);
   if (!rows.length) return null;
   return (
-    <section className="qr gc" aria-label="평가 등급">
+    <section className="qr gc" aria-label="성적표">
       <div className="gc-h">
-        <h2>평가 등급</h2>
+        <h2>성적표</h2>
       </div>
       {rows.map((g, i) => (
         <div key={g.key} className={`qr-row${i === 0 ? " qr-first" : ""}`}>
@@ -17,7 +17,7 @@ export default function GradeCard({ card }: { card: ScoreCard }) {
           <span className="qr-n">{g.name}</span>
         </div>
       ))}
-      <Link href="/score" className="btn ghost gc-go">내 것도 평가</Link>
+      <Link href="/score" className="btn ghost gc-go">내 것도 받기</Link>
     </section>
   );
 }

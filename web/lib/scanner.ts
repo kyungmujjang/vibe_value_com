@@ -14,11 +14,11 @@ export async function scanUrl(url: string): Promise<ScanOut> {
     });
     const out = await res.json().catch(() => null);
     if (!res.ok || !out) {
-      const detail = out && typeof out.detail === "string" ? out.detail.slice(0, 120) : "평가 실패";
+      const detail = out && typeof out.detail === "string" ? out.detail.slice(0, 120) : "채점 실패";
       return { ok: false, status: res.status === 400 ? 400 : 502, error: detail };
     }
     return { ok: true, out };
   } catch {
-    return { ok: false, status: 504, error: "평가 서버 응답 없음" };
+    return { ok: false, status: 504, error: "채점 서버 응답 없음" };
   }
 }
