@@ -7,6 +7,7 @@ const REASONS = ["스팸·광고", "욕설·혐오", "개인정보·비밀 키",
 export function ReportForm({ target, targetId, onDone, onCancel }: { target: "post" | "comment"; targetId: number; onDone: () => void; onCancel: () => void }) {
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false); // 실패하면 버튼이 "다시 신고" (2026-11-30, 다른 버튼과 같은 규칙)
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -15,8 +16,9 @@ export function ReportForm({ target, targetId, onDone, onCancel }: { target: "po
     try {
       const res = await fetch("/api/reports", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ target, targetId, reason }) });
       if (res.ok || res.status === 409) onDone();
+      else setFailed(true);
     } catch {
-      /* 실패하면 양식이 그대로 남음 */
+      setFailed(true);
     } finally {
       setBusy(false);
     }
@@ -28,7 +30,7 @@ export function ReportForm({ target, targetId, onDone, onCancel }: { target: "po
         <option value="">사유</option>
         {REASONS.map((r) => <option key={r} value={r}>{r}</option>)}
       </select>
-      <button type="submit" className="btn" disabled={busy || !reason}>신고</button>
+      <button type="submit" className="btn" disabled={busy || !reason}>{failed ? "다시 신고" : "신고"}</button>
       <button type="button" className="btn ghost" onClick={onCancel}>취소</button>
     </form>
   );

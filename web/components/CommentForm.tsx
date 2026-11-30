@@ -22,12 +22,14 @@ export default function CommentForm({ postId, siteKey, member }: { postId: numbe
   const [msg, setMsg] = useState("");
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
+  // 손님은 본문 칸만 먼저, 누르거나 쓰기 시작하면 닉네임·비밀번호·사람 확인이 펼쳐짐 (2026-11-30 사용자 결정)
+  const [open, setOpen] = useState(false);
   const token = useRef("");
   const widget = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | undefined>(undefined);
 
   useEffect(() => {
-    if (member || !siteKey || !widget.current) return;
+    if (member || !open || !siteKey || !widget.current) return;
     const mount = () => {
       if (window.turnstile && widget.current && !widgetId.current) {
         widgetId.current = window.turnstile.render(widget.current, { sitekey: siteKey, callback: (t) => (token.current = t) });
@@ -39,7 +41,7 @@ export default function CommentForm({ postId, siteKey, member }: { postId: numbe
     s.async = true;
     s.onload = mount;
     document.head.appendChild(s);
-  }, [siteKey, member]);
+  }, [siteKey, member, open]);
 
   const ready = body.trim().length > 0 && (member !== null || pw.length >= MIN_PW);
 
@@ -77,7 +79,10 @@ export default function CommentForm({ postId, siteKey, member }: { postId: numbe
 
   return (
     <form onSubmit={submit} className="cform">
-      {!member && (
+      <label className="field">{member ? <b className="cform-me">{member}</b> : "댓글"}
+        <textarea className="input" rows={3} maxLength={400} value={body} onFocus={() => setOpen(true)} onChange={(e) => edit(() => { setBody(e.target.value); setOpen(true); })} />
+      </label>
+      {!member && open && (
         <div className="cform-who">
           <label className="field">닉네임
             <input className="input" value={nick} maxLength={12} onChange={(e) => edit(() => setNick(e.target.value))} />
@@ -87,11 +92,8 @@ export default function CommentForm({ postId, siteKey, member }: { postId: numbe
           </label>
         </div>
       )}
-      <label className="field">{member ? <b className="cform-me">{member}</b> : "댓글"}
-        <textarea className="input" rows={3} maxLength={400} value={body} onChange={(e) => edit(() => setBody(e.target.value))} />
-      </label>
       {msg && <span className="err" role="alert">{msg}</span>}
-      {!member && siteKey && <div ref={widget} />}
+      {!member && open && siteKey && <div ref={widget} />}
       <div className="cform-go">
         <button type="submit" className="btn" disabled={busy || !ready}>{busy ? "등록 중" : failed ? "다시 등록" : "등록"}</button>
       </div>

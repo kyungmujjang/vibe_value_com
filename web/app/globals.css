@@ -227,7 +227,14 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 .app-shot img { width: 100%; height: 100%; object-fit: cover; }
 .app-shot button { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 50%; border: none; background: rgba(0,0,0,.6); color: #fff; font-size: 16px; line-height: 1; cursor: pointer; }
 .app-shot-add { display: flex; align-items: center; justify-content: center; border-style: dashed; cursor: pointer; font-size: 12px; color: var(--muted); }
-.qr-share { margin-top: 16px; width: 100%; min-height: 44px; justify-content: center; }
+.qr-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.qr-acts .btn { flex: 1 1 auto; min-height: 44px; padding: 0 12px; white-space: nowrap; }
+/* 점검 중: 검정 그대로, 버튼 안 점 세 개가 차례로 (꺼진 버튼과 구분) */
+.btn.primary.busy { cursor: progress; }
+.btn.primary.busy::after { content: ""; width: 18px; height: 4px; margin-left: 8px; background: radial-gradient(circle, #fff 1.5px, transparent 2px) 0 50% / 6px 4px repeat-x; animation: vb-dots 1s steps(3) infinite; }
+@keyframes vb-dots { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { .btn.primary.busy::after { animation: none; } }
+.nav a[href="/score"] { color: var(--ink); font-weight: 700; } /* 점검 = 커뮤니티 입구, 색 없이 굵기로만 (2026-11-30) */
 .app-form > .input { flex: none; }
 .app-form .cats { flex-wrap: wrap; overflow: visible; padding: 2px 0; }
 
@@ -256,8 +263,8 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
   .bnav-shade.open { opacity: 1; pointer-events: auto; }
   .bnav-drawer { display: flex; flex-direction: column; gap: 14px; position: fixed; top: 0; bottom: 0; left: 0; z-index: 41; width: min(78vw, 280px);
     padding: calc(14px + env(safe-area-inset-top, 0px)) 14px calc(20px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px));
-    background: var(--bg, #fff); box-shadow: 8px 0 30px rgba(0,0,0,.18); overflow-y: auto; transform: translateX(-105%); transition: transform .25s ease-out; }
-  .bnav-drawer.open { transform: none; }
+    background: var(--bg, #fff); overflow-y: auto; transform: translateX(-105%); transition: transform .25s ease-out; }
+  .bnav-drawer.open { transform: none; box-shadow: 8px 0 30px rgba(0,0,0,.18); } /* 닫혀 있을 땐 그림자 없음 — 왼쪽 가장자리에 비치던 것 */
   .bnav-drawer .bnav-g { display: flex; flex-direction: column; }
   .bnav-drawer a { display: flex; align-items: center; min-height: 44px; padding: 0 10px; font-size: 15px; color: var(--ink); text-decoration: none; border-radius: 8px; }
   .bnav-drawer a.on { font-weight: 900; color: var(--ink); background: var(--soft); }

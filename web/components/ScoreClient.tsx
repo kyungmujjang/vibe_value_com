@@ -22,6 +22,7 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
   const [failed, setFailed] = useState(false);
   const started = useRef(false);
   const fileIn = useRef<HTMLInputElement>(null);
+  const inRef = useRef<HTMLTextAreaElement>(null);
   const dirIn = useRef<HTMLInputElement>(null);
   const [canDir, setCanDir] = useState(false);
   useEffect(() => { setCanDir("webkitdirectory" in document.createElement("input") && !/iPad|iPhone|Android/i.test(navigator.userAgent)); }, []);
@@ -49,6 +50,7 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
   async function run(raw: string) {
     const input = guessInput(raw);
     if (!input) return;
+    if (input.error) { setResult(null); setFailed(false); setErr(input.error); return; }
     // 파일 이름은 언어 짐작용(점검기에 넘김)일 뿐 — 화면 제목은 사실대로 "붙여넣은 코드" (2026-11-30)
     if (input.code !== undefined) return local({ kind: "paste", files: [[input.filename, input.code]] }, "붙여넣은 코드");
     setErr(""); setFailed(false); setResult(null);
@@ -79,22 +81,24 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
     <div className="wrap layout">
       <main className="main" style={{ maxWidth: 720, margin: "0 auto" }}>
         <div className="boardHead"><h1>점검</h1></div>
-        <form className="box" style={{ marginTop: 14 }} onSubmit={(e) => { e.preventDefault(); run(text); }}
+        <form className="box" style={{ marginTop: 14 }} onSubmit={(e) => { e.preventDefault(); if (!loading) run(text); }}
           onDragOver={(e) => e.preventDefault()} onDrop={(e) => { if (e.dataTransfer.files.length) { e.preventDefault(); pickFiles(e.dataTransfer.files); } }}>
           <label htmlFor="in" className="sr">배포 주소 또는 코드</label>
-          <textarea id="in" className="input qr-in" rows={text.includes("\n") ? 10 : 2} value={text} onChange={(e) => { setText(e.target.value); setErr(""); setFailed(false); }}
+          <textarea id="in" ref={inRef} className="input qr-in" rows={text.includes("\n") ? 10 : 2} value={text} onChange={(e) => { setText(e.target.value); setErr(""); setFailed(false); }}
             placeholder="배포 주소나 코드를 여기에 붙여넣기" spellCheck={false} />
           {err && <span className="err" role="alert">{err}</span>}
           <div className="qr-actions">
             <button type="button" className="btn ghost" disabled={loading} onClick={() => fileIn.current?.click()}>zip·파일 올리기</button>
             {canDir && <button type="button" className="btn ghost" disabled={loading} onClick={() => dirIn.current?.click()}>폴더</button>}
-            <button type="submit" className="btn primary" disabled={loading || !text.trim()}>{loading ? "점검 중" : failed ? "다시 점검" : "점검"}</button>
+            {/* 점검 중에도 검정 그대로 + 버튼 안 움직임(꺼진 버튼과 구분, 2026-11-30). 누르기만 막음 */}
+            <button type="submit" className={`btn primary${loading ? " busy" : ""}`} disabled={!text.trim()} aria-busy={loading} aria-disabled={loading}>{loading ? "점검 중" : failed ? "다시 점검" : "점검"}</button>
           </div>
           <input ref={fileIn} type="file" multiple className="sr" tabIndex={-1} aria-hidden="true" onChange={(e) => { pickFiles(e.target.files); e.target.value = ""; }} />
           <input ref={dirIn} type="file" className="sr" tabIndex={-1} aria-hidden="true" {...({ webkitdirectory: "" } as object)} onChange={(e) => { pickFiles(e.target.files); e.target.value = ""; }} />
         </form>
         <div aria-live="polite">
-        {result && <QuickResultView result={result} target={target} canShare={canShare} shareUrl={result.mode === "quick_url" ? shareUrl : ""} />}
+        {result && <QuickResultView result={result} target={target} canShare={canShare} shareUrl={result.mode === "quick_url" ? shareUrl : ""}
+          onRetry={() => { setResult(null); setText(""); setErr(""); setFailed(false); inRef.current?.focus(); }} />}
         </div>
       </main>
     </div>
