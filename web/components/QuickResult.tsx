@@ -34,41 +34,56 @@ function ResultActions({ grades, uploadHref, onRetry }: { grades: ShareGrade[]; 
   );
 }
 
+/** 반짝이 (네 갈래 별, 직접 그린 SVG) */
+function Spark({ className }: { className: string }) {
+  return <svg className={`qr-spark ${className}`} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.9 6.4 5 10.6 12 12-7 1.4-11.1 5.6-12 12-.9-6.4-5-10.6-12-12C7 10.6 11.1 6.4 12 0z" /></svg>;
+}
+
+// 홀로그램 성적표 (2026-11-30 사용자 결정 "웹/공유카드 모두 화려하게"): 공유 이미지(lib/shareImage.ts)와 같은 모양.
+// 짙은 버건디 + 사선 빛줄기 + 금테, 등급마다 효과 — S 무지개·반짝이, A 금, B 은, C 동, F 빨간 경고 줄무늬.
 export default function QuickResultView({ result, target, shareUrl = "", canShare = false, onRetry }: { result: QuickResult; target: string; shareUrl?: string; canShare?: boolean; onRetry?: () => void }) {
   const graded = result.grades.filter((g) => g.grade);
   const unjudged = result.grades.filter((g) => !g.grade);
   const misc = [...result.others, ...result.polish].filter((o) => !o.ok);
   const [date] = useState(today);
   return (
-    <section className="qr" aria-label="성적표">
+    <section className="qr holo" aria-label="성적표">
+      <div className="qr-top">
+        <span className="qr-logo" aria-hidden="true" /><span className="qr-brand">VIBEL</span>
+        <span className="qr-date">{date}</span>
+      </div>
+      <div className="qr-title">성적표</div>
       <h2 className="qr-h">{target}</h2>
-      <div className="qr-date">{date}</div>
-      {result.blocked && <div className="qr-ok qr-first qr-mut">자동 채점을 막은 사이트</div>}
-      {result.alarms.map((a, i) => (
+      {result.blocked && <div className="qr-note">자동 채점을 막은 사이트</div>}
+      {result.alarms.map((a) => (
         <div key={a.id} className="qr-al"><b>{a.title}{a.reissue ? " · 재발급" : ""}</b></div>
       ))}
-      {result.clear && !result.blocked && <div className="qr-ok qr-first">키·DB 노출 못 찾음</div>}
-      {graded.map((g) => (
-        <div key={g.key} className="qr-row">
-          <span className={`qr-g${g.grade === "F" ? " qr-f" : ""}`}>{g.grade}</span>
-          <span className="qr-n">{g.name}</span>
-          {g.why && <span className={`qr-m${g.grade === "F" ? " qr-bad" : ""}`}>{g.why}</span>}
-        </div>
-      ))}
-      {unjudged.map((g) => (
-        <div key={g.key} className="qr-row qr-na">
-          <span className="qr-g" />
-          <span className="qr-n">{g.name}</span>
-          <span className="qr-m">정밀 채점에서</span>
-        </div>
-      ))}
-      {misc.map((o) => (
-        <div key={o.name} className="qr-row">
-          <span className="qr-g" />
-          <span className="qr-n">{o.name}</span>
-          <span className="qr-m">{o.name === "내 개인정보" || o.name === "넓은 권한" ? "있음" : "안 됨"}</span>
-        </div>
-      ))}
+      {result.clear && !result.blocked && <div className="qr-note">키·DB 노출 못 찾음</div>}
+      <div className="qr-tiles">
+        {graded.map((g, i) => (
+          <div key={g.key} className={`qr-tile qr-t-${g.grade}`} style={{ animationDelay: `${i * 90}ms` }}>
+            <span className="qr-g">{g.grade}</span>
+            {g.grade === "S" && <><Spark className="sp1" /><Spark className="sp2" /><Spark className="sp3" /></>}
+            {g.grade === "A" && <Spark className="sp1" />}
+            <span className="qr-tx">
+              <span className="qr-n">{g.name}</span>
+              {g.why && <span className="qr-m">{g.why}</span>}
+            </span>
+          </div>
+        ))}
+        {unjudged.map((g) => (
+          <div key={g.key} className="qr-tile qr-t-na">
+            <span className="qr-g">?</span>
+            <span className="qr-tx"><span className="qr-n">{g.name}</span><span className="qr-m">정밀 채점에서</span></span>
+          </div>
+        ))}
+      </div>
+      {misc.length > 0 && (
+        <ul className="qr-misc">
+          {misc.map((o) => <li key={o.name}><span>{o.name}</span><b>{o.name === "내 개인정보" || o.name === "넓은 권한" ? "있음" : "안 됨"}</b></li>)}
+        </ul>
+      )}
+      <div className="qr-foot">문제 못 찾음 ≠ 안전 보증</div>
       <ResultActions grades={graded.map((g) => ({ name: g.name, grade: g.grade as string }))}
         uploadHref={canShare ? (shareUrl ? `/apps/new?url=${encodeURIComponent(shareUrl)}` : "/apps/new") : ""} onRetry={onRetry} />
     </section>
