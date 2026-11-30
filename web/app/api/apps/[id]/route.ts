@@ -26,13 +26,14 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if (!allow(`ae:${me.id}`, 5, 60_000)) return fail(429, "잠시 뒤 다시");
   let form: FormData;
   try { form = await req.formData(); } catch { return fail(400, "잘못된 요청"); }
-  const v = validateApp(Object.fromEntries(["name", "tagline", "category", "url", "body", "maker"].map((k) => [k, form.get(k)])));
+  const v = validateApp(Object.fromEntries(["name", "tagline", "category", "url", "body"].map((k) => [k, form.get(k)])));
   if (!v.ok) return fail(400, v.error);
   let keepShots: string[] = [];
   try { const k = JSON.parse(String(form.get("keepShots") || "[]")); if (Array.isArray(k)) keepShots = k.filter((x) => typeof x === "string").slice(0, APP_LIMITS.shots); } catch { /* 없음 */ }
   const icon = await bytes(form.get("icon"));
   const shots: Uint8Array[] = [];
   for (const s of form.getAll("shots").slice(0, APP_LIMITS.shots)) { const b = await bytes(s); if (b === false) return fail(413, "사진 용량 초과"); if (b) shots.push(b); }
+  if (keepShots.length + shots.length === 0) return fail(400, "사진 1장 이상");
   if (icon === false) return fail(413, "아이콘 용량 초과");
   if (v.value.url) { const link = await checkLink(v.value.url); if (link.ok === false) return fail(400, link.reason); }
   try {

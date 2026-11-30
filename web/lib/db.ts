@@ -14,17 +14,23 @@ export const HEADS = ["잡담", "질문", "정보", "후기", "협업", "자랑"
 /** 점수 카드 = 등급 묶음 (2026-11-29). 묶음 이름·등급 글자만 — 경보 이름·구멍 내용은 저장하지 않음. */
 export type Grade = "S" | "A" | "B" | "C" | "F";
 export type ScoreCard = { verified: boolean; target_host: string | null; grades: { key: string; name: string; grade: Grade | null }[]; prev_grades: Record<string, Grade> | null };
-export type AppInfo = { category: string; tagline: string; url: string | null; icon: string | null; shots: string[]; maker: "self" | "intro"; link_hidden?: boolean };
+export type AppInfo = { category: string; tagline: string; url: string | null; icon: string | null; shots: string[]; link_hidden?: boolean };
 export type PostRow = {
   id: number; head: string; title: string; views: number; up: number; down: number; comment_count: number; created_at: string;
   author: { nickname: string } | null; card: ScoreCard | null;
 };
 export type PostFull = PostRow & { body: string; app: AppInfo | null; author_id: string; edited_at: string | null };
-export type AppRow = Pick<PostRow, "id" | "title" | "up" | "comment_count" | "created_at"> & { app: AppInfo };
+export type AppRow = Pick<PostRow, "id" | "title" | "up" | "comment_count" | "created_at"> & { app: AppInfo; card: { verified: boolean; target_host: string | null } | null };
+
+/** 주인 인증 표시: 인증했고, 인증한 호스트가 지금 주소와 같을 때만 (주소를 바꾸면 다시 인증). */
+export function ownerVerified(app: { url: string | null } | null, card: { verified: boolean; target_host: string | null } | null): boolean {
+  if (!app?.url || !card?.verified) return false;
+  try { return new URL(app.url).hostname.toLowerCase() === card.target_host; } catch { return false; }
+}
 export type CommentRow = { id: number; author_id: string | null; anon_nick: string | null; anon_no: number | null; body: string; created_at: string; author: { nickname: string } | null };
 
 const POST_COLS = "id,head,title,views,up,down,comment_count,created_at,author:profiles(nickname),card:score_cards(verified,target_host,grades,prev_grades)";
-const APP_COLS = "app:apps(category,tagline,url,icon,shots,maker,link_hidden)";
+const APP_COLS = "app:apps(category,tagline,url,icon,shots,link_hidden)";
 
 export function configured(): boolean {
   return Boolean(URL_ && PUB);
@@ -78,7 +84,7 @@ export async function listApps(opts: { page: number; category?: string; sort?: "
   const cat = opts.category ? `&app.category=eq.${encodeURIComponent(opts.category)}` : "";
   const order = opts.sort === "best" ? "up.desc,created_at.desc" : "created_at.desc";
   return read<AppRow[]>(
-    `posts?select=id,title,up,comment_count,created_at,app:apps!inner(category,tagline,url,icon,shots,maker)&head=eq.${encodeURIComponent("앱")}${cat}&order=${order}&offset=${from}&limit=${APPS_PAGE}`,
+    `posts?select=id,title,up,comment_count,created_at,app:apps!inner(category,tagline,url,icon,shots),card:score_cards(verified,target_host)&head=eq.${encodeURIComponent("앱")}${cat}&order=${order}&offset=${from}&limit=${APPS_PAGE}`,
   );
 }
 

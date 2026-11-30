@@ -1,5 +1,5 @@
 "use client";
-// 앱 주인 인증 (내 앱 글, 직접 만듦·주소 있음일 때만 보임). 인증하면 서버가 점검한 등급이 글에 붙음.
+// 앱 주인 인증 (내 프로젝트 글, 주소 있음일 때만 보임). 인증하면 서버가 점검한 등급이 글에 붙음.
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -29,7 +29,7 @@ export default function OwnerVerify({ postId, verified }: { postId: number; veri
         <button type="button" className="btn ghost" disabled={busy} onClick={() => call("start")}>주인 인증</button>
       ) : (
         <div className="ov-box">
-          <div className="ov-t">앱 첫 화면 &lt;head&gt; 안에</div>
+          <div className="ov-t">첫 화면 &lt;head&gt; 안에</div>
           <code className="ov-code">{meta}</code>
           <button type="button" className="btn ghost ov-copy" onClick={async () => { try { await navigator.clipboard.writeText(meta); setCopied(true); } catch { /* 길게 눌러 복사 */ } }}>{copied ? "복사됨" : "복사"}</button>
           <div className="ov-t">또는 파일 /.well-known/vibel-verify.txt</div>

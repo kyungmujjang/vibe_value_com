@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { AppRow } from "@/lib/db";
+import { ownerVerified, type AppRow } from "@/lib/db";
 import { imageUrl } from "@/lib/app";
 import { Banana } from "./VoteIcons";
 
@@ -23,7 +23,7 @@ export default function AppCard({ a }: { a: AppRow }) {
         <span className="app-line">{a.app.tagline}</span>
         <span className="app-meta">
           <span>{a.app.category}</span>
-          {a.app.maker === "intro" && <span>소개</span>}
+          {ownerVerified(a.app, a.card) && <span className="app-verified">주인 인증</span>}
           <span className="up" aria-label={`추천 ${a.up}`}><Banana size={14} />{a.up}</span>
         </span>
       </span>

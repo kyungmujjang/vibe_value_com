@@ -2,15 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cleanAppUrl, imageUrl, sniffImage, validateApp } from "./app.ts";
 
-const ok = { name: "가계부", tagline: "한 줄", category: "금융", body: "설명", url: "", maker: "self" };
+const ok = { name: "가계부", tagline: "한 줄", category: "금융", body: "설명", url: "" };
 
 test("앱 입력 검사", () => {
   const r = validateApp(ok);
   assert.ok(r.ok && r.value.url === null && r.value.category === "금융");
   assert.equal(validateApp({ ...ok, category: "도박" }).ok, false);
-  assert.equal(validateApp({ ...ok, maker: "" }).ok, false);
-  const i = validateApp({ ...ok, maker: "intro" });
-  assert.ok(i.ok && i.value.maker === "intro");
   assert.equal(validateApp({ ...ok, name: "가".repeat(31) }).ok, false);
   assert.equal(validateApp({ ...ok, tagline: "" }).ok, false);
   assert.equal(validateApp({ ...ok, body: "x".repeat(3001) }).ok, false);

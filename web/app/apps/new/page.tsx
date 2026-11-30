@@ -15,7 +15,7 @@ export default async function NewApp({ searchParams }: { searchParams: Promise<{
   return (
     <div className="wrap layout">
       <main className="main" style={{ maxWidth: 760, margin: "0 auto" }}>
-        <div className="boardHead"><h1>앱 등록</h1></div>
+        <div className="boardHead"><h1>프로젝트 등록</h1></div>
         <AppForm initialUrl={url} />
       </main>
     </div>
