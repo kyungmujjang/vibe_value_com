@@ -63,6 +63,13 @@ export type VerifyResult =
   | { status: "alarm"; alarms: string[] }
   | { status: "ok"; grades: { key: string; name: string; grade: string }[] };
 
+/** 지금 글에 붙은 카드를 내림 (인증 글자가 사라졌거나 경보가 생겼을 때 — 옛 등급이 계속 보이면 안 됨). */
+async function hideCard(postId: number): Promise<void> {
+  const p = await rest("GET", `posts?select=score_card_id&id=eq.${postId}`);
+  const cardId = p.ok ? ((await p.json()) as { score_card_id: string | null }[])[0]?.score_card_id : null;
+  if (cardId) await rest("PATCH", `score_cards?id=eq.${cardId}`, { verified: false }, "return=minimal");
+}
+
 /** 인증 확인 + 등급 저장. 다시 점검도 이것. */
 export async function verifyAndGrade(postId: number, ownerId: string): Promise<VerifyResult> {
   const app = await ownApp(postId, ownerId);
@@ -70,13 +77,13 @@ export async function verifyAndGrade(postId: number, ownerId: string): Promise<V
   const cur = await rest("GET", `ownership?select=token,host&post_id=eq.${postId}&owner_id=eq.${ownerId}`);
   const claim = cur.ok ? ((await cur.json()) as { token: string; host: string }[])[0] : undefined;
   if (!claim || claim.host !== app.host) return { status: "no-claim" };
-  if (!(await tokenPresent(app.host, claim.token))) return { status: "not-found" };
+  if (!(await tokenPresent(app.host, claim.token))) { await hideCard(postId); return { status: "not-found" }; }
   const now = new Date().toISOString();
   await rest("PATCH", `ownership?post_id=eq.${postId}`, { verified_at: now }, "return=minimal");
   const scan = await scanUrl(app.url);
   if (!scan.ok || scan.out.blocked) return { status: "scan-failed" };
   const alarms = (scan.out.alarms as { title: string }[] | undefined) ?? [];
-  if (alarms.length) return { status: "alarm", alarms: alarms.map((a) => a.title) };
+  if (alarms.length) { await hideCard(postId); return { status: "alarm", alarms: alarms.map((a) => a.title) }; }
   const grades = ((scan.out.grades as { key: string; name: string; grade: string | null }[] | undefined) ?? [])
     .filter((g) => g.grade).map((g) => ({ key: g.key, name: g.name, grade: g.grade as string }));
   // 지난 카드가 있으면 고치기 전 등급(F → A 표시용)으로 남김

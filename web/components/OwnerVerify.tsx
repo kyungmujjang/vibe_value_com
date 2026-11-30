@@ -15,10 +15,11 @@ export default function OwnerVerify({ postId, verified }: { postId: number; veri
     const res = await fetch(`/api/apps/${postId}/verify`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) }).catch(() => null);
     const data = res ? await res.json().catch(() => ({})) : {};
     setBusy(false);
+    if (action === "check") router.refresh(); // 글자를 못 찾거나 경보면 서버가 카드를 내리므로 화면도 새로
     if (!res?.ok) { setErr(data.error || "실패"); return; }
     if (action === "start") setToken(data.token);
     else if (data.status === "alarm") setAlarms(data.alarms);
-    else { setToken(""); router.refresh(); }
+    else setToken("");
   };
   const meta = `<meta name="vibel-verify" content="${token}">`;
   return (
