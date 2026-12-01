@@ -1,9 +1,10 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { shrink, type Pic } from "@/lib/imageShrink";
+import { compact, MAX_POST_IMAGES, token, TOKEN } from "@/lib/postImages";
 
-const MAX_IMAGES = 5; // lib/appStore.ts POST_IMAGES와 같게 (그 파일은 서버 전용)
+type Num = Pic & { n: number }; // n = 본문 자리 표시 "[사진 n]"의 번호
 
 type Edit = { id: number; head: string; title: string; body: string };
 
@@ -15,16 +16,33 @@ export default function WriteForm({ heads, edit, initialHead }: { heads: string[
   const [body, setBody] = useState(edit?.body ?? "");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
-  const [pics, setPics] = useState<Pic[]>([]); // 사진 (새 글만, 2026-12-01 사용자: 모든 글에 사진)
+  // 글 중간 사진 (2026-12-01 사용자: "글 중간중간에 사진 붙여넣기"): 사진을 고르거나 붙여 넣으면 커서 자리에 "[사진 n]"이 들어가고,
+  // 글 화면이 그 자리에 사진을 그림. 새 글만 (수정 땐 있던 사진 자리 표시를 옮기거나 지울 수만 있음).
+  const [pics, setPics] = useState<Num[]>([]);
+  const area = useRef<HTMLTextAreaElement>(null);
 
-  async function pick(f: FileList | null) {
-    const out: Pic[] = [];
-    for (const file of Array.from(f || []).slice(0, MAX_IMAGES - pics.length)) {
-      const p = await shrink(file, 1280, false);
-      if (p) out.push(p);
-    }
-    if (out.length) setPics((s) => [...s, ...out]);
+  async function add(files: File[]) {
+    const room = MAX_POST_IMAGES - pics.length;
+    const got: Pic[] = [];
+    for (const f of files.slice(0, room)) { const p = await shrink(f, 1280, false); if (p) got.push(p); }
+    if (!got.length) return;
+    let next = Math.max(0, ...pics.map((p) => p.n)) + 1;
+    const made = got.map((p) => ({ ...p, n: next++ }));
+    const el = area.current;
+    const at = el ? el.selectionStart : body.length;
+    const insert = made.map((p) => token(p.n)).join("\n");
+    const before = body.slice(0, at), after = body.slice(at);
+    const text = `${before}${before && !before.endsWith("\n") ? "\n" : ""}${insert}\n${after}`;
+    setBody(text.slice(0, 10000));
+    setPics((s) => [...s, ...made]);
+    requestAnimationFrame(() => { const pos = text.length - after.length; el?.focus(); el?.setSelectionRange(pos, pos); });
   }
+
+  function remove(p: Num) {
+    setPics((all) => all.filter((x) => x !== p));
+    setBody((b) => b.replace(TOKEN, (m, n: string) => (Number(n) === p.n ? "" : m)).replace(/\n{3,}/g, "\n\n"));
+  }
+
   return (
     <form
       className="box"
@@ -33,10 +51,11 @@ export default function WriteForm({ heads, edit, initialHead }: { heads: string[
         e.preventDefault();
         setBusy(true); setMsg("");
         let init: RequestInit;
-        if (!edit && pics.length) {
+        const c = compact(body, pics.map((p) => p.n)); // 본문에 남은 사진만, 나온 순서대로 1..k
+        if (!edit && c.order.length) {
           const fd = new FormData();
-          fd.set("head", head); fd.set("title", title); fd.set("body", body);
-          pics.forEach((p, i) => fd.append("images", p.blob, `s${i}`));
+          fd.set("head", head); fd.set("title", title); fd.set("body", c.body);
+          c.order.forEach((n, i) => fd.append("images", pics.find((p) => p.n === n)!.blob, `s${i + 1}`));
           init = { method: "POST", body: fd };
         } else {
           init = { method: edit ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ head, title, body }) };
@@ -56,20 +75,27 @@ export default function WriteForm({ heads, edit, initialHead }: { heads: string[
         <input id="title" className="input" placeholder="제목" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} />
       </div>
       <label htmlFor="body" className="sr">내용</label>
-      <textarea id="body" className="input" rows={14} maxLength={10000} value={body} onChange={(e) => setBody(e.target.value)} />
+      <textarea id="body" ref={area} className="input" rows={14} maxLength={10000} value={body} onChange={(e) => setBody(e.target.value)}
+        onPaste={(e) => {
+          if (edit) return;
+          const files = Array.from(e.clipboardData.files).filter((f) => f.type.startsWith("image/"));
+          if (files.length) { e.preventDefault(); add(files); }
+        }} />
       {!edit && (
-        <div className="app-shots">
-          {pics.map((p, i) => (
-            <span key={p.url} className="app-shot">
+        <div className="w-pics">
+          {pics.map((p) => (
+            <span key={p.url} className="w-pic">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.url} alt={`사진 ${i + 1}`} />
-              <button type="button" aria-label={`사진 ${i + 1} 빼기`} onClick={() => setPics((all) => all.filter((x) => x !== p))}>×</button>
+              <img src={p.url} alt="" />
+              <b>{p.n}</b>
+              <button type="button" aria-label={`사진 ${p.n} 빼기`} onClick={() => remove(p)}>×</button>
             </span>
           ))}
-          {pics.length < MAX_IMAGES && (
-            <label className="app-shot app-shot-add">
-              <span>{`사진 ${pics.length}/${MAX_IMAGES}`}</span>
-              <input type="file" accept="image/png,image/jpeg,image/webp,image/heic" multiple className="sr" onChange={(e) => { pick(e.target.files); e.target.value = ""; }} />
+          {pics.length < MAX_POST_IMAGES && (
+            <label className="btn ghost w-add">
+              <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="7" cy="8.5" r="1.5" fill="currentColor" /><path d="M3 14l4-4 3 3 3-3 4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>
+              사진 넣기
+              <input type="file" accept="image/png,image/jpeg,image/webp,image/heic" multiple className="sr" onChange={(e) => { add(Array.from(e.target.files || [])); e.target.value = ""; }} />
             </label>
           )}
         </div>

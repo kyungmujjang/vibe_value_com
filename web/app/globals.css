@@ -467,3 +467,11 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 }
 /* 자동화 카테고리 기본 아이콘: 터미널 (2026-12-01) */
 .app-ic-term { background: #23191D; color: #7CFFB2; border-color: #23191D; }
+.post article .post-img { display: block; max-width: 100%; height: auto; margin: 10px 0; border-radius: 10px; border: 1px solid var(--line); }
+/* 글쓰기 사진 (2026-12-01): 본문 커서 자리에 "[사진 n]", 아래 작은 칸에 번호 붙은 사진 */
+.w-pics { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.w-pic { position: relative; width: 64px; height: 64px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); flex: none; }
+.w-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.w-pic b { position: absolute; left: 4px; bottom: 4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--ink); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+.w-pic button { position: absolute; top: 2px; right: 2px; width: 24px; height: 24px; border: none; border-radius: 50%; background: rgba(35,25,29,.75); color: #fff; font-size: 14px; line-height: 1; cursor: pointer; }
+.w-add { gap: 6px; min-height: 44px; cursor: pointer; }
