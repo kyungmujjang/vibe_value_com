@@ -36,7 +36,7 @@
 ## 4. 커뮤니티
 - **왼쪽 게시판 목록**(`web/lib/boards.ts`, 휴대폰은 ☰ 서랍): 전체글·인기글(추천 10 이상)·공지 / 이야기: 자유·질문·정보·팁·협업·구인 / 결과물: 프로젝트(`/apps`, 누르면 카테고리 접고 펼침)·Agent Skills / **바깥 소식: AI 뉴스**(`/news`) / 성적표.
   DB 말머리 값: `자유`·`질문`·`정보`·`협업`·`스킬`(화면 "Agent Skills")·`공지`(운영자만)·`앱`(화면 "프로젝트")·`점수`(옛).
-- **회원:** GitHub·카카오·구글 로그인(Supabase Auth, PKCE 직접) + **이메일·비밀번호**(2026-12-01 사용자 A안: 이메일 인증 필수, `PASSWORD_LOGIN=1`일 때만 — 처리방침 12/8 시행 뒤 켬). 가입 = 닉네임 + 필수 동의 3개(약관·개인정보·만 14세). 화면엔 닉네임만.
+- **회원:** GitHub·카카오·구글 로그인(Supabase Auth, PKCE 직접) + **이메일·비밀번호**(2026-12-01 사용자 A안: 이메일 인증 필수, `PASSWORD_LOGIN=1`일 때만 — Supabase·Resend 설정 마친 뒤 켬). 가입 = 닉네임 + 필수 동의 3개(약관·개인정보·만 14세). 화면엔 닉네임만.
   이메일: `/signup` 가입 → 인증 메일(링크 → `/login?verified=1`) → 로그인 → `/onboarding`. `/forgot` 재설정 메일(PKCE, 같은 브라우저) → `/auth/callback` → `/reset`. 서버가 Supabase로 넘기기만(`lib/auth.ts` emailSignup 등, `lib/emailAuth.ts` IP 해시 하루 횟수), Turnstile 토큰은 Supabase 캡차로 그대로 넘김.
   `/me` **로그인 수단** 연결(`/auth/link` POST → 공급자 → 콜백)·해제(`/api/auth/unlink`, 마지막 하나는 불가). Supabase 설정: Email 공급자·Confirm email·Manual linking·캡차(Turnstile)·SMTP(Resend)·Redirect URLs.
   **내 게시물**(회원만, 왼쪽 목록 맨 아래 `MINE_GROUP`, 루트 레이아웃 → `components/Member.tsx` 문맥): 글 `/mine`·댓글 `/mine?t=comments`, 최신순 30개씩, 검색(`q`: 글은 제목·내용, 댓글은 본문, `cleanQuery`). **한꺼번에 지우는 단추는 안 둠**(2026-12-01 사용자: 하나씩 지우고 탈퇴).
@@ -157,7 +157,7 @@
   `NEXT_PUBLIC_*`는 빌드 때 박힘 → 바꾸면 Redeploy.
 - 매일 예약 작업 `/api/cron/daily`(새벽 4:17 KST): 앱 링크 30개 재확인 + Supabase 무료 프로젝트 멈춤 방지.
 - CI `.github/workflows/ci.yml`: 파이썬 테스트, 웹 테스트·타입·npm audit, 규칙 파일 최신·파이썬↔JS 대조.
-- 처리방침·약관·운영원칙(`/privacy`·`/terms`·`/rules`)은 **실제로 하는 처리만**. 약관 제7조 권리 침해 삭제·임시조치(30일, 정보통신망법 44조의2)·제8조 저작권 중단 요청(저작권법 103조, 받는 사람 = 운영자) — 운영자가 요청자·게시자에게 알리고 공지 게시판에 공시(2026-12-08 시행). 신고 메일의 이름·이메일·자료는 처리 후 1년. 보유 기간은 숫자로: 로그인 기록 180일(`purge_auth_logs`, pg_cron 매일), 신고 90일·같은 주소 결과 10분·횟수 이틀(`purge_expired`, 10분마다), Supabase 기록 1일·Vercel 1시간(무료 요금제 — 바꾸면 처리방침 먼저), 백업 없음. 새로 사람 정보를 받거나 바깥 회사로 보내면 처리방침부터 고친다(변경 이력 포함). 새 정보·새 위탁·보유 기간 늘림은 7일 전 알림(불리하면 30일), 바로잡기·유리한 변경은 게시일 시행. 가입 화면 동의 칸의 4가지 고지(`NicknameForm` `PRIVACY_NOTICE`)도 처리방침 1·2번과 같게. 운영원칙도 약관처럼 시행일·이력.
+- 처리방침·약관·운영원칙(`/privacy`·`/terms`·`/rules`)은 **실제로 하는 처리만**. 약관 제7조 권리 침해 삭제·임시조치(30일, 정보통신망법 44조의2)·제8조 저작권 중단 요청(저작권법 103조, 받는 사람 = 운영자) — 운영자가 요청자·게시자에게 알리고 공지 게시판에 공시(2026-12-01 시행 — 가입 회원이 없어 알림 기간 없이). 신고 메일의 이름·이메일·자료는 처리 후 1년. 보유 기간은 숫자로: 로그인 기록 180일(`purge_auth_logs`, pg_cron 매일), 신고 90일·같은 주소 결과 10분·횟수 이틀(`purge_expired`, 10분마다), Supabase 기록 1일·Vercel 1시간(무료 요금제 — 바꾸면 처리방침 먼저), 백업 없음. 새로 사람 정보를 받거나 바깥 회사로 보내면 처리방침부터 고친다(변경 이력 포함). 새 정보·새 위탁·보유 기간 늘림은 7일 전 알림(불리하면 30일), 바로잡기·유리한 변경은 게시일 시행. 가입 회원이 0명일 때는 바로 시행(2026-12-01 사용자, 이력에 이유 적기). 가입 화면 동의 칸의 4가지 고지(`NicknameForm` `PRIVACY_NOTICE`)도 처리방침 1·2번과 같게. 운영원칙도 약관처럼 시행일·이력.
 - 이 클라우드 환경 `vibe-value`: 허용 호스트 = 정답지 10개·Supabase 2개·Firestore·VIBEL 배포 2개·주인 허락 실제 앱(eoltype·ridm·jaram·liferedux·enghelper·atelierlaunch 등)·참고 사이트·`api.anthropic.com`·AI 뉴스(aitimes·news.hada.io·feeds.feedburner.com). 설정 스크립트 = `requirements.txt` 설치.
 
 ## 10. 평가 (포트폴리오 핵심)
