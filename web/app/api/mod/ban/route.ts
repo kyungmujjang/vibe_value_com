@@ -1,7 +1,7 @@
 // 운영자: 회원 이용 정지·해제 (2026-12-02). 운영자만, 같은 사이트 요청만. 운영자(ADMIN_NICKNAMES)는 정지 못 함.
 import { NextResponse, type NextRequest } from "next/server";
 import { currentUser } from "@/lib/auth";
-import { banUser, liftBan } from "@/lib/ban";
+import { banGuestByComment, banUser, liftBan } from "@/lib/ban";
 import { isBanPeriod, isBanReason } from "@/lib/banText";
 import { isAdmin, sameOrigin } from "@/lib/session";
 import { readJson } from "@/lib/visitor";
@@ -25,6 +25,12 @@ export async function POST(req: NextRequest) {
     const id = Number(b.liftId);
     if (!Number.isSafeInteger(id) || id <= 0) return fail(400, "잘못된 요청");
     return (await liftBan(id)) ? NextResponse.json({ ok: true }) : fail(409, "이미 풀림");
+  }
+  if (b.commentId !== undefined) { // 손님 정지: 댓글 번호 → 그 댓글의 IP 해시 (2026-12-02)
+    const cid = Number(b.commentId);
+    if (!Number.isSafeInteger(cid) || cid <= 0 || !isBanPeriod(b.period) || !isBanReason(b.reason)) return fail(400, "잘못된 요청");
+    if (b.period === "forever") return fail(400, "손님은 최대 30일"); // IP 해시가 끝없이 남지 않게 (2026-12-02, 처리방침 2번)
+    return (await banGuestByComment(cid, b.period, b.reason, me.nickname ?? "")) ? NextResponse.json({ ok: true }) : fail(409, "손님 댓글 아님");
   }
   const userId = typeof b.userId === "string" ? b.userId : "";
   if (!/^[0-9a-f-]{36}$/.test(userId) || !isBanPeriod(b.period) || !isBanReason(b.reason)) return fail(400, "잘못된 요청");

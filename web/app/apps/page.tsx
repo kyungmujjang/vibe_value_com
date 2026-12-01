@@ -1,5 +1,6 @@
 // 프로젝트 게시판 (2026-11-29 앱 게시판, 2026-11-30 화면 이름 "프로젝트"). 회원이 만든 것을 등록 — 아이콘·사진·설명·카테고리.
 // 카테고리는 왼쪽 게시판 목록의 "프로젝트" 아래로 펼쳐짐(휴대폰은 ☰ 서랍).
+import { myBan } from "@/lib/ban"; // 정지 중이면 글쓰기 단추 숨김 (2026-12-02)
 import Link from "next/link";
 import AppCard from "@/components/AppCard";
 import BoardNav, { BoardMenuButton } from "@/components/BoardNav";
@@ -38,7 +39,7 @@ export default async function Apps({ searchParams }: { searchParams: Promise<{ c
             <Link href={href({ sort: "best", page: undefined })} className={sort === "best" ? "on" : ""}>추천순</Link>
           </nav>
           <span style={{ flex: 1 }} />
-          {writeEnabled() && <Link href="/apps/new" className="btn">글쓰기</Link>}
+          {writeEnabled() && !(await myBan()) && <Link href="/apps/new" className="btn">글쓰기</Link>}
         </div>
         {failed && <p className="empty">앱을 불러오지 못함</p>}
         {!failed && apps.length === 0 && <p className="empty">글 없음</p>}

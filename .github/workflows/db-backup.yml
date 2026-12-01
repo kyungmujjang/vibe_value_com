@@ -1,0 +1,42 @@
+# 매주 DB 백업 (2026-12-02): Supabase DB → 암호화 → 이 저장소 Actions 보관함(비공개 저장소, 4주 뒤 자동 삭제).
+# 필요한 비밀값(Settings → Secrets and variables → Actions): SUPABASE_DB_URL(세션 풀러 주소, 비밀번호 포함)·BACKUP_PASSPHRASE.
+# 복구: docs/백업복구.md. 사진(Storage 파일)은 안 담음.
+name: db-backup
+
+on:
+  schedule:
+    - cron: "23 18 * * 0" # 월요일 03:23 (한국 시간)
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: pg_dump 17 설치
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null
+          sudo apt-get install -y -qq postgresql-client-17 >/dev/null
+          /usr/lib/postgresql/17/bin/pg_dump --version
+      - name: 덤프·암호화
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          PGDUMP: /usr/lib/postgresql/17/bin/pg_dump
+          PGRESTORE: /usr/lib/postgresql/17/bin/pg_restore
+        run: .github/scripts/db-backup.sh backup
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vibel-db-${{ github.run_number }}
+          path: backup/*.tar.gpg
+          retention-days: 28
+          compression-level: 0
+          if-no-files-found: error

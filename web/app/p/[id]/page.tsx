@@ -12,6 +12,8 @@ import ReportButton from "@/components/ReportButton";
 import VoteBox from "@/components/VoteBox";
 import { getMyVote, getPostFor, listCommentsFor, ownerVerified } from "@/lib/db";
 import AuthorTag from "@/components/AuthorTag";
+import { activeIpBan, myBan } from "@/lib/ban";
+import { banUntilLabel } from "@/lib/banText";
 import PurgeButton from "@/components/PurgeButton";
 import { canSeeHidden } from "@/lib/hiddenMask";
 import { currentUser } from "@/lib/auth";
@@ -53,6 +55,8 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   const h = await headers();
   const key = voterKeyFromHeaders((n) => h.get(n));
   const mine = key ? await getMyVote(post.id, key) : 0;
+  // 정지 중이면 댓글 입력칸 숨김 (2026-12-02): 회원은 계정, 손님은 IP 해시. 회원은 맨 위 띠가 이유를 알려 주고, 손님은 입력칸 자리에 한 줄
+  const ban = me?.nickname ? await myBan() : key ? await activeIpBan(key.replace(/^ip:/, "")) : null;
   const mineOwn = Boolean(me && writeEnabled() && me.id === post.author_id);
   const canEdit = mineOwn && canOpenEdit(post.created_at);
   const card = post.card;
@@ -136,7 +140,9 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
                   ? (c.author?.nickname
                     ? <AuthorTag nickname={c.author.nickname} className="c-who" userId={admin && c.author_id !== me?.id && !isAdmin(c.author.nickname) ? c.author_id : undefined} />
                     : <b className="c-who">탈퇴</b>)
-                  : !c.anon_nick ? <b className="c-who">탈퇴</b> : <span className="c-who anon">{c.anon_nick}<span className="tag">{c.anon_no}</span></span>}
+                  : !c.anon_nick ? <b className="c-who">탈퇴</b>
+                    : admin ? <AuthorTag nickname={c.anon_nick} tag={c.anon_no} commentId={c.id} className="c-who anon" />
+                    : <span className="c-who anon">{c.anon_nick}<span className="tag">{c.anon_no}</span></span>}
                 <span className="c-time">{shortTime(c.created_at)}</span>
                 {c.hidden && <span className="hidden-tag">숨김</span>}
               </div>
@@ -145,7 +151,8 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
             </div>
             )
           ))}
-          {!post.hidden && <CommentForm postId={post.id} siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""} member={me?.nickname ?? null} />}
+          {!post.hidden && ban && !me?.nickname && <p className="hidden-note">이용 정지 · {banUntilLabel(ban.until)}</p>}
+          {!post.hidden && !ban && <CommentForm postId={post.id} siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""} member={me?.nickname ?? null} />}
         </section>
       </main>
     </div>

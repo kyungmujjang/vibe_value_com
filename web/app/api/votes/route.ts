@@ -1,6 +1,6 @@
 // 추천·비추: 글마다 한 사람(IP 해시) 한 번. 셈은 DB 함수 cast_vote 하나에서 (중복·없는 글 처리 포함).
 import { NextResponse, type NextRequest } from "next/server";
-import { banBlock } from "@/lib/ban";
+import { banBlock, banBlockIp } from "@/lib/ban";
 import { currentUser } from "@/lib/auth";
 import { castVote } from "@/lib/db";
 import { allow } from "@/lib/guard";
@@ -13,7 +13,7 @@ const fail = (status: number, error: string) => NextResponse.json({ error }, { s
 export async function POST(req: NextRequest) {
   const v = visitor(req);
   if ("error" in v) return fail(v.status, v.error);
-  { const me = await currentUser(); const blocked = await banBlock(me?.id); if (blocked) return blocked; } // 정지된 회원은 추천·신고도 막음 (2026-12-02)
+  { const me = await currentUser(); const blocked = me?.nickname ? await banBlock(me.id) : await banBlockIp(v.ipHash); if (blocked) return blocked; } // 정지된 회원(계정)·손님(IP 해시)은 추천·신고도 막음 (2026-12-02)
   const data = await readJson(req);
   if (!data) return fail(400, "잘못된 요청");
   const postId = Number(data.postId);

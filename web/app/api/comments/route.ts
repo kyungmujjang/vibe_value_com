@@ -1,7 +1,7 @@
 // 비회원 댓글 쓰기. 순서: 크기 → 형식 → 사람 확인 → 연속 작성 제한(메모리 + DB) → 저장.
 // 요청 본문은 로그에 남기지 않는다. 오류 응답에 입력값을 되돌려 보내지 않는다.
 import { NextResponse, type NextRequest } from "next/server";
-import { banBlock } from "@/lib/ban";
+import { banBlock, banBlockIp } from "@/lib/ban";
 import { currentUser } from "@/lib/auth";
 import { clientIp, hashIp, hashPassword, validateAnonComment, validateMemberBody } from "@/lib/comment";
 import { getPost, insertAnonComment, insertMemberComment, recentCommentCount } from "@/lib/db";
@@ -53,6 +53,7 @@ export async function POST(req: NextRequest) {
 
   const ip = clientIp((n) => req.headers.get(n));
   const ipHash = hashIp(ip || "unknown", SALT || "dev-salt");
+  { const blocked = await banBlockIp(ipHash); if (blocked) return blocked; } // 손님 이용 정지 (IP 해시, 2026-12-02)
   if (!allow(`c:${ipHash}`, 1, 15_000)) return fail(429, "잠시 뒤 다시 (15초)");
   if (!(await verifyHuman(data.captcha, ip))) return fail(403, "사람 확인 실패");
 
