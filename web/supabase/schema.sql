@@ -354,3 +354,31 @@ notify pgrst, 'reload schema';
 alter table public.posts add column if not exists images text[] not null default '{}' check (cardinality(images) <= 5);
 grant select (images) on public.posts to anon, authenticated;
 notify pgrst, 'reload schema';
+
+-- ── LLM 월 예산 (2026-12-01): 운영자가 /reports(운영) 화면에서 언제든 바꿈. 서버만 읽고 씀 ──
+-- llm_budget = 한 줄(id=1)짜리 설정, llm_usage = 달마다 쓴 금액(달러, 한국 시간 기준 달). 머지 전에 Supabase SQL Editor에서 먼저 실행
+create table if not exists public.llm_budget (
+  id int primary key default 1 check (id = 1),
+  monthly_usd numeric(8,2) not null default 1 check (monthly_usd >= 0 and monthly_usd <= 500),
+  updated_at timestamptz not null default now(),
+  updated_by text
+);
+insert into public.llm_budget (id) values (1) on conflict (id) do nothing;
+create table if not exists public.llm_usage (
+  month text primary key check (month ~ '^\d{4}-\d{2}$'),
+  usd numeric(12,6) not null default 0
+);
+alter table public.llm_budget enable row level security;
+alter table public.llm_usage enable row level security;
+revoke all on public.llm_budget, public.llm_usage from anon, authenticated;
+grant select, insert, update on public.llm_budget, public.llm_usage to service_role;
+-- 쓴 금액을 한 번에 더함 (여러 서버가 동시에 더해도 안 섞이게)
+create or replace function public.add_llm_usage(p_month text, p_usd numeric) returns numeric
+language sql security invoker set search_path = public as $$
+  insert into public.llm_usage as u (month, usd) values (p_month, greatest(p_usd, 0))
+  on conflict (month) do update set usd = u.usd + greatest(excluded.usd, 0)
+  returning usd;
+$$;
+revoke all on function public.add_llm_usage(text, numeric) from public, anon, authenticated;
+grant execute on function public.add_llm_usage(text, numeric) to service_role;
+notify pgrst, 'reload schema';

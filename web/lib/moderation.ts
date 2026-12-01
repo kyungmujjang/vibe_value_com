@@ -66,3 +66,28 @@ export async function setHidden(target: "post" | "comment", id: number, hide: bo
   }
   return true;
 }
+
+// ── LLM 월 예산 (2026-12-01 사용자: "언제든 설정을 바꿀 수 있게") ── 채점 서버(scanner/llm/budget.py DbMonthlyBudget)가 1분마다 다시 읽음
+export const BUDGET_MAX = 500;
+const monthKst = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 7);
+
+export async function getBudget(): Promise<{ limit: number; spent: number; month: string; updatedAt: string | null } | null> {
+  if (!URL_ || !SECRET) return null;
+  try {
+    const month = monthKst();
+    const [b, u] = await Promise.all([
+      get<{ monthly_usd: string | number; updated_at: string }[]>("llm_budget?select=monthly_usd,updated_at&id=eq.1"),
+      get<{ usd: string | number }[]>(`llm_usage?select=usd&month=eq.${month}`),
+    ]);
+    return { limit: Number(b[0]?.monthly_usd ?? 0), spent: Number(u[0]?.usd ?? 0), month, updatedAt: b[0]?.updated_at ?? null };
+  } catch { return null; }
+}
+
+export async function setBudget(usd: number, by: string): Promise<boolean> {
+  if (!URL_ || !SECRET || !Number.isFinite(usd) || usd < 0 || usd > BUDGET_MAX) return false;
+  const res = await fetch(`${URL_}/rest/v1/llm_budget?on_conflict=id`, {
+    method: "POST", headers: { ...auth(), "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify({ id: 1, monthly_usd: Math.round(usd * 100) / 100, updated_at: new Date().toISOString(), updated_by: by.slice(0, 40) }), cache: "no-store",
+  });
+  return res.ok;
+}
