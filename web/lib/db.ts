@@ -82,6 +82,15 @@ export async function listMyPosts(authorId: string, page: number): Promise<PostR
   return read<PostRow[]>(`posts?select=${POST_COLS}&author_id=eq.${authorId}&order=created_at.desc&offset=${from}&limit=${PAGE_SIZE}`);
 }
 
+export type MyCommentRow = { id: number; post_id: number; body: string; created_at: string; post: { title: string } | null };
+
+/** 내 댓글 (2026-12-01, 왼쪽 목록 "내 게시물 → 댓글"): 최신순. 숨겨진 글에 단 댓글은 글 제목 없이(post = null). */
+export async function listMyComments(authorId: string, page: number): Promise<MyCommentRow[]> {
+  if (!/^[0-9a-f-]{36}$/.test(authorId)) return [];
+  const from = (Math.max(1, page) - 1) * PAGE_SIZE;
+  return read<MyCommentRow[]>(`comments?select=id,post_id,body,created_at,post:posts(title)&author_id=eq.${authorId}&order=created_at.desc&offset=${from}&limit=${PAGE_SIZE}`);
+}
+
 /** 전체글 맨 위에 고정할 최근 공지 (2026-11-29, 네이버 카페처럼). */
 export async function listNotices(limit = 2): Promise<PostRow[]> {
   return read<PostRow[]>(`posts?select=${POST_COLS}&head=eq.${encodeURIComponent("공지")}&order=created_at.desc&limit=${limit}`);

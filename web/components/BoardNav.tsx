@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { CATEGORIES } from "@/lib/app";
-import { BOARD_GROUPS } from "@/lib/boards";
+import { BOARD_GROUPS, MINE_GROUP } from "@/lib/boards";
+import { useMember } from "./Member";
 
 const OPEN = "vibel:boards"; // ☰ 버튼(게시판 제목 옆) → 서랍 열기
 
@@ -46,9 +47,11 @@ function List({ current, sub, onPick }: Props & { onPick?: () => void }) {
   const [shut, setShut] = useState(true);
   const catsId = useId(); // 컴퓨터 목록·휴대폰 서랍 두 곳에 그려져서 id가 겹치지 않게
   useEffect(() => { if (onApps) requestAnimationFrame(() => setShut(false)); }, [onApps]); // 들어올 때도 펼쳐지는 움직임
+  const member = useMember();
+  const groups = member ? [...BOARD_GROUPS, MINE_GROUP] : BOARD_GROUPS;
   return (
     <>
-      {BOARD_GROUPS.map((g, i) => (
+      {groups.map((g, i) => (
         <div key={i} className={`bnav-g${g.outside ? " bnav-out" : ""}`}>
           {g.title && <div className="bnav-t">{g.title}</div>}
           {g.boards.map((b) => {
