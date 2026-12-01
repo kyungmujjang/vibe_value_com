@@ -76,19 +76,23 @@ export async function listPosts(opts: { page: number; head?: string; best?: bool
 }
 
 /** 내 글 (2026-12-01, 내 정보 화면): 내가 쓴 글·프로젝트 최신순. 숨겨진 글은 안 나옴(읽기 규칙). id는 로그인한 본인 것만 넘김. */
-export async function listMyPosts(authorId: string, page: number): Promise<PostRow[]> {
+export async function listMyPosts(authorId: string, page: number, q0?: string): Promise<PostRow[]> {
   if (!/^[0-9a-f-]{36}$/.test(authorId)) return [];
   const from = (Math.max(1, page) - 1) * PAGE_SIZE;
-  return read<PostRow[]>(`posts?select=${POST_COLS}&author_id=eq.${authorId}&order=created_at.desc&offset=${from}&limit=${PAGE_SIZE}`);
+  const q = cleanQuery(q0); // 내 글 검색 (2026-12-01): 제목·내용, 게시판 검색과 같은 글자 거르기
+  const search = q ? `&or=${encodeURIComponent(`(title.ilike.*${q}*,body.ilike.*${q}*)`)}` : "";
+  return read<PostRow[]>(`posts?select=${POST_COLS}&author_id=eq.${authorId}${search}&order=created_at.desc&offset=${from}&limit=${PAGE_SIZE}`);
 }
 
 export type MyCommentRow = { id: number; post_id: number; body: string; created_at: string; post: { title: string } | null };
 
 /** 내 댓글 (2026-12-01, 왼쪽 목록 "내 게시물 → 댓글"): 최신순. 숨겨진 글에 단 댓글은 글 제목 없이(post = null). */
-export async function listMyComments(authorId: string, page: number): Promise<MyCommentRow[]> {
+export async function listMyComments(authorId: string, page: number, q0?: string): Promise<MyCommentRow[]> {
   if (!/^[0-9a-f-]{36}$/.test(authorId)) return [];
   const from = (Math.max(1, page) - 1) * PAGE_SIZE;
-  return read<MyCommentRow[]>(`comments?select=id,post_id,body,created_at,post:posts(title)&author_id=eq.${authorId}&order=created_at.desc&offset=${from}&limit=${PAGE_SIZE}`);
+  const q = cleanQuery(q0); // 내 댓글 검색: 댓글 본문
+  const search = q ? `&body=ilike.${encodeURIComponent(`*${q}*`)}` : "";
+  return read<MyCommentRow[]>(`comments?select=id,post_id,body,created_at,post:posts(title)&author_id=eq.${authorId}${search}&order=created_at.desc&offset=${from}&limit=${PAGE_SIZE}`);
 }
 
 /** 전체글 맨 위에 고정할 최근 공지 (2026-11-29, 네이버 카페처럼). */
