@@ -624,3 +624,13 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 .btn.login-google .bn { font-size: 16px; }
 .doc ul.methods { padding-left: 0; margin: 0 0 8px; }
 .doc .methods li { margin: 0; list-style: none; }
+
+/* 사이트 알림 띠 (2026-12-02) */
+.site-notice { display: block; padding: 10px 16px; background: var(--brand); color: #fff; font-size: 13px; font-weight: 700; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
+a.site-notice:hover { text-decoration: underline; color: #fff; }
+.notice-form { display: flex; flex-direction: column; gap: 8px; }
+.notice-form .input { min-height: 44px; }
+.notice-acts { display: flex; gap: 8px; }
+.notice-acts .btn { min-height: 44px; flex: 1 1 auto; }
+.budget h2 .warn { color: var(--brand); font-size: 13px; margin-left: 6px; }
+.budget h2 .small { margin-left: 6px; font-weight: 400; }

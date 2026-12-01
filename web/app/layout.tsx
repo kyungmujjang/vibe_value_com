@@ -4,6 +4,7 @@ import ViewToggle from "@/components/ViewToggle";
 import NavLinks from "@/components/NavLinks";
 import { MemberProvider } from "@/components/Member";
 import { currentUser } from "@/lib/auth";
+import { activeNotice } from "@/lib/notice";
 import { isAdmin, loginEnabled } from "@/lib/session";
 import "./globals.css";
 
@@ -19,6 +20,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const me = await currentUser();
+  const notice = await activeNotice();
   return (
     <html lang="ko">
       <head>
@@ -30,6 +32,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
       </head>
       <body>
+        {/* 사이트 알림 띠 (2026-12-02): 운영 화면에서 켜고 끔 */}
+        {notice && (notice.link
+          ? <Link href={notice.link} className="site-notice">{notice.text}</Link>
+          : <div className="site-notice" role="status">{notice.text}</div>)}
         <header className="top">
           <div className="wrap">
             <Link href="/" className="logo" aria-label="VIBEL 메인">

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import HideButton from "@/components/HideButton";
 import PurgeButton from "@/components/PurgeButton";
+import NoticeForm from "@/components/NoticeForm";
+import { readNotice } from "@/lib/notice";
 import { currentUser } from "@/lib/auth";
 import BudgetForm from "@/components/BudgetForm";
 import { BUDGET_MAX, MAIL_DAY_LIMIT, MAIL_MONTH_LIMIT, getBudget, getMailUsage, listHidden, listReported, type HiddenItem, type Reported } from "@/lib/moderation";
@@ -21,12 +23,19 @@ export default async function Reports() {
   try { list = await listReported(); } catch { failed = true; }
   const budget = await getBudget();
   const mail = await getMailUsage();
+  const notice = await readNotice();
   let hidden: HiddenItem[] = [];
   try { hidden = await listHidden(); } catch { /* 아래 목록만 비움 */ }
   return (
     <div className="wrap layout">
       <main className="main" style={{ maxWidth: 860, margin: "0 auto" }}>
         <div className="boardHead"><h1>운영</h1></div>
+        {/* 사이트 알림 띠 (2026-12-02): 모든 화면 맨 위. 사고·점검·서비스 종료 공지 */}
+        <section className="budget" aria-label="사이트 알림">
+          <h2>사이트 알림 띠 {notice?.enabled ? <b className="warn">켜짐</b> : <span className="small">꺼짐</span>}</h2>
+          {notice ? <NoticeForm text={notice.text} link={notice.link ?? ""} enabled={notice.enabled} />
+            : <p className="empty" style={{ padding: "12px 0" }}>알림 표 없음 (schema.sql "사이트 알림 띠" SQL 먼저)</p>}
+        </section>
         {/* LLM 월 예산 (2026-12-01): LLM을 쓰는 기능이 생기면 그 상한. 0이면 LLM 끔 (운영자만 보임) */}
         <section className="budget" aria-label="LLM 월 예산">
           <h2>LLM 월 예산</h2>

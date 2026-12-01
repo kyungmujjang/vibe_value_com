@@ -9,7 +9,7 @@ const PUB = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
 const SECRET = process.env.SUPABASE_SECRET_KEY || "";
 
 export type Tokens = { access_token: string; refresh_token: string; expires_in: number };
-export type Me = { id: string; nickname: string | null };
+export type Me = { id: string; nickname: string | null; hasEmail: boolean }; // hasEmail: 가입에 이메일 필수 (2026-12-02 사용자)
 
 export function cookieOpts(maxAge: number) {
   return { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, path: "/", maxAge };
@@ -75,11 +75,11 @@ export const currentUser = cache(async (): Promise<Me | null> => {
   try {
     const res = await fetch(`${URL_}/auth/v1/user`, { headers: { apikey: PUB, Authorization: `Bearer ${access}` }, cache: "no-store" });
     if (!res.ok) return null;
-    const user = (await res.json()) as { id?: string };
+    const user = (await res.json()) as { id?: string; email?: string | null };
     if (!user.id || !/^[0-9a-f-]{36}$/.test(user.id)) return null;
     const rows = await fetch(`${URL_}/rest/v1/profiles?select=nickname&id=eq.${user.id}`, { headers: { apikey: PUB }, cache: "no-store" });
     const prof = rows.ok ? ((await rows.json()) as { nickname: string }[]) : [];
-    return { id: user.id, nickname: prof[0]?.nickname ?? null };
+    return { id: user.id, nickname: prof[0]?.nickname ?? null, hasEmail: typeof user.email === "string" && user.email.includes("@") };
   } catch {
     return null;
   }

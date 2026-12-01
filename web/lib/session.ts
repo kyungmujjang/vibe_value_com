@@ -72,7 +72,7 @@ export function isAdmin(nickname: string | null | undefined): boolean {
 }
 
 /** 가입 동의: 약관·개인정보 수집·이용·만 14세 이상 셋 다 필수. 바뀌면 TERMS_VERSION을 올림. */
-export const TERMS_VERSION = "2026-12-01";
+export const TERMS_VERSION = "2026-12-02";
 export function checkAgree(a: unknown): boolean {
   const o = (a ?? {}) as Record<string, unknown>;
   return o.terms === true && o.privacy === true && o.age === true;
