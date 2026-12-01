@@ -6,7 +6,7 @@ import HideButton from "@/components/HideButton";
 import PurgeButton from "@/components/PurgeButton";
 import { currentUser } from "@/lib/auth";
 import BudgetForm from "@/components/BudgetForm";
-import { BUDGET_MAX, getBudget, listHidden, listReported, type HiddenItem, type Reported } from "@/lib/moderation";
+import { BUDGET_MAX, MAIL_DAY_LIMIT, MAIL_MONTH_LIMIT, getBudget, getMailUsage, listHidden, listReported, type HiddenItem, type Reported } from "@/lib/moderation";
 import { isAdmin } from "@/lib/session";
 import { shortTime } from "@/lib/time";
 
@@ -20,6 +20,7 @@ export default async function Reports() {
   let failed = false;
   try { list = await listReported(); } catch { failed = true; }
   const budget = await getBudget();
+  const mail = await getMailUsage();
   let hidden: HiddenItem[] = [];
   try { hidden = await listHidden(); } catch { /* 아래 목록만 비움 */ }
   return (
@@ -38,6 +39,16 @@ export default async function Reports() {
               <BudgetForm limit={budget.limit} max={BUDGET_MAX} />
             </>
           ) : <p className="empty" style={{ padding: "12px 0" }}>예산 표 없음 (schema.sql "LLM 월 예산" SQL 먼저)</p>}
+        </section>
+        {/* 인증·재설정 메일 (2026-12-01): Resend 무료 한도 대비. 우리 서버가 요청한 수라 실제 발송보다 많을 수 있음 */}
+        <section className="budget" aria-label="인증 메일">
+          <h2>인증 메일 (Resend 무료)</h2>
+          {mail ? (
+            <>
+              <MailRow label="오늘" n={mail.today} max={MAIL_DAY_LIMIT} />
+              <MailRow label="이번 달" n={mail.month} max={MAIL_MONTH_LIMIT} />
+            </>
+          ) : <p className="empty" style={{ padding: "12px 0" }}>메일 표 없음 (schema.sql "인증·재설정 메일 수" SQL 먼저)</p>}
         </section>
         <h2 className="mod-h">신고 목록</h2>
         {failed && <p className="empty">불러오지 못함</p>}
@@ -74,6 +85,17 @@ export default async function Reports() {
           ))}
         </ul>
       </main>
+    </div>
+  );
+}
+
+// 한도의 80%를 넘으면 버건디 (문제 표시)
+function MailRow({ label, n, max }: { label: string; n: number; max: number }) {
+  const pct = Math.min(100, (n / max) * 100);
+  return (
+    <div className="budget-row">
+      <span>{label} <b className={pct >= 80 ? "warn" : ""}>{n.toLocaleString()}</b> / {max.toLocaleString()}통</span>
+      <span className="budget-bar" aria-hidden="true"><i className={pct >= 80 ? "warn" : ""} style={{ width: `${pct}%` }} /></span>
     </div>
   );
 }

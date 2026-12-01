@@ -527,6 +527,8 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 .budget-row { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .budget-bar { display: block; height: 6px; border-radius: 3px; background: var(--soft); overflow: hidden; }
 .budget-bar i { display: block; height: 100%; background: var(--ink); }
+.budget-bar i.warn { background: var(--brand); }
+.budget-row b.warn { color: var(--brand); }
 .budget-f { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 .budget-in { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
 .budget-in .input { width: 110px; }

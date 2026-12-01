@@ -437,3 +437,24 @@ notify pgrst, 'reload schema';
 -- ── 닉네임 바꾸기 (2026-12-01): 30일에 한 번, 바꾼 시각. 서버만 읽음(공개 키 권한 없음). 머지 전에 SQL Editor에서 먼저 실행 ──
 alter table public.profiles add column if not exists nickname_changed_at timestamptz;
 notify pgrst, 'reload schema';
+
+-- ── 인증·재설정 메일 수 (2026-12-01): 운영 화면에 Resend 무료 한도(하루 100·달 3,000) 대비 표시. 사람 정보 없음, 날짜별 개수만 ──
+-- 우리 서버가 Supabase에 메일을 요청한 횟수(있는 이메일인지 몰라 실제 발송보다 많을 수 있음 = 넉넉한 어림). 40일 지난 줄은 셀 때 지움. 머지 전에 SQL Editor에서 먼저 실행
+create table if not exists public.mail_usage (
+  day date primary key,
+  n int not null default 0
+);
+alter table public.mail_usage enable row level security;
+revoke all on public.mail_usage from anon, authenticated;
+grant select, insert, update, delete on public.mail_usage to service_role;
+create or replace function public.bump_mail() returns int
+language plpgsql security invoker set search_path = public as $$
+declare d date := (now() at time zone 'Asia/Seoul')::date; c int;
+begin
+  delete from public.mail_usage where day < d - 40;
+  insert into public.mail_usage as m (day, n) values (d, 1) on conflict (day) do update set n = m.n + 1 returning m.n into c;
+  return c;
+end $$;
+revoke all on function public.bump_mail() from public, anon, authenticated;
+grant execute on function public.bump_mail() to service_role;
+notify pgrst, 'reload schema';
