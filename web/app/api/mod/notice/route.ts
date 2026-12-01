@@ -18,6 +18,6 @@ export async function POST(req: NextRequest) {
   const on = b?.enabled === true;
   if (on && !n.text) return fail(400, "알림 글 필요");
   if (!(await saveNotice({ ...n, enabled: on }))) return fail(503, "실패");
-  revalidateTag("site-notice", "max");
+  revalidateTag("site-notice", { expire: 0 }); // 켜기·끄기가 바로 보이게 (기본 "max"는 옛 값을 한 번 더 보여 줌)
   return NextResponse.json({ ok: true });
 }
