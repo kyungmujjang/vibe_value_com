@@ -123,6 +123,7 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 .foot { border-top: 1px solid var(--line); }
 .foot .wrap { display: flex; align-items: center; gap: 0 14px; flex-wrap: wrap; padding: 14px; font-size: 12px; color: var(--muted); }
 .foot a { color: var(--muted); display: inline-flex; align-items: center; min-height: 44px; }
+.foot-view { display: inline-flex; align-items: center; min-height: 44px; padding: 0; background: none; border: none; font: inherit; color: var(--ink); text-decoration: underline; cursor: pointer; }
 
 /* 무료 점검 결과 (2026-11-29): 검정·회색 + 문제만 버건디 */
 .qr { margin-top: 18px; padding: 22px 20px; border-radius: 16px; background: #fff; border: 1px solid var(--line); }
@@ -438,6 +439,25 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
   background: rgba(255,255,255,.08); border: 1px solid rgba(255,241,176,.55); color: var(--gold); cursor: pointer; }
 .holo .qr-flipbtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .holo .qr-flipdot { position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; border-radius: 50%; background: #FF3B6B; box-shadow: 0 0 0 2px #2A0A14; }
+/* 뒷면 = 은색 (2026-12-01 사용자) */
+.qr.holo.qr-back {
+  --gold: #AEB4BC; --gold-hi: #F4F6F8; color: #1F2328;
+  border-color: #C9CED4;
+  background:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.55) 0 46px, transparent 46px 120px, rgba(255,255,255,.35) 120px 150px, transparent 150px 230px),
+    linear-gradient(160deg, #F2F4F6 0%, #C6CBD2 48%, #9EA5AE 78%, #E3E6EA 100%);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.7) inset, 0 0 24px rgba(160,168,178,.45), 0 18px 40px rgba(40,44,52,.25);
+}
+.qr-back .qr-date { color: rgba(31,35,40,.6); }
+.qr-back .qr-h { color: rgba(31,35,40,.75); }
+.qr-back .qr-logo { background: linear-gradient(135deg, #B0244A 50%, #FFC72C 50%); }
+.qr-back .qr-flipbtn { background: rgba(255,255,255,.55); border-color: rgba(31,35,40,.25); color: #1F2328; }
+.qr-back .qr-al.qr-caution { display: flex; align-items: center; gap: 10px; border: 2px solid #B0244A; background: rgba(255,255,255,.6); box-shadow: none; }
+.qr-back .qr-al.qr-caution b { color: #1F2328; text-shadow: none; font-size: 16px; }
+.qr-chip { flex: none; display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; background: #B0244A; color: #fff; font-size: 13px; font-weight: 900; }
+.qr-back .qr-misc { border-top-color: rgba(31,35,40,.18); }
+.qr-back .qr-misc li { border-bottom-color: rgba(31,35,40,.12); }
+.qr-back .qr-misc b, .qr-back .qr-sh { color: rgba(31,35,40,.6); }
 @media (prefers-reduced-motion: reduce) { .qr-flipper { transition: none; } }
 @media (prefers-reduced-motion: reduce) {
   .qr.holo::after, .holo .qr-tile, .holo .qr-t-S, .holo .qr-t-S .qr-g, .holo .qr-spark { animation: none !important; }

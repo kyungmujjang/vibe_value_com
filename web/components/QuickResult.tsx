@@ -171,11 +171,11 @@ export default function QuickResultView({ result, target, shareUrl = "", canShar
           </section>
           {hasBack && (
             <section className="qr holo qr-face qr-back" aria-label="성적표 뒷면" aria-hidden={!flipped}>
+              {/* 은색 뒷면 (2026-12-01 사용자): "뒷면" 제목 없음, 경보는 빨간 ✕ 대신 "주의" */}
               {top}
-              <div className="qr-title">뒷면</div>
               <h2 className="qr-h">{target}</h2>
               {backAlarms.map((a) => (
-                <div key={a.id} className="qr-al"><Mark ok={false} /><b>{a.title}</b></div>
+                <div key={a.id} className="qr-al qr-caution"><span className="qr-chip">주의</span><b>{a.title}</b></div>
               ))}
               {sends.length > 0 && (
                 // 데이터 보내는 곳 (29번): 판정 없이 호스트·분류만 — 처리방침의 외부 전송·위탁 항목과 맞춰 볼 때
