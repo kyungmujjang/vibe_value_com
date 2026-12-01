@@ -22,7 +22,7 @@ function Eye() {
   );
 }
 
-export default function PostRow({ p, pinned = false }: { p: Row; pinned?: boolean }) {
+export default function PostRow({ p, pinned = false, mine = false }: { p: Row; pinned?: boolean; mine?: boolean }) {
   return (
     <Link href={`/p/${p.id}`} className={`row${pinned ? " pinned" : ""}`}>
       <span className="row-l">
@@ -32,7 +32,7 @@ export default function PostRow({ p, pinned = false }: { p: Row; pinned?: boolea
           {p.comment_count > 0 && <span className="cc" aria-label={`댓글 ${p.comment_count}`}><Bubble />{p.comment_count}</span>}
         </span>
         <span className="meta">
-          <span className="member">{p.author?.nickname ?? "탈퇴"}</span>
+          {!mine && <span className="member">{p.author?.nickname ?? "탈퇴"}</span>}
           <span>{shortTime(p.created_at)}</span>
         </span>
       </span>

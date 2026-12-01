@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import NavLinks from "@/components/NavLinks";
+import { MemberProvider } from "@/components/Member";
 import { currentUser } from "@/lib/auth";
 import { isAdmin, loginEnabled } from "@/lib/session";
 import "./globals.css";
@@ -49,7 +50,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             ) : null}
           </div>
         </header>
-        {children}
+        <MemberProvider member={Boolean(me?.nickname)}>{children}</MemberProvider>
         <footer className="foot">
           <div className="wrap">
             <Link href="/terms">이용약관</Link>

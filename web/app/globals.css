@@ -532,3 +532,19 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 .budget-in .input { width: 110px; }
 .budget-f .btn { min-height: 44px; }
 .budget-f .err { flex-basis: 100%; }
+
+/* 내 정보 (2026-12-01): 탈퇴 안내는 "회원 탈퇴"를 눌러야 펼침 */
+.me h2 { margin-top: 32px; }
+.me .leave { padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; }
+.me .leave h3 { margin: 0 0 8px; font-size: 16px; font-weight: 900; outline: none; }
+.me .leave ul { margin: 0 0 14px; }
+.me .leave li { margin: 6px 0; line-height: 1.6; }
+.me .leave-ok { display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px; font-weight: 700; line-height: 1.5; cursor: pointer; }
+.me .leave-ok input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: var(--brand); }
+.me .leave-acts { display: flex; gap: 8px; justify-content: flex-end; }
+.me .leave-acts .btn { min-height: 44px; min-width: 88px; }
+/* 내 댓글 줄 (2026-12-01): 댓글 본문 두 줄까지 + 어느 글에 달았는지 */
+.my-c .my-c-body { font-size: 15px; line-height: 1.5; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.my-c .my-c-post { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.my-c .meta { min-width: 0; }
+.row.my-c { flex-direction: column; align-items: stretch; }

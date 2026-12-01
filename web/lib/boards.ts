@@ -30,6 +30,12 @@ export const BOARD_GROUPS: BoardGroup[] = [
   ] },
 ];
 
+/** 회원에게만 맨 아래에 (2026-12-01 사용자): 내가 쓴 글·댓글 모아 보기 (`/mine`). */
+export const MINE_GROUP: BoardGroup = { title: "내 게시물", boards: [
+  { key: "mine-posts", label: "글", href: "/mine" },
+  { key: "mine-comments", label: "댓글", href: "/mine?t=comments" },
+] };
+
 export const BOARDS: Board[] = BOARD_GROUPS.flatMap((g) => g.boards);
 const OLD_TABS: Record<string, string> = { question: "question", best: "best", score: "all" }; // 예전 ?tab= 주소
 
