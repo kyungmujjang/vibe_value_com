@@ -23,6 +23,7 @@ export type QuickResult = {
 
 // 카드 뒷면에 보이는 경보 (lib/check/quick.ts·scanner/quick.py BACK_ALARMS와 같게 — 무거운 점검기를 화면에 끌어오지 않으려고 따로 둠)
 const BACK_ALARMS = [9];
+const SENDS_SHOWN = 8;
 const ORDER: Record<string, number> = { F: 0, C: 1, B: 2, A: 3, S: 4, null: 5 };
 /** 배포 주소: 첫 화면 사진을 찍을 때 잰 문서 폭으로 "휴대폰 화면" 묶음 (2026-12-01, 23번 무료). 사진을 기다리는 동안은 안 보임. */
 export function withMobile(r: QuickResult, shot: Shot | null, deviceWidth = 390): QuickResult {
@@ -113,6 +114,9 @@ export default function QuickResultView({ result, target, shareUrl = "", canShar
   const backAlarms = result.alarms.filter((a) => BACK_ALARMS.includes(a.id));
   const frontAlarms = result.alarms.filter((a) => !BACK_ALARMS.includes(a.id));
   const sends = result.sends ?? [];
+  // 뒷면 칩은 8곳까지(두 칸 × 4줄, 앞면 높이 안에), 나머지는 "그 밖에 n곳" (2026-12-01)
+  const shown = sends.slice(0, SENDS_SHOWN);
+  const more = sends.length - shown.length + (result.sends_more ?? 0);
   const hasBack = backAlarms.length > 0 || sends.length > 0;
   const [flipped, setFlipped] = useState(false);
   const flip = () => { if (hasBack) setFlipped((f) => !f); };
@@ -182,8 +186,8 @@ export default function QuickResultView({ result, target, shareUrl = "", canShar
                 <div className="qr-sends">
                   <div className="qr-sh">데이터 보내는 곳</div>
                   <ul className="qr-misc">
-                    {sends.map((x) => <li key={x.host}><span className="qr-host">{x.host}</span><b>{x.kind}</b></li>)}
-                    {(result.sends_more ?? 0) > 0 && <li><span>그 밖에 {result.sends_more}곳</span></li>}
+                    {shown.map((x) => <li key={x.host}><span className="qr-host">{x.host}</span><b>{x.kind}</b></li>)}
+                    {more > 0 && <li className="qr-more"><span>그 밖에 {more}곳</span></li>}
                   </ul>
                 </div>
               )}
