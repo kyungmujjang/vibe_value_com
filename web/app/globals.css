@@ -155,6 +155,7 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 .doc h3 { font-size: 14px; font-weight: 800; margin: 14px 0 4px; }
 .doc nav a { color: inherit; }
 .doc table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 13px; display: block; overflow-x: auto; }
+.doc td a { text-decoration: underline; text-underline-offset: 2px; } /* 표 안 링크가 글자와 구분되게 (2026-12-02) */
 .doc th, .doc td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
 .doc th { background: var(--soft); white-space: nowrap; }
 
