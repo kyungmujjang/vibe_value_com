@@ -154,6 +154,7 @@
 - 정답지: 웹앱 10개(구멍 8 + 정상 2, `kyungmujjang/vibe_vuln_apps`, https://vuln-01~10-*.vercel.app) + 코드 사례 c01~c12(`code_cases/`). 정답 `eval/ground_truth*.csv`.
   정답지는 측정이 끝나도 구멍을 닫지 않음(9호 Firestore 규칙·1호 RLS 꺼짐 유지). 정답지 Vercel은 앱 폴더가 바뀐 main 커밋만 배포.
 - 명령: `python3 -m pytest -q tests`(630) · `cd web && npm test`(57) · `python3 -m eval.regress_grades [--url|--code] --runs N`(등급) · `eval.regress`(주소 항목) · `eval.regress_code ../vibe_vuln_apps` · `eval.regress_llm`(LLM, 비용 듦) · `eval.repro`(재현성) · `eval.parity_js`.
+- **실제 사이트 17곳 유료 정밀 채점**(2026-12-01, `eval.paid_real`, `experiments/2026-12-01_real_sites_paid/`): 무료 ⊆ 유료 17/17, 2회 흔들림 0, 1곳 43~80초. 손 확인: rogue 디버그 코드 노출(맞음), plainfeed 25번 오탐(React 앱의 document 위임 — 고침), 네이버 25번 보류, 28번 바닥 글자 링크 24px 기준은 엄격(검토).
 - 지금 수치: 등급 회귀 주소 26곳 중 불일치 2(eoltype 웹·vibecode 처리방침 — 사이트가 바뀜, 손 확인 후 기대값 수정), 재현성 10개 × 5회 차이 0.
 - **한계(그대로 말할 것):** 정답지·사례와 스캐너를 같은 사람(Claude)이 만들어 탐지율이 부풀려졌을 수 있음. 10번 실패·31번 실패·피싱 링크 검토는 실제 사례 없이 테스트로만 검증. 자작 정답지로 안 보이던 버그가 실제 앱에서 계속 나옴 → 실제 앱으로 재측정 필요.
 - 개발 보고서 `docs/개발보고서.md`(2026-11-27 이후 미갱신).

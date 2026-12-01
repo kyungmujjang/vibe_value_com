@@ -1,0 +1,536 @@
+{
+ "url": "https://eoltype.vercel.app",
+ "free": {
+  "mode": "quick_url",
+  "seconds": 1.4,
+  "alarms": [],
+  "clear": true,
+  "blocked": false,
+  "grades": [
+   {
+    "key": "exposure",
+    "name": "노출 방지",
+    "grade": "A",
+    "why": ""
+   },
+   {
+    "key": "finish",
+    "name": "배포 완성도",
+    "grade": "S",
+    "why": ""
+   },
+   {
+    "key": "web",
+    "name": "웹 기본 보안",
+    "grade": "S",
+    "why": ""
+   }
+  ],
+  "others": [],
+  "polish": []
+ },
+ "paid": {
+  "mode": "url",
+  "alarms": [],
+  "clear": true,
+  "blocked": false,
+  "grades": [
+   {
+    "key": "exposure",
+    "name": "노출 방지",
+    "grade": "A",
+    "why": "",
+    "cells": [
+     {
+      "name": "AI·개발 키",
+      "ok": true,
+      "bonus": false
+     },
+     {
+      "name": "결제·로그인 키",
+      "ok": true,
+      "bonus": false
+     },
+     {
+      "name": "DB 관리자 키",
+      "ok": true,
+      "bonus": false
+     },
+     {
+      "name": "에러 속 서버 정보",
+      "ok": true,
+      "bonus": false
+     }
+    ],
+    "evidence": []
+   },
+   {
+    "key": "mobile",
+    "name": "휴대폰·버튼",
+    "grade": "A",
+    "why": "",
+    "cells": [
+     {
+      "name": "휴대폰 화면 폭",
+      "ok": true,
+      "bonus": false
+     },
+     {
+      "name": "버튼 보기 쉬움",
+      "ok": true,
+      "bonus": false
+     }
+    ],
+    "evidence": []
+   },
+   {
+    "key": "finish",
+    "name": "배포 완성도",
+    "grade": "S",
+    "why": "",
+    "cells": [
+     {
+      "name": "제목",
+      "ok": true,
+      "bonus": false
+     },
+     {
+      "name": "미리보기 제목",
+      "ok": true,
+      "bonus": false
+     },
+     {
+      "name": "미리보기 이미지",
+      "ok": true,
+      "bonus": false
+     },
+     {
+      "name": "테스트 키 없음",
+      "ok": true,
+      "bonus": false
+     },
+     {
+      "name": "개발 빌드 흔적 없음",
+      "ok": true,
+      "bonus": false
+     },
+     {
+      "name": "미리보기 설명",
+      "ok": true,
+      "bonus": true
+     }
+    ],
+    "evidence": []
+   },
+   {
+    "key": "web",
+    "name": "웹 기본 보안",
+    "grade": "S",
+    "why": "",
+    "cells": [
+     {
+      "name": "https",
+      "ok": true,
+      "bonus": false
+     },
+     {
+      "name": "http 넘김",
+      "ok": true,
+      "bonus": false
+     },
+     {
+      "name": "HSTS 6개월+",
+      "ok": true,
+      "bonus": false
+     },
+     {
+      "name": "끼워 넣기 방지",
+      "ok": true,
+      "bonus": false
+     },
+     {
+      "name": "nosniff",
+      "ok": true,
+      "bonus": false
+     },
+     {
+      "name": "CSP·preload",
+      "ok": true,
+      "bonus": true
+     }
+    ],
+    "evidence": []
+   },
+   {
+    "key": "policy",
+    "name": "처리방침",
+    "grade": "S",
+    "why": "",
+    "cells": [
+     {
+      "name": "시행일",
+      "ok": true,
+      "bonus": false
+     },
+     {
+      "name": "수집 항목",
+      "ok": true,
+      "bonus": false
+     },
+     {
+      "name": "보유 기간",
+      "ok": true,
+      "bonus": false
+     },
+     {
+      "name": "문의처",
+      "ok": true,
+      "bonus": false
+     },
+     {
+      "name": "국외 이전·위탁",
+      "ok": true,
+      "bonus": true
+     }
+    ],
+    "evidence": []
+   }
+  ],
+  "others": [
+   {
+    "id": 27,
+    "name": "요청 폭주",
+    "ok": true,
+    "evidence": []
+   }
+  ],
+  "polish": [
+   {
+    "id": 25,
+    "name": "미완성 흔적",
+    "ok": true,
+    "evidence": []
+   }
+  ],
+  "info": [
+   {
+    "id": 29,
+    "name": "데이터 가는 곳",
+    "evidence": [
+     "바깥으로 보내는 곳을 찾지 못함 (화면을 30초 열어 두는 동안 브라우저가 보낸 요청 기준)"
+    ]
+   }
+  ],
+  "notices": [],
+  "items": [
+   {
+    "id": 1,
+    "name": "AI·개발 서비스 키 노출",
+    "severity": "치명",
+    "area": "보안",
+    "status": "통과",
+    "evidence": []
+   },
+   {
+    "id": 2,
+    "name": "결제·소셜 로그인 비밀 키 노출",
+    "severity": "치명",
+    "area": "보안",
+    "status": "통과",
+    "evidence": []
+   },
+   {
+    "id": 3,
+    "name": "DB 관리자 키 노출",
+    "severity": "치명",
+    "area": "보안",
+    "status": "통과",
+    "evidence": []
+   },
+   {
+    "id": 4,
+    "name": "비밀값이 git 기록·.env 파일에 남음",
+    "severity": "높음",
+    "area": "보안",
+    "status": "미점검",
+    "evidence": [
+     "코드 항목 — 배포 주소로는 볼 수 없음 (코드를 붙여 넣으면 점검)"
+    ]
+   },
+   {
+    "id": 5,
+    "name": "AI 호출 비용 상한·반복 호출 방지 없음",
+    "severity": "치명",
+    "area": "보안",
+    "status": "미점검",
+    "evidence": [
+     "규칙이 찾은 코드 조각을 AI로 판정하는 항목 — 유료 정밀 점검에서 판정"
+    ]
+   },
+   {
+    "id": 6,
+    "name": "DB 접근 규칙 꺼짐",
+    "severity": "치명",
+    "area": "보안",
+    "status": "미점검",
+    "evidence": [
+     "소유 인증 전에는 DB에 요청하지 않음 (능동 점검)"
+    ]
+   },
+   {
+    "id": 7,
+    "name": "관리자 기능 무인증",
+    "severity": "치명",
+    "area": "보안",
+    "status": "통과",
+    "evidence": [
+     "관리 경로 5개에서 로그인 없는 관리 화면을 찾지 못함"
+    ]
+   },
+   {
+    "id": 8,
+    "name": "과도한 권한 요청",
+    "severity": "중간",
+    "area": "보안",
+    "status": "미점검",
+    "evidence": [
+     "코드 항목 — 배포 주소로는 볼 수 없음 (코드를 붙여 넣으면 점검)"
+    ]
+   },
+   {
+    "id": 9,
+    "name": "입력값이 쿼리·명령으로 실행 (인젝션)",
+    "severity": "높음",
+    "area": "보안",
+    "status": "미점검",
+    "evidence": [
+     "규칙이 찾은 코드 조각을 AI로 판정하는 항목 — 유료 정밀 점검에서 판정"
+    ]
+   },
+   {
+    "id": 10,
+    "name": "AI 챗봇 프롬프트 유출",
+    "severity": "높음",
+    "area": "보안",
+    "status": "미점검",
+    "evidence": [
+     "소유 인증 전에는 챗봇에 질문을 보내지 않음 (능동 점검)"
+    ]
+   },
+   {
+    "id": 11,
+    "name": "확인 없는 삭제·덮어쓰기",
+    "severity": "높음",
+    "area": "완성도",
+    "status": "미점검",
+    "evidence": [
+     "규칙이 찾은 코드 조각을 AI로 판정하는 항목 — 유료 정밀 점검에서 판정"
+    ]
+   },
+   {
+    "id": 12,
+    "name": "취약하거나 존재하지 않는 패키지",
+    "severity": "중간",
+    "area": "보안",
+    "status": "미점검",
+    "evidence": [
+     "코드 항목 — 배포 주소로는 볼 수 없음 (코드를 붙여 넣으면 점검)"
+    ]
+   },
+   {
+    "id": 13,
+    "name": "라이브러리 버전 미고정",
+    "severity": "낮음",
+    "area": "완성도",
+    "status": "미점검",
+    "evidence": [
+     "코드 항목 — 배포 주소로는 볼 수 없음 (코드를 붙여 넣으면 점검)"
+    ]
+   },
+   {
+    "id": 14,
+    "name": "HTTPS 미적용",
+    "severity": "중간",
+    "area": "보안",
+    "status": "통과",
+    "evidence": [
+     "HSTS 헤더 있음: max-age=63072000; includeSubDomains; preload"
+    ]
+   },
+   {
+    "id": 15,
+    "name": "보안 헤더 누락",
+    "severity": "중간",
+    "area": "보안",
+    "status": "통과",
+    "evidence": [
+     "권장(감점 없음): Content-Security-Policy 헤더 없음"
+    ]
+   },
+   {
+    "id": 16,
+    "name": "소스맵·민감 파일 공개",
+    "severity": "높음",
+    "area": "보안",
+    "status": "미점검",
+    "evidence": [
+     "소유 인증 전에는 민감 경로에 요청하지 않음 (능동 점검)"
+    ]
+   },
+   {
+    "id": 17,
+    "name": "에러에 내부 정보 노출",
+    "severity": "높음",
+    "area": "보안",
+    "status": "통과",
+    "evidence": [
+     "요청 2개 응답에 내부 정보 없음",
+     "잘못된 입력 세부 점검: 소유 인증 전이라 API에 요청하지 않음 (미점검)"
+    ]
+   },
+   {
+    "id": 18,
+    "name": "개인정보 수집하는데 처리방침·동의 없음",
+    "severity": "높음",
+    "area": "보안",
+    "status": "해당 없음",
+    "evidence": [
+     "이메일·전화·이름·비밀번호 입력칸 없음 (첫 화면)"
+    ]
+   },
+   {
+    "id": 19,
+    "name": "내 개인정보가 코드에 포함",
+    "severity": "중간",
+    "area": "보안",
+    "status": "미점검",
+    "evidence": [
+     "코드 항목 — 배포 주소로는 볼 수 없음 (코드를 붙여 넣으면 점검)"
+    ]
+   },
+   {
+    "id": 20,
+    "name": "설명서(README)·실행 방법 없음",
+    "severity": "낮음",
+    "area": "완성도",
+    "status": "미점검",
+    "evidence": [
+     "코드 항목 — 배포 주소로는 볼 수 없음 (코드를 붙여 넣으면 점검)"
+    ]
+   },
+   {
+    "id": 21,
+    "name": "다른 PC에서 실행 불가",
+    "severity": "낮음",
+    "area": "완성도",
+    "status": "미점검",
+    "evidence": [
+     "코드 항목 — 배포 주소로는 볼 수 없음 (코드를 붙여 넣으면 점검)"
+    ]
+   },
+   {
+    "id": 22,
+    "name": "라이선스 표시 없음",
+    "severity": "낮음",
+    "area": "완성도",
+    "status": "미점검",
+    "evidence": [
+     "코드 항목 — 배포 주소로는 볼 수 없음 (코드를 붙여 넣으면 점검)"
+    ]
+   },
+   {
+    "id": 23,
+    "name": "모바일 대응",
+    "severity": "낮음",
+    "area": "완성도",
+    "status": "통과",
+    "evidence": [
+     "viewport 있음, 휴대폰 폭 390에서 문서 폭 390"
+    ]
+   },
+   {
+    "id": 24,
+    "name": "기본값 제목·공유 미리보기 없음",
+    "severity": "낮음",
+    "area": "완성도",
+    "status": "통과",
+    "evidence": [
+     "제목 '얼굴값 · 나는 무슨 상일까', og:title·og:image 있음"
+    ]
+   },
+   {
+    "id": 25,
+    "name": "미완성 흔적",
+    "severity": "낮음",
+    "area": "완성도",
+    "status": "통과",
+    "evidence": [
+     "미완성 글자 없음, 버튼 5개 모두 처리 함수 있음 (첫 화면)"
+    ]
+   },
+   {
+    "id": 26,
+    "name": "개발용 설정이 배포본에 남음",
+    "severity": "중간",
+    "area": "보안",
+    "status": "통과",
+    "evidence": [
+     "결제 테스트 키·개발용 빌드·디버그 표시 없음",
+     "AI 생각 과정 태그 세부 점검: 챗봇 답변(10번) 없이 미점검"
+    ]
+   },
+   {
+    "id": 27,
+    "name": "반복·폭주 요청",
+    "severity": "중간",
+    "area": "보안",
+    "status": "통과",
+    "evidence": [
+     "30초 동안 요청 19건, 같은 주소 최대 1회"
+    ]
+   },
+   {
+    "id": 28,
+    "name": "버튼 가시성",
+    "severity": "낮음",
+    "area": "완성도",
+    "status": "통과",
+    "evidence": [
+     "버튼 문제 5종을 찾지 못함 (첫 화면)"
+    ]
+   },
+   {
+    "id": 30,
+    "name": "에러를 조용히 삼킴",
+    "severity": "중간",
+    "area": "완성도",
+    "status": "미점검",
+    "evidence": [
+     "코드 항목 — 배포 주소로는 볼 수 없음 (코드를 붙여 넣으면 점검)"
+    ]
+   },
+   {
+    "id": 31,
+    "name": "결제는 받는데 사업자 정보 표시 없음",
+    "severity": "중간",
+    "area": "보안",
+    "status": "해당 없음",
+    "evidence": [
+     "결제 SDK·결제 주소를 찾지 못함"
+    ]
+   },
+   {
+    "id": 29,
+    "name": "내 데이터가 어디로 가나 (바깥으로 보내는 곳)",
+    "severity": "정보",
+    "area": "정보",
+    "status": "정보",
+    "evidence": [
+     "바깥으로 보내는 곳을 찾지 못함 (화면을 30초 열어 두는 동안 브라우저가 보낸 요청 기준)"
+    ]
+   }
+  ]
+ },
+ "sec_free": 1.4,
+ "sec_paid": 49.0
+}
