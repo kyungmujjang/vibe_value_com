@@ -235,7 +235,6 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 .btn.primary.busy::after { content: ""; width: 18px; height: 4px; margin-left: 8px; background: radial-gradient(circle, #fff 1.5px, transparent 2px) 0 50% / 6px 4px repeat-x; animation: vb-dots 1s steps(3) infinite; }
 @keyframes vb-dots { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @media (prefers-reduced-motion: reduce) { .btn.primary.busy::after { animation: none; } }
-.nav a[href="/score"] { color: var(--ink); font-weight: 700; } /* 점검 = 커뮤니티 입구, 색 없이 굵기로만 (2026-11-30) */
 .app-form > .input { flex: none; }
 .app-form .cats { flex-wrap: wrap; overflow: visible; padding: 2px 0; }
 
@@ -431,3 +430,15 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 @keyframes qr-wait { to { background-position: -300% 0; } }
 @media (prefers-reduced-motion: reduce) { .qr-shot-wait { animation: none; } }
 .qr-disclaim { margin: 10px 0 0; text-align: center; font-size: 12px; color: var(--muted); }
+
+/* 머리글 "성적표" 단추 (2026-12-01 사용자 "좀 더 티나게"): 성적표 카드와 같은 버건디·금테·반짝이 */
+.nav { align-items: center; }
+.nav a.nav-score { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px 0 12px; border-radius: 999px;
+  font-size: 14px; font-weight: 900; color: #FFD75E; text-decoration: none; white-space: nowrap;
+  background: linear-gradient(135deg, #5E1027, #2A0A14); border: 1.5px solid #FFC72C;
+  box-shadow: 0 0 0 1px rgba(255,241,176,.25) inset, 0 2px 10px rgba(176,36,74,.28); }
+.nav a.nav-score svg { width: 13px; height: 13px; fill: #FFF1B0; filter: drop-shadow(0 0 3px rgba(255,199,44,.8)); }
+.nav a.nav-score:hover, .nav a.nav-score.on { color: #FFF1B0; background: linear-gradient(135deg, #7A1533, #3A0D1C); }
+.nav a.nav-score:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { .nav a.nav-score svg { animation: nav-twinkle 2.4s ease-in-out infinite; } }
+@keyframes nav-twinkle { 0%, 100% { transform: scale(.8) rotate(0); } 50% { transform: scale(1.1) rotate(45deg); } }

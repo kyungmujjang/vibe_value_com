@@ -51,9 +51,9 @@ test("글 검사: 말머리·제목·내용, [점수]는 일반 글쓰기에서 
   assert.equal(validatePost({ head: "공지", title: "t", body: "b" }).ok, false); // 공지는 운영자만
   assert.equal(validatePost({ head: "공지", title: "t", body: "b" }, { admin: true }).ok, true);
   assert.equal(validatePost({ head: "후기", title: "t", body: "b" }).ok, true);
-  assert.equal(validatePost({ head: "잡담", title: "", body: "b" }).ok, false);
-  assert.equal(validatePost({ head: "잡담", title: "가".repeat(81), body: "b" }).ok, false);
-  assert.equal(validatePost({ head: "잡담", title: "t", body: "가".repeat(10001) }).ok, false);
+  assert.equal(validatePost({ head: "자유", title: "", body: "b" }).ok, false);
+  assert.equal(validatePost({ head: "자유", title: "가".repeat(81), body: "b" }).ok, false);
+  assert.equal(validatePost({ head: "자유", title: "t", body: "가".repeat(10001) }).ok, false);
 });
 
 import { isLoginPath } from "./session.ts";
