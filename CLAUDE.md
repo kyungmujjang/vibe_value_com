@@ -38,6 +38,7 @@
   DB 말머리 값: `자유`·`질문`·`정보`·`협업`·`스킬`(화면 "Agent Skills")·`공지`(운영자만)·`앱`(화면 "프로젝트")·`점수`(옛).
 - **회원:** GitHub·카카오·구글 로그인(Supabase Auth, PKCE 직접). 가입 = 닉네임 + 필수 동의 3개(약관·개인정보·만 14세). 화면엔 닉네임만.
   스위치: `LOGIN_ENABLED=1`·`WRITE_ENABLED=1`(글쓰기)·`LOGIN_PROVIDERS`·운영자 `ADMIN_NICKNAMES`.
+  **탈퇴**(2026-12-01): 머리글 닉네임 → `/me` "회원 탈퇴"(두 번 눌러 확인, Supabase 계정 삭제). 글·댓글·사진은 남고 작성자만 "탈퇴"(DB `on delete set null`).
 - **글:** 회원만. 제목 80자·내용 1만 자, 1분 1개·하루 30개. 올린 뒤 5분 안에만 "수정"(저장 30분), 본인 삭제는 두 번 눌러 완전 삭제.
   **글 중간 사진**: 본문 커서 자리에 `[사진 n]`(사진 넣기 단추·붙여넣기·끌어다 놓기), 최대 5장, 글 화면이 그 자리에 그림(`lib/postImages.ts`), 새 글만.
 - **프로젝트 글**(`/apps`): 카테고리 11개(게임·금융·생산성·**자동화**·교육·건강·생활·쇼핑·AI·개발 도구·기타), 이름 30·소개 60·설명 3,000자, 주소 선택, 사진 0~5장·아이콘 선택(없으면 이름 첫 글자, 자동화는 터미널 그림), 하루 3개.
@@ -48,7 +49,7 @@
 - **추천:** 바나나 하나(비추 없음), 다시 누르면 취소, IP 해시 1표. 10 이상이면 껍질 까진 바나나.
 - **신고:** 글·댓글, 사유 `REPORT_REASONS`(스팸·광고/욕설·혐오/개인정보·비밀 키/남의 앱 점수(화면 "남의 앱 점검 결과")/사칭/악성 링크(링크 있는 프로젝트 글만)/기타). 같은 IP 해시 한 번, 90일 뒤 삭제.
   **자동 숨김·AI 검토 없음**(IP 바꿔 여러 명인 척 가능 — 2026-12-01 사용자: 링크 AI 검토도 뺌, 운영자가 직접 봄).
-  **운영자**: 머리글 "운영" → `/reports`(LLM 월 예산 칸 + 신고 많은 순 목록, 숨김·되살리기 = `deleted_at`), 글 화면 "숨김", 댓글 "⋯"에 "숨김". `/admin`은 우리 점검 7번 경로라 안 씀.
+  **운영자**: 머리글 "운영" → `/reports`(LLM 월 예산 칸 + 신고 많은 순 목록 + 숨긴 글·댓글 목록, 숨김·되살리기 = `deleted_at`, 숨긴 것만 "완전 삭제"(사진까지, 자동 삭제 없음)), 글 화면 "숨김", 댓글 "⋯"에 "숨김". `/admin`은 우리 점검 7번 경로라 안 씀.
 - **AI 뉴스**: AI타임스·긱뉴스 RSS의 **제목·언론사·시간·링크만**(본문·사진 안 가져옴), 30분 캐시, 새 창으로 원문.
 - **검색:** 제목·본문, 질의 문법 글자 빼고 30자.
 
@@ -147,11 +148,11 @@
 | 무료 채점 서버 (FastAPI, requests만) | `scanner/quick_api.py` ← `api/index.py` | Vercel 두 번째 프로젝트 `vibel-scanner.vercel.app` (Root 맨 위) — **스캐너를 고치면 이쪽도 다시 배포돼야 반영** |
 | 정밀 채점 (브라우저·LLM) | `scanner/api.py`·`url_scan.py`·`browser_session.py` | **호스팅 안 함** (정할 것) |
 | DB·로그인·사진 | Supabase **VIBEL** `pwdqiuqabjvdnqdochsh`(서울) | 구조 `web/supabase/schema.sql`. 브라우저는 읽기만(열 단위 권한·RLS), 쓰기는 서버 secret 키만 |
-- 웹 환경 변수: `NEXT_PUBLIC_SUPABASE_URL`·`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`·`SUPABASE_SECRET_KEY`·`IP_HASH_SALT`·`SCANNER_URL`·`SCANNER_TOKEN`(= 채점 서버 `VIBE_SCANNER_TOKEN`)·`NEXT_PUBLIC_TURNSTILE_SITE_KEY`·`TURNSTILE_SECRET_KEY`·`CONTACT_EMAIL`·`CRON_SECRET`·`LOGIN_ENABLED`·`WRITE_ENABLED`·`LOGIN_PROVIDERS`·`ADMIN_NICKNAMES`·(선택)`VIBE_LLM_MODEL`·`FREE_DAILY_LIMIT`·`WEB_RISK_KEY`(넣으면 처리방침에 구글 조회 추가).
+- 웹 환경 변수: `NEXT_PUBLIC_SUPABASE_URL`·`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`·`SUPABASE_SECRET_KEY`·`IP_HASH_SALT`·`SCANNER_URL`·`SCANNER_TOKEN`(= 채점 서버 `VIBE_SCANNER_TOKEN`)·`NEXT_PUBLIC_TURNSTILE_SITE_KEY`·`TURNSTILE_SECRET_KEY`·`CONTACT_EMAIL`·`CONTACT_NAME`(처리방침 보호책임자 성명)·`CRON_SECRET`·`LOGIN_ENABLED`·`WRITE_ENABLED`·`LOGIN_PROVIDERS`·`ADMIN_NICKNAMES`·(선택)`VIBE_LLM_MODEL`·`FREE_DAILY_LIMIT`·`WEB_RISK_KEY`(넣으면 처리방침에 구글 조회 추가).
   `NEXT_PUBLIC_*`는 빌드 때 박힘 → 바꾸면 Redeploy.
 - 매일 예약 작업 `/api/cron/daily`(새벽 4:17 KST): 앱 링크 30개 재확인 + Supabase 무료 프로젝트 멈춤 방지.
 - CI `.github/workflows/ci.yml`: 파이썬 테스트, 웹 테스트·타입·npm audit, 규칙 파일 최신·파이썬↔JS 대조.
-- 처리방침·약관·운영원칙(`/privacy`·`/terms`·`/rules`)은 **실제로 하는 처리만**. 약관 제7조 권리 침해 삭제·임시조치(30일, 정보통신망법 44조의2)·제8조 저작권 중단 요청(저작권법 103조, 받는 사람 = 운영자) — 운영자가 요청자·게시자에게 알리고 공지 게시판에 공시(2026-12-08 시행). 신고 메일의 이름·이메일·자료는 처리 후 1년. 보유 기간은 숫자로: 로그인 기록 180일(`purge_auth_logs`, pg_cron 매일), Supabase 기록 1일·Vercel 1시간(무료 요금제 — 바꾸면 처리방침 먼저), 백업 없음. 새로 사람 정보를 받거나 바깥 회사로 보내면 처리방침부터 고친다(변경 이력 포함).
+- 처리방침·약관·운영원칙(`/privacy`·`/terms`·`/rules`)은 **실제로 하는 처리만**. 약관 제7조 권리 침해 삭제·임시조치(30일, 정보통신망법 44조의2)·제8조 저작권 중단 요청(저작권법 103조, 받는 사람 = 운영자) — 운영자가 요청자·게시자에게 알리고 공지 게시판에 공시(2026-12-08 시행). 신고 메일의 이름·이메일·자료는 처리 후 1년. 보유 기간은 숫자로: 로그인 기록 180일(`purge_auth_logs`, pg_cron 매일), 신고 90일·같은 주소 결과 10분·횟수 이틀(`purge_expired`, 10분마다), Supabase 기록 1일·Vercel 1시간(무료 요금제 — 바꾸면 처리방침 먼저), 백업 없음. 새로 사람 정보를 받거나 바깥 회사로 보내면 처리방침부터 고친다(변경 이력 포함). 새 정보·새 위탁·보유 기간 늘림은 7일 전 알림(불리하면 30일), 바로잡기·유리한 변경은 게시일 시행. 가입 화면 동의 칸의 4가지 고지(`NicknameForm` `PRIVACY_NOTICE`)도 처리방침 1·2번과 같게. 운영원칙도 약관처럼 시행일·이력.
 - 이 클라우드 환경 `vibe-value`: 허용 호스트 = 정답지 10개·Supabase 2개·Firestore·VIBEL 배포 2개·주인 허락 실제 앱(eoltype·ridm·jaram·liferedux·enghelper·atelierlaunch 등)·참고 사이트·`api.anthropic.com`·AI 뉴스(aitimes·news.hada.io·feeds.feedburner.com). 설정 스크립트 = `requirements.txt` 설치.
 
 ## 10. 평가 (포트폴리오 핵심)

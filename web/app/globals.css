@@ -50,6 +50,7 @@ a:hover { color: var(--ink); }
 .btn.ghost:disabled, .btn.ghost:disabled:hover { background: #fff; color: var(--ink); }
 .btn.yellow:disabled, .btn.yellow:disabled:hover { background: var(--yellow); color: var(--ink); }
 .btn.ghost:hover { background: var(--soft); color: var(--ink); }
+.btn.brand, .btn.brand:hover { background: var(--brand); color: #fff; }
 /* 로그인 버튼: 카카오·구글 버튼 가이드 색 (카카오 #FEE500 + 검정 85%, 구글 흰 바탕 + 테두리) */
 .btn.login-kakao, .btn.login-kakao:hover { background: #FEE500; color: rgba(0,0,0,.85); }
 .btn.login-google, .btn.login-google:hover { background: #fff; color: #1F1F1F; border: 1px solid #747775; }
@@ -189,6 +190,11 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 .agree label + label { border-top: 1px solid var(--line); }
 .agree input { width: 18px; height: 18px; accent-color: var(--brand); flex: none; }
 .agree a { color: var(--ink); }
+.agree-notice { margin: 0; padding: 0 12px 10px 40px; display: flex; flex-direction: column; gap: 2px; color: var(--muted); }
+.agree-notice div { display: flex; gap: 8px; }
+.agree-notice dt { flex: none; width: 28px; font-weight: 700; }
+.agree-notice dd { margin: 0; }
+.agree-notice + label { border-top: 1px solid var(--line); }
 
 /* ── 점검 등급 카드 (글 화면, 2026-11-29) ── */
 .gc { margin-top: 18px; }

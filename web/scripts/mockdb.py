@@ -29,7 +29,9 @@ class H(http.server.BaseHTTPRequestHandler):
             w,h=(390,780) if tall else (256,256)
             svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}"><rect width="100%" height="100%" fill="{COLORS[n]}"/><rect x="{w*0.15}" y="{h*0.12}" width="{w*0.7}" height="{h*0.1}" rx="8" fill="#fff" opacity=".6"/></svg>'.encode()
             self.send_response(200); self.send_header("Content-Type","image/svg+xml"); self.end_headers(); self.wfile.write(svg); return
-        if "/rest/v1/posts" in self.path and "apps!inner" in self.path:
+        if "order=deleted_at" in self.path:  # 운영 화면 "숨긴 글·댓글" 확인용
+            data=[dict(id=21,title="숨긴 광고 글",deleted_at=t(30))] if "/rest/v1/posts" in self.path else [dict(id=31,body="숨긴 욕설 댓글",deleted_at=t(90))]
+        elif "/rest/v1/posts" in self.path and "apps!inner" in self.path:
             data=apps
         elif "/rest/v1/posts" in self.path and "id=eq.11" in self.path:
             a=apps[0]; data=[dict(id=11,head="앱",title=a["title"],views=120,up=a["up"],down=0,comment_count=3,created_at=a["created_at"],author=dict(nickname="코딩하는곰"),card=posts[0]["card"],app=a["app"],body="영수증 사진을 찍으면 날짜·가게·금액을 읽어서 식비·교통·생활로 나눠 줍니다.\n커서로 2주 만들었고 Supabase 씀.")]
@@ -43,7 +45,7 @@ class H(http.server.BaseHTTPRequestHandler):
         elif "/rest/v1/reports" in self.path:  # 신고 목록 확인용
             data=[dict(target="post",target_id=7,reason="스팸·광고",created_at=t(3)),dict(target="post",target_id=7,reason="스팸·광고",created_at=t(4)),dict(target="post",target_id=7,reason="기타",created_at=t(8)),
                   dict(target="comment",target_id=3,reason="욕설·혐오",created_at=t(20)),dict(target="post",target_id=99,reason="사칭",created_at=t(50))]
-        elif "/rest/v1/comments" in self.path: data=[dict(id=1,author_id=None,anon_nick="손님",anon_no=1,body="오 저도 해봐야겠네요",created_at=posts[0]["created_at"],author=None),dict(id=2,author_id="u",anon_nick=None,anon_no=None,body="RLS 확인해 보세요",created_at=posts[0]["created_at"],author=dict(nickname="밤샘개발")),dict(id=3,author_id=None,anon_nick="손님",anon_no=2,body="점수 몇 나왔어요?",created_at=posts[0]["created_at"],author=None)]
+        elif "/rest/v1/comments" in self.path: data=[dict(id=1,author_id=None,anon_nick="손님",anon_no=1,body="오 저도 해봐야겠네요",created_at=posts[0]["created_at"],author=None),dict(id=2,author_id="u",anon_nick=None,anon_no=None,body="RLS 확인해 보세요",created_at=posts[0]["created_at"],author=dict(nickname="밤샘개발")),dict(id=3,author_id=None,anon_nick="손님",anon_no=2,body="점수 몇 나왔어요?",created_at=posts[0]["created_at"],author=None),dict(id=4,author_id=None,anon_nick=None,anon_no=None,body="탈퇴한 회원 댓글",created_at=posts[0]["created_at"],author=None)]
         else: data=[]
         body=json.dumps(data).encode()
         self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers(); self.wfile.write(body)

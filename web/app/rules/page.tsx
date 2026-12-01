@@ -3,11 +3,14 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "운영원칙 · VIBEL" };
 
+// 바꾸면 이용약관과 같이 시행 7일 전(불리하면 30일 전) 알리고 아래 변경 이력에 적는다 (약관 제11조, 2026-12-01).
+const EFFECTIVE = "2026년 12월 8일";
+
 export default function Rules() {
   return (
     <div className="wrap layout">
       <main className="main doc">
-        <div className="boardHead"><h1>운영원칙</h1></div>
+        <div className="boardHead"><h1>운영원칙</h1><span className="small">시행 {EFFECTIVE}</span></div>
 
         <h2>지워지는 글·댓글</h2>
         <ul>
@@ -43,9 +46,25 @@ export default function Rules() {
           <li>연속 작성 제한</li>
         </ul>
 
+        <h2>조치</h2>
+        <ul>
+          <li>위 글·댓글은 먼저 숨김 (목록·글 화면에서 사라짐)</li>
+          <li>운영자가 확인 후 되살리거나 완전 삭제 (사진까지)</li>
+          <li>개인정보·비밀 키 노출은 확인 즉시 완전 삭제</li>
+          <li>되풀이하거나 공격·악성 코드·피싱이면 회원 자격 삭제 — 이메일로 이유 알림, 7일 소명 기회 (<Link href="/terms">이용약관</Link> 제6조)</li>
+          <li>잘못 숨겨졌다고 생각하면 개인정보처리방침 8번 연락처로 이의</li>
+        </ul>
+
         <h2>신고·문의</h2>
         <p>글의 신고 버튼 또는 개인정보처리방침 8번 연락처로. 신고는 운영자가 직접 보고 숨김 여부를 정함(신고 수만으로 자동으로 가리지 않음). 개인정보·비밀 키 노출은 먼저 처리함.</p>
         <p>사생활 침해·명예훼손 삭제 요청과 임시조치(30일 가림)는 <Link href="/terms">이용약관</Link> 제7조, 저작권 침해 신고는 제8조 절차대로.</p>
+
+        <h2>변경</h2>
+        <p>바꾸면 시행 7일 전(불리한 변경은 30일 전)부터 이 화면과 공지 게시판에 알림.</p>
+        <ul className="small">
+          <li>2026년 12월 8일 시행 (12월 1일 알림): 시행일·변경 이력, 조치(숨김 → 확인 후 되살리기·완전 삭제, 회원 자격 삭제와 소명, 이의) 추가</li>
+          <li>2026년 11월 27일: 처음 게시</li>
+        </ul>
 
         <p className="small"><Link href="/terms">이용약관</Link> · <Link href="/privacy">개인정보처리방침</Link></p>
       </main>

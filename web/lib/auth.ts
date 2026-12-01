@@ -126,3 +126,17 @@ export async function recentPostCount(authorId: string, sinceIso: string): Promi
   });
   return Number((res.headers.get("content-range") || "").split("/")[1] || 0);
 }
+
+/** 회원 탈퇴 (2026-12-01): Supabase 로그인 계정을 지움 → profiles가 따라 지워지고,
+ *  글·댓글은 작성자만 비워 남김(DB on delete set null, 화면 "탈퇴"). 주인 인증 기록은 함께 지워짐. */
+export async function deleteAccount(id: string): Promise<boolean> {
+  if (!URL_ || !SECRET || !/^[0-9a-f-]{36}$/.test(id)) return false;
+  try {
+    const res = await fetch(`${URL_}/auth/v1/admin/users/${id}`, {
+      method: "DELETE", headers: { apikey: SECRET, Authorization: `Bearer ${SECRET}` }, cache: "no-store",
+    });
+    return res.ok || res.status === 404;
+  } catch {
+    return false;
+  }
+}
