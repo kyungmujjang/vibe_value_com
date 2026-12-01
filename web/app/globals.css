@@ -482,3 +482,13 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 .bnav-caret { margin-left: auto; color: var(--muted); transition: transform .2s ease; }
 .bnav-caret.up { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .bnav-fold, .bnav-caret { transition: none; } }
+/* 신고 목록 (운영자, 2026-12-01) */
+.mod { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+.mod li { display: flex; align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+.mod-n { flex: none; min-width: 32px; height: 32px; border-radius: 8px; background: var(--brand-soft); color: var(--brand); font-weight: 900; display: inline-flex; align-items: center; justify-content: center; }
+.mod-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.mod-t { display: flex; gap: 6px; align-items: baseline; min-width: 0; overflow-wrap: anywhere; }
+.mod-t em { font-style: normal; font-size: 11px; font-weight: 800; color: var(--muted); flex: none; }
+.mod-t a { color: var(--ink); }
+.mod-why { font-size: 12px; color: var(--muted); }
+.mod-hidden .mod-t, .mod-gone { color: var(--muted); text-decoration: line-through; }

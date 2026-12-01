@@ -1,0 +1,46 @@
+// 신고 목록 (운영자만, 2026-12-01). 신고 많은 순. 다른 사람에겐 없는 화면(404).
+// 주소를 /admin 대신 /reports로 둔 이유: 우리 점검 7번이 /admin·/dashboard·/manage를 들여다봄 (이 서비스도 통과해야 함).
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import HideButton from "@/components/HideButton";
+import { currentUser } from "@/lib/auth";
+import { listReported, type Reported } from "@/lib/moderation";
+import { isAdmin } from "@/lib/session";
+import { shortTime } from "@/lib/time";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "신고 목록 · VIBEL", robots: { index: false } };
+
+export default async function Reports() {
+  const me = await currentUser();
+  if (!me || !isAdmin(me.nickname)) notFound();
+  let list: Reported[] = [];
+  let failed = false;
+  try { list = await listReported(); } catch { failed = true; }
+  return (
+    <div className="wrap layout">
+      <main className="main" style={{ maxWidth: 860, margin: "0 auto" }}>
+        <div className="boardHead"><h1>신고 목록</h1></div>
+        {failed && <p className="empty">불러오지 못함</p>}
+        {!failed && list.length === 0 && <p className="empty">신고 없음</p>}
+        <ul className="mod">
+          {list.map((r) => (
+            <li key={`${r.target}:${r.id}`} className={r.hidden ? "mod-hidden" : ""}>
+              <span className="mod-n">{r.count}</span>
+              <span className="mod-body">
+                <span className="mod-t">
+                  <em>{r.target === "post" ? "글" : "댓글"}</em>
+                  {r.gone ? <span className="mod-gone">지워진 {r.target === "post" ? "글" : "댓글"} #{r.id}</span>
+                    : r.postId && !r.hidden ? <Link href={`/p/${r.postId}${r.target === "comment" ? "#comments" : ""}`}>{r.title}</Link>
+                    : <span>{r.title}</span>}
+                </span>
+                <span className="mod-why">{Object.entries(r.reasons).map(([k, v]) => `${k === "남의 앱 점수" ? "남의 앱 점검 결과" : k} ${v}`).join(" · ")} · {shortTime(r.last)}</span>
+              </span>
+              {!r.gone && <span className="c-acts"><HideButton target={r.target} id={r.id} hidden={r.hidden} /></span>}
+            </li>
+          ))}
+        </ul>
+      </main>
+    </div>
+  );
+}

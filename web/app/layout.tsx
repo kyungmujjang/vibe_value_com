@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import NavLinks from "@/components/NavLinks";
 import { currentUser } from "@/lib/auth";
-import { loginEnabled } from "@/lib/session";
+import { isAdmin, loginEnabled } from "@/lib/session";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -35,6 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <NavLinks />
             {me?.nickname ? (
               <form action="/auth/logout" method="post" className="auth">
+                {isAdmin(me.nickname) && <Link href="/reports" className="login">신고</Link>}
                 <span className="login">{me.nickname}</span>
                 <button type="submit" className="login" style={{ background: "none", border: "none", cursor: "pointer", font: "inherit", fontSize: 13 }}>로그아웃</button>
               </form>

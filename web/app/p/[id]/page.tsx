@@ -12,7 +12,8 @@ import ReportButton from "@/components/ReportButton";
 import VoteBox from "@/components/VoteBox";
 import { getMyVote, getPost, listComments, ownerVerified } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
-import { writeEnabled } from "@/lib/session";
+import { isAdmin, writeEnabled } from "@/lib/session";
+import HideButton from "@/components/HideButton";
 import { canOpenEdit } from "@/lib/post";
 import PostOwnerActions from "@/components/PostOwnerActions";
 import OwnerVerify from "@/components/OwnerVerify";
@@ -36,6 +37,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   const key = voterKeyFromHeaders((n) => h.get(n));
   const mine = key ? await getMyVote(post.id, key) : 0;
   const me = await currentUser();
+  const admin = isAdmin(me?.nickname); // 운영자: 글·댓글 숨김 단추 (2026-12-01)
   const mineOwn = Boolean(me && writeEnabled() && me.id === post.author_id);
   const canEdit = mineOwn && canOpenEdit(post.created_at);
   const card = post.card;
@@ -97,6 +99,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
         <VoteBox postId={post.id} up={post.up} mine={mine} />
         <div className="post-acts">
           {mineOwn && <PostOwnerActions id={post.id} canEdit={canEdit} back={backHref} />}
+          {admin && <span className="c-acts"><HideButton target="post" id={post.id} hidden={false} after={backHref} /></span>}
           <ReportButton target="post" targetId={post.id} withLink={Boolean(app?.url && !app.link_hidden)} />
         </div>
 
@@ -111,7 +114,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
                 <span className="c-time">{shortTime(c.created_at)}</span>
               </div>
               <span className="body">{c.body}</span>
-              <CommentMenu id={c.id} body={c.body} canEdit={!c.author_id ? "anon" : me?.nickname && me.id === c.author_id ? "member" : null} />
+              <CommentMenu id={c.id} body={c.body} canEdit={!c.author_id ? "anon" : me?.nickname && me.id === c.author_id ? "member" : null} admin={admin} />
             </div>
           ))}
           <CommentForm postId={post.id} siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""} member={me?.nickname ?? null} />
