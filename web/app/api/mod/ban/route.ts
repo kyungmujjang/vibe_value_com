@@ -29,6 +29,7 @@ export async function POST(req: NextRequest) {
   if (b.commentId !== undefined) { // 손님 정지: 댓글 번호 → 그 댓글의 IP 해시 (2026-12-02)
     const cid = Number(b.commentId);
     if (!Number.isSafeInteger(cid) || cid <= 0 || !isBanPeriod(b.period) || !isBanReason(b.reason)) return fail(400, "잘못된 요청");
+    if (b.period === "forever") return fail(400, "손님은 최대 30일"); // IP 해시가 끝없이 남지 않게 (2026-12-02, 처리방침 2번)
     return (await banGuestByComment(cid, b.period, b.reason, me.nickname ?? "")) ? NextResponse.json({ ok: true }) : fail(409, "손님 댓글 아님");
   }
   const userId = typeof b.userId === "string" ? b.userId : "";

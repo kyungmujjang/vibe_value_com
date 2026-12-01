@@ -106,7 +106,7 @@ export default async function Reports() {
             <li key={`${h.target}:${h.id}`} className="mod-hidden">
               <span className="mod-body">
                 <span className="mod-t"><em>{h.target === "post" ? "글" : "댓글"}</em><span>{h.title}</span></span>
-                <span className="mod-why">숨김 {shortTime(h.at)}</span>
+                <HiddenAge at={h.at} />
               </span>
               <span className="c-acts"><HideButton target={h.target} id={h.id} hidden /><PurgeButton target={h.target} id={h.id} /></span>
             </li>
@@ -126,4 +126,10 @@ function MailRow({ label, n, max }: { label: string; n: number; max: number }) {
       <span className="budget-bar" aria-hidden="true"><i className={pct >= 80 ? "warn" : ""} style={{ width: `${pct}%` }} /></span>
     </div>
   );
+}
+
+// 숨긴 지 며칠 (2026-12-02): 임시조치 30일(약관 제7조)을 넘기면 버건디 — 되살리거나 지울 때
+function HiddenAge({ at }: { at: string }) {
+  const days = Math.floor((Date.now() - Date.parse(at)) / 86_400_000);
+  return <span className={`mod-why${days >= 30 ? " warn" : ""}`}>숨긴 지 {Math.max(0, days)}일{days >= 30 ? " · 30일 넘음" : ""}</span>;
 }

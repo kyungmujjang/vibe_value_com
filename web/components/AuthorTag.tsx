@@ -27,7 +27,7 @@ function BanPanel({ target, href }: { target: { userId: string } | { commentId: 
     <span className="ban-box" role="group" aria-label="운영자 메뉴">
       {href ? <Link href={href}>이 사람 글 보기</Link> : <span className="small">손님 · 이 IP에서 댓글·추천·신고 막힘</span>}
       <span className="ban-row" role="group" aria-label="정지 기간">
-        {(Object.keys(BAN_PERIODS) as BanPeriod[]).map((p) => (
+        {(Object.keys(BAN_PERIODS) as BanPeriod[]).filter((p) => !("commentId" in target) || p !== "forever").map((p) => ( // 손님은 최대 30일 (2026-12-02)
           <button key={p} type="button" aria-pressed={period === p} disabled={state === "done"} onClick={() => setPeriod(p)}>{BAN_PERIODS[p]}</button>
         ))}
       </span>
