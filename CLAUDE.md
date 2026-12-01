@@ -74,7 +74,7 @@
   - 맨 위 상태 줄: 키·DB 노출 경보가 없으면 초록 ✓ **"키·DB 노출 없음"**, 경보는 빨간 ✕ 띠(좋은지 나쁜지 바로 보이게).
   - 붙여넣은 코드의 AI 비용은 다른 파일에 제한이 있을 수 있어 확실한 경우만(그 밖엔 "확인 못 함").
   - **git 기록(4)**: zip·폴더에 `.git`이 있으면 브라우저가 객체·refs만 직접 읽음(`lib/check/git.ts`, zlib·SHA-1 직접 구현, git 명령·설정 파일 안 씀) → 옛 커밋의 키(지금 파일에 없는 값, 지문 비교)·값 있는 .env. 상한 = `git_history.py`와 같음 + 브라우저만 10초(넘으면 4번만 확인 불가). 이 저장소 11.5MB zip이 크롬 3.4초.
-  - **데이터 보내는 곳(29, 코드)**: 판정 없이 호스트·분류만 최대 12곳(주소 전체·위치 안 냄), 카드 안 "데이터 보내는 곳". 공유 이미지엔 안 넣음.
+  - **데이터 보내는 곳(29)은 무료 결과에서 뺌**(2026-12-01 사용자: 판정 없는 목록은 쓸모 적음 → 나중에 LLM으로 위험한 곳만 가려 정밀에서). `check_29_data_destinations.hosts_in_code`는 남김.
   - API 없이 되는 것은 무료에 (2026-12-01 사용자). 능동 점검(6·10·16)은 소유 인증 없이는 안 함(사용자 동의).
 - **결과 카드 = 홀로그램 성적표**(`components/QuickResult.tsx` `.qr.holo`): 짙은 버건디·금테·사선 빛줄기, S 무지개·반짝이 / A 금 / B 은 / C 동 / F 빨간 줄무늬. 날짜 표시.
   배포 주소면 **첫 화면 사진**(휴대폰 크기)을 카드 **밖 위에** 따로(`/api/shot`, 서버 헤드리스 크롬 `lib/screenshot.ts` — 저장 안 함, 클릭·입력 안 함, 내부망 요청 끊음, 12초, IP당 하루 50번).
@@ -155,6 +155,7 @@
 | DB·로그인·사진 | Supabase **VIBEL** `pwdqiuqabjvdnqdochsh`(서울) | 구조 `web/supabase/schema.sql`. 브라우저는 읽기만(열 단위 권한·RLS), 쓰기는 서버 secret 키만 |
 - 웹 환경 변수: `NEXT_PUBLIC_SUPABASE_URL`·`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`·`SUPABASE_SECRET_KEY`·`IP_HASH_SALT`·`SCANNER_URL`·`SCANNER_TOKEN`(= 채점 서버 `VIBE_SCANNER_TOKEN`)·`NEXT_PUBLIC_TURNSTILE_SITE_KEY`·`TURNSTILE_SECRET_KEY`·`CONTACT_EMAIL`·`CONTACT_NAME`(처리방침 보호책임자 성명)·`CRON_SECRET`·`LOGIN_ENABLED`·`WRITE_ENABLED`·`PASSWORD_LOGIN`·`LOGIN_PROVIDERS`·`ADMIN_NICKNAMES`·(선택)`VIBE_LLM_MODEL`·`FREE_DAILY_LIMIT`·`WEB_RISK_KEY`(넣으면 처리방침에 구글 조회 추가).
   `NEXT_PUBLIC_*`는 빌드 때 박힘 → 바꾸면 Redeploy.
+- **빌드 건너뛰기**(2026-12-01, Vercel 무료 Functions Storage 10GB 초과 대응): 웹 `web/vercel.json` = `web/`이 바뀐 커밋만, 채점 서버 `vercel.json` = `scanner`·`api`·`requirements.txt`·`vercel.json`이 바뀐 커밋만(`ignoreCommand`). 배포 보관 기간은 Vercel 설정에서 짧게.
 - 매일 예약 작업 `/api/cron/daily`(새벽 4:17 KST): 앱 링크 30개 재확인 + Supabase 무료 프로젝트 멈춤 방지.
 - CI `.github/workflows/ci.yml`: 파이썬 테스트, 웹 테스트·타입·npm audit, 규칙 파일 최신·파이썬↔JS 대조.
 - 처리방침·약관·운영원칙(`/privacy`·`/terms`·`/rules`)은 **실제로 하는 처리만**. 약관 제7조 권리 침해 삭제·임시조치(30일, 정보통신망법 44조의2)·제8조 저작권 중단 요청(저작권법 103조, 받는 사람 = 운영자) — 운영자가 요청자·게시자에게 알리고 공지 게시판에 공시(2026-12-01 시행 — 가입 회원이 없어 알림 기간 없이). 신고 메일의 이름·이메일·자료는 처리 후 1년. 보유 기간은 숫자로: 로그인 기록 180일(`purge_auth_logs`, pg_cron 매일), 신고 90일·같은 주소 결과 10분·횟수 이틀(`purge_expired`, 10분마다), Supabase 기록 1일·Vercel 1시간(무료 요금제 — 바꾸면 처리방침 먼저), 백업 없음. 새로 사람 정보를 받거나 바깥 회사로 보내면 처리방침부터 고친다(변경 이력 포함). 새 정보·새 위탁·보유 기간 늘림은 7일 전 알림(불리하면 30일), 바로잡기·유리한 변경은 게시일 시행. 가입 회원이 0명일 때는 바로 시행(2026-12-01 사용자, 이력에 이유 적기). 가입 화면 동의 칸의 4가지 고지(`NicknameForm` `PRIVACY_NOTICE`)도 처리방침 1·2번과 같게. 운영원칙도 약관처럼 시행일·이력.

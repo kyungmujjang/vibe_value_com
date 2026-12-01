@@ -17,8 +17,6 @@ export type QuickResult = {
   grades: { key: string; name: string; grade: Grade | null; why?: string }[];
   others: { name: string; ok: boolean }[];
   polish: { name: string; ok: boolean }[];
-  sends?: { host: string; kind: string }[]; // 코드: 데이터 보내는 곳 (29번, 판정 없음)
-  sends_more?: number;
 };
 
 const ORDER: Record<string, number> = { F: 0, C: 1, B: 2, A: 3, S: 4, null: 5 };
@@ -140,16 +138,6 @@ export default function QuickResultView({ result, target, shareUrl = "", canShar
           </div>
         ))}
       </div>
-      {result.sends && result.sends.length > 0 && (
-        // 데이터 보내는 곳 (29번): 판정 없이 호스트·분류만 — 처리방침의 외부 전송·위탁 항목과 맞춰 볼 때
-        <div className="qr-sends">
-          <div className="qr-sh">데이터 보내는 곳</div>
-          <ul className="qr-misc">
-            {result.sends.map((s) => <li key={s.host}><span className="qr-host">{s.host}</span><b>{s.kind}</b></li>)}
-            {(result.sends_more ?? 0) > 0 && <li><span>그 밖에 {result.sends_more}곳</span></li>}
-          </ul>
-        </div>
-      )}
       {misc.length > 0 && (
         <ul className="qr-misc">
           {misc.map((o) => <li key={o.name}><span>{o.name}</span><b>{o.name === "내 개인정보" || o.name === "넓은 권한" ? "있음" : "안 됨"}</b></li>)}
