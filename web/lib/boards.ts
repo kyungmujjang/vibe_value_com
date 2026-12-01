@@ -20,7 +20,7 @@ export const BOARD_GROUPS: BoardGroup[] = [
   ] },
   { title: "결과물", boards: [
     { key: "apps", label: "프로젝트", href: "/apps" },
-    { key: "skill", label: "스킬 공유", head: "스킬" }, // Claude 스킬·Cursor 규칙 같은 AI 코딩 도구 설정 공유 (2026-11-30)
+    { key: "skill", label: "Agent Skills", head: "스킬" }, // Impeccable 같은 Agent Skill·Cursor 규칙 등 AI 코딩 도구 설정 공유 (2026-11-30, 2026-12-01 이름 "스킬 공유" → "Agent Skills", DB 말머리는 그대로 스킬)
   ] },
   { title: "성적표", boards: [
     { key: "check", label: "내 코드·사이트 성적표", href: "/score" },
