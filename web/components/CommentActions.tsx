@@ -1,5 +1,6 @@
 "use client";
 import HideButton from "./HideButton";
+import PurgeButton from "./PurgeButton";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { userFixable } from "./CommentForm";
@@ -65,7 +66,7 @@ function EditForm({ id, body, member, mode, onClose }: { id: number; body: strin
 
 /** 댓글 하나의 "⋯" 메뉴 (2026-11-30 사용자 결정): 누르면 신고·수정·삭제가 펼쳐짐. 양식은 댓글 본문 아래에 열림.
  *  canEdit: "anon"(비회원 댓글, 비밀번호) · "member"(내 회원 댓글) · null(남의 회원 댓글 — 신고만). */
-export default function CommentMenu({ id, body, canEdit, admin = false }: { id: number; body: string; canEdit: "anon" | "member" | null; admin?: boolean }) {
+export default function CommentMenu({ id, body, canEdit, admin = false, hidden = false }: { id: number; body: string; canEdit: "anon" | "member" | null; admin?: boolean; hidden?: boolean }) {
   const [state, setState] = useState<"" | "menu" | "report" | "edit" | "delete">("");
   const [reported, setReported] = useState(false);
   const close = () => setState("");
@@ -77,7 +78,8 @@ export default function CommentMenu({ id, body, canEdit, admin = false }: { id: 
             <button type="button" disabled={reported} onClick={() => setState("report")}>{reported ? "신고됨" : "신고"}</button>
             {canEdit && <button type="button" onClick={() => setState("edit")}>수정</button>}
             {canEdit && <button type="button" onClick={() => setState("delete")}>삭제</button>}
-            {admin && <HideButton target="comment" id={id} hidden={false} />}
+            {admin && <HideButton target="comment" id={id} hidden={hidden} />}
+            {admin && <PurgeButton target="comment" id={id} label="삭제" />}
             <button type="button" aria-label="메뉴 닫기" onClick={close}>
               <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
             </button>

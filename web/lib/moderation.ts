@@ -2,7 +2,7 @@
 // 숨김 = deleted_at에 시각을 넣음 → DB 읽기 규칙("지운 글 빼고 읽기")으로 목록·글 화면에서 바로 사라짐. 되살리기 = deleted_at 비움.
 // 숨김은 기록을 남김 (잘못 숨긴 것을 되돌릴 수 있게). 숨긴 것만 "완전 삭제"로 지움(2026-12-01, 사진까지). 자동 숨김·자동 삭제 없음.
 import "server-only";
-import { purgeHiddenPost } from "./postDelete";
+import { purgeAnyPost } from "./postDelete";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const SECRET = process.env.SUPABASE_SECRET_KEY || "";
@@ -83,14 +83,23 @@ export async function listHidden(): Promise<HiddenItem[]> {
   ].sort((a, b) => b.at.localeCompare(a.at));
 }
 
-/** 숨긴 글·댓글 완전 삭제 (2026-12-01). 숨긴 것만 지워짐(숨기지 않은 것은 조건에 안 걸림). 지운 게 있으면 true. */
+/** 운영자 완전 삭제 (2026-12-01 숨긴 것만 → 2026-12-02 어느 것이든). 지운 게 있으면 true. 숨기지 않은 댓글이면 글의 댓글 수도 줄임. */
 export async function purgeHidden(target: "post" | "comment", id: number): Promise<boolean> {
   if (!URL_ || !SECRET) return false;
-  if (target === "post") return purgeHiddenPost(id);
-  const res = await fetch(`${URL_}/rest/v1/comments?id=eq.${id}&deleted_at=not.is.null`, {
+  if (target === "post") return purgeAnyPost(id);
+  const res = await fetch(`${URL_}/rest/v1/comments?id=eq.${id}&select=post_id,deleted_at`, {
     method: "DELETE", headers: { ...auth(), Prefer: "return=representation" }, cache: "no-store",
   });
-  return res.ok && ((await res.json()) as unknown[]).length === 1; // 숨길 때 댓글 수를 이미 뺐으므로 다시 안 뺌
+  const rows = res.ok ? ((await res.json()) as { post_id: number; deleted_at: string | null }[]) : [];
+  if (rows.length !== 1) return false;
+  if (!rows[0].deleted_at) { // 숨긴 댓글은 숨길 때 이미 수를 뺐음
+    const p = await get<{ comment_count: number }[]>(`posts?select=comment_count&id=eq.${rows[0].post_id}`).catch(() => []);
+    if (p[0]) await fetch(`${URL_}/rest/v1/posts?id=eq.${rows[0].post_id}`, {
+      method: "PATCH", headers: { ...auth(), "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ comment_count: Math.max(0, p[0].comment_count - 1) }), cache: "no-store",
+    }).catch(() => undefined);
+  }
+  return true;
 }
 
 // ── 인증·재설정 메일 수 (2026-12-01): Resend 무료 한도 대비. 요금이 바뀌면 이 숫자만 고침 ──

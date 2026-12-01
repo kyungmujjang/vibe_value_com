@@ -5,7 +5,8 @@ import SearchToggle from "@/components/SearchToggle";
 import { boardOf } from "@/lib/boards";
 import { configured, listNotices, listPosts, type PostRow as Row } from "@/lib/db";
 import { cleanNick, cleanQuery } from "@/lib/post";
-import { writeEnabled } from "@/lib/session";
+import { isAdmin, writeEnabled } from "@/lib/session";
+import { currentUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,8 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
   if (configured()) {
     try {
       const pin = board.key === "all" && page === 1 && !q; // 전체글 첫 쪽에만 공지 고정
-      [posts, notices] = await Promise.all([listPosts({ page, head: board.head, best: board.best, q, by: byAuthor ? "author" : undefined }), pin ? listNotices(2) : Promise.resolve([])]);
+      const me = await currentUser(); // 숨긴 글: 쓴 사람·운영자는 제목이 보임 (2026-12-02)
+      [posts, notices] = await Promise.all([listPosts({ page, head: board.head, best: board.best, q, by: byAuthor ? "author" : undefined, viewer: { id: me?.id, admin: isAdmin(me?.nickname) } }), pin ? listNotices(2) : Promise.resolve([])]);
     } catch {
       failed = true;
     }

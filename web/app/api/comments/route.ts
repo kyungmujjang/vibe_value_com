@@ -1,6 +1,7 @@
 // 비회원 댓글 쓰기. 순서: 크기 → 형식 → 사람 확인 → 연속 작성 제한(메모리 + DB) → 저장.
 // 요청 본문은 로그에 남기지 않는다. 오류 응답에 입력값을 되돌려 보내지 않는다.
 import { NextResponse, type NextRequest } from "next/server";
+import { banBlock } from "@/lib/ban";
 import { currentUser } from "@/lib/auth";
 import { clientIp, hashIp, hashPassword, validateAnonComment, validateMemberBody } from "@/lib/comment";
 import { getPost, insertAnonComment, insertMemberComment, recentCommentCount } from "@/lib/db";
@@ -32,6 +33,7 @@ export async function POST(req: NextRequest) {
   // 회원(닉네임까지 정함): 본문만, 사람 확인 없이 회원 id로 횟수 제한 (2026-11-30)
   const me = await currentUser();
   if (me?.nickname) {
+  { const blocked = await banBlock(me?.id); if (blocked) return blocked; } // 이용 정지 (2026-12-02)
     const m = validateMemberBody(data.body);
     if (!m.ok) return fail(400, m.error);
     if (!allow(`cm:${me.id}`, 1, 10_000)) return fail(429, "잠시 뒤 다시");

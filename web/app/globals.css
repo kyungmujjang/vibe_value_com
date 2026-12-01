@@ -634,3 +634,18 @@ a.site-notice:hover { text-decoration: underline; color: #fff; }
 .notice-acts .btn { min-height: 44px; flex: 1 1 auto; }
 .budget h2 .warn { color: var(--brand); font-size: 13px; margin-left: 6px; }
 .budget h2 .small { margin-left: 6px; font-weight: 400; }
+
+/* 운영자가 숨긴 글·댓글 (2026-12-02) */
+.row-hidden { cursor: default; color: var(--muted); }
+.row-hidden .title { font-weight: 500; color: var(--muted); }
+.hidden-tag { flex: none; display: inline-flex; align-items: center; height: 20px; padding: 0 7px; margin-left: 6px; border-radius: 999px; background: var(--brand); color: #fff; font-size: 11px; font-weight: 700; }
+.hidden-note { margin: 10px 0 14px; padding: 10px 14px; border-radius: 10px; background: var(--brand-soft, #F8E9EE); color: var(--brand); font-size: 13px; font-weight: 700; }
+.hidden-page { padding: 48px 0; text-align: center; color: var(--muted); font-weight: 700; }
+.comment.c-hidden .body { color: var(--muted); font-style: normal; }
+.ban-box { flex-basis: 100%; order: 10; display: flex; flex-direction: column; gap: 8px; margin: 8px 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.ban-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.ban-row button { min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font: inherit; font-size: 13px; cursor: pointer; }
+.ban-row button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.who-btn { background: none; border: none; padding: 0; font: inherit; font-weight: 700; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+a.ban-bar, a.ban-bar:hover { color: #fff; text-decoration: none; }
+.ban-bar { display: block; padding: 10px 16px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 700; text-align: center; }

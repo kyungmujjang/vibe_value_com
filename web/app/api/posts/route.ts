@@ -1,6 +1,7 @@
 // 글쓰기 (회원만). 같은 사이트 요청만, 닉네임 있어야, 1분에 1개·하루 30개.
 // 2026-12-01: 사진 최대 5장 (multipart: head·title·body + images). 사진은 브라우저가 줄여 보내고 서버가 다시 그려 저장. 사진 없으면 JSON도 받음.
 import { NextResponse, type NextRequest } from "next/server";
+import { banBlock } from "@/lib/ban";
 import { APP_LIMITS } from "@/lib/app";
 import { POST_IMAGES, savePost } from "@/lib/appStore";
 import { currentUser, recentPostCount } from "@/lib/auth";
@@ -17,6 +18,7 @@ export async function POST(req: NextRequest) {
   const me = await currentUser();
   if (!me) return fail(401, "로그인 필요");
   if (!me.nickname) return fail(403, "닉네임 먼저");
+  { const blocked = await banBlock(me?.id); if (blocked) return blocked; } // 이용 정지 (2026-12-02)
   let data: Record<string, unknown>;
   const images: Uint8Array[] = [];
   if ((req.headers.get("content-type") || "").startsWith("multipart/form-data")) {

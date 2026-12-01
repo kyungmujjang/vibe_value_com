@@ -155,3 +155,46 @@ test("알림 띠: 120자·한 줄, 링크는 우리 사이트 안 주소만", ()
   assert.equal(checkNotice("공지", "//evil.example"), null);
   assert.equal(checkNotice("공지", "/p/1\"onmouseover"), null);
 });
+
+import { adminSignupAllowed, isAdminEmail } from "./session.ts";
+test("운영자 닉네임: 운영자 이메일 계정만, 그때는 막힌 말도 허용 (2026-12-02)", () => {
+  process.env.ADMIN_NICKNAMES = "운영자";
+  process.env.ADMIN_EMAILS = "Boss@Example.com";
+  assert.equal(isAdminEmail("boss@example.com"), true);
+  assert.equal(isAdminEmail("other@example.com"), false);
+  assert.equal(adminSignupAllowed("운영자", "boss@example.com"), true);
+  assert.equal(adminSignupAllowed("운영자", "other@example.com"), false);   // 남이 먼저 "운영자"로 가입 못 함
+  assert.equal(adminSignupAllowed("코딩곰", "other@example.com"), true);
+  assert.equal(checkNickname("운영자").ok, false);
+  assert.equal(checkNickname("운영자", true).ok, true);
+  delete process.env.ADMIN_NICKNAMES; delete process.env.ADMIN_EMAILS;
+});
+
+import { maskComment, maskPost } from "./hiddenMask.ts";
+test("숨긴 글·댓글: 쓴 사람·운영자만 내용, 나머지는 비움 (2026-12-02)", () => {
+  const p = { id: 1, title: "제목", body: "본문", images: ["a.webp"], author_id: "u1", deleted_at: "2026-12-02T00:00:00Z" };
+  const other = maskPost(p, { id: "u2" });
+  assert.equal(other.hidden, true); assert.equal(other.title, ""); assert.equal(other.body, ""); assert.deepEqual(other.images, []);
+  assert.ok(!("deleted_at" in other));
+  assert.equal(maskPost(p, {}).title, "");                       // 손님
+  assert.equal(maskPost(p, { id: "u1" }).title, "제목");          // 쓴 사람
+  assert.equal(maskPost(p, { admin: true }).body, "본문");        // 운영자
+  const shown = maskPost({ ...p, deleted_at: null }, { id: "u2" });
+  assert.equal(shown.hidden, false); assert.equal(shown.title, "제목");
+  const c = { id: 9, author_id: null, body: "손님 댓글", deleted_at: "2026-12-02T00:00:00Z" };
+  assert.equal(maskComment(c, { id: "u1" }).body, "");            // 손님 댓글은 계정이 없어 운영자만
+  assert.equal(maskComment(c, { admin: true }).body, "손님 댓글");
+});
+
+import { banUntil, banUntilLabel, isBanPeriod, isBanReason } from "./banText.ts";
+test("이용 정지 기간·표시 (2026-12-02)", () => {
+  const now = Date.parse("2026-12-02T05:00:00Z"); // 한국 14:00
+  assert.equal(banUntil("30m", now), "2026-12-02T05:30:00.000Z");
+  assert.equal(banUntil("1d", now), "2026-12-03T05:00:00.000Z");
+  assert.equal(banUntil("30d", now), "2027-01-01T05:00:00.000Z");
+  assert.equal(banUntil("forever", now), null);
+  assert.equal(banUntilLabel("2026-12-03T05:00:00.000Z"), "12월 3일 14:00까지");
+  assert.equal(banUntilLabel(null), "영구");
+  assert.ok(isBanPeriod("1d") && !isBanPeriod("2d") && !isBanPeriod("toString"));
+  assert.ok(isBanReason("사칭") && !isBanReason("그냥"));
+});

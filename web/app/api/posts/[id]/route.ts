@@ -1,6 +1,7 @@
 // 본인 글 수정·삭제 (2026-11-29). 같은 사이트 요청만, 글쓴이만.
 // 수정: 앱 글은 아직 안 됨, 올린 뒤 30분까지만 저장(수정 화면은 5분 안에만 열림). 삭제: 완전 삭제(앱이면 사진도). 1분에 5번.
 import { NextResponse, type NextRequest } from "next/server";
+import { banBlock } from "@/lib/ban";
 import { deleteOwnPost } from "@/lib/postDelete";
 import { currentUser, updatePost } from "@/lib/auth";
 import { allow } from "@/lib/guard";
@@ -17,6 +18,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if (raw.length > 40_000) return fail(413, "너무 김");
   const me = await currentUser();
   if (!me?.nickname) return fail(401, "로그인 필요");
+  { const blocked = await banBlock(me?.id); if (blocked) return blocked; } // 이용 정지 (2026-12-02)
   let data: Record<string, unknown>;
   try { data = JSON.parse(raw); } catch { return fail(400, "잘못된 요청"); }
   const v = validatePost(data, { admin: isAdmin(me.nickname) });

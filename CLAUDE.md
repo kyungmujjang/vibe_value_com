@@ -41,7 +41,7 @@
   `/me` **로그인 수단** 연결(`/auth/link` POST → 공급자 → 콜백)·해제(`/api/auth/unlink`, 마지막 하나는 불가). Supabase 설정: Email 공급자·Confirm email·Manual linking·캡차(Turnstile)·SMTP(Resend)·Redirect URLs.
   **내 게시물**(회원만, 왼쪽 목록 맨 아래 `MINE_GROUP`, 루트 레이아웃 → `components/Member.tsx` 문맥): 글 `/mine`·댓글 `/mine?t=comments`, 최신순 30개씩, 검색(`q`: 글은 제목·내용, 댓글은 본문, `cleanQuery`). **한꺼번에 지우는 단추는 안 둠**(2026-12-01 사용자: 하나씩 지우고 탈퇴).
   **내 정보 `/me`**: 닉네임 바꾸기 + "회원 탈퇴" → 안내 펼침(~ㅂ니다체, 사용자 결정) → 확인 칸 1개("위 주의사항을 모두 읽었고 …") 체크 → "탈퇴". 확인 칸은 법적 의무 아님(남은 글은 탈퇴 뒤 못 지운다는 고지를 읽은 표시).
-  닉네임은 `/me`에서 **30일에 한 번** 변경(`nickname_changed_at`, 옛 글 작성자 이름도 같이 바뀜). 운영자는 화면에서 못 바꿈(ADMIN_NICKNAMES와 함께), 운영자 닉네임·`탈퇴`로는 못 바꿈.
+  닉네임은 `/me`에서 **30일에 한 번** 변경(`nickname_changed_at`, 옛 글 작성자 이름도 같이 바뀜). 운영자는 화면에서 못 바꿈(ADMIN_NICKNAMES와 함께), 운영자 닉네임·`탈퇴`로는 못 바꿈. **운영자 닉네임(예: "운영자")은 운영자 이메일(`ADMIN_EMAILS`) 계정만 가입 때 가질 수 있음**(2026-12-02 — 막힌 말도 그때만 허용, 아니면 남이 먼저 가져가 권한을 얻음).
   스위치: `LOGIN_ENABLED=1`·`WRITE_ENABLED=1`(글쓰기)·`LOGIN_PROVIDERS`·운영자 `ADMIN_NICKNAMES`.
   **탈퇴**(2026-12-01): 머리글 닉네임 → `/me` "회원 탈퇴"(안내 펼침 → 확인 칸 → 탈퇴, Supabase 계정 삭제). 글·댓글·사진은 남고 작성자만 "탈퇴"(DB `on delete set null`).
 - **글:** 회원만. 제목 80자·내용 1만 자, 1분 1개·하루 30개. 올린 뒤 5분 안에만 "수정"(저장 30분), 본인 삭제는 두 번 눌러 완전 삭제.
@@ -53,6 +53,9 @@
 - **댓글:** 400자. 회원 = 본문만(링크 허용, 10초 1개·하루 200). 손님 = 본문 먼저 → 닉네임·비밀번호(수정·삭제용, 해시)·사람 확인(Turnstile) 펼침, 링크 금지, 15초 1개·10분 10개. 댓글 동작은 "⋯" 하나.
 - **추천:** 바나나 하나(비추 없음), 다시 누르면 취소, IP 해시 1표. 10 이상이면 껍질 까진 바나나.
 - **신고:** 글·댓글, 사유 `REPORT_REASONS`(스팸·광고/욕설·혐오/개인정보·비밀 키/남의 앱 점수(화면 "남의 앱 점검 결과")/사칭/악성 링크(링크 있는 프로젝트 글만)/기타). 같은 IP 해시 한 번, 90일 뒤 삭제.
+  **숨긴 글·댓글**(2026-12-02 사용자): 쓴 사람·운영자만 내용(+"숨김" 표시), 다른 사람에겐 목록 "운영자가 숨긴 글입니다"(누를 수 없음)·글 주소로 와도 한 줄·댓글 자리 "운영자가 숨긴 댓글입니다". 숨긴 줄은 공개 키로 안 읽히므로 서버가 secret 키로 읽고 `lib/hiddenMask.ts`에서만 가림(`getPostFor`·`listCommentsFor`·`listPosts`·`listMyPosts`). 검색·공지·작성자 검색은 숨긴 글 뺌.
+  **이용 정지**(2026-12-02 사용자, DB `bans`, `lib/ban.ts`·`banText.ts`): 운영자가 글·댓글의 작성자 이름을 누르면 패널(이 사람 글 보기 + 30분·1일·30일·영구, 사유 필수). 정지 중엔 글·댓글 쓰기·수정·추천·신고·닉네임 바꾸기 막힘(`banBlock`), 읽기·내 글 삭제·탈퇴는 됨. 화면 맨 위 검은 띠(끝나는 때·사유). 운영 화면 "이용 정지 중" 목록 + 해제, 영구는 알림 메일용 이메일 표시. 손님은 정지 없음(숨김·삭제만). 운영자는 정지 못 함. 기록은 끝난 뒤 1년(`purge_old_bans`).
+  **운영자 삭제**: 글 화면 "삭제"·댓글 "⋯ → 삭제"(두 번 눌러 확인, 숨기지 않은 것도).
   **자동 숨김·AI 검토 없음**(IP 바꿔 여러 명인 척 가능 — 2026-12-01 사용자: 링크 AI 검토도 뺌, 운영자가 직접 봄).
   **운영자**: 머리글 "운영" → `/reports`(**사이트 알림 띠**(2026-12-02, DB `site_notice` 한 줄, 120자·우리 사이트 링크만, 켜면 모든 화면 맨 위 버건디 띠, 켜기·끄기는 바로 반영(`revalidateTag(…, { expire: 0 })`) — 사고·점검·서비스 종료 공지) + LLM 월 예산 칸 + **인증 메일 수**(Resend 무료 하루 100·달 3,000 대비, DB `mail_usage`·`bump_mail`, 우리 서버가 요청한 수라 넉넉한 어림, 80% 넘으면 버건디) + 신고 많은 순 목록 + 숨긴 글·댓글 목록, 숨김·되살리기 = `deleted_at`, 숨긴 것만 "완전 삭제"(사진까지, 자동 삭제 없음)), 글 화면 "숨김", 댓글 "⋯"에 "숨김". `/admin`은 우리 점검 7번 경로라 안 씀.
 - **AI 뉴스**: AI타임스·긱뉴스 RSS의 **제목·언론사·시간·링크만**(본문·사진 안 가져옴), 30분 캐시, 새 창으로 원문.
@@ -155,7 +158,7 @@
 | 무료 채점 서버 (FastAPI, requests만) | `scanner/quick_api.py` ← `api/index.py` | Vercel 두 번째 프로젝트 `vibel-scanner.vercel.app` (Root 맨 위) — **스캐너를 고치면 이쪽도 다시 배포돼야 반영** |
 | 정밀 채점 (브라우저·LLM) | `scanner/api.py`·`url_scan.py`·`browser_session.py` | **호스팅 안 함** (정할 것) |
 | DB·로그인·사진 | Supabase **VIBEL** `pwdqiuqabjvdnqdochsh`(서울) | 구조 `web/supabase/schema.sql`. 브라우저는 읽기만(열 단위 권한·RLS), 쓰기는 서버 secret 키만 |
-- 웹 환경 변수: `NEXT_PUBLIC_SUPABASE_URL`·`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`·`SUPABASE_SECRET_KEY`·`IP_HASH_SALT`·`SCANNER_URL`·`SCANNER_TOKEN`(= 채점 서버 `VIBE_SCANNER_TOKEN`)·`NEXT_PUBLIC_TURNSTILE_SITE_KEY`·`TURNSTILE_SECRET_KEY`·`CONTACT_EMAIL`·`CONTACT_NAME`(처리방침 보호책임자 성명)·`CRON_SECRET`·`LOGIN_ENABLED`·`WRITE_ENABLED`·`PASSWORD_LOGIN`·`LOGIN_PROVIDERS`·`ADMIN_NICKNAMES`·(선택)`VIBE_LLM_MODEL`·`FREE_DAILY_LIMIT`·`WEB_RISK_KEY`(넣으면 처리방침에 구글 조회 추가).
+- 웹 환경 변수: `NEXT_PUBLIC_SUPABASE_URL`·`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`·`SUPABASE_SECRET_KEY`·`IP_HASH_SALT`·`SCANNER_URL`·`SCANNER_TOKEN`(= 채점 서버 `VIBE_SCANNER_TOKEN`)·`NEXT_PUBLIC_TURNSTILE_SITE_KEY`·`TURNSTILE_SECRET_KEY`·`CONTACT_EMAIL`·`CONTACT_NAME`(처리방침 보호책임자 성명)·`CRON_SECRET`·`LOGIN_ENABLED`·`WRITE_ENABLED`·`PASSWORD_LOGIN`·`LOGIN_PROVIDERS`·`ADMIN_NICKNAMES`·`ADMIN_EMAILS`(운영자 로그인 이메일)·(선택)`VIBE_LLM_MODEL`·`FREE_DAILY_LIMIT`·`WEB_RISK_KEY`(넣으면 처리방침에 구글 조회 추가).
   `NEXT_PUBLIC_*`는 빌드 때 박힘 → 바꾸면 Redeploy.
 - **함수 크기**(2026-12-01, Functions Storage 9.2GB의 원인): `sharp`(48MB)가 함수 49개마다 들어가 배포 하나 ≈ 1.5GB였음 → `next.config.ts`에서 사진 올리는 함수(`/api/posts`·`/api/apps`, "포함" 비교라 `[id]`·verify까지 5개)에만 넣고 나머지는 뺌, 삭제는 `lib/postDelete.ts`로 나눔(sharp 안 부름) → 배포 하나 ≈ 480MB. 새 함수가 사진을 다시 그리면 `SHARP_ROUTES`에 더할 것.
 - **빌드 건너뛰기**(2026-12-01, Vercel 무료 Functions Storage 10GB 초과 대응): 웹 `web/vercel.json` = `web/`이 바뀐 커밋만, 채점 서버 `vercel.json` = `scanner`·`api`·`requirements.txt`·`vercel.json`이 바뀐 커밋만(`ignoreCommand`). 배포 보관 기간은 Vercel 설정에서 짧게.

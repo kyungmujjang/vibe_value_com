@@ -2,6 +2,7 @@
 // 순서: 같은 사이트 → 크기 → 형식 → 시도 횟수 제한(메모리 1분 5번 + DB 하루 20번) → 댓글 확인 → 비밀번호 비교 → 처리.
 // 비밀번호 맞히기를 막으려고 틀린 경우도 횟수에 셈. 요청 본문은 로그에 안 남김.
 import { NextResponse, type NextRequest } from "next/server";
+import { banBlock } from "@/lib/ban";
 import { currentUser } from "@/lib/auth";
 import { checkPassword, clientIp, hashIp, validateEditBody, validateMemberBody, verifyPassword } from "@/lib/comment";
 import { deleteComment, getCommentAuth, updateCommentBody } from "@/lib/db";
@@ -34,6 +35,7 @@ async function handle(req: NextRequest, params: Promise<{ id: string }>, mode: "
   // 회원 본인 댓글 (2026-11-30): 로그인으로 확인, 비밀번호 없음. 링크 허용(회원).
   const me = await currentUser();
   if (me?.nickname && data.password === undefined) {
+    if (mode === "edit") { const blocked = await banBlock(me.id); if (blocked) return blocked; } // 정지 중엔 수정만 막음, 삭제는 됨 (2026-12-02)
     let mbody = "";
     if (mode === "edit") {
       const m = validateMemberBody(data.body);
