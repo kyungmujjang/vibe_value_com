@@ -2,7 +2,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { cache } from "react";
-import { COOKIE, loginEnabled } from "./session";
+import { COOKIE, NICK_CHANGE_DAYS, loginEnabled } from "./session";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const PUB = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
@@ -125,6 +125,31 @@ export async function recentPostCount(authorId: string, sinceIso: string): Promi
     headers: { apikey: SECRET, Authorization: `Bearer ${SECRET}`, Prefer: "count=exact", Range: "0-0" }, cache: "no-store",
   });
   return Number((res.headers.get("content-range") || "").split("/")[1] || 0);
+}
+
+/** 닉네임 바꾸기 (2026-12-01): 30일에 한 번. 조건(지난번 바꾼 지 30일)을 DB 조건에 같이 넣음.
+ *  글·댓글은 profiles를 이어 읽으므로 옛 글 작성자 이름도 같이 바뀜. */
+export async function changeNickname(id: string, nickname: string): Promise<"ok" | "taken" | "wait" | "error"> {
+  const since = new Date(Date.now() - NICK_CHANGE_DAYS * 86_400_000).toISOString();
+  const cond = encodeURIComponent(`(nickname_changed_at.is.null,nickname_changed_at.lt.${since})`);
+  const res = await adminWrite("PATCH", `profiles?id=eq.${id}&or=${cond}`, { nickname, nickname_changed_at: new Date().toISOString() }, "return=representation");
+  if (res.status === 409) return "taken";
+  if (!res.ok) return "error";
+  return ((await res.json()) as unknown[]).length === 1 ? "ok" : "wait";
+}
+
+/** 내 정보 화면용: 지난번 닉네임 바꾼 시각 (없으면 null). */
+export async function nicknameChangedAt(id: string): Promise<string | null> {
+  if (!URL_ || !SECRET) return null;
+  try {
+    const res = await fetch(`${URL_}/rest/v1/profiles?select=nickname_changed_at&id=eq.${id}`, {
+      headers: { apikey: SECRET, Authorization: `Bearer ${SECRET}` }, cache: "no-store",
+    });
+    if (!res.ok) return null;
+    return ((await res.json()) as { nickname_changed_at: string | null }[])[0]?.nickname_changed_at ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /** 회원 탈퇴 (2026-12-01): Supabase 로그인 계정을 지움 → profiles가 따라 지워지고,

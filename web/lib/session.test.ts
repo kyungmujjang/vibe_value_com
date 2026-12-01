@@ -103,3 +103,19 @@ test("수정은 올린 뒤 5분 안에만 열림", async () => {
   assert.ok(canOpenEdit("2026-11-29T11:56:00Z", now));
   assert.ok(!canOpenEdit("2026-11-29T11:54:59Z", now));
 });
+
+import { cleanNick } from "./post.ts";
+import { nextNickChange } from "./session.ts";
+test("작성자 검색어: 닉네임 글자만 12자", () => {
+  assert.equal(cleanNick("밤샘_dev1"), "밤샘_dev1");
+  assert.equal(cleanNick("a*b,c).or("), "abcor");
+  assert.equal(cleanNick("가".repeat(20)).length, 12);
+  assert.equal(cleanNick(3), "");
+});
+test("닉네임 바꾸기: 30일 안이면 다음 날짜, 아니면 null", () => {
+  const now = Date.parse("2026-12-01T00:00:00Z");
+  assert.equal(nextNickChange(null, now), null);
+  assert.equal(nextNickChange("2026-11-30T00:00:00Z", now), Date.parse("2026-12-30T00:00:00Z"));
+  assert.equal(nextNickChange("2026-10-01T00:00:00Z", now), null);
+  assert.equal(nextNickChange("엉터리", now), null);
+});

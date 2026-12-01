@@ -433,3 +433,7 @@ end $$;
 revoke all on function public.purge_expired() from public, anon, authenticated;
 select cron.schedule('purge-expired', '*/10 * * * *', 'select public.purge_expired()');  -- 10분마다
 notify pgrst, 'reload schema';
+
+-- ── 닉네임 바꾸기 (2026-12-01): 30일에 한 번, 바꾼 시각. 서버만 읽음(공개 키 권한 없음). 머지 전에 SQL Editor에서 먼저 실행 ──
+alter table public.profiles add column if not exists nickname_changed_at timestamptz;
+notify pgrst, 'reload schema';

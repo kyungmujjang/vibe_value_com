@@ -4,24 +4,25 @@ import PostRow from "@/components/PostRow";
 import SearchToggle from "@/components/SearchToggle";
 import { boardOf } from "@/lib/boards";
 import { configured, listNotices, listPosts, type PostRow as Row } from "@/lib/db";
-import { cleanQuery } from "@/lib/post";
+import { cleanNick, cleanQuery } from "@/lib/post";
 import { writeEnabled } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
-export default async function Board({ searchParams }: { searchParams: Promise<{ b?: string; tab?: string; page?: string; q?: string }> }) {
+export default async function Board({ searchParams }: { searchParams: Promise<{ b?: string; tab?: string; page?: string; q?: string; by?: string }> }) {
   const sp = await searchParams;
   const board = boardOf(sp.b, sp.tab);
   const page = Math.min(1000, Math.max(1, Number(sp.page) || 1));
-  const q = cleanQuery(sp.q);
-  const keep = (more: Record<string, string>) => new URLSearchParams({ ...(board.key !== "all" ? { b: board.key } : {}), ...(q ? { q } : {}), ...more });
+  const byAuthor = sp.by === "author"; // 작성자 검색 (2026-12-01)
+  const q = byAuthor ? cleanNick(sp.q) : cleanQuery(sp.q);
+  const keep = (more: Record<string, string>) => new URLSearchParams({ ...(board.key !== "all" ? { b: board.key } : {}), ...(q ? { q } : {}), ...(q && byAuthor ? { by: "author" } : {}), ...more });
   let posts: Row[] = [];
   let notices: Row[] = [];
   let failed = false;
   if (configured()) {
     try {
       const pin = board.key === "all" && page === 1 && !q; // 전체글 첫 쪽에만 공지 고정
-      [posts, notices] = await Promise.all([listPosts({ page, head: board.head, best: board.best, q }), pin ? listNotices(2) : Promise.resolve([])]);
+      [posts, notices] = await Promise.all([listPosts({ page, head: board.head, best: board.best, q, by: byAuthor ? "author" : undefined }), pin ? listNotices(2) : Promise.resolve([])]);
     } catch {
       failed = true;
     }
@@ -40,12 +41,16 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
         </div>
         <form id="bsearch" className={`search${q ? " open" : ""}`} role="search" action="/" method="get">
           {board.key !== "all" && <input type="hidden" name="b" value={board.key} />}
-          <input className="input" type="search" name="q" defaultValue={q} maxLength={30} placeholder="제목·내용 검색" aria-label="검색어" />
+          <select className="input search-by" name="by" defaultValue={byAuthor ? "author" : ""} aria-label="검색 대상">
+            <option value="">제목·내용</option>
+            <option value="author">작성자</option>
+          </select>
+          <input className="input" type="search" name="q" defaultValue={q} maxLength={30} placeholder="검색어" aria-label="검색어" />
           <button type="submit" className="btn ghost">검색</button>
           {q && <Link href={board.key !== "all" ? `/?b=${board.key}` : "/"} className="btn ghost">검색 지움</Link>}
         </form>
         {failed && <div className="empty">글을 불러오지 못함<div><a href={`/?${keep({})}`} className="btn ghost retry">다시 불러오기</a></div></div>}
-        {!failed && posts.length === 0 && <p className="empty">{q ? `"${q}" 결과 없음` : "글 없음"}</p>}
+        {!failed && posts.length === 0 && <p className="empty">{q ? `${byAuthor ? "작성자 " : ""}"${q}" 결과 없음` : "글 없음"}</p>}
         {notices.map((p) => <PostRow key={`n${p.id}`} p={p} pinned />)}
         {posts.filter((p) => !notices.some((n) => n.id === p.id)).map((p) => <PostRow key={p.id} p={p} />)}
         {(page > 1 || posts.length >= 30) && <nav className="pager" aria-label="쪽">

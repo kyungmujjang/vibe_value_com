@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createProfile, currentUser, deleteAccount, signOut } from "@/lib/auth";
-import { COOKIE, TERMS_VERSION, checkAgree, checkNickname, sameOrigin } from "@/lib/session";
+import { changeNickname, createProfile, currentUser, deleteAccount, signOut } from "@/lib/auth";
+import { COOKIE, TERMS_VERSION, checkAgree, checkNickname, isAdmin, sameOrigin } from "@/lib/session";
 
 export async function POST(req: NextRequest) {
   if (!sameOrigin(req.headers.get("origin"), req.headers.get("host"))) return NextResponse.json({ error: "잘못된 요청" }, { status: 403 });
@@ -14,6 +14,28 @@ export async function POST(req: NextRequest) {
   try {
     const r = await createProfile(me.id, nick.value, TERMS_VERSION);
     if (r === "taken") return NextResponse.json({ error: "이미 있는 닉네임" }, { status: 409 });
+    if (r === "error") return NextResponse.json({ error: "저장 실패" }, { status: 503 });
+  } catch {
+    return NextResponse.json({ error: "저장 실패" }, { status: 503 });
+  }
+  return NextResponse.json({ ok: true });
+}
+
+/** 닉네임 바꾸기 (2026-12-01): 30일에 한 번. 운영자 닉네임으로는 못 바꾸고, 운영자는 화면에서 못 바꿈(ADMIN_NICKNAMES와 같이 바꿔야 함). */
+export async function PATCH(req: NextRequest) {
+  if (!sameOrigin(req.headers.get("origin"), req.headers.get("host"))) return NextResponse.json({ error: "잘못된 요청" }, { status: 403 });
+  const me = await currentUser();
+  if (!me?.nickname) return NextResponse.json({ error: "로그인 필요" }, { status: 401 });
+  if (isAdmin(me.nickname)) return NextResponse.json({ error: "운영자는 못 바꿈" }, { status: 403 });
+  const body = await req.json().catch(() => ({}));
+  const nick = checkNickname((body as { nickname?: unknown }).nickname);
+  if (!nick.ok) return NextResponse.json({ error: nick.error }, { status: 400 });
+  if (isAdmin(nick.value)) return NextResponse.json({ error: "쓸 수 없는 닉네임" }, { status: 400 });
+  if (nick.value === me.nickname) return NextResponse.json({ error: "지금 닉네임과 같음" }, { status: 400 });
+  try {
+    const r = await changeNickname(me.id, nick.value);
+    if (r === "taken") return NextResponse.json({ error: "이미 있는 닉네임" }, { status: 409 });
+    if (r === "wait") return NextResponse.json({ error: "30일에 한 번만" }, { status: 429 });
     if (r === "error") return NextResponse.json({ error: "저장 실패" }, { status: 503 });
   } catch {
     return NextResponse.json({ error: "저장 실패" }, { status: 503 });
