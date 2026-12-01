@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import ViewToggle from "@/components/ViewToggle";
 import NavLinks from "@/components/NavLinks";
 import { MemberProvider } from "@/components/Member";
 import { currentUser } from "@/lib/auth";
@@ -53,6 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <MemberProvider member={Boolean(me?.nickname)}>{children}</MemberProvider>
         <footer className="foot">
           <div className="wrap">
+            <ViewToggle />
             <Link href="/terms">이용약관</Link>
             <Link href="/privacy"><b>개인정보처리방침</b></Link>
             <Link href="/rules">운영원칙</Link>

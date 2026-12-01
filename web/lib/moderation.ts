@@ -93,6 +93,18 @@ export async function purgeHidden(target: "post" | "comment", id: number): Promi
   return res.ok && ((await res.json()) as unknown[]).length === 1; // 숨길 때 댓글 수를 이미 뺐으므로 다시 안 뺌
 }
 
+// ── 인증·재설정 메일 수 (2026-12-01): Resend 무료 한도 대비. 요금이 바뀌면 이 숫자만 고침 ──
+export const MAIL_DAY_LIMIT = 100;
+export const MAIL_MONTH_LIMIT = 3000;
+export async function getMailUsage(): Promise<{ today: number; month: number } | null> {
+  if (!URL_ || !SECRET) return null;
+  try {
+    const kst = new Date(Date.now() + 9 * 3600_000).toISOString();
+    const rows = await get<{ day: string; n: number }[]>(`mail_usage?select=day,n&day=gte.${kst.slice(0, 7)}-01`);
+    return { today: rows.find((r) => r.day === kst.slice(0, 10))?.n ?? 0, month: rows.reduce((a, r) => a + r.n, 0) };
+  } catch { return null; }
+}
+
 // ── LLM 월 예산 (2026-12-01 사용자: "언제든 설정을 바꿀 수 있게") ── 채점 서버(scanner/llm/budget.py DbMonthlyBudget)가 1분마다 다시 읽음
 export const BUDGET_MAX = 500;
 const monthKst = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 7);

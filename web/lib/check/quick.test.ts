@@ -58,3 +58,9 @@ test("29번: 보내는 곳은 호스트·분류만", () => {
   assert.deepEqual(r.sends, [{ host: "api.openai.com", kind: "AI" }, { host: "hooks.slack.com", kind: "메신저·알림" }]);
   assert.ok(!JSON.stringify(r).includes("services/T000"));
 });
+
+test("9번만 있으면 앞면은 '키·DB 노출 없음' (9번은 카드 뒷면, 2026-12-01)", () => {
+  const r = quickCode([["db.py", 'def find(q):\n    cur.execute(f"SELECT * FROM t WHERE name = \'{q}\'")\n']]);
+  assert.ok(r.alarms.some((a) => a.id === 9));
+  assert.equal(r.clear, true);
+});

@@ -5,6 +5,8 @@
 import R from "./rules.gen.json" with { type: "json" };
 import { readHistory, tick } from "./git.ts";
 
+/** 카드 뒷면에 보이는 경보 (2026-12-01 사용자, scanner/quick.py BACK_ALARMS와 같게) → 앞면 "키·DB 노출 없음" 판단에서 뺌 */
+export const BACK_ALARMS = [9];
 export const GIT_TIME_MS = 10_000; // git 기록 읽기·검사 상한 (일꾼 전체 상한 run.ts TIME_LIMIT_MS 안)
 
 export type Status = "통과" | "실패" | "확인 불가" | "해당 없음" | "미점검" | "정보";
@@ -630,9 +632,9 @@ export function summarize(st: Map<number, Status>, files: CodeFile[], seconds: n
   const order: Record<string, number> = { F: 0, C: 1, B: 2, A: 3, S: 4, null: 5 };
   groups.sort((a, b) => order[String(a.grade)] - order[String(b.grade)]);
   const pf = (m: Record<string, string>) => Object.entries(m).filter(([i]) => st.get(+i) === PASS || st.get(+i) === FAIL).map(([i, name]) => ({ name, ok: st.get(+i) === PASS }));
-  const unknownAlarm = S.alarmItems.some((i) => st.get(i) === "확인 불가");
+  const unknownAlarm = S.alarmItems.some((i) => !BACK_ALARMS.includes(i) && st.get(i) === "확인 불가");
   const hosts = sends(sources(files));
-  return { mode: "quick_code", seconds, alarms, clear: !alarms.length && !unknownAlarm, blocked: false, grades: groups, others: pf(S.otherTitles), polish: pf(S.polishTitles),
+  return { mode: "quick_code", seconds, alarms, clear: !alarms.some((a) => !BACK_ALARMS.includes(a.id)) && !unknownAlarm, blocked: false, grades: groups, others: pf(S.otherTitles), polish: pf(S.polishTitles),
     sends: hosts.slice(0, R.c29.sendsMax), sends_more: Math.max(0, hosts.length - R.c29.sendsMax) };
 }
 

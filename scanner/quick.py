@@ -79,6 +79,7 @@ ALARM_TITLES = {1: "AI·개발 서비스 키 노출", 2: "결제·로그인 비�
 OTHER_TITLES = {8: "넓은 권한", 19: "내 개인정보"}
 POLISH_TITLES = {24: "공유 미리보기", 26: "배포 마무리"}
 SENDS_MAX = 12
+BACK_ALARMS = (9,)  # 카드 뒷면에 보이는 경보 (2026-12-01 사용자: 9번 인젝션은 뒷면, 데이터 보내는 곳과 함께)
 KEY_ITEMS = (1, 2, 3, 4)  # 키 노출·.env 파일: 경보 이름에 "재발급"만 붙임 (2026-11-29, 위치는 유료에서)
 
 # CLAUDE.md 점검 항목 표의 "묶음"
@@ -294,7 +295,8 @@ def summarize(results: list[CheckResult], mode: str, seconds: Optional[float] = 
         "mode": mode,
         "seconds": seconds,
         "alarms": alarms,
-        "clear": not alarms and not unknown_alarm,
+        # 9번(인젝션)은 카드 뒷면에 (2026-12-01 사용자) → 앞면 "키·DB 노출 없음" 판단에서 뺌
+        "clear": not [a for a in alarms if a["id"] not in BACK_ALARMS] and not [i for i in unknown_alarm if i not in BACK_ALARMS],
         "blocked": any("자동 요청을 막음" in e or "HTTP 403" in e for r in results if r.item_id in (1, 24) for e in r.evidence),   # "키·DB 노출 못 찾음" 표시 여부 (확인 못 한 경보 항목이 있으면 단정 안 함)
         # 등급 옆 이유 = 빠진 칸 이름만 (2026-11-30 사용자 결정, 11-29 "빠진 칸은 유료"를 바꿈). 근거·위치·고치는 법은 유료 그대로
         "grades": [{"key": g.key, "name": g.name, "grade": g.grade, "why": grades.why(g)} for g in groups],

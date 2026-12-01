@@ -25,6 +25,15 @@ export async function begin(req: NextRequest, kind: keyof typeof DAILY): Promise
 
 export const captchaOf = (b: Record<string, unknown>) => (typeof b.captcha === "string" ? b.captcha.slice(0, 2048) : "");
 
+/** 인증·재설정 메일을 요청했으면 하루 개수 +1 (운영 화면 "인증 메일", Resend 무료 한도 대비). 실패해도 응답엔 영향 없음. */
+export async function countMail(): Promise<void> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "", key = process.env.SUPABASE_SECRET_KEY || "";
+  if (!url || !key) return;
+  await fetch(`${url}/rest/v1/rpc/bump_mail`, {
+    method: "POST", headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: "{}", cache: "no-store",
+  }).catch(() => undefined);
+}
+
 /** Supabase 결과 → 응답 (입력을 고쳐야 하는 것만 문구, 나머지는 상태만). */
 export function reply(r: "ok" | "captcha" | "weak" | "limit" | "error"): NextResponse {
   if (r === "ok") return NextResponse.json({ ok: true });
