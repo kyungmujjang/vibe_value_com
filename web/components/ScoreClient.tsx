@@ -125,7 +125,7 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
         )}
         {result && <QuickResultView result={result} target={target} canShare={canShare} shareUrl={result.mode === "quick_url" ? shareUrl : ""} shot={result.mode === "quick_url" ? shot : null}
  />}
-        {result && <p className="qr-disclaim">문제 못 찾음 ≠ 안전 보증</p>}
+        {result && <p className="qr-disclaim">문제를 찾지 못했다고 해서 안전이 보장되는 것은 아닙니다.</p>}
         </div>
       </main>
     </div>

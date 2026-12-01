@@ -148,19 +148,14 @@ def _url_all(url: str, deadline: float = URL_DEADLINE, fetch=None, request=None)
         out = [_safe(m.ITEM_ID, lambda m=m: run_on_url(m.ITEM_ID, m.scan_texts, url, page=page))
                for m in (check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys)]
         f31 = ex.submit(_safe, 31, lambda: check_31_business_info.check(url, page=page, fetch=fetch))  # 약관·회사 페이지 GET 최대 4번
-        fpol = ex.submit(lambda: grades.policy_group(url, page.sources, fetch))         # 처리방침 링크 GET 1번
+        # 처리방침 묶음은 무료 성적표에서 뺌 (2026-12-01 사용자 결정, grades.policy_group은 정밀용으로 남김)
         out += [f14.result(), f15.result(), f17.result(), f24.result(), _check_26(page), f31.result()]
         byid = {r.item_id: r for r in out}
         extra = [grades.exposure_group(byid), grades.finish_group(byid, dict(page.sources).get(url, ""))]
-        for fut, name in ((fweb, "web"), (fpol, "policy")):
-            try:
-                v = fut.result()
-                if name == "web":
-                    extra.append(grades.web_basic(v))
-                elif v is not None:  # None = 처리방침 링크도 개인정보 흔적도 없음 → 묶음 안 보임 (2026-12-01)
-                    extra.append(v)
-            except Exception:
-                extra.append(grades.Group(name, "웹 기본 보안" if name == "web" else "처리방침", None, [], "확인 불가"))
+        try:
+            extra.append(grades.web_basic(fweb.result()))
+        except Exception:
+            extra.append(grades.Group("web", "웹 기본 보안", None, [], "확인 불가"))
     return out, extra
 
 

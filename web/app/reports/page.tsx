@@ -4,12 +4,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import HideButton from "@/components/HideButton";
 import { currentUser } from "@/lib/auth";
-import { listReported, type Reported } from "@/lib/moderation";
+import BudgetForm from "@/components/BudgetForm";
+import { BUDGET_MAX, getBudget, listReported, type Reported } from "@/lib/moderation";
 import { isAdmin } from "@/lib/session";
 import { shortTime } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "신고 목록 · VIBEL", robots: { index: false } };
+export const metadata = { title: "운영 · VIBEL", robots: { index: false } };
 
 export default async function Reports() {
   const me = await currentUser();
@@ -17,10 +18,25 @@ export default async function Reports() {
   let list: Reported[] = [];
   let failed = false;
   try { list = await listReported(); } catch { failed = true; }
+  const budget = await getBudget();
   return (
     <div className="wrap layout">
       <main className="main" style={{ maxWidth: 860, margin: "0 auto" }}>
-        <div className="boardHead"><h1>신고 목록</h1></div>
+        <div className="boardHead"><h1>운영</h1></div>
+        {/* LLM 월 예산 (2026-12-01): 유료 정밀 채점이 쓰는 돈의 상한. 0이면 LLM 끔 */}
+        <section className="budget" aria-label="LLM 월 예산">
+          <h2>LLM 월 예산</h2>
+          {budget ? (
+            <>
+              <div className="budget-row">
+                <span>{budget.month} 사용 <b>${budget.spent.toFixed(2)}</b> / ${budget.limit.toFixed(2)}</span>
+                <span className="budget-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, budget.limit ? (budget.spent / budget.limit) * 100 : 100)}%` }} /></span>
+              </div>
+              <BudgetForm limit={budget.limit} max={BUDGET_MAX} />
+            </>
+          ) : <p className="empty" style={{ padding: "12px 0" }}>예산 표 없음 (schema.sql "LLM 월 예산" SQL 먼저)</p>}
+        </section>
+        <h2 className="mod-h">신고 목록</h2>
         {failed && <p className="empty">불러오지 못함</p>}
         {!failed && list.length === 0 && <p className="empty">신고 없음</p>}
         <ul className="mod">

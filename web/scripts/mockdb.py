@@ -38,6 +38,8 @@ class H(http.server.BaseHTTPRequestHandler):
         elif "/rest/v1/posts" in self.path: data=[dict(x,app=None,images=(["p-mock/s1.webp","p-mock/s2.webp"] if x["id"]==7 else []),body=("커서로 만든 가계부 첫 화면\n[사진 1]\n영수증 찍으면 이렇게 분류됨\n[사진 2]\n끝." if x["id"]==7 else "커서로 만들었고 Supabase 씀.")) for x in posts]
         elif "/rest/v1/profiles" in self.path and "MOCK_NICK" in __import__("os").environ:
             data=[dict(id="00000000-0000-4000-8000-000000000001",nickname=__import__("os").environ["MOCK_NICK"])]
+        elif "/rest/v1/llm_budget" in self.path: data=[dict(monthly_usd="1.00",updated_at=t(60))]  # 운영 화면 예산 확인용
+        elif "/rest/v1/llm_usage" in self.path: data=[dict(usd="0.23")]
         elif "/rest/v1/reports" in self.path:  # 신고 목록 확인용
             data=[dict(target="post",target_id=7,reason="스팸·광고",created_at=t(3)),dict(target="post",target_id=7,reason="스팸·광고",created_at=t(4)),dict(target="post",target_id=7,reason="기타",created_at=t(8)),
                   dict(target="comment",target_id=3,reason="욕설·혐오",created_at=t(20)),dict(target="post",target_id=99,reason="사칭",created_at=t(50))]

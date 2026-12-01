@@ -1,12 +1,10 @@
-// 신고: 글·댓글, 사유 중 하나. 같은 사람(IP 해시)·같은 대상은 한 번만 저장. 자동 가림은 "악성 링크" 3건 → AI 검토 → 링크만 숨김뿐, 나머지는 운영자가 reports 표를 보고 처리.
-import { after, NextResponse, type NextRequest } from "next/server";
-import { addReport, hideLinkIfReported, targetExists } from "@/lib/db";
+// 신고: 글·댓글, 사유 중 하나. 같은 사람(IP 해시)·같은 대상은 한 번만 저장. 자동 가림·AI 검토 없음 — 운영자가 /reports에서 보고 숨김 (2026-12-01 사용자: AI 검토 뺌).
+import { NextResponse, type NextRequest } from "next/server";
+import { addReport, targetExists } from "@/lib/db";
 import { allow } from "@/lib/guard";
 import { bumpLimit } from "@/lib/limit";
 import { checkReport } from "@/lib/post";
 import { readJson, visitor } from "@/lib/visitor";
-
-export const maxDuration = 60; // 악성 링크 AI 검토(응답 뒤)까지
 
 const PROD = process.env.NODE_ENV === "production";
 const fail = (status: number, error: string) => NextResponse.json({ error }, { status });
@@ -26,8 +24,6 @@ export async function POST(req: NextRequest) {
   try {
     if (!(await targetExists(r.value.target, r.value.targetId))) return fail(404, "없는 글·댓글");
     await addReport({ ...r.value, reporterKey: `ip:${v.ipHash}` });
-    // AI 검토는 응답을 보낸 뒤에 (신고한 사람이 기다리지 않게)
-    if (r.value.target === "post" && r.value.reason === "악성 링크") { const id = r.value.targetId; after(() => hideLinkIfReported(id).catch(() => undefined)); }
   } catch {
     return fail(503, "실패");
   }

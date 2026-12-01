@@ -3,7 +3,6 @@
 // - 쓰기: secret 키 (RLS를 우회하는 관리자 키 → 서버 환경 변수에만, 브라우저 코드에 절대 안 들어감)
 import "server-only";
 import { bumpLimit } from "./limit";
-import { reviewLink } from "./linkReview.ts";
 import { BEST_MIN_UP, cleanQuery } from "./post";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
@@ -184,31 +183,6 @@ export async function targetExists(target: "post" | "comment", id: number): Prom
   const table = target === "post" ? "posts" : "comments";
   const rows = await read<{ id: number }[]>(`${table}?select=id&id=eq.${id}&limit=1`);
   return rows.length > 0;
-}
-
-export const LINK_HIDE_REPORTS = 3; // "악성 링크" 신고가 이만큼(서로 다른 사람) 쌓이면 AI 검토 → 위험·모름이면 링크만 숨김 (2026-11-30)
-export const LINK_REREVIEW_STEP = 3; // AI가 "정상"이라 둔 링크는 신고가 이만큼 더 쌓이면 다시 검토
-const AI_REVIEW_PER_DAY = 30; // 하루 AI 검토 전체 상한 (넘으면 검토 없이 숨김)
-
-export async function hideLinkIfReported(postId: number): Promise<void> {
-  if (!URL_ || !SECRET) return;
-  const res = await fetch(`${URL_}/rest/v1/reports?select=id&target=eq.post&target_id=eq.${postId}&reason=eq.${encodeURIComponent("악성 링크")}`,
-    { headers: { apikey: SECRET, Authorization: `Bearer ${SECRET}`, Prefer: "count=exact", Range: "0-0" }, cache: "no-store" });
-  const n = Number((res.headers.get("content-range") || "").split("/")[1] || 0);
-  if (n < LINK_HIDE_REPORTS) return;
-  const appRes = await fetch(`${URL_}/rest/v1/apps?select=url,link_hidden,link_review_n&post_id=eq.${postId}`,
-    { headers: { apikey: SECRET, Authorization: `Bearer ${SECRET}` }, cache: "no-store" });
-  const app = ((await appRes.json().catch(() => [])) as { url: string | null; link_hidden: boolean; link_review_n: number | null }[])[0];
-  if (!app || !app.url || app.link_hidden) return;
-  if (app.link_review_n != null && n < app.link_review_n + LINK_REREVIEW_STEP) return; // 이미 보고 둔 링크
-  const quota = await bumpLimit("ai-link-review", AI_REVIEW_PER_DAY);
-  const r = quota === true ? await reviewLink(app.url) : { verdict: "unsure" as const, reason: "AI 검토 하루 상한", by: "fallback" as const };
-  await adminFetch("PATCH", `apps?post_id=eq.${postId}`, {
-    link_hidden: r.verdict !== "ok",
-    link_review: `${r.by}:${r.verdict}:${r.reason}`.slice(0, 200),
-    link_review_n: n,
-    link_reviewed_at: new Date().toISOString(),
-  });
 }
 
 /** 신고 저장. 같은 사람·같은 대상은 한 번만(겹치면 조용히 무시). 90일 지난 신고는 지움. */

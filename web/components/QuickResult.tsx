@@ -73,6 +73,16 @@ function ResultActions({ grades, uploadHref, shotBlob }: { grades: ShareGrade[];
   );
 }
 
+/** 좋음 ✓ / 나쁨 ✕ 표시 (직접 그린 SVG) */
+function Mark({ ok }: { ok: boolean }) {
+  return (
+    <svg className={`qr-mark ${ok ? "ok" : "bad"}`} width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+      <circle cx="11" cy="11" r="10" />
+      {ok ? <path d="M6.5 11.5l3 3 6-6.5" /> : <path d="M7.5 7.5l7 7M14.5 7.5l-7 7" />}
+    </svg>
+  );
+}
+
 /** 반짝이 (네 갈래 별, 직접 그린 SVG) */
 function Spark({ className }: { className: string }) {
   return <svg className={`qr-spark ${className}`} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.9 6.4 5 10.6 12 12-7 1.4-11.1 5.6-12 12-.9-6.4-5-10.6-12-12C7 10.6 11.1 6.4 12 0z" /></svg>;
@@ -95,9 +105,10 @@ export default function QuickResultView({ result, target, shareUrl = "", canShar
       <h2 className="qr-h">{target}</h2>
       {result.blocked && <div className="qr-note">자동 채점을 막은 사이트</div>}
       {result.alarms.map((a) => (
-        <div key={a.id} className="qr-al"><b>{a.title}{a.reissue ? " · 재발급" : ""}</b></div>
+        <div key={a.id} className="qr-al"><Mark ok={false} /><b>{a.title}{a.reissue ? " · 재발급" : ""}</b></div>
       ))}
-      {result.clear && !result.blocked && <div className="qr-note">키·DB 노출 못 찾음</div>}
+      {/* 좋은지 나쁜지 바로 보이게 (2026-12-01 사용자): 초록 ✓ "없음" / 경보는 빨간 ✕ */}
+      {result.clear && !result.blocked && <div className="qr-good"><Mark ok /><b>키·DB 노출 없음</b></div>}
       <div className="qr-tiles">
         {graded.map((g, i) => (
           <div key={g.key} className={`qr-tile qr-t-${g.grade}`} style={{ animationDelay: `${i * 90}ms` }}>
