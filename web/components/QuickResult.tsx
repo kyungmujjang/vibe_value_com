@@ -22,7 +22,7 @@ export type QuickResult = {
 const today = () => { const d = new Date(); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; };
 
 /** canShare(앱 등록이 열려 있음)면 결과 아래 "프로젝트에 올리기" → 앱 글쓰기. 배포 주소 평가면 shareUrl을 채워 넘김 (2026-11-30 사용자 결정: 코드 평가도 버튼).
- *  등급이 안 나온 묶음(무료에서 판정 못 함)은 숨기지 않고 흐리게 "정밀 평가에서" — 안 본 것이 "문제 없음"으로 읽히지 않게 (2026-11-30). */
+ *  등급이 안 나온 묶음(무료에서 판정 못 함)은 숨기지 않고 흐리게 "확인 못 함" — 안 본 것이 "문제 없음"으로 읽히지 않게 (2026-11-30, 2026-12-01 유료 출시 보류로 "정밀 채점에서" → "확인 못 함"). */
 /** 공유 미리보기 창: 그려진 성적표 이미지를 먼저 보여 주고 공유·저장 (2026-12-01 사용자 결정). Esc·바깥 누르면 닫힘. */
 function SharePreview({ blob, onClose }: { blob: Blob; onClose: () => void }) {
   const [src] = useState(() => URL.createObjectURL(blob));
@@ -124,7 +124,7 @@ export default function QuickResultView({ result, target, shareUrl = "", canShar
         {unjudged.map((g) => (
           <div key={g.key} className="qr-tile qr-t-na">
             <span className="qr-g">?</span>
-            <span className="qr-tx"><span className="qr-n">{g.name}</span><span className="qr-m">정밀 채점에서</span></span>
+            <span className="qr-tx"><span className="qr-n">{g.name}</span><span className="qr-m">확인 못 함</span></span>
           </div>
         ))}
       </div>

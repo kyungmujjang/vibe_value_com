@@ -23,7 +23,7 @@ export default async function Reports() {
     <div className="wrap layout">
       <main className="main" style={{ maxWidth: 860, margin: "0 auto" }}>
         <div className="boardHead"><h1>운영</h1></div>
-        {/* LLM 월 예산 (2026-12-01): 유료 정밀 채점이 쓰는 돈의 상한. 0이면 LLM 끔 */}
+        {/* LLM 월 예산 (2026-12-01): LLM을 쓰는 기능이 생기면 그 상한. 0이면 LLM 끔 (운영자만 보임) */}
         <section className="budget" aria-label="LLM 월 예산">
           <h2>LLM 월 예산</h2>
           {budget ? (
