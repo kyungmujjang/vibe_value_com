@@ -5,6 +5,8 @@
 import R from "./rules.gen.json" with { type: "json" };
 import { readHistory, tick } from "./git.ts";
 
+/** 카드 뒷면에 보이는 경보 (2026-12-01 사용자, scanner/quick.py BACK_ALARMS와 같게) → 앞면 "키·DB 노출 없음" 판단에서 뺌 */
+export const BACK_ALARMS = [9];
 export const GIT_TIME_MS = 10_000; // git 기록 읽기·검사 상한 (일꾼 전체 상한 run.ts TIME_LIMIT_MS 안)
 
 export type Status = "통과" | "실패" | "확인 불가" | "해당 없음" | "미점검" | "정보";
@@ -282,7 +284,37 @@ function c09(srcs: Src[]): Status {
   return cs.some(([, t]) => R.c09.loc.some((p) => search(p, t))) ? NC : PASS;
 }
 
-// 29 데이터 보내는 곳: 무료 결과에서 뺌 (2026-12-01 사용자, 나중에 LLM으로 위험한 곳만 — 정밀). 상태(정보)만 남김
+// ── 29 데이터 보내는 곳 (판정 없음, scanner/checks/check_29_data_destinations.py hosts_in_code) ──
+const KNOWN = Object.keys(R.c29.known).sort((a, b) => b.length - a.length);
+export function category(host: string): string {
+  const h = host.toLowerCase();
+  for (const k of KNOWN) if (h === k || h.endsWith("." + k)) return (R.c29.known as Record<string, string>)[k];
+  return "기타";
+}
+function hostsInCode(srcs: Src[]): string[] {
+  const C = R.c29, found: string[] = [];
+  const add = (host: string) => {
+    host = host.toLowerCase().replace(/\.+$/, "");
+    if (!search(C.reserved, host) && !found.includes(host)) found.push(host);
+  };
+  for (const [path, text] of srcs) {
+    if (!endsWithAny(path, C.codeExt)) continue;
+    const lines = splitlines(text);
+    lines.forEach((line, i) => {
+      if (matchStart(C.comment, line)) return;
+      const near = lines.slice(Math.max(0, i - 2), i + 1).join("\n");
+      for (const m of all(C.url, line)) if (search(C.netLine, near) || category(m[1]) !== "기타") add(m[1]);
+      for (const m of all(C.dbUrl, line)) add(m[1]);
+    });
+    for (const [p, host] of C.sdks as [Rx, string][]) if (search(p, text)) add(host);
+  }
+  return found;
+}
+const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+function sends(srcs: Src[]): { host: string; kind: string }[] {
+  return hostsInCode(srcs).map((host) => ({ host, kind: category(host) }))
+    .sort((a, b) => Number(a.kind === "기타") - Number(b.kind === "기타") || cmp(a.kind, b.kind) || cmp(a.host, b.host));
+}
 
 // ── 8 넓은 권한 ──
 function c08(srcs: Src[], complete: boolean): Status {
@@ -534,6 +566,7 @@ export type QuickResult = {
   alarms: { id: number; title: string; reissue: boolean }[]; clear: boolean; blocked: boolean;
   grades: { key: string; name: string; grade: Grade | null; why: string }[];
   others: { name: string; ok: boolean }[]; polish: { name: string; ok: boolean }[];
+  sends?: { host: string; kind: string }[]; sends_more?: number;
 };
 
 export function codeResults(files: CodeFile[], complete = false, git: GitInput = null): Map<number, Status> {
@@ -599,8 +632,10 @@ export function summarize(st: Map<number, Status>, files: CodeFile[], seconds: n
   const order: Record<string, number> = { F: 0, C: 1, B: 2, A: 3, S: 4, null: 5 };
   groups.sort((a, b) => order[String(a.grade)] - order[String(b.grade)]);
   const pf = (m: Record<string, string>) => Object.entries(m).filter(([i]) => st.get(+i) === PASS || st.get(+i) === FAIL).map(([i, name]) => ({ name, ok: st.get(+i) === PASS }));
-  const unknownAlarm = S.alarmItems.some((i) => st.get(i) === "확인 불가");
-  return { mode: "quick_code", seconds, alarms, clear: !alarms.length && !unknownAlarm, blocked: false, grades: groups, others: pf(S.otherTitles), polish: pf(S.polishTitles) };
+  const unknownAlarm = S.alarmItems.some((i) => !BACK_ALARMS.includes(i) && st.get(i) === "확인 불가");
+  const hosts = sends(sources(files));
+  return { mode: "quick_code", seconds, alarms, clear: !alarms.some((a) => !BACK_ALARMS.includes(a.id)) && !unknownAlarm, blocked: false, grades: groups, others: pf(S.otherTitles), polish: pf(S.polishTitles),
+    sends: hosts.slice(0, R.c29.sendsMax), sends_more: Math.max(0, hosts.length - R.c29.sendsMax) };
 }
 
 /** 프로젝트 전체(zip·폴더) 점검: complete=True (lockfile·README·의존성 목록이 없다고 단정할 수 있음). */

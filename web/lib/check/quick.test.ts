@@ -53,8 +53,14 @@ test("9번: 같은 줄에 SQL 조립 → 경보, 자리표시는 아님, 주석�
   assert.ok(!ok.alarms.some((a) => a.id === 9));
 });
 
-test("29번: 보내는 곳 목록은 무료 결과에 없음 (2026-12-01)", () => {
+test("29번: 보내는 곳은 호스트·분류만", () => {
   const r = quickCode([["app.js", 'import OpenAI from "openai";\nfetch("https://hooks.slack.com/services/T000/B000/XXXX");\n']]);
-  assert.ok(!("sends" in r));
-  assert.ok(!JSON.stringify(r).includes("hooks.slack.com"));
+  assert.deepEqual(r.sends, [{ host: "api.openai.com", kind: "AI" }, { host: "hooks.slack.com", kind: "메신저·알림" }]);
+  assert.ok(!JSON.stringify(r).includes("services/T000"));
+});
+
+test("9번만 있으면 앞면은 '키·DB 노출 없음' (9번은 카드 뒷면, 2026-12-01)", () => {
+  const r = quickCode([["db.py", 'def find(q):\n    cur.execute(f"SELECT * FROM t WHERE name = \'{q}\'")\n']]);
+  assert.ok(r.alarms.some((a) => a.id === 9));
+  assert.equal(r.clear, true);
 });

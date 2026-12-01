@@ -418,9 +418,27 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 .holo .qr-misc { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid rgba(255,255,255,.15); }
 .holo .qr-misc li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 2px; font-size: 14px; font-weight: 700; border-bottom: 1px solid rgba(255,255,255,.1); }
 .holo .qr-misc b { font-size: 12px; color: rgba(255,255,255,.65); }
+.holo .qr-sends { margin-top: 14px; }
+.holo .qr-sh { font-size: 12px; font-weight: 800; letter-spacing: .04em; color: rgba(255,255,255,.6); }
+.holo .qr-sends .qr-misc { margin-top: 6px; }
+.holo .qr-host { min-width: 0; overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: 13px; font-weight: 600; }
+.holo .qr-sends b { flex: none; }
 .holo .qr-foot { margin-top: 16px; text-align: center; font-size: 12px; color: rgba(255,255,255,.55); }
-.holo .qr-acts .btn { background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,241,176,.55); }
-.holo .qr-acts .btn:first-child { background: linear-gradient(180deg, var(--gold-hi), var(--gold)); color: #2A0A14; border-color: var(--gold); font-weight: 900; }
+/* 공유·올리기 단추는 카드 밖(뒤집기와 따로, 2026-12-01) */
+.qr-flip + .qr-acts .btn:first-child { background: linear-gradient(180deg, #FFF1B0, #FFC72C); color: #2A0A14; border-color: #FFC72C; font-weight: 900; }
+/* 카드 뒤집기 (2026-12-01 사용자): 누르면 뒷면(9번 경보·데이터 보내는 곳). 두 면을 같은 칸에 겹쳐 높이는 큰 쪽에 맞춤 */
+.qr-flip { margin-top: 18px; perspective: 1400px; }
+.qr-flip .qr.holo { margin-top: 0; }
+.qr-flip.can { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.qr-flipper { display: grid; transform-style: preserve-3d; transition: transform .65s cubic-bezier(.3,.1,.2,1); }
+.qr-flip.flipped .qr-flipper { transform: rotateY(180deg); }
+.qr-face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.qr-back { transform: rotateY(180deg); }
+.holo .qr-flipbtn { position: relative; flex: none; width: 40px; height: 40px; margin-left: 4px; display: grid; place-items: center; border-radius: 50%;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,241,176,.55); color: var(--gold); cursor: pointer; }
+.holo .qr-flipbtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.holo .qr-flipdot { position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; border-radius: 50%; background: #FF3B6B; box-shadow: 0 0 0 2px #2A0A14; }
+@media (prefers-reduced-motion: reduce) { .qr-flipper { transition: none; } }
 @media (prefers-reduced-motion: reduce) {
   .qr.holo::after, .holo .qr-tile, .holo .qr-t-S, .holo .qr-t-S .qr-g, .holo .qr-spark { animation: none !important; }
 }

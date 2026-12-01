@@ -318,3 +318,9 @@ def test_finish_group_cells_from_24_26():
     ok = {24: CheckResult(24, Status.PASS, []), 26: CheckResult(26, Status.PASS, [])}
     assert grades.finish_group(ok, '<meta name="description" content="좋은 앱입니다">').grade == "S"
     assert grades.finish_group(ok, "<html></html>").grade == "A"
+
+
+def test_injection_only_keeps_front_clear():
+    """9번(인젝션)은 카드 뒷면 → 앞면 '키·DB 노출 없음' 판단에서 뺌 (2026-12-01 사용자)."""
+    card = quick.quick_code(from_pasted([("db.py", "def find(q):\n    cur.execute(f\"SELECT * FROM t WHERE name = '{q}'\")\n")]))
+    assert any(a["id"] == 9 for a in card["alarms"]) and card["clear"] is True

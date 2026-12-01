@@ -17,8 +17,12 @@ export type QuickResult = {
   grades: { key: string; name: string; grade: Grade | null; why?: string }[];
   others: { name: string; ok: boolean }[];
   polish: { name: string; ok: boolean }[];
+  sends?: { host: string; kind: string }[]; // 코드: 데이터 보내는 곳 (29번, 판정 없음)
+  sends_more?: number;
 };
 
+// 카드 뒷면에 보이는 경보 (lib/check/quick.ts·scanner/quick.py BACK_ALARMS와 같게 — 무거운 점검기를 화면에 끌어오지 않으려고 따로 둠)
+const BACK_ALARMS = [9];
 const ORDER: Record<string, number> = { F: 0, C: 1, B: 2, A: 3, S: 4, null: 5 };
 /** 배포 주소: 첫 화면 사진을 찍을 때 잰 문서 폭으로 "휴대폰 화면" 묶음 (2026-12-01, 23번 무료). 사진을 기다리는 동안은 안 보임. */
 export function withMobile(r: QuickResult, shot: Shot | null, deviceWidth = 390): QuickResult {
@@ -105,46 +109,90 @@ export default function QuickResultView({ result, target, shareUrl = "", canShar
   const unjudged = result.grades.filter((g) => !g.grade);
   const misc = [...result.others, ...result.polish].filter((o) => !o.ok);
   const [date] = useState(today);
-  return (
-    <section className="qr holo" aria-label="성적표">
-      <div className="qr-top">
-        <span className="qr-logo" aria-hidden="true" /><span className="qr-brand">VIBEL</span>
-        <span className="qr-date">{date}</span>
-      </div>
-      <div className="qr-title">성적표</div>
-      <h2 className="qr-h">{target}</h2>
-      {result.blocked && <div className="qr-note">자동 채점을 막은 사이트</div>}
-      {result.alarms.map((a) => (
-        <div key={a.id} className="qr-al"><Mark ok={false} /><b>{a.title}{a.reissue ? " · 재발급" : ""}</b></div>
-      ))}
-      {/* 좋은지 나쁜지 바로 보이게 (2026-12-01 사용자): 초록 ✓ "없음" / 경보는 빨간 ✕ */}
-      {result.clear && !result.blocked && <div className="qr-good"><Mark ok /><b>키·DB 노출 없음</b></div>}
-      <div className="qr-tiles">
-        {graded.map((g, i) => (
-          <div key={g.key} className={`qr-tile qr-t-${g.grade}`} style={{ animationDelay: `${i * 90}ms` }}>
-            <span className="qr-g">{g.grade}</span>
-            {g.grade === "S" && <><Spark className="sp1" /><Spark className="sp2" /><Spark className="sp3" /></>}
-            {g.grade === "A" && <Spark className="sp1" />}
-            <span className="qr-tx">
-              <span className="qr-n">{g.name}</span>
-              {g.why && <span className="qr-m">{g.why}</span>}
-            </span>
-          </div>
-        ))}
-        {unjudged.map((g) => (
-          <div key={g.key} className="qr-tile qr-t-na">
-            <span className="qr-g">?</span>
-            <span className="qr-tx"><span className="qr-n">{g.name}</span><span className="qr-m">확인 못 함</span></span>
-          </div>
-        ))}
-      </div>
-      {misc.length > 0 && (
-        <ul className="qr-misc">
-          {misc.map((o) => <li key={o.name}><span>{o.name}</span><b>{o.name === "내 개인정보" || o.name === "넓은 권한" ? "있음" : "안 됨"}</b></li>)}
-        </ul>
+  // 카드 뒷면 (2026-12-01 사용자): 9번 인젝션 경보 + 데이터 보내는 곳. 둘 다 없으면 뒷면 없음(뒤집기 없음)
+  const backAlarms = result.alarms.filter((a) => BACK_ALARMS.includes(a.id));
+  const frontAlarms = result.alarms.filter((a) => !BACK_ALARMS.includes(a.id));
+  const sends = result.sends ?? [];
+  const hasBack = backAlarms.length > 0 || sends.length > 0;
+  const [flipped, setFlipped] = useState(false);
+  const flip = () => { if (hasBack) setFlipped((f) => !f); };
+  const top = (
+    <div className="qr-top">
+      <span className="qr-logo" aria-hidden="true" /><span className="qr-brand">VIBEL</span>
+      <span className="qr-date">{date}</span>
+      {hasBack && (
+        // 뒤집기 단추 (카드 어디를 눌러도 뒤집힘, 키보드는 이 단추로). 뒷면에 경보가 있으면 버건디 점
+        <button type="button" className="qr-flipbtn" aria-label={flipped ? "앞면 보기" : "뒷면 보기"} aria-pressed={flipped}
+          onClick={(e) => { e.stopPropagation(); flip(); }}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.6M20 4v4.6h-4.6M20 12a8 8 0 0 1-13.7 5.6L4 15.4M4 20v-4.6h4.6" /></svg>
+          {!flipped && backAlarms.length > 0 && <i className="qr-flipdot" />}
+        </button>
       )}
+    </div>
+  );
+  return (
+    <>
+      <div className={`qr-flip${hasBack ? " can" : ""}${flipped ? " flipped" : ""}`} onClick={flip}>
+        <div className="qr-flipper">
+          <section className="qr holo qr-face qr-front" aria-label="성적표" aria-hidden={flipped}>
+            {top}
+            <div className="qr-title">성적표</div>
+            <h2 className="qr-h">{target}</h2>
+            {result.blocked && <div className="qr-note">자동 채점을 막은 사이트</div>}
+            {frontAlarms.map((a) => (
+              <div key={a.id} className="qr-al"><Mark ok={false} /><b>{a.title}{a.reissue ? " · 재발급" : ""}</b></div>
+            ))}
+            {/* 좋은지 나쁜지 바로 보이게 (2026-12-01 사용자): 초록 ✓ "없음" / 경보는 빨간 ✕ */}
+            {result.clear && !result.blocked && <div className="qr-good"><Mark ok /><b>키·DB 노출 없음</b></div>}
+            <div className="qr-tiles">
+              {graded.map((g, i) => (
+                <div key={g.key} className={`qr-tile qr-t-${g.grade}`} style={{ animationDelay: `${i * 90}ms` }}>
+                  <span className="qr-g">{g.grade}</span>
+                  {g.grade === "S" && <><Spark className="sp1" /><Spark className="sp2" /><Spark className="sp3" /></>}
+                  {g.grade === "A" && <Spark className="sp1" />}
+                  <span className="qr-tx">
+                    <span className="qr-n">{g.name}</span>
+                    {g.why && <span className="qr-m">{g.why}</span>}
+                  </span>
+                </div>
+              ))}
+              {unjudged.map((g) => (
+                <div key={g.key} className="qr-tile qr-t-na">
+                  <span className="qr-g">?</span>
+                  <span className="qr-tx"><span className="qr-n">{g.name}</span><span className="qr-m">확인 못 함</span></span>
+                </div>
+              ))}
+            </div>
+            {misc.length > 0 && (
+              <ul className="qr-misc">
+                {misc.map((o) => <li key={o.name}><span>{o.name}</span><b>{o.name === "내 개인정보" || o.name === "넓은 권한" ? "있음" : "안 됨"}</b></li>)}
+              </ul>
+            )}
+          </section>
+          {hasBack && (
+            <section className="qr holo qr-face qr-back" aria-label="성적표 뒷면" aria-hidden={!flipped}>
+              {top}
+              <div className="qr-title">뒷면</div>
+              <h2 className="qr-h">{target}</h2>
+              {backAlarms.map((a) => (
+                <div key={a.id} className="qr-al"><Mark ok={false} /><b>{a.title}</b></div>
+              ))}
+              {sends.length > 0 && (
+                // 데이터 보내는 곳 (29번): 판정 없이 호스트·분류만 — 처리방침의 외부 전송·위탁 항목과 맞춰 볼 때
+                <div className="qr-sends">
+                  <div className="qr-sh">데이터 보내는 곳</div>
+                  <ul className="qr-misc">
+                    {sends.map((x) => <li key={x.host}><span className="qr-host">{x.host}</span><b>{x.kind}</b></li>)}
+                    {(result.sends_more ?? 0) > 0 && <li><span>그 밖에 {result.sends_more}곳</span></li>}
+                  </ul>
+                </div>
+              )}
+            </section>
+          )}
+        </div>
+      </div>
       <ResultActions grades={graded.map((g) => ({ name: g.name, grade: g.grade as string }))}
         uploadHref={canShare ? (shareUrl ? `/apps/new?url=${encodeURIComponent(shareUrl)}` : "/apps/new") : ""} shotBlob={shot?.state === "ok" ? shot.blob : undefined} />
-    </section>
+    </>
   );
 }

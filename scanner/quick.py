@@ -78,6 +78,8 @@ ALARM_TITLES = {1: "AI·개발 서비스 키 노출", 2: "결제·로그인 비�
                 5: "AI 비용 제한 없음", 9: "입력값이 쿼리·명령으로 실행됨", 11: "확인 없이 삭제", 17: "에러 화면에 서버 내부 정보"}
 OTHER_TITLES = {8: "넓은 권한", 19: "내 개인정보"}
 POLISH_TITLES = {24: "공유 미리보기", 26: "배포 마무리"}
+SENDS_MAX = 12
+BACK_ALARMS = (9,)  # 카드 뒷면에 보이는 경보 (2026-12-01 사용자: 9번 인젝션은 뒷면, 데이터 보내는 곳과 함께)
 KEY_ITEMS = (1, 2, 3, 4)  # 키 노출·.env 파일: 경보 이름에 "재발급"만 붙임 (2026-11-29, 위치는 유료에서)
 
 # CLAUDE.md 점검 항목 표의 "묶음"
@@ -293,7 +295,8 @@ def summarize(results: list[CheckResult], mode: str, seconds: Optional[float] = 
         "mode": mode,
         "seconds": seconds,
         "alarms": alarms,
-        "clear": not alarms and not unknown_alarm,
+        # 9번(인젝션)은 카드 뒷면에 (2026-12-01 사용자) → 앞면 "키·DB 노출 없음" 판단에서 뺌
+        "clear": not [a for a in alarms if a["id"] not in BACK_ALARMS] and not [i for i in unknown_alarm if i not in BACK_ALARMS],
         "blocked": any("자동 요청을 막음" in e or "HTTP 403" in e for r in results if r.item_id in (1, 24) for e in r.evidence),   # "키·DB 노출 못 찾음" 표시 여부 (확인 못 한 경보 항목이 있으면 단정 안 함)
         # 등급 옆 이유 = 빠진 칸 이름만 (2026-11-30 사용자 결정, 11-29 "빠진 칸은 유료"를 바꿈). 근거·위치·고치는 법은 유료 그대로
         "grades": [{"key": g.key, "name": g.name, "grade": g.grade, "why": grades.why(g)} for g in groups],
@@ -303,7 +306,12 @@ def summarize(results: list[CheckResult], mode: str, seconds: Optional[float] = 
         "polish": [{"name": t, "ok": st[i] is Status.PASS} for i, t in POLISH_TITLES.items()
                    if st.get(i) in (Status.PASS, Status.FAIL) and not (code is None and i in (24, 26))],
     }
-    # 데이터 보내는 곳(29번) 목록은 무료 결과에서 뺌 (2026-12-01 사용자: 판정 없는 목록은 쓸모가 적음 → 나중에 LLM으로 위험한 곳을 가려 정밀에서)
+    if code is not None:
+        # 데이터 보내는 곳 (29번, 판정 없음, 2026-12-01 무료에 넣음): 호스트·분류만, 주소 전체·파일 위치는 안 냄
+        found = check_29_data_destinations.hosts_in_code([(p, t) for p, t in code.sources() if p.endswith(check_29_data_destinations.CODE_EXT)])
+        hosts = sorted(found, key=lambda h: (check_29_data_destinations.category(h) == "기타", check_29_data_destinations.category(h), h))
+        out["sends"] = [{"host": h, "kind": check_29_data_destinations.category(h)} for h in hosts[:SENDS_MAX]]
+        out["sends_more"] = max(0, len(hosts) - SENDS_MAX)
     return out
 
 
