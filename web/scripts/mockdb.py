@@ -35,7 +35,7 @@ class H(http.server.BaseHTTPRequestHandler):
             a=apps[0]; data=[dict(id=11,head="앱",title=a["title"],views=120,up=a["up"],down=0,comment_count=3,created_at=a["created_at"],author=dict(nickname="코딩하는곰"),card=posts[0]["card"],app=a["app"],body="영수증 사진을 찍으면 날짜·가게·금액을 읽어서 식비·교통·생활로 나눠 줍니다.\n커서로 2주 만들었고 Supabase 씀.")]
         elif "/auth/v1/user" in self.path and self.headers.get("Authorization"):  # 화면 확인용 가짜 로그인 (닉네임 없는 새 회원)
             data={"id":"00000000-0000-4000-8000-000000000001"}
-        elif "/rest/v1/posts" in self.path: data=[dict(x,app=None,body="커서로 만들었고 Supabase 씀.\n키 노출 고치고 다시 점검하니 비밀값 관리 F → A.") for x in posts]
+        elif "/rest/v1/posts" in self.path: data=[dict(x,app=None,images=(["p-mock/s1.webp","p-mock/s2.webp"] if x["id"]==7 else []),body="커서로 만들었고 Supabase 씀.\n키 노출 고치고 다시 점검하니 비밀값 관리 F → A.") for x in posts]
         elif "/rest/v1/profiles" in self.path and "MOCK_NICK" in __import__("os").environ:
             data=[dict(id="00000000-0000-4000-8000-000000000001",nickname=__import__("os").environ["MOCK_NICK"])]
         elif "/rest/v1/comments" in self.path: data=[dict(id=1,author_id=None,anon_nick="손님",anon_no=1,body="오 저도 해봐야겠네요",created_at=posts[0]["created_at"],author=None),dict(id=2,author_id="u",anon_nick=None,anon_no=None,body="RLS 확인해 보세요",created_at=posts[0]["created_at"],author=dict(nickname="밤샘개발")),dict(id=3,author_id=None,anon_nick="손님",anon_no=2,body="점수 몇 나왔어요?",created_at=posts[0]["created_at"],author=None)]

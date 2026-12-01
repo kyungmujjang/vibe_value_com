@@ -33,3 +33,10 @@ test("코드도 주소도 아닌 글은 입력 오류 (2026-11-30)", () => {
   assert.equal(guessInput("sk-proj-" + "a".repeat(30))?.code !== undefined, true); // 키만 붙여 넣어도 점검
   assert.equal(guessInput("KEY: abc")?.code !== undefined, true); // 설정 파일 꼴
 });
+
+test("앱 마켓 주소는 채점 안 함 (마켓 페이지를 채점하게 됨, 2026-12-01)", () => {
+  for (const u of ["https://apps.apple.com/us/app/boxing-champion-road/id6835700901", "play.google.com/store/apps/details?id=a.b"]) {
+    assert.equal(guessInput(u)?.error, "앱 마켓 주소는 채점 안 됨");
+  }
+  assert.equal(guessInput("https://example.com")?.url, "https://example.com");
+});

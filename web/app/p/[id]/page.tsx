@@ -82,6 +82,16 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
             })}
           </div>
         )}
+        {!app && post.images && post.images.length > 0 && (
+          // 일반 글 사진 (2026-12-01 사용자: 모든 글에 사진)
+          <div className="app-gallery" aria-label="사진">
+            {post.images.map((p, i) => {
+              const src = imageUrl(base, p);
+              // eslint-disable-next-line @next/next/no-img-element
+              return src ? <img key={p} src={src} alt={`${post.title} 사진 ${i + 1}`} loading="lazy" /> : null;
+            })}
+          </div>
+        )}
         <article>{post.body}</article>
         <VoteBox postId={post.id} up={post.up} mine={mine} />
         <div className="post-acts">

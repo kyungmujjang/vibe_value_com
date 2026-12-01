@@ -349,3 +349,8 @@ notify pgrst, 'reload schema';
 alter table public.apps drop constraint if exists apps_category_check;
 alter table public.apps add constraint apps_category_check check (category in ('게임', '금융', '생산성', '자동화', '교육', '건강', '생활', '쇼핑', 'AI', '개발 도구', '기타'));
 notify pgrst, 'reload schema';
+
+-- ── 일반 글 사진 (2026-12-01): 글마다 사진 최대 5장, 저장소 경로만(app-images 버킷, 서버만 씀). 머지 전에 Supabase SQL Editor에서 먼저 실행 ──
+alter table public.posts add column if not exists images text[] not null default '{}' check (cardinality(images) <= 5);
+grant select (images) on public.posts to anon, authenticated;
+notify pgrst, 'reload schema';
