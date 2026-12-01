@@ -147,6 +147,9 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 .doc h2 { font-size: 16px; font-weight: 900; margin: 22px 0 6px; }
 .doc p, .doc ul { margin: 6px 0; }
 .doc ul { padding-left: 20px; }
+.doc ol { margin: 6px 0; padding-left: 20px; }
+.doc h3 { font-size: 14px; font-weight: 800; margin: 14px 0 4px; }
+.doc nav a { color: inherit; }
 .doc table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 13px; display: block; overflow-x: auto; }
 .doc th, .doc td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
 .doc th { background: var(--soft); white-space: nowrap; }

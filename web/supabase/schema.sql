@@ -382,3 +382,17 @@ $$;
 revoke all on function public.add_llm_usage(text, numeric) from public, anon, authenticated;
 grant execute on function public.add_llm_usage(text, numeric) to service_role;
 notify pgrst, 'reload schema';
+
+-- ── 로그인 기록 180일 (2026-12-01, 처리방침 2번): Supabase 인증 기록(접속 IP 포함)은 기본으로 안 지워지므로 매일 정리. 머지 전에 SQL Editor에서 먼저 실행 ──
+create or replace function public.purge_auth_logs() returns int
+language plpgsql security definer set search_path = public, auth as $$
+declare n int := 0; m int := 0;
+begin
+  delete from auth.audit_log_entries where created_at < now() - interval '180 days';
+  get diagnostics n = row_count;
+  delete from auth.sessions where coalesce(updated_at, created_at) < now() - interval '180 days';
+  get diagnostics m = row_count;
+  return n + m;
+end $$;
+revoke all on function public.purge_auth_logs() from public, anon, authenticated;
+select cron.schedule('purge-auth-logs', '27 3 * * *', 'select public.purge_auth_logs()');  -- 매일 새벽(UTC 3:27)
