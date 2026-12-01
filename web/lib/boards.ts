@@ -13,7 +13,7 @@ export const BOARD_GROUPS: BoardGroup[] = [
     { key: "notice", label: "공지", head: "공지" },
   ] },
   { title: "이야기", boards: [
-    { key: "free", label: "잡담", head: "잡담" },
+    { key: "free", label: "자유", head: "자유" },
     { key: "question", label: "질문", head: "질문" },
     { key: "tip", label: "정보·팁", head: "정보" },
     { key: "review", label: "도구 후기", head: "후기" },
@@ -21,7 +21,6 @@ export const BOARD_GROUPS: BoardGroup[] = [
   ] },
   { title: "결과물", boards: [
     { key: "apps", label: "프로젝트", href: "/apps" },
-    { key: "show", label: "자랑", head: "자랑" },
     { key: "skill", label: "스킬 공유", head: "스킬" }, // Claude 스킬·Cursor 규칙 같은 AI 코딩 도구 설정 공유 (2026-11-30)
   ] },
   { title: "성적표", boards: [
