@@ -1,8 +1,9 @@
 // 앱 게시판 입력 검사 (순수 함수, 테스트 lib/app.test.ts). 2026-11-29.
 // 앱 하나 = 글(posts, 말머리 '앱') + 앱 정보(apps). 이름은 글 제목, 설명은 글 본문.
 
-export const CATEGORIES = ["게임", "금융", "생산성", "교육", "건강", "생활", "쇼핑", "AI", "개발 도구", "기타"] as const;
+export const CATEGORIES = ["게임", "금융", "생산성", "자동화", "교육", "건강", "생활", "쇼핑", "AI", "개발 도구", "기타"] as const;
 export type Category = (typeof CATEGORIES)[number];
+// 2026-12-01 사용자 결정: "자동화"(매크로·크롤러·봇·시트 자동화) 추가, 사진 필수 풀림(화면 없는 스크립트도 올리게)
 
 export const APP_LIMITS = {
   name: 30,

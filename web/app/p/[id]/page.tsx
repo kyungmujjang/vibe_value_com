@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import CommentMenu from "@/components/CommentActions";
 import CommentForm from "@/components/CommentForm";
 import { AppIcon } from "@/components/AppCard";
+import { splitBody } from "@/lib/postImages";
 import { imageUrl } from "@/lib/app";
 import ReportButton from "@/components/ReportButton";
 import VoteBox from "@/components/VoteBox";
@@ -56,7 +57,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
         </div>
         {app ? (
           <div className="app-head">
-            <AppIcon path={app.icon} name={post.title} size={72} />
+            <AppIcon path={app.icon} name={post.title} size={72} category={app.category} />
             <div className="app-t">
               <h1>{post.title}</h1>
               <span className="app-line">{app.tagline}</span>
@@ -82,7 +83,17 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
             })}
           </div>
         )}
-        <article>{post.body}</article>
+        {app ? <article>{post.body}</article> : (
+          // 글 중간 사진 (2026-12-01): 본문의 "[사진 N]" 자리에 posts.images[N-1]
+          <article>
+            {splitBody(post.body, post.images?.length ?? 0).map((piece, i) => {
+              if ("text" in piece) return <span key={i}>{piece.text}</span>;
+              const src = imageUrl(base, post.images![piece.image]);
+              // eslint-disable-next-line @next/next/no-img-element
+              return src ? <img key={i} className="post-img" src={src} alt={`${post.title} 사진 ${piece.image + 1}`} loading="lazy" /> : null;
+            })}
+          </article>
+        )}
         <VoteBox postId={post.id} up={post.up} mine={mine} />
         <div className="post-acts">
           {mineOwn && <PostOwnerActions id={post.id} canEdit={canEdit} back={backHref} />}

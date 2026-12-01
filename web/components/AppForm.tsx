@@ -4,28 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { takeShot } from "@/lib/shotHandoff";
 import { APP_LIMITS, CATEGORIES } from "@/lib/app";
-
-type Pic = { blob: Blob; url: string };
-
-/** 그림을 긴 변 max로 줄여 webp(안 되면 jpeg·png)로. 못 읽으면 null. */
-async function shrink(file: File, max: number, square: boolean): Promise<Pic | null> {
-  if (!/^image\/(png|jpe?g|webp|heic|heif)$/i.test(file.type) || file.size > 30_000_000) return null;
-  let bmp: ImageBitmap;
-  try { bmp = await createImageBitmap(file); } catch { return null; }
-  let { width: w, height: h } = bmp;
-  let sx = 0, sy = 0, sw = w, sh = h;
-  if (square) { const s = Math.min(w, h); sx = (w - s) / 2; sy = (h - s) / 2; sw = sh = s; w = h = s; }
-  const k = Math.min(1, max / Math.max(w, h));
-  const c = document.createElement("canvas");
-  c.width = Math.round(w * k); c.height = Math.round(h * k);
-  c.getContext("2d")!.drawImage(bmp, sx, sy, sw, sh, 0, 0, c.width, c.height);
-  bmp.close();
-  const tryType = (t: string, q?: number) => new Promise<Blob | null>((r) => c.toBlob(r, t, q));
-  let blob = await tryType("image/webp", 0.85);
-  if (!blob || blob.type !== "image/webp") blob = await tryType(square ? "image/png" : "image/jpeg", 0.85);
-  if (!blob || blob.size > APP_LIMITS.fileBytes) return null;
-  return { blob, url: URL.createObjectURL(blob) };
-}
+import { shrink, type Pic } from "@/lib/imageShrink";
 
 export type AppEdit = {
   id: number; name: string; tagline: string; category: string; url: string; body: string;
@@ -69,7 +48,7 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
     if (out.length) setShots((s) => [...s, ...out]);
   }
 
-  const miss = { name: !name.trim(), tagline: !tagline.trim(), category: !category, body: !body.trim(), shots: shots.length + oldShots.length === 0 }; // 사진 1장 이상 필수 (2026-11-30)
+  const miss = { name: !name.trim(), tagline: !tagline.trim(), category: !category, body: !body.trim() }; // 사진은 선택 (2026-12-01 사용자: 화면 없는 매크로·스크립트도 올리게)
   const need = (k: keyof typeof miss) => tried && miss[k];
   const ph = (k: keyof typeof miss, label: string) => (need(k) ? "입력 필수" : label);
 
@@ -130,8 +109,8 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
           </span>
         ))}
         {shots.length + oldShots.length < APP_LIMITS.shots && (
-          <label className={`app-shot app-shot-add${need("shots") ? " need" : ""}`}>
-            <span>{need("shots") ? "사진 필수" : `사진 ${shots.length + oldShots.length}/${APP_LIMITS.shots}`}</span>
+          <label className="app-shot app-shot-add">
+            <span>{`사진 ${shots.length + oldShots.length}/${APP_LIMITS.shots}`}</span>
             <input type="file" accept="image/png,image/jpeg,image/webp" multiple className="sr" onChange={(e) => { pickShots(e.target.files); e.target.value = ""; }} />
           </label>
         )}

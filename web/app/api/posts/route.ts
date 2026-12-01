@@ -1,6 +1,9 @@
 // 글쓰기 (회원만). 같은 사이트 요청만, 닉네임 있어야, 1분에 1개·하루 30개.
+// 2026-12-01: 사진 최대 5장 (multipart: head·title·body + images). 사진은 브라우저가 줄여 보내고 서버가 다시 그려 저장. 사진 없으면 JSON도 받음.
 import { NextResponse, type NextRequest } from "next/server";
-import { currentUser, insertPost, recentPostCount } from "@/lib/auth";
+import { APP_LIMITS } from "@/lib/app";
+import { POST_IMAGES, savePost } from "@/lib/appStore";
+import { currentUser, recentPostCount } from "@/lib/auth";
 import { allow } from "@/lib/guard";
 import { validatePost } from "@/lib/post";
 import { isAdmin, sameOrigin } from "@/lib/session";
@@ -9,21 +12,37 @@ const fail = (status: number, error: string) => NextResponse.json({ error }, { s
 
 export async function POST(req: NextRequest) {
   if (!sameOrigin(req.headers.get("origin"), req.headers.get("host"))) return fail(403, "잘못된 요청");
-  const raw = await req.text();
-  if (raw.length > 40_000) return fail(413, "너무 김");
+  const len = Number(req.headers.get("content-length") || 0);
+  if (len > APP_LIMITS.requestBytes) return fail(413, "사진 용량 초과");
   const me = await currentUser();
   if (!me) return fail(401, "로그인 필요");
   if (!me.nickname) return fail(403, "닉네임 먼저");
   let data: Record<string, unknown>;
-  try { data = JSON.parse(raw); } catch { return fail(400, "잘못된 요청"); }
+  const images: Uint8Array[] = [];
+  if ((req.headers.get("content-type") || "").startsWith("multipart/form-data")) {
+    let form: FormData;
+    try { form = await req.formData(); } catch { return fail(400, "잘못된 요청"); }
+    data = Object.fromEntries(["head", "title", "body"].map((k) => [k, form.get(k)]));
+    const files = form.getAll("images");
+    if (files.length > POST_IMAGES) return fail(400, `사진은 ${POST_IMAGES}장까지`);
+    for (const f of files) {
+      if (typeof f === "string" || f.size === 0) continue;
+      if (f.size > APP_LIMITS.fileBytes) return fail(413, "사진 용량 초과");
+      images.push(new Uint8Array(await f.arrayBuffer()));
+    }
+  } else {
+    const raw = await req.text();
+    if (raw.length > 40_000) return fail(413, "너무 김");
+    try { data = JSON.parse(raw); } catch { return fail(400, "잘못된 요청"); }
+  }
   const v = validatePost(data, { admin: isAdmin(me.nickname) });
   if (!v.ok) return fail(400, v.error);
   if (!allow(`p:${me.id}`, 1, 60_000)) return fail(429, "1분에 1개");
   try {
     if ((await recentPostCount(me.id, new Date(Date.now() - 86_400_000).toISOString())) >= 30) return fail(429, "하루 30개까지");
-    const id = await insertPost({ authorId: me.id, ...v.value });
-    if (!id) return fail(503, "저장 실패");
-    return NextResponse.json({ id });
+    const r = await savePost(me.id, v.value, images);
+    if ("error" in r) return r.error === "image" ? fail(400, "PNG·JPG·WebP 그림만") : fail(503, "저장 실패");
+    return NextResponse.json({ id: r.id });
   } catch {
     return fail(503, "저장 실패");
   }

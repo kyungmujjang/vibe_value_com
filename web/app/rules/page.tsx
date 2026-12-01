@@ -26,9 +26,9 @@ export default function Rules() {
           <li>등급 ≠ 안전 보증</li>
         </ul>
 
-        <h2>스킬 공유 게시판</h2>
+        <h2>Agent Skills 게시판</h2>
         <ul>
-          <li>Claude 스킬·Cursor 규칙·프롬프트 등 AI 코딩 도구 설정 공유</li>
+          <li>Agent Skill(Impeccable 같은 SKILL.md 묶음)·Cursor 규칙·프롬프트 등 AI 코딩 도구 설정 공유</li>
           <li>남이 만든 스킬은 출처·라이선스 표시</li>
           <li>실행 파일을 내려받거나 명령을 실행하는 스킬은 그 사실을 본문에 표시</li>
           <li>비밀 키·개인 경로가 든 설정 파일 금지</li>

@@ -12,6 +12,8 @@ export function guessFilename(code: string): string {
 
 // 코드 흔적: 기호·키워드·대입. 하나도 없으면 코드가 아님 ("안녕하세요" 같은 글이 "A"를 받던 것, 2026-11-30)
 const CODE_HINT = /[=(){}\[\];<>:]|\b(import|from|def|class|function|const|let|var|return|print|require|export)\b|[A-Za-z0-9_-]{20,}/; // 마지막: 키만 붙여 넣은 경우
+// 앱 마켓 주소: 채점하면 마켓 페이지(애플·구글)를 채점하게 됨 — 휴대폰 앱 자체는 볼 수 없음 (2026-12-01)
+const STORE = /^(https?:\/\/)?(apps\.apple\.com|itunes\.apple\.com|play\.google\.com|onestore\.co\.kr|m\.onestore\.co\.kr)(\/|$)/i;
 const LOCAL = /^(https?:\/\/)?(localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|\[?::1\]?)(:\d+)?(\/|$)/i;
 
 /** 칸에 든 글 → 주소 / 코드 / 입력을 고쳐야 하는 오류(error, 입력칸 아래 짧게). */
@@ -19,6 +21,7 @@ export function guessInput(raw: string): { url?: string; code?: string; filename
   const t = raw.trim();
   if (!t) return null;
   const oneLine = !/\n/.test(t);
+  if (oneLine && STORE.test(t)) return { filename: "", error: "앱 마켓 주소는 채점 안 됨" };
   if (oneLine && LOCAL.test(t)) return { filename: "", error: "localhost 주소는 채점 안 됨" };
   if (!/\s/.test(t) && URL_LIKE.test(t)) {
     const url = /^https?:\/\//i.test(t) ? t : `https://${t}`;

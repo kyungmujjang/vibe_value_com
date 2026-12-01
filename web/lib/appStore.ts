@@ -4,6 +4,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import sharp from "sharp";
 import { APP_LIMITS, sniffImage, type AppInput } from "./app";
+import { compact, MAX_POST_IMAGES } from "./postImages.ts";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const SECRET = process.env.SUPABASE_SECRET_KEY || "";
@@ -53,9 +54,10 @@ async function rest(method: string, path: string, body?: unknown, prefer = "retu
  *  글쓴이 조건을 DB 삭제 조건에 같이 넣어, 남의 글이면 한 줄도 안 지워짐. 댓글·추천·앱 정보는 DB가 같이 지움(on delete cascade). */
 export async function deleteOwnPost(id: number, authorId: string): Promise<boolean> {
   if (!URL_ || !SECRET) return false;
-  const own = await rest("GET", `posts?select=id,head,score_card_id&id=eq.${id}&author_id=eq.${authorId}`, undefined, "return=representation");
-  const rows = own.ok ? ((await own.json()) as { id: number; head: string; score_card_id: string | null }[]) : [];
+  const own = await rest("GET", `posts?select=id,head,score_card_id,images&id=eq.${id}&author_id=eq.${authorId}`, undefined, "return=representation");
+  const rows = own.ok ? ((await own.json()) as { id: number; head: string; score_card_id: string | null; images: string[] | null }[]) : [];
   if (!rows.length) return false;
+  if (rows[0].images?.length) await removeImages(rows[0].images); // 일반 글 사진 (2026-12-01)
   if (rows[0].head === "앱") {
     const a = await rest("GET", `apps?select=icon,shots&post_id=eq.${id}`, undefined, "return=representation");
     const app = a.ok ? ((await a.json()) as { icon: string | null; shots: string[] }[])[0] : undefined;
@@ -86,7 +88,6 @@ export async function saveApp(authorId: string, v: AppInput, icon: Uint8Array | 
   const made: string[] = [];
   const iconW = icon ? await reencode(icon, "icon") : null;
   if (icon && !iconW) return { error: "image" };
-  if (!shots.length) return { error: "image" };
   const shotW: Buffer[] = [];
   for (const s of shots.slice(0, APP_LIMITS.shots)) {
     const w = await reencode(s, "shot");
@@ -129,7 +130,7 @@ export async function updateApp(id: number, authorId: string, v: AppInput,
   const cur = a.ok ? ((await a.json()) as { icon: string | null; shots: string[] }[])[0] : undefined;
   if (!cur) return { error: "forbidden" };
   const keepShots = keep.shots.filter((p) => cur.shots.includes(p));
-  if (keepShots.length + newShots.length > APP_LIMITS.shots || keepShots.length + newShots.length === 0) return { error: "image" };
+  if (keepShots.length + newShots.length > APP_LIMITS.shots) return { error: "image" };
   const iconW = newIcon ? await reencode(newIcon, "icon") : null;
   if (newIcon && !iconW) return { error: "image" };
   const shotW: Buffer[] = [];
@@ -149,5 +150,29 @@ export async function updateApp(id: number, authorId: string, v: AppInput,
   if (!ar.ok) { await removeImages(made); return { error: "save" }; }
   const gone = [...(cur.icon && cur.icon !== icon ? [cur.icon] : []), ...cur.shots.filter((p) => !shots.includes(p))];
   await removeImages(gone);
+  return { id };
+}
+
+export const POST_IMAGES = MAX_POST_IMAGES; // 일반 글 사진 최대 장수 (2026-12-01 사용자: 모든 글에 사진, 본문 중간 "[사진 N]" 자리에)
+
+/** 일반 글 + 사진 저장 (2026-12-01). 본문의 "[사진 N]" 중 실제로 쓴 사진만 나온 순서대로 다시 매겨 저장(안 쓴 사진은 안 올림).
+ *  사진을 먼저 다시 그려 올리고 글에 경로를 넣음, 글 저장이 실패하면 사진을 지움. */
+export async function savePost(authorId: string, p0: { head: string; title: string; body: string }, images0: Uint8Array[]): Promise<SaveResult> {
+  if (!URL_ || !SECRET) return { error: "save" };
+  const c = compact(p0.body, images0.map((_, i) => i + 1));
+  const p = { ...p0, body: c.body };
+  const images = c.order.map((n) => images0[n - 1]);
+  const re: Buffer[] = [];
+  for (const im of images.slice(0, POST_IMAGES)) { const w = await reencode(im, "shot"); if (!w) return { error: "image" }; re.push(w); }
+  const dir = `p-${randomBytes(12).toString("hex")}`;
+  const made: string[] = [];
+  for (let i = 0; i < re.length; i++) {
+    const path = `${dir}/s${i + 1}.webp`;
+    if (!(await upload(path, re[i]))) { await removeImages(made); return { error: "save" }; }
+    made.push(path);
+  }
+  const res = await rest("POST", "posts", { author_id: authorId, head: p.head, title: p.title, body: p.body, images: made }, "return=representation");
+  const id = res.ok ? ((await res.json()) as { id: number }[])[0]?.id : undefined;
+  if (!id) { await removeImages(made); return { error: "save" }; }
   return { id };
 }

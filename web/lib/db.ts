@@ -11,7 +11,7 @@ const PUB = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
 const SECRET = process.env.SUPABASE_SECRET_KEY || "";
 
 export const PAGE_SIZE = 30;
-export const HEADS = ["자유", "질문", "정보", "후기", "협업", "스킬", "공지", "앱"] as const;
+export const HEADS = ["자유", "질문", "정보", "협업", "스킬", "공지", "앱"] as const;
 
 /** 점수 카드 = 등급 묶음 (2026-11-29). 묶음 이름·등급 글자만 — 경보 이름·구멍 내용은 저장하지 않음. */
 export type Grade = "S" | "A" | "B" | "C" | "F";
@@ -21,7 +21,7 @@ export type PostRow = {
   id: number; head: string; title: string; views: number; up: number; down: number; comment_count: number; created_at: string;
   author: { nickname: string } | null; card: ScoreCard | null;
 };
-export type PostFull = PostRow & { body: string; app: AppInfo | null; author_id: string; edited_at: string | null };
+export type PostFull = PostRow & { body: string; app: AppInfo | null; author_id: string; edited_at: string | null; images?: string[] | null };
 export type AppRow = Pick<PostRow, "id" | "title" | "up" | "comment_count" | "created_at"> & { app: AppInfo; card: { verified: boolean; target_host: string | null } | null };
 
 /** 주인 인증 표시: 인증했고, 인증한 호스트가 지금 주소와 같을 때만 (주소를 바꾸면 다시 인증). */
@@ -74,7 +74,7 @@ export async function listNotices(limit = 2): Promise<PostRow[]> {
 }
 
 export async function getPost(id: number): Promise<PostFull | null> {
-  const rows = await read<PostFull[]>(`posts?select=${POST_COLS},body,author_id,edited_at,${APP_COLS}&id=eq.${id}&limit=1`);
+  const rows = await read<PostFull[]>(`posts?select=${POST_COLS},body,author_id,edited_at,images,${APP_COLS}&id=eq.${id}&limit=1`);
   return rows[0] ?? null;
 }
 

@@ -338,3 +338,19 @@ update public.posts set head = '자유' where head in ('잡담', '자랑');
 alter table public.posts drop constraint if exists posts_head_check;
 alter table public.posts add constraint posts_head_check check (head in ('자유', '질문', '정보', '후기', '협업', '스킬', '공지', '점수', '앱'));
 notify pgrst, 'reload schema';
+
+-- ── 도구 후기 게시판 없앰 (2026-12-01): 후기 글은 정보·팁으로. 머지 전에 Supabase SQL Editor에서 먼저 실행 ──
+update public.posts set head = '정보' where head = '후기';
+alter table public.posts drop constraint if exists posts_head_check;
+alter table public.posts add constraint posts_head_check check (head in ('자유', '질문', '정보', '협업', '스킬', '공지', '점수', '앱'));
+notify pgrst, 'reload schema';
+
+-- ── 프로젝트 카테고리 "자동화" 추가 (2026-12-01): 매크로·크롤러·봇·시트 자동화. 머지 전에 Supabase SQL Editor에서 먼저 실행 ──
+alter table public.apps drop constraint if exists apps_category_check;
+alter table public.apps add constraint apps_category_check check (category in ('게임', '금융', '생산성', '자동화', '교육', '건강', '생활', '쇼핑', 'AI', '개발 도구', '기타'));
+notify pgrst, 'reload schema';
+
+-- ── 일반 글 사진 (2026-12-01): 글마다 사진 최대 5장, 저장소 경로만(app-images 버킷, 서버만 씀). 머지 전에 Supabase SQL Editor에서 먼저 실행 ──
+alter table public.posts add column if not exists images text[] not null default '{}' check (cardinality(images) <= 5);
+grant select (images) on public.posts to anon, authenticated;
+notify pgrst, 'reload schema';

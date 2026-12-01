@@ -18,6 +18,16 @@ export function BoardMenuButton() {
 
 type Props = { current: string; sub?: string };
 
+/** 바깥 소식 칸 표시: 신문 모양 (직접 그린 SVG). */
+function NewsIcon() {
+  return (
+    <svg className="bnav-news-ic" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M3 4.5h11v11.5H5a2 2 0 0 1-2-2zM14 7.5h3v7a1.5 1.5 0 0 1-3 0" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M5.5 7.5h6M5.5 10.5h6M5.5 13.5h4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 /** 프로젝트 칸 아래 카테고리: 프로젝트 화면에서만 펼침 (2026-11-30 사용자). */
 function Cats({ sub, onPick }: { sub?: string; onPick?: () => void }) {
   return (
@@ -34,7 +44,7 @@ function List({ current, sub, onPick }: Props & { onPick?: () => void }) {
   return (
     <>
       {BOARD_GROUPS.map((g, i) => (
-        <div key={i} className="bnav-g">
+        <div key={i} className={`bnav-g${g.outside ? " bnav-out" : ""}`}>
           {g.title && <div className="bnav-t">{g.title}</div>}
           {g.boards.map((b) => {
             const on = b.key === current;
@@ -42,7 +52,9 @@ function List({ current, sub, onPick }: Props & { onPick?: () => void }) {
             return (
               <div key={b.key} className="bnav-i">
                 <Link href={b.href ?? (b.key === "all" ? "/" : `/?b=${b.key}`)} onClick={onPick}
-                  className={on && !open ? "on" : open ? "open" : ""} aria-current={on && !open ? "page" : undefined}>{b.label}</Link>
+                  className={on && !open ? "on" : open ? "open" : ""} aria-current={on && !open ? "page" : undefined}>
+                  {g.outside && <NewsIcon />}{b.label}
+                </Link>
                 {open && <Cats sub={sub} onPick={onPick} />}
               </div>
             );

@@ -9,7 +9,7 @@ posts=[
  dict(id=5,head="정보",title="Vercel 환경 변수에 키 넣을 때 NEXT_PUBLIC 붙이면 안 되는 것들 정리",comment_count=12,card=None,author=dict(nickname="밤샘개발"),created_at=t(95),views=230,up=27,down=1),
  dict(id=4,head="자유",title="노션 연동 스크립트 고쳤더니 에러 처리 B → A",comment_count=2,card=None,author=dict(nickname="자동화덕후"),created_at=t(300),views=57,up=5,down=0),
  dict(id=9,head="공지",title="VIBEL 운영원칙 · 남의 앱은 \"소개\"로",comment_count=0,card=None,author=dict(nickname="운영자"),created_at=t(10),views=310,up=4,down=0),
- dict(id=8,head="후기",title="커서 vs 클로드 코드 한 달 써 본 비교",comment_count=9,card=None,author=dict(nickname="밤샘개발"),created_at=t(60),views=1204,up=31,down=2),
+ dict(id=8,head="정보",title="커서 vs 클로드 코드 한 달 써 본 비교",comment_count=9,card=None,author=dict(nickname="밤샘개발"),created_at=t(60),views=1204,up=31,down=2),
  dict(id=10,head="협업",title="노션 자동화 같이 만드실 분 (주말 2시간)",comment_count=3,card=None,author=dict(nickname="자동화덕후"),created_at=t(150),views=77,up=2,down=0),
  dict(id=3,head="자유",title="바이브 코딩 3주차 후기",comment_count=0,card=None,author=dict(nickname="무경"),created_at=t(1500),views=19,up=1,down=0),
  dict(id=2,head="질문",title="클로드 코드로 만든 크롬 확장도 점검되나요?",comment_count=1,card=None,author=dict(nickname="확장러"),created_at=t(3000),views=33,up=0,down=0),
@@ -18,7 +18,7 @@ posts=[
 apps=[
  dict(id=11,title="가계부 요정",up=14,comment_count=3,created_at=t(40),app=dict(category="금융",tagline="영수증 찍으면 알아서 분류되는 가계부",url="https://gagyebu.example.com",icon="m/icon1.webp",shots=["m/s1.webp","m/s2.webp","m/s3.webp"]),card=dict(verified=True,target_host="gagyebu.example.com")),
  dict(id=12,title="단어 폭탄",up=6,comment_count=1,created_at=t(200),app=dict(category="게임",tagline="60초 안에 끝말잇기로 폭탄 넘기기",url=None,icon="m/icon2.webp",shots=[])),
- dict(id=13,title="공부 타이머",up=2,comment_count=0,created_at=t(900),app=dict(category="생산성",tagline="뽀모도로 + 과목별 기록",url="https://timer.example.com",icon=None,shots=[])),
+ dict(id=13,title="엑셀 정리 매크로",up=2,comment_count=0,created_at=t(900),app=dict(category="자동화",tagline="뽀모도로 + 과목별 기록",url="https://timer.example.com",icon=None,shots=[])),
  dict(id=14,title="AI 회의록 정리기",up=21,comment_count=8,created_at=t(1600),app=dict(category="AI",tagline="녹음 올리면 할 일만 뽑아 줌",url="https://notes.example.com",icon="m/icon3.webp",shots=["m/s2.webp"])),
 ]
 COLORS=["#B0244A","#FFC72C","#2F6F5E","#3A4A8C","#8C5A2B"]
@@ -35,7 +35,7 @@ class H(http.server.BaseHTTPRequestHandler):
             a=apps[0]; data=[dict(id=11,head="앱",title=a["title"],views=120,up=a["up"],down=0,comment_count=3,created_at=a["created_at"],author=dict(nickname="코딩하는곰"),card=posts[0]["card"],app=a["app"],body="영수증 사진을 찍으면 날짜·가게·금액을 읽어서 식비·교통·생활로 나눠 줍니다.\n커서로 2주 만들었고 Supabase 씀.")]
         elif "/auth/v1/user" in self.path and self.headers.get("Authorization"):  # 화면 확인용 가짜 로그인 (닉네임 없는 새 회원)
             data={"id":"00000000-0000-4000-8000-000000000001"}
-        elif "/rest/v1/posts" in self.path: data=[dict(x,app=None,body="커서로 만들었고 Supabase 씀.\n키 노출 고치고 다시 점검하니 비밀값 관리 F → A.") for x in posts]
+        elif "/rest/v1/posts" in self.path: data=[dict(x,app=None,images=(["p-mock/s1.webp","p-mock/s2.webp"] if x["id"]==7 else []),body=("커서로 만든 가계부 첫 화면\n[사진 1]\n영수증 찍으면 이렇게 분류됨\n[사진 2]\n끝." if x["id"]==7 else "커서로 만들었고 Supabase 씀.")) for x in posts]
         elif "/rest/v1/profiles" in self.path and "MOCK_NICK" in __import__("os").environ:
             data=[dict(id="00000000-0000-4000-8000-000000000001",nickname=__import__("os").environ["MOCK_NICK"])]
         elif "/rest/v1/comments" in self.path: data=[dict(id=1,author_id=None,anon_nick="손님",anon_no=1,body="오 저도 해봐야겠네요",created_at=posts[0]["created_at"],author=None),dict(id=2,author_id="u",anon_nick=None,anon_no=None,body="RLS 확인해 보세요",created_at=posts[0]["created_at"],author=dict(nickname="밤샘개발")),dict(id=3,author_id=None,anon_nick="손님",anon_no=2,body="점수 몇 나왔어요?",created_at=posts[0]["created_at"],author=None)]
