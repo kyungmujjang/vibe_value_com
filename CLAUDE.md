@@ -157,6 +157,7 @@
 | DB·로그인·사진 | Supabase **VIBEL** `pwdqiuqabjvdnqdochsh`(서울) | 구조 `web/supabase/schema.sql`. 브라우저는 읽기만(열 단위 권한·RLS), 쓰기는 서버 secret 키만 |
 - 웹 환경 변수: `NEXT_PUBLIC_SUPABASE_URL`·`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`·`SUPABASE_SECRET_KEY`·`IP_HASH_SALT`·`SCANNER_URL`·`SCANNER_TOKEN`(= 채점 서버 `VIBE_SCANNER_TOKEN`)·`NEXT_PUBLIC_TURNSTILE_SITE_KEY`·`TURNSTILE_SECRET_KEY`·`CONTACT_EMAIL`·`CONTACT_NAME`(처리방침 보호책임자 성명)·`CRON_SECRET`·`LOGIN_ENABLED`·`WRITE_ENABLED`·`PASSWORD_LOGIN`·`LOGIN_PROVIDERS`·`ADMIN_NICKNAMES`·(선택)`VIBE_LLM_MODEL`·`FREE_DAILY_LIMIT`·`WEB_RISK_KEY`(넣으면 처리방침에 구글 조회 추가).
   `NEXT_PUBLIC_*`는 빌드 때 박힘 → 바꾸면 Redeploy.
+- **함수 크기**(2026-12-01, Functions Storage 9.2GB의 원인): `sharp`(48MB)가 함수 49개마다 들어가 배포 하나 ≈ 1.5GB였음 → `next.config.ts`에서 사진 올리는 함수(`/api/posts`·`/api/apps`, "포함" 비교라 `[id]`·verify까지 5개)에만 넣고 나머지는 뺌, 삭제는 `lib/postDelete.ts`로 나눔(sharp 안 부름) → 배포 하나 ≈ 480MB. 새 함수가 사진을 다시 그리면 `SHARP_ROUTES`에 더할 것.
 - **빌드 건너뛰기**(2026-12-01, Vercel 무료 Functions Storage 10GB 초과 대응): 웹 `web/vercel.json` = `web/`이 바뀐 커밋만, 채점 서버 `vercel.json` = `scanner`·`api`·`requirements.txt`·`vercel.json`이 바뀐 커밋만(`ignoreCommand`). 배포 보관 기간은 Vercel 설정에서 짧게.
 - 매일 예약 작업 `/api/cron/daily`(새벽 4:17 KST): 앱 링크 30개 재확인 + Supabase 무료 프로젝트 멈춤 방지.
 - CI `.github/workflows/ci.yml`: 파이썬 테스트, 웹 테스트·타입·npm audit, 규칙 파일 최신·파이썬↔JS 대조.

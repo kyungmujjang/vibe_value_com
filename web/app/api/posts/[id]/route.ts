@@ -1,7 +1,7 @@
 // 본인 글 수정·삭제 (2026-11-29). 같은 사이트 요청만, 글쓴이만.
 // 수정: 앱 글은 아직 안 됨, 올린 뒤 30분까지만 저장(수정 화면은 5분 안에만 열림). 삭제: 완전 삭제(앱이면 사진도). 1분에 5번.
 import { NextResponse, type NextRequest } from "next/server";
-import { deleteOwnPost } from "@/lib/appStore";
+import { deleteOwnPost } from "@/lib/postDelete";
 import { currentUser, updatePost } from "@/lib/auth";
 import { allow } from "@/lib/guard";
 import { validatePost } from "@/lib/post";

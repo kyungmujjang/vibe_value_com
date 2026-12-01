@@ -2,7 +2,7 @@
 // 숨김 = deleted_at에 시각을 넣음 → DB 읽기 규칙("지운 글 빼고 읽기")으로 목록·글 화면에서 바로 사라짐. 되살리기 = deleted_at 비움.
 // 숨김은 기록을 남김 (잘못 숨긴 것을 되돌릴 수 있게). 숨긴 것만 "완전 삭제"로 지움(2026-12-01, 사진까지). 자동 숨김·자동 삭제 없음.
 import "server-only";
-import { purgeHiddenPost } from "./appStore";
+import { purgeHiddenPost } from "./postDelete";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const SECRET = process.env.SUPABASE_SECRET_KEY || "";
