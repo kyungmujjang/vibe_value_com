@@ -5,7 +5,7 @@ import NavLinks from "@/components/NavLinks";
 import { MemberProvider } from "@/components/Member";
 import { currentUser } from "@/lib/auth";
 import { activeNotice } from "@/lib/notice";
-import { activeBan } from "@/lib/ban";
+import { myBan } from "@/lib/ban";
 import { banUntilLabel } from "@/lib/banText";
 import { isAdmin, loginEnabled } from "@/lib/session";
 import "./globals.css";
@@ -23,7 +23,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const me = await currentUser();
   const notice = await activeNotice();
-  const ban = me?.nickname ? await activeBan(me.id) : null; // 이용 정지 중이면 맨 위에 끝나는 때·사유 (2026-12-02)
+  const ban = await myBan(); // 이용 정지 중이면 맨 위에 끝나는 때·사유 (2026-12-02)
   return (
     <html lang="ko">
       <head>

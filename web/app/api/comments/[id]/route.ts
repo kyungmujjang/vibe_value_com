@@ -2,7 +2,7 @@
 // 순서: 같은 사이트 → 크기 → 형식 → 시도 횟수 제한(메모리 1분 5번 + DB 하루 20번) → 댓글 확인 → 비밀번호 비교 → 처리.
 // 비밀번호 맞히기를 막으려고 틀린 경우도 횟수에 셈. 요청 본문은 로그에 안 남김.
 import { NextResponse, type NextRequest } from "next/server";
-import { banBlock } from "@/lib/ban";
+import { banBlock, banBlockIp } from "@/lib/ban";
 import { currentUser } from "@/lib/auth";
 import { checkPassword, clientIp, hashIp, validateEditBody, validateMemberBody, verifyPassword } from "@/lib/comment";
 import { deleteComment, getCommentAuth, updateCommentBody } from "@/lib/db";
@@ -65,6 +65,7 @@ async function handle(req: NextRequest, params: Promise<{ id: string }>, mode: "
   }
 
   const ipHash = hashIp(clientIp((n) => req.headers.get(n)) || "unknown", SALT || "dev-salt");
+  if (mode === "edit") { const blocked = await banBlockIp(ipHash); if (blocked) return blocked; } // 정지된 손님은 수정만 막음, 삭제는 됨
   if (!allow(`pw:${ipHash}`, 5, 60_000)) return fail(429, "잠시 뒤 다시 (1분)");
   const ok = await bumpLimit(`pw:${ipHash}`, 20);
   if (ok === false) return fail(429, "오늘 시도 너무 많음");

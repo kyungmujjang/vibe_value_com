@@ -71,7 +71,7 @@ export default async function Reports() {
           {bans.map((b) => (
             <li key={b.id}>
               <span className="mod-body">
-                <span className="mod-t"><b>{b.user?.nickname ?? "탈퇴"}</b></span>
+                <span className="mod-t"><b>{b.user?.nickname ?? (b.label ? `손님 · ${b.label}` : "탈퇴")}</b></span>
                 <span className="mod-why">{banUntilLabel(b.until)} · {b.reason} · {b.created_by ?? "운영자"}{b.until ? "" : b.email ? ` · ${b.email}` : ""}</span>
               </span>
               <span className="c-acts"><LiftBanButton id={b.id} /></span>

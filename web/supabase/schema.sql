@@ -500,3 +500,12 @@ end $$;
 revoke all on function public.purge_old_bans() from public, anon, authenticated;
 select cron.schedule('purge-old-bans', '37 3 * * *', 'select public.purge_old_bans()');  -- 매일 새벽(UTC 3:37)
 notify pgrst, 'reload schema';
+
+-- ── 손님(비회원) 이용 정지 (2026-12-02 사용자): 계정이 없으니 IP 해시로. 그 IP에서 손님 댓글·추천·신고가 막힘(로그인한 회원은 IP로 안 막음 — 학교·회사 같은 IP). 머지 전에 SQL Editor에서 먼저 실행 ──
+alter table public.bans alter column user_id drop not null;
+alter table public.bans add column if not exists ip_hash text check (ip_hash is null or char_length(ip_hash) <= 128);   -- 손님: IP 해시(원본 IP 아님)
+alter table public.bans add column if not exists label text check (label is null or char_length(label) <= 20);        -- 운영 화면 표시용 손님 닉네임
+alter table public.bans drop constraint if exists bans_who;
+alter table public.bans add constraint bans_who check ((user_id is null) <> (ip_hash is null));
+create index if not exists bans_ip on public.bans (ip_hash, created_at desc) where ip_hash is not null;
+notify pgrst, 'reload schema';

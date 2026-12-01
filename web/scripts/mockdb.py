@@ -44,8 +44,9 @@ class H(http.server.BaseHTTPRequestHandler):
             data=[dict(id="00000000-0000-4000-8000-000000000001",nickname=__import__("os").environ["MOCK_NICK"])]
         elif "/rest/v1/llm_budget" in self.path: data=[dict(monthly_usd="1.00",updated_at=t(60))]  # 운영 화면 예산 확인용
         elif "/rest/v1/llm_usage" in self.path: data=[dict(usd="0.23")]
+        elif "/rest/v1/bans" in self.path and "ip_hash=eq." in self.path: data=([dict(id=3,until=t(-60*24),reason="스팸·광고")] if __import__("os").environ.get("MOCK_IPBAN") else [])  # MOCK_IPBAN=1이면 손님 정지
         elif "/rest/v1/bans" in self.path and "user_id=eq." in self.path: data=([dict(id=1,until=None if __import__("os").environ.get("MOCK_BAN")=="forever" else t(-60*24),reason="스팸·광고")] if __import__("os").environ.get("MOCK_BAN") else [])  # MOCK_BAN=1·forever면 정지 중
-        elif "/rest/v1/bans" in self.path: data=[dict(id=1,user_id="00000000-0000-4000-8000-000000000003",until=t(-60*24),reason="스팸·광고",created_at=t(30),created_by="운영자",user=dict(nickname="초보바이버")),dict(id=2,user_id="00000000-0000-4000-8000-000000000004",until=None,reason="악성 링크",created_at=t(90),created_by="운영자",user=dict(nickname="광고봇"))]
+        elif "/rest/v1/bans" in self.path: data=[dict(id=1,user_id="00000000-0000-4000-8000-000000000003",until=t(-60*24),reason="스팸·광고",created_at=t(30),created_by="운영자",user=dict(nickname="초보바이버")),dict(id=2,user_id="00000000-0000-4000-8000-000000000004",until=None,reason="악성 링크",created_at=t(90),created_by="운영자",user=dict(nickname="광고봇")),dict(id=3,user_id=None,label="손님",until=t(-60*24),reason="욕설·혐오",created_at=t(10),created_by="운영자",user=None)]
         elif "/rest/v1/site_notice" in self.path: data=[dict(text="점검 12/3 02:00~03:00 · 글쓰기 잠시 멈춤",link="/p/9",enabled=__import__("os").environ.get("MOCK_NOTICE","1")=="1")]  # MOCK_NOTICE=0이면 꺼진 상태  # 알림 띠 확인용
         elif "/rest/v1/mail_usage" in self.path: data=[dict(day=(now+datetime.timedelta(hours=9)).date().isoformat(),n=86),dict(day="2026-12-01",n=0)]  # 운영 화면 메일 수 확인용
         elif "/rest/v1/reports" in self.path:  # 신고 목록 확인용
