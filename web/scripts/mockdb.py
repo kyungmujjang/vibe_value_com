@@ -18,7 +18,7 @@ posts=[
 apps=[
  dict(id=11,title="가계부 요정",up=14,comment_count=3,created_at=t(40),app=dict(category="금융",tagline="영수증 찍으면 알아서 분류되는 가계부",url="https://gagyebu.example.com",icon="m/icon1.webp",shots=["m/s1.webp","m/s2.webp","m/s3.webp"]),card=dict(verified=True,target_host="gagyebu.example.com")),
  dict(id=12,title="단어 폭탄",up=6,comment_count=1,created_at=t(200),app=dict(category="게임",tagline="60초 안에 끝말잇기로 폭탄 넘기기",url=None,icon="m/icon2.webp",shots=[])),
- dict(id=13,title="공부 타이머",up=2,comment_count=0,created_at=t(900),app=dict(category="생산성",tagline="뽀모도로 + 과목별 기록",url="https://timer.example.com",icon=None,shots=[])),
+ dict(id=13,title="엑셀 정리 매크로",up=2,comment_count=0,created_at=t(900),app=dict(category="자동화",tagline="뽀모도로 + 과목별 기록",url="https://timer.example.com",icon=None,shots=[])),
  dict(id=14,title="AI 회의록 정리기",up=21,comment_count=8,created_at=t(1600),app=dict(category="AI",tagline="녹음 올리면 할 일만 뽑아 줌",url="https://notes.example.com",icon="m/icon3.webp",shots=["m/s2.webp"])),
 ]
 COLORS=["#B0244A","#FFC72C","#2F6F5E","#3A4A8C","#8C5A2B"]

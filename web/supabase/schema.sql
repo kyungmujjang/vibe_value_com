@@ -344,3 +344,8 @@ update public.posts set head = '정보' where head = '후기';
 alter table public.posts drop constraint if exists posts_head_check;
 alter table public.posts add constraint posts_head_check check (head in ('자유', '질문', '정보', '협업', '스킬', '공지', '점수', '앱'));
 notify pgrst, 'reload schema';
+
+-- ── 프로젝트 카테고리 "자동화" 추가 (2026-12-01): 매크로·크롤러·봇·시트 자동화. 머지 전에 Supabase SQL Editor에서 먼저 실행 ──
+alter table public.apps drop constraint if exists apps_category_check;
+alter table public.apps add constraint apps_category_check check (category in ('게임', '금융', '생산성', '자동화', '교육', '건강', '생활', '쇼핑', 'AI', '개발 도구', '기타'));
+notify pgrst, 'reload schema';

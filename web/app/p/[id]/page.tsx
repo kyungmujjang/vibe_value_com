@@ -56,7 +56,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
         </div>
         {app ? (
           <div className="app-head">
-            <AppIcon path={app.icon} name={post.title} size={72} />
+            <AppIcon path={app.icon} name={post.title} size={72} category={app.category} />
             <div className="app-t">
               <h1>{post.title}</h1>
               <span className="app-line">{app.tagline}</span>

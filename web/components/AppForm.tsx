@@ -69,7 +69,7 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
     if (out.length) setShots((s) => [...s, ...out]);
   }
 
-  const miss = { name: !name.trim(), tagline: !tagline.trim(), category: !category, body: !body.trim(), shots: shots.length + oldShots.length === 0 }; // 사진 1장 이상 필수 (2026-11-30)
+  const miss = { name: !name.trim(), tagline: !tagline.trim(), category: !category, body: !body.trim() }; // 사진은 선택 (2026-12-01 사용자: 화면 없는 매크로·스크립트도 올리게)
   const need = (k: keyof typeof miss) => tried && miss[k];
   const ph = (k: keyof typeof miss, label: string) => (need(k) ? "입력 필수" : label);
 
@@ -130,8 +130,8 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
           </span>
         ))}
         {shots.length + oldShots.length < APP_LIMITS.shots && (
-          <label className={`app-shot app-shot-add${need("shots") ? " need" : ""}`}>
-            <span>{need("shots") ? "사진 필수" : `사진 ${shots.length + oldShots.length}/${APP_LIMITS.shots}`}</span>
+          <label className="app-shot app-shot-add">
+            <span>{`사진 ${shots.length + oldShots.length}/${APP_LIMITS.shots}`}</span>
             <input type="file" accept="image/png,image/jpeg,image/webp" multiple className="sr" onChange={(e) => { pickShots(e.target.files); e.target.value = ""; }} />
           </label>
         )}
