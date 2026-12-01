@@ -1,0 +1,468 @@
+[
+ {
+  "site": "eoltype.vercel.app",
+  "free": {
+   "alarms": [],
+   "grades": {
+    "exposure": "A",
+    "finish": "S",
+    "web": "S"
+   },
+   "bad": []
+  },
+  "paid": {
+   "alarms": [],
+   "grades": {
+    "exposure": "A",
+    "mobile": "A",
+    "finish": "S",
+    "web": "S",
+    "policy": "S"
+   },
+   "bad": []
+  },
+  "free_in_paid": true,
+  "grade_diff": {},
+  "stable": true,
+  "sec_paid": 49.0
+ },
+ {
+  "site": "ridm.ai",
+  "free": {
+   "alarms": [],
+   "grades": {
+    "web": "B",
+    "exposure": "A",
+    "finish": "S"
+   },
+   "bad": []
+  },
+  "paid": {
+   "alarms": [],
+   "grades": {
+    "web": "B",
+    "mobile": "B",
+    "exposure": "A",
+    "finish": "S"
+   },
+   "bad": [
+    "미완성 흔적"
+   ]
+  },
+  "free_in_paid": true,
+  "grade_diff": {},
+  "stable": true,
+  "sec_paid": 54.8
+ },
+ {
+  "site": "jaram.ai",
+  "free": {
+   "alarms": [],
+   "grades": {
+    "web": "B",
+    "exposure": "A",
+    "finish": "S"
+   },
+   "bad": []
+  },
+  "paid": {
+   "alarms": [],
+   "grades": {
+    "web": "B",
+    "exposure": "A",
+    "mobile": "A",
+    "finish": "S"
+   },
+   "bad": []
+  },
+  "free_in_paid": true,
+  "grade_diff": {},
+  "stable": true,
+  "sec_paid": 57.5
+ },
+ {
+  "site": "liferedux.ai",
+  "free": {
+   "alarms": [],
+   "grades": {
+    "web": "B",
+    "exposure": "A",
+    "business": "A",
+    "finish": "S"
+   },
+   "bad": []
+  },
+  "paid": {
+   "alarms": [],
+   "grades": {
+    "web": "B",
+    "exposure": "A",
+    "mobile": "A",
+    "business": "A",
+    "finish": "S"
+   },
+   "bad": []
+  },
+  "free_in_paid": true,
+  "grade_diff": {},
+  "stable": true,
+  "sec_paid": 65.6
+ },
+ {
+  "site": "enghelper.com",
+  "free": {
+   "alarms": [],
+   "grades": {
+    "exposure": "A",
+    "web": "A",
+    "finish": "S"
+   },
+   "bad": []
+  },
+  "paid": {
+   "alarms": [],
+   "grades": {
+    "exposure": "A",
+    "web": "A",
+    "mobile": "A",
+    "finish": "S"
+   },
+   "bad": []
+  },
+  "free_in_paid": true,
+  "grade_diff": {},
+  "stable": true,
+  "sec_paid": 53.0
+ },
+ {
+  "site": "atelierlaunch.kr",
+  "free": {
+   "alarms": [],
+   "grades": {
+    "exposure": "A",
+    "finish": "S",
+    "web": "S"
+   },
+   "bad": []
+  },
+  "paid": {
+   "alarms": [],
+   "grades": {
+    "exposure": "A",
+    "mobile": "A",
+    "finish": "S",
+    "web": "S",
+    "policy": "S"
+   },
+   "bad": []
+  },
+  "free_in_paid": true,
+  "grade_diff": {},
+  "stable": true,
+  "sec_paid": 64.7
+ },
+ {
+  "site": "codinggunghap.com",
+  "free": {
+   "alarms": [],
+   "grades": {
+    "web": "B",
+    "exposure": "A",
+    "finish": "S"
+   },
+   "bad": []
+  },
+  "paid": {
+   "alarms": [],
+   "grades": {
+    "web": "B",
+    "mobile": "B",
+    "exposure": "A",
+    "finish": "S"
+   },
+   "bad": []
+  },
+  "free_in_paid": true,
+  "grade_diff": {},
+  "stable": true,
+  "sec_paid": 66.3
+ },
+ {
+  "site": "bloomiworld.net",
+  "free": {
+   "alarms": [],
+   "grades": {
+    "exposure": "A",
+    "web": "A",
+    "finish": "S"
+   },
+   "bad": []
+  },
+  "paid": {
+   "alarms": [],
+   "grades": {
+    "mobile": "B",
+    "exposure": "A",
+    "web": "A",
+    "finish": "S",
+    "policy": "S"
+   },
+   "bad": []
+  },
+  "free_in_paid": true,
+  "grade_diff": {},
+  "stable": true,
+  "sec_paid": 59.2
+ },
+ {
+  "site": "rogue-survivor.netlify.app",
+  "free": {
+   "alarms": [],
+   "grades": {
+    "finish": "B",
+    "web": "B",
+    "exposure": "A"
+   },
+   "bad": []
+  },
+  "paid": {
+   "alarms": [],
+   "grades": {
+    "finish": "B",
+    "web": "B",
+    "mobile": "B",
+    "exposure": "A"
+   },
+   "bad": []
+  },
+  "free_in_paid": true,
+  "grade_diff": {},
+  "stable": true,
+  "sec_paid": 46.7
+ },
+ {
+  "site": "crowndare.onrender.com",
+  "free": {
+   "alarms": [],
+   "grades": {
+    "exposure": null,
+    "finish": null,
+    "web": null,
+    "business": null
+   },
+   "bad": []
+  },
+  "paid": {
+   "alarms": [],
+   "grades": {
+    "exposure": null,
+    "finish": null,
+    "web": null,
+    "mobile": null,
+    "business": null
+   },
+   "bad": []
+  },
+  "free_in_paid": true,
+  "grade_diff": {},
+  "stable": true,
+  "sec_paid": 46.0
+ },
+ {
+  "site": "plainfeed.app",
+  "free": {
+   "alarms": [],
+   "grades": {
+    "exposure": "A",
+    "web": "A",
+    "finish": "S"
+   },
+   "bad": []
+  },
+  "paid": {
+   "alarms": [],
+   "grades": {
+    "mobile": "B",
+    "exposure": "A",
+    "web": "A",
+    "policy": "A",
+    "finish": "S"
+   },
+   "bad": [
+    "미완성 흔적"
+   ]
+  },
+  "free_in_paid": true,
+  "grade_diff": {},
+  "stable": true,
+  "sec_paid": 47.9
+ },
+ {
+  "site": "hanpanthe.com",
+  "free": {
+   "alarms": [],
+   "grades": {
+    "exposure": "A",
+    "finish": "S",
+    "web": "S"
+   },
+   "bad": []
+  },
+  "paid": {
+   "alarms": [],
+   "grades": {
+    "mobile": "B",
+    "exposure": "A",
+    "finish": "S",
+    "web": "S",
+    "policy": "S"
+   },
+   "bad": []
+  },
+  "free_in_paid": true,
+  "grade_diff": {},
+  "stable": true,
+  "sec_paid": 56.5
+ },
+ {
+  "site": "narisecurity.blackmallangcow.com",
+  "free": {
+   "alarms": [],
+   "grades": {
+    "exposure": "A",
+    "finish": "S",
+    "web": "S"
+   },
+   "bad": []
+  },
+  "paid": {
+   "alarms": [],
+   "grades": {
+    "exposure": "A",
+    "mobile": "A",
+    "finish": "S",
+    "web": "S",
+    "policy": "S"
+   },
+   "bad": []
+  },
+  "free_in_paid": true,
+  "grade_diff": {},
+  "stable": true,
+  "sec_paid": 59.0
+ },
+ {
+  "site": "vibecode.kr",
+  "free": {
+   "alarms": [],
+   "grades": {
+    "exposure": "A",
+    "web": "S",
+    "finish": null
+   },
+   "bad": []
+  },
+  "paid": {
+   "alarms": [],
+   "grades": {
+    "exposure": "A",
+    "mobile": "A",
+    "finish": "S",
+    "web": "S",
+    "policy": "S"
+   },
+   "bad": []
+  },
+  "free_in_paid": true,
+  "grade_diff": {
+   "finish": [
+    null,
+    "S"
+   ]
+  },
+  "stable": true,
+  "sec_paid": 81.8
+ },
+ {
+  "site": "m.naver.com",
+  "free": {
+   "alarms": [],
+   "grades": {
+    "web": "C",
+    "exposure": "A",
+    "finish": null
+   },
+   "bad": []
+  },
+  "paid": {
+   "alarms": [],
+   "grades": {
+    "web": "C",
+    "mobile": "B",
+    "exposure": "A",
+    "finish": null
+   },
+   "bad": [
+    "미완성 흔적"
+   ]
+  },
+  "free_in_paid": true,
+  "grade_diff": {},
+  "stable": true,
+  "sec_paid": 52.5
+ },
+ {
+  "site": "quasarzone.com",
+  "free": {
+   "alarms": [],
+   "grades": {
+    "exposure": null,
+    "finish": null,
+    "web": null,
+    "business": null
+   },
+   "bad": []
+  },
+  "paid": {
+   "alarms": [],
+   "grades": {
+    "exposure": null,
+    "finish": null,
+    "web": null,
+    "mobile": null,
+    "business": null
+   },
+   "bad": []
+  },
+  "free_in_paid": true,
+  "grade_diff": {},
+  "stable": true,
+  "sec_paid": 47.1
+ },
+ {
+  "site": "card-for-me.sam030216.workers.dev",
+  "free": {
+   "alarms": [],
+   "grades": {
+    "finish": "B",
+    "exposure": "A",
+    "web": "S"
+   },
+   "bad": []
+  },
+  "paid": {
+   "alarms": [],
+   "grades": {
+    "finish": "B",
+    "mobile": "B",
+    "exposure": "A",
+    "web": "S"
+   },
+   "bad": []
+  },
+  "free_in_paid": true,
+  "grade_diff": {},
+  "stable": true,
+  "sec_paid": 45.8
+ }
+]

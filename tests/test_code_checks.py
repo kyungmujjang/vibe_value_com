@@ -9,7 +9,7 @@ from scanner.checks import check_13_lockfile as c13
 from scanner.checks import check_19_personal_info_in_code as c19
 from scanner.checks import check_21_portability as c21
 from scanner.code_input import CodeInputError, from_directory, from_pasted
-from scanner.result import Status
+from scanner.result import CheckResult, Status
 
 PKG = json.dumps({"dependencies": {"@supabase/supabase-js": "^2.45.0"}, "devDependencies": {"vite": "^7.1.0"}})
 LOCK = json.dumps({"lockfileVersion": 3, "packages": {
@@ -48,7 +48,8 @@ def test_run_includes_key_checks_on_pasted_code():
     assert results[0].item_id == 1 and results[0].status is Status.FAIL
     assert key not in " ".join(results[0].evidence)
     assert [r.item_id for r in results] == [1, 2, 3, 4, 8, 12, 13, 19, 20, 21, 22, 29, 30, 31, 5, 9, 11]
-    assert all(r.status is Status.NOT_CHECKED for r in results[-3:])  # 무료(AI 없음)는 LLM 항목 미점검
+    # LLM 없이도 5·9·11번은 규칙으로 확실한 것만 (2026-12-01): AI 호출 없음 → 5 해당 없음, 실행·삭제 코드 없음 → 9·11 통과
+    assert [r.status for r in results[-3:]] == [Status.NOT_APPLICABLE, Status.PASS, Status.PASS]
 
 
 # --- 13번 ---
@@ -185,3 +186,12 @@ def test_12_non_registry_specs_skipped_and_alias_resolved():
     pj = json.dumps({"dependencies": {"local": "file:../x", "gh": "github:me/x", "u": "user/repo", "al": "npm:react@18.3.1"}})
     pkgs = c12.find_packages(from_pasted([("package.json", pj)]))
     assert [(p.name, p.version) for p in pkgs] == [("react", "18.3.1")]
+
+
+def test_rule_failure_beats_llm_pass():
+    rule = CheckResult(5, Status.FAIL, ["제한 단서 0개"])
+    assert code_checks.merge_rule_llm(rule, CheckResult(5, Status.PASS, ["괜찮음"])).status is Status.FAIL
+    unsure = CheckResult(5, Status.NOT_CHECKED, ["단서가 있어 정밀에서"])
+    assert code_checks.merge_rule_llm(unsure, CheckResult(5, Status.PASS, ["max_tokens 있음"])).status is Status.PASS
+    assert code_checks.merge_rule_llm(unsure, CheckResult(5, Status.FAIL, ["제한 부족"])).evidence == ["제한 부족"]
+    assert code_checks.merge_rule_llm(unsure, CheckResult(5, Status.NOT_CHECKED, ["유료"])).evidence == ["단서가 있어 정밀에서"]

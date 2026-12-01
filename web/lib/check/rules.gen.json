@@ -404,6 +404,70 @@
    "source": "(?:^|/)(?:tests?|__tests__|spec)/|(?:^|/)test_[^/]*\\.py$|_test\\.py$|\\.(?:test|spec)\\.[cm]?[jt]sx?$"
   }
  },
+ "c09": {
+  "comment": {
+   "flags": "u",
+   "source": "^\\s*(?:#|//|\\*|/\\*|<!--)"
+  },
+  "fail": [
+   [
+    "SQL 문에 f-string으로 값을 끼워 넣음",
+    {
+     "flags": "u",
+     "source": "\\.(?:execute|executemany|query|raw)\\s*\\(\\s*f[\"']"
+    }
+   ],
+   [
+    "SQL 문을 + 또는 %로 이어 붙임",
+    {
+     "flags": "u",
+     "source": "\\.(?:execute|executemany|query|raw)\\s*\\(\\s*[\"'][^\"']*[\"']\\s*(?:\\+|%\\s*[\\p{L}\\p{N}_(])"
+    }
+   ],
+   [
+    "SQL 문에 ${}로 값을 끼워 넣음",
+    {
+     "flags": "u",
+     "source": "\\.(?:execute|query|raw|\\$queryRawUnsafe|\\$executeRawUnsafe)\\s*\\(\\s*`[^`]*\\$\\{"
+    }
+   ],
+   [
+    "셸 명령에 값을 끼워 넣음",
+    {
+     "flags": "u",
+     "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))(?:os\\.system|os\\.popen)\\s*\\(\\s*(?:f[\"']|[\"'][^\"']*[\"']\\s*[+%])"
+    }
+   ],
+   [
+    "셸 명령에 값을 끼워 넣어 shell=True로 실행",
+    {
+     "flags": "u",
+     "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))subprocess\\.[\\p{L}\\p{N}_]+\\(\\s*(?:f[\"']|[\"'][^\"']*[\"']\\s*(?:\\+|%\\s*[\\p{L}\\p{N}_(]|\\.format\\())[^\\n]*shell\\s*=\\s*True"
+    }
+   ],
+   [
+    "셸 명령에 ${}로 값을 끼워 넣음",
+    {
+     "flags": "u",
+     "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))(?:exec|execSync)\\s*\\(\\s*`[^`]*\\$\\{"
+    }
+   ]
+  ],
+  "loc": [
+   {
+    "flags": "u",
+    "source": "\\.(?:execute|executemany|executescript|query|raw|unsafe|\\$queryRawUnsafe|\\$executeRawUnsafe)\\s*\\("
+   },
+   {
+    "flags": "u",
+    "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))(?:os\\.system|os\\.popen|subprocess\\.(?:run|call|Popen|check_output|check_call)|execSync|spawn|eval)\\s*\\(|(?<![.\\p{L}\\p{N}_])exec\\s*\\(|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))(?:child_process|cp)\\.exec\\s*\\("
+   },
+   {
+    "flags": "u",
+    "source": "\\.(?:or|filter|textSearch)\\s*\\(\\s*`[^`]*\\$\\{"
+   }
+  ]
+ },
  "c13": {
   "npmLocks": [
    "package-lock.json",
@@ -888,6 +952,183 @@
    "source": "<title[^>]*>(.*?)</title>"
   }
  },
+ "c29": {
+  "codeExt": [
+   ".py",
+   ".ipynb",
+   ".js",
+   ".mjs",
+   ".cjs",
+   ".jsx",
+   ".ts",
+   ".tsx",
+   ".vue",
+   ".svelte",
+   ".html",
+   ".gs",
+   ".sh"
+  ],
+  "comment": {
+   "flags": "u",
+   "source": "^\\s*(?:#|//|\\*|/\\*|<!--)"
+  },
+  "dbUrl": {
+   "flags": "u",
+   "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\\+srv)?|redis|rediss)://(?:[^@\\s'\"/]*@)?([A-Za-z0-9.-]+\\.[A-Za-z]{2,})"
+  },
+  "known": {
+   "airtable.com": "DB·저장소",
+   "amazonaws.com": "DB·저장소",
+   "amplitude.com": "분석·광고",
+   "analytics.google.com": "분석·광고",
+   "api-inference.huggingface.co": "AI",
+   "api.anthropic.com": "AI",
+   "api.cohere.com": "AI",
+   "api.deepseek.com": "AI",
+   "api.github.com": "개발 서비스",
+   "api.groq.com": "AI",
+   "api.iamport.kr": "결제",
+   "api.mistral.ai": "AI",
+   "api.notion.com": "DB·저장소",
+   "api.openai.com": "AI",
+   "api.perplexity.ai": "AI",
+   "api.portone.io": "결제",
+   "api.resend.com": "메일",
+   "api.sendgrid.com": "메일",
+   "api.stripe.com": "결제",
+   "api.telegram.org": "메신저·알림",
+   "api.tosspayments.com": "결제",
+   "cdn.jsdelivr.net": "글꼴·라이브러리",
+   "cdnjs.cloudflare.com": "글꼴·라이브러리",
+   "clarity.ms": "분석·광고",
+   "cloudflareinsights.com": "분석·광고",
+   "dapi.kakao.com": "지도·검색",
+   "discord.com": "메신저·알림",
+   "discordapp.com": "메신저·알림",
+   "doubleclick.net": "분석·광고",
+   "facebook.net": "분석·광고",
+   "firebaseio.com": "DB·저장소",
+   "firebasestorage.googleapis.com": "DB·저장소",
+   "firestore.googleapis.com": "DB·저장소",
+   "fonts.googleapis.com": "글꼴·라이브러리",
+   "fonts.gstatic.com": "글꼴·라이브러리",
+   "generativelanguage.googleapis.com": "AI",
+   "gitlab.com": "개발 서비스",
+   "gmail.googleapis.com": "메일",
+   "google-analytics.com": "분석·광고",
+   "googletagmanager.com": "분석·광고",
+   "hooks.slack.com": "메신저·알림",
+   "hotjar.com": "분석·광고",
+   "kapi.kakao.com": "메신저·알림",
+   "maps.googleapis.com": "지도·검색",
+   "mixpanel.com": "분석·광고",
+   "mongodb.net": "DB·저장소",
+   "notion.com": "DB·저장소",
+   "openapi.naver.com": "지도·검색",
+   "openrouter.ai": "AI",
+   "plausible.io": "분석·광고",
+   "posthog.com": "분석·광고",
+   "sentry.io": "분석·광고",
+   "sheets.googleapis.com": "DB·저장소",
+   "slack.com": "메신저·알림",
+   "supabase.co": "DB·저장소",
+   "unpkg.com": "글꼴·라이브러리",
+   "vercel-insights.com": "분석·광고",
+   "wcs.naver.net": "분석·광고"
+  },
+  "netLine": {
+   "flags": "iu",
+   "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))fetch\\(|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))requests\\.[\\p{L}\\p{N}_]+\\(|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))httpx\\.|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))urlopen\\(|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))axios(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))UrlFetchApp\\.|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))WebSocket\\(|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))EventSource\\(|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))createClient\\(|\\.(?:post|get|put|patch|delete|request)\\(\\s*['\"`]https?://|webhook|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))(?:BASE|API)_URL(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|baseURL|endpoint|api_?url"
+  },
+  "reserved": {
+   "flags": "iu",
+   "source": "(?:^|\\.)(?:localhost|example\\.(?:com|org|net)|example|test|invalid|local)$"
+  },
+  "sdks": [
+   [
+    {
+     "flags": "mu",
+     "source": "^\\s*(?:from|import)\\s+openai(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))from\\s+['\"]openai['\"]|require\\(\\s*['\"]openai['\"]"
+    },
+    "api.openai.com"
+   ],
+   [
+    {
+     "flags": "mu",
+     "source": "^\\s*(?:from|import)\\s+anthropic(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|['\"]@anthropic-ai/sdk['\"]"
+    },
+    "api.anthropic.com"
+   ],
+   [
+    {
+     "flags": "mu",
+     "source": "^\\s*(?:from|import)\\s+google\\.(?:generativeai|genai)(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|['\"]@google/(?:genai|generative-ai)['\"]"
+    },
+    "generativelanguage.googleapis.com"
+   ],
+   [
+    {
+     "flags": "mu",
+     "source": "^\\s*(?:from|import)\\s+slack_sdk(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|['\"]@slack/web-api['\"]"
+    },
+    "slack.com"
+   ],
+   [
+    {
+     "flags": "mu",
+     "source": "^\\s*(?:from|import)\\s+(?:telegram|telebot)(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))"
+    },
+    "api.telegram.org"
+   ],
+   [
+    {
+     "flags": "mu",
+     "source": "^\\s*(?:from|import)\\s+discord(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|['\"]discord\\.js['\"]"
+    },
+    "discord.com"
+   ],
+   [
+    {
+     "flags": "mu",
+     "source": "^\\s*(?:from|import)\\s+gspread(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))"
+    },
+    "sheets.googleapis.com"
+   ],
+   [
+    {
+     "flags": "mu",
+     "source": "^\\s*(?:from|import)\\s+boto3(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))|['\"]@aws-sdk/"
+    },
+    "amazonaws.com"
+   ],
+   [
+    {
+     "flags": "u",
+     "source": "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))GmailApp\\.|(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))MailApp\\.sendEmail"
+    },
+    "gmail.googleapis.com"
+   ],
+   [
+    {
+     "flags": "mu",
+     "source": "['\"]@supabase/supabase-js['\"]|^\\s*(?:from|import)\\s+supabase(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))"
+    },
+    "supabase.co"
+   ],
+   [
+    {
+     "flags": "mu",
+     "source": "['\"]firebase/(?:app|firestore|database)['\"]|^\\s*(?:from|import)\\s+firebase_admin(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))"
+    },
+    "firestore.googleapis.com"
+   ]
+  ],
+  "sendsMax": 12,
+  "url": {
+   "flags": "u",
+   "source": "https?://([A-Za-z0-9.-]+\\.[A-Za-z]{2,})(?::\\p{Nd}+)?"
+  }
+ },
  "c30": {
   "io": {
    "flags": "u",
@@ -1014,6 +1255,15 @@
     }
    ]
   ]
+ },
+ "git": {
+  "maxBlob": 500000,
+  "maxCommits": 3000,
+  "maxDelta": 60,
+  "maxFile": 25000000,
+  "maxInflated": 150000000,
+  "maxObjects": 200000,
+  "maxTotal": 40000000
  },
  "input": {
   "binaryExt": [
@@ -1208,6 +1458,7 @@
    3,
    4,
    5,
+   9,
    11,
    17
   ],
@@ -1217,8 +1468,9 @@
    "17": "에러 화면에 서버 내부 정보",
    "2": "결제·로그인 비밀 키 노출",
    "3": "DB 관리자 키 노출",
-   "4": "키가 든 .env 파일",
-   "5": "AI 비용 제한 없음"
+   "4": "키가 든 .env·git 기록",
+   "5": "AI 비용 제한 없음",
+   "9": "입력값이 쿼리·명령으로 실행됨"
   },
   "envExamples": [
    ".env.example",

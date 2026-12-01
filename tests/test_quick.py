@@ -246,6 +246,21 @@ def test_11_lite(text, want):
     assert quick._check_11_lite(repo(("tool.py" if "(" in text else "x.js", text))).status is want
 
 
+@pytest.mark.parametrize("text, want", [
+    ('cur.execute(f"SELECT * FROM t WHERE id = {uid}")', Status.FAIL),
+    ('db.query("SELECT * FROM t WHERE id = " + uid)', Status.FAIL),
+    ("await sql.$queryRawUnsafe(`SELECT * FROM t WHERE id = ${id}`)", Status.FAIL),
+    ('os.system("convert " + path)', Status.FAIL),
+    ('subprocess.run(f"zip {name}", shell=True)', Status.FAIL),
+    ('subprocess.run("ls -al", shell=True)', Status.NOT_CHECKED),       # 고정 명령 → 실패 아님 (실행 코드는 있음)
+    ('cur.execute("SELECT * FROM t WHERE id = ?", (uid,))', Status.NOT_CHECKED),  # 자리표시
+    ('# cur.execute(f"SELECT {x}")', Status.NOT_CHECKED),               # 주석 줄은 실패로 안 봄
+    ("print('hello')", Status.PASS),
+])
+def test_09_lite(text, want):
+    assert quick._check_09_lite(repo(("db.py" if not text.startswith("await") else "db.js", text))).status is want
+
+
 def test_summary_has_no_evidence_besides_keys():
     fetch, request = fake_net()
     card = quick.summarize(quick.url_results(SITE, fetch=fetch, request=request), "quick_url")

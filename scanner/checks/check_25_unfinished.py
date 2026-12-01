@@ -13,7 +13,8 @@
    - 처리가 하나도 없거나 모두 비어 있으면 실패. `alert(...)` 하나뿐이고 "준비·곧·coming"이 들어 있으면 실패.
    - 버튼 누르기 방식은 쓰지 않는다 (미탐·오탐이 많고, 남의 앱 버튼을 누르면 삭제·결제·발송 위험).
    - 처리 있음으로 보는 것: 링크 안 버튼, action 있는 폼, reset 버튼, `method=dialog` 폼, popovertarget/commandfor,
-     비활성(disabled) 버튼, 조상 요소(document 등)에 click 처리가 걸린 비 React 버튼(jQuery식 위임일 수 있음 → 오탐 방지).
+     비활성(disabled) 버튼, 조상 요소(document 등)에 click 처리가 걸린 버튼(jQuery·앱 코드 위임일 수 있음 → 오탐 방지,
+     2026-12-01부터 React 버튼도 — 단 React 앱 뿌리 요소의 처리는 React 자신의 것이라 뺌).
 - 한계: Vue·Svelte는 실제 처리 함수를 감싼 함수가 붙어 빈 처리를 못 볼 수 있다(미탐). 첫 화면만 본다.
 """
 from __future__ import annotations
@@ -202,9 +203,12 @@ def scan_page_on(ctx, tab, status: int) -> PageScan:
             handlers += [code_of(l) for l in listeners(form["objectId"], ("submit",))]
         handlers += [h for h in (info["reactOnClick"], info["reactOnSubmit"]) if h]
         delegated = False
-        if not info["reactManaged"] and not handlers:
+        if not handlers:
+            # React 버튼도 위임을 봄 (2026-12-01 실제 사이트 plainfeed 오탐: React 앱인데 클릭은 document에 건 앱 코드가 받음).
+            # React가 스스로 거는 앱 뿌리 요소(__reactContainer$·_reactRootContainer)의 처리는 빼야 빈 React 버튼을 계속 잡음.
             anc = cdp.send("Runtime.callFunctionOn", {"objectId": oid, "functionDeclaration":
-                "function(){const a=[];let e=this.parentElement;while(e){a.push(e);e=e.parentElement}a.push(document);a.push(window);return a}"})["result"]
+                "function(){const root=e=>e._reactRootContainer||Object.keys(e).some(k=>k.startsWith('__reactContainer$'));"
+                "const a=[];let e=this.parentElement;while(e){if(!root(e))a.push(e);e=e.parentElement}a.push(document);a.push(window);return a}"})["result"]
             aprops = cdp.send("Runtime.getProperties", {"objectId": anc["objectId"], "ownProperties": True})
             delegated = any(listeners(ap["value"]["objectId"], CLICKISH)
                             for ap in aprops["result"] if ap["name"].isdigit())

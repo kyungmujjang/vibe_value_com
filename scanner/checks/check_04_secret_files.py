@@ -78,13 +78,18 @@ def history_findings(code: CodeInput) -> tuple[list[str], list[str]]:
     problems = [f"{path}: 값이 채워진 비밀값 파일이 git 기록에 들어감 (처음 본 커밋 {commit}, {_names(keys)})"
                 " — 파일을 지워도 기록에 남아 저장소를 공유하면 같이 나감"
                 for path, (commit, keys) in env_hits.items()]
+    # 지금 파일에도 있는 키는 1~3번이 이미 잡았으므로 뺀다 — 옛 내용에서만 보이는 키만.
+    # 같은 키인지는 값의 지문으로 (2026-12-01: 가린 값 앞 10자 비교는 앞이 같은 다른 키를 놓쳤음, 브라우저판과 같은 기준)
+    from scanner.checks._secrets import Findings
+    now = Findings()
     for mod in (check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys):
-        r = mod.scan_texts(old_texts) if old_texts else None
-        if r is None or r.status is not Status.FAIL:
-            continue
-        # 지금 파일에도 있는 키(가린 값이 같음)는 1~3번이 이미 잡았으므로 뺀다 — 옛 내용에서만 보이는 키만
-        now = {e.split(" (위치")[0] for e in mod.scan_texts(code.sources()).evidence}
-        problems += [f"지금 파일에는 없지만 git 기록에 남은 키 — {e}" for e in r.evidence if e.split(" (위치")[0] not in now]
+        mod.scan_texts(code.sources(), found=now)
+    old = Findings()
+    for mod in (check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys):
+        if old_texts:
+            mod.scan_texts(old_texts, found=old)
+    problems += [f"지금 파일에는 없지만 git 기록에 남은 키 — {kind} 노출: {shown} (위치: {', '.join(origins)})"
+                 for fp, (kind, shown, origins) in old.items() if fp not in now.fingerprints()]
     notes = [f"git 기록: 커밋 {hist.commits}개, 서로 다른 파일 내용 {len(hist.blobs)}개 확인"]
     if hist.truncated:
         notes.append("커밋이 너무 많아 일부만 봄")

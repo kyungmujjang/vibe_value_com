@@ -79,9 +79,9 @@ def _looks_real(val: str) -> bool:
     return True
 
 
-def scan_texts(sources: Iterable[tuple[str, str]]) -> CheckResult:
+def scan_texts(sources: Iterable[tuple[str, str]], found: Optional[Findings] = None) -> CheckResult:
     """sources: (출처 이름, 내용) 목록. 발견된 비밀 키를 마스킹해 근거로 담는다."""
-    found = Findings()
+    found = Findings() if found is None else found  # 4번 git 기록 비교는 밖에서 넘겨 지문을 모음
     for origin, text in sources:
         for m in TOSS_SECRET.finditer(text):
             key = m.group(0)

@@ -37,7 +37,7 @@ from scanner.checks import (
     check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys, check_04_secret_files, check_19_personal_info_in_code,
     check_08_excess_permissions, check_13_lockfile, check_14_https, check_15_security_headers, check_17_error_leak,
     check_21_portability, check_23_mobile, check_24_title_og, check_26_dev_settings, check_30_swallowed_errors,
-    check_31_business_info, check_20_readme,
+    check_31_business_info, check_20_readme, check_29_data_destinations,
 )
 from scanner import grades
 from scanner.checks._code_patterns import html_entry, self_contained_html
@@ -55,28 +55,30 @@ REQUEST_TIMEOUT = 4.0
 # 25번(미완성 흔적)은 뺌: HTML 원문엔 숨은 영역의 "준비 중" 예고까지 들어 있어 화면 글자만 보는 정밀 점검이 통과시킨 것을
 # 무료가 실패로 잡음(eoltype 실측) → "무료에서 찾은 문제는 유료에서도 찾는다" 원칙 위반. → 17가지 (+31번 = 18가지).
 # 같은 날 31번(결제는 받는데 사업자 정보 표시 없음)을 더해 18가지. 26번에는 로그인 응답 console 출력 세부를 더함 (실제 웹 사례에서 나온 두 후보, 사용자 결정).
-FREE_ITEMS = (1, 2, 3, 4, 5, 11, 17, 14, 15, 30, 13, 21, 20, 8, 19, 31, 24, 26)  # 2026-11-29: 23 뺌, 20 더함(zip일 때 보너스 칸)
+FREE_ITEMS = (1, 2, 3, 4, 5, 9, 11, 17, 14, 15, 30, 13, 21, 20, 8, 19, 31, 24, 26, 29)  # 2026-11-29: 23 뺌, 20 더함(zip일 때 보너스 칸)
+# 2026-12-01 사용자: API 없이 되는 것은 무료에 — 9(확실한 꼴만)·4(zip의 git 기록)·29(보내는 곳, 판정 없음)·23(주소, 웹의 첫 화면 사진 브라우저에서)
 # 화면 문구는 짧은 "~음/~됨" 꼴 (2026-11-27 사용자: 사이트 곳곳의 "~해요" 설명 싫음)
 FREE_TITLES = {
     1: "AI 키가 코드에 그대로 박혀 있음", 2: "결제·로그인 비밀 키가 화면에 내려감",
     3: "DB 관리자 키로 누구나 DB를 열 수 있음", 4: "키가 든 .env 파일을 같이 올림",
-    5: "AI 호출에 비용 제한 없음", 11: "확인 없이 파일·데이터를 지움", 30: "에러가 나도 조용히 넘어감",
+    5: "AI 호출에 비용 제한 없음", 9: "입력값으로 쿼리·명령을 조립함", 11: "확인 없이 파일·데이터를 지움", 30: "에러가 나도 조용히 넘어감",
     19: "내 이메일·전화번호·PC 이름이 코드에 남아 있음", 15: "다른 사이트가 내 화면을 몰래 끼워 넣을 수 있음",
     14: "https가 아닌 주소로도 열림", 17: "에러 화면에 서버 내부가 보임", 26: "결제 테스트 키·개발용 설정·로그인 응답 출력이 남아 있음",
     31: "결제는 받는데 사업자 정보 표시 없음",
     24: "링크 공유 때 제목·미리보기 안 뜸", 23: "휴대폰에서 화면이 깨짐",
     8: "필요 이상으로 넓은 권한 요청", 13: "라이브러리 버전 고정 안 됨", 21: "다른 컴퓨터에서 실행 안 됨",
-    20: "README·실행 방법 없음",
+    20: "README·실행 방법 없음", 29: "데이터 보내는 곳",
 }
 QUICK_URL_ITEMS = (1, 2, 3, 14, 15, 17, 24, 26, 31)
-QUICK_CODE_ITEMS = (1, 2, 3, 4, 5, 8, 11, 13, 19, 20, 21, 30, 31, 24)      # 13·20은 zip(프로젝트 전체)일 때만, 24는 화면 HTML이 있을 때만
+QUICK_CODE_ITEMS = (1, 2, 3, 4, 5, 8, 9, 11, 13, 19, 20, 21, 29, 30, 31, 24)      # 13·20은 zip(프로젝트 전체)일 때만, 24는 화면 HTML이 있을 때만
 assert set(QUICK_URL_ITEMS) | set(QUICK_CODE_ITEMS) == set(FREE_ITEMS) <= set(FREE_TITLES)
 # 결과 화면 (2026-11-29): 경보 = 반쯤 열린 구멍이 없는 것. 이름은 짧게
-ALARM_ITEMS = (1, 2, 3, 4, 5, 11, 17)
-ALARM_TITLES = {1: "AI·개발 서비스 키 노출", 2: "결제·로그인 비밀 키 노출", 3: "DB 관리자 키 노출", 4: "키가 든 .env 파일",
-                5: "AI 비용 제한 없음", 11: "확인 없이 삭제", 17: "에러 화면에 서버 내부 정보"}
+ALARM_ITEMS = (1, 2, 3, 4, 5, 9, 11, 17)
+ALARM_TITLES = {1: "AI·개발 서비스 키 노출", 2: "결제·로그인 비밀 키 노출", 3: "DB 관리자 키 노출", 4: "키가 든 .env·git 기록",
+                5: "AI 비용 제한 없음", 9: "입력값이 쿼리·명령으로 실행됨", 11: "확인 없이 삭제", 17: "에러 화면에 서버 내부 정보"}
 OTHER_TITLES = {8: "넓은 권한", 19: "내 개인정보"}
 POLISH_TITLES = {24: "공유 미리보기", 26: "배포 마무리"}
+SENDS_MAX = 12
 KEY_ITEMS = (1, 2, 3, 4)  # 키 노출·.env 파일: 경보 이름에 "재발급"만 붙임 (2026-11-29, 위치는 유료에서)
 
 # CLAUDE.md 점검 항목 표의 "묶음"
@@ -222,6 +224,31 @@ def _check_11_lite(code: CodeInput) -> CheckResult:
     return CheckResult(11, Status.NOT_CHECKED, ["한꺼번에 지우는 코드에 확인 단서가 있어 충분한지는 정밀 점검에서"])
 
 
+_COMMENT_LINE = re.compile(r"^\s*(?:#|//|\*|/\*|<!--)")
+
+
+def _check_09_lite(code: CodeInput) -> CheckResult:
+    """9번 무료판 (2026-12-01): 실행 함수 인자에 값을 끼워 넣는 꼴이 **같은 줄에** 보이는 확실한 경우만 실패 (`snippets._RULE_FAIL_9`,
+    정밀 채점이 LLM 없이도 실패로 보는 것과 같은 규칙). 주석 줄은 뺌. 조립을 다른 줄에서 하면 미점검(LLM 몫). 실행 코드가 없으면 통과."""
+    from scanner.llm.snippets import _RULE_FAIL_9, locators
+
+    srcs = _code_sources(code)
+    hits = []
+    for p, t in srcs:
+        for line in t.splitlines():
+            if _COMMENT_LINE.match(line):
+                continue
+            why = next((w for pat, w in _RULE_FAIL_9 if pat.search(line)), None)
+            if why:
+                hits.append(f"{p}: {why}")
+                break
+    if hits:
+        return CheckResult(9, Status.FAIL, hits[:5])
+    if any(pat.search(t) for p, t in srcs for pat in locators(9, p)):
+        return CheckResult(9, Status.NOT_CHECKED, ["쿼리·명령 실행 코드가 있으나 값 조립이 같은 줄에 안 보임"])
+    return CheckResult(9, Status.PASS, ["쿼리·명령 실행 코드 없음"])
+
+
 def html_results(code: CodeInput) -> list[CheckResult]:
     """화면 HTML 파일이 있으면 23(viewport)·24(제목·미리보기)를 글자로. 없으면(스크립트 등) 결과 없음 — 해당 없음 감점을 주지 않는다.
     정밀 점검의 코드 입력도 같은 함수를 쓴다 (무료에서 찾은 문제는 유료에서도 찾음)."""
@@ -234,9 +261,10 @@ def html_results(code: CodeInput) -> list[CheckResult]:
 
 def code_results(code: CodeInput) -> list[CheckResult]:
     out = [m.scan_texts(code.sources()) for m in (check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys)]
-    out += [check_04_secret_files.check(code, history=False), _check_05_lite(code), check_08_excess_permissions.check(code), _check_11_lite(code),
+    # 4번: zip·폴더에 .git이 있으면 옛 커밋까지 (2026-12-01 무료에 넣음, 브라우저판 lib/check/git.ts)
+    out += [check_04_secret_files.check(code), _check_05_lite(code), check_08_excess_permissions.check(code), _check_09_lite(code), _check_11_lite(code),
             check_19_personal_info_in_code.check(code), check_21_portability.check(code), check_30_swallowed_errors.check(code),
-            check_31_business_info.check_code(code)]
+            check_31_business_info.check_code(code), check_29_data_destinations.check(code)]
     if code.complete:  # zip = 프로젝트 전체일 때만 "lockfile·README 없음"을 단정할 수 있음
         out += [check_13_lockfile.check(code), check_20_readme.check(code)]
     return out + [r for r in html_results(code) if r.item_id != 23]  # 23 무료판 뺌 (2026-11-29)
@@ -262,7 +290,7 @@ def summarize(results: list[CheckResult], mode: str, seconds: Optional[float] = 
     order = {"F": 0, "C": 1, "B": 2, "A": 3, "S": 4, None: 5}
     groups.sort(key=lambda g: order[g.grade])
     unknown_alarm = [i for i in ALARM_ITEMS if st.get(i) is Status.UNKNOWN]
-    return {
+    out = {
         "mode": mode,
         "seconds": seconds,
         "alarms": alarms,
@@ -276,6 +304,13 @@ def summarize(results: list[CheckResult], mode: str, seconds: Optional[float] = 
         "polish": [{"name": t, "ok": st[i] is Status.PASS} for i, t in POLISH_TITLES.items()
                    if st.get(i) in (Status.PASS, Status.FAIL) and not (code is None and i in (24, 26))],
     }
+    if code is not None:
+        # 데이터 보내는 곳 (29번, 판정 없음, 2026-12-01 무료에 넣음): 호스트·분류만, 주소 전체·파일 위치는 안 냄
+        found = check_29_data_destinations.hosts_in_code([(p, t) for p, t in code.sources() if p.endswith(check_29_data_destinations.CODE_EXT)])
+        hosts = sorted(found, key=lambda h: (check_29_data_destinations.category(h) == "기타", check_29_data_destinations.category(h), h))
+        out["sends"] = [{"host": h, "kind": check_29_data_destinations.category(h)} for h in hosts[:SENDS_MAX]]
+        out["sends_more"] = max(0, len(hosts) - SENDS_MAX)
+    return out
 
 
 def quick_url(url: str, deadline: float = URL_DEADLINE) -> dict:

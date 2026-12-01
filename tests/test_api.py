@@ -18,7 +18,7 @@ def clean_jobs():
     api._jobs.clear()
 
 
-def fake_scan(url, proof=None, on_result=None):
+def fake_scan(url, proof=None, on_result=None, extras=None):
     assert proof is None  # API는 소유 인증 증표를 만들지 않는다
     for r in (CheckResult(14, Status.PASS), CheckResult(1, Status.FAIL, ["OpenAI 키 노출: sk-proj-FA..."]),
               CheckResult(6, Status.NOT_CHECKED, ["소유 인증 전"])):
@@ -46,13 +46,14 @@ def test_url_scan_job_flow(monkeypatch):
     rep = body["report"]
     assert body["url"] == "https://vuln-01-memo-real.vercel.app"
     assert len(rep["items"]) == 31  # 28개 + 30·31번 + 정보 항목 29번
-    assert rep["critical_problem"] is True and rep["scores"]["security"]["critical_failures"] == [1]
+    # 2026-12-01: 유료도 등급 묶음 (점수 없음) — 경보·묶음·근거
+    assert "scores" not in rep and not rep["clear"]
+    assert rep["alarms"][0]["id"] == 1 and rep["alarms"][0]["reissue"] and rep["alarms"][0]["evidence"] == ["OpenAI 키 노출: sk-proj-FA..."]
+    exposure = next(g for g in rep["grades"] if g["key"] == "exposure")
+    assert exposure["grade"] == "F" and rep["grades"][0]["key"] == "exposure"  # F가 맨 앞
     assert any("재발급" in n for n in rep["notices"])
     item12 = next(i for i in rep["items"] if i["id"] == 12)
     assert item12["status"] == "미점검" and "코드" in item12["evidence"][0]
-    assert rep["scores"]["security"]["checked"] == 2 and rep["scores"]["security"]["total"] == 20  # 1번·14번
-    assert set(rep["scores"]) == {"security", "quality"}  # 2026-11-27: 혼자 쓰기 안전도 없음
-    assert rep["scores"]["quality"]["checked"] == 0 and rep["scores"]["quality"]["value"] is None
 
 
 def test_internal_url_is_rejected(monkeypatch):

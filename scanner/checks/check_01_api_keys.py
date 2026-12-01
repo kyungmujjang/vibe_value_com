@@ -56,12 +56,12 @@ def _placeholder(value: str) -> bool:
     return bool(_PLACEHOLDER.search(value)) or len(set(value[-12:])) <= 2  # 끝이 같은 글자 반복
 
 
-def scan_texts(sources: Iterable[tuple[str, str]]) -> CheckResult:
+def scan_texts(sources: Iterable[tuple[str, str]], found: Optional[Findings] = None) -> CheckResult:
     """sources: (출처 이름, 내용) 목록. 발견된 키를 마스킹해 근거로 담는다.
 
     같은 키는 파일이 달라도 1건으로 보고하고, 발견된 위치를 모두 나열한다.
     """
-    found = Findings()
+    found = Findings() if found is None else found  # 4번 git 기록 비교는 밖에서 넘겨 지문을 모음
     for origin, text in sources:
         for name, pattern in PATTERNS.items():
             for m in pattern.finditer(text):

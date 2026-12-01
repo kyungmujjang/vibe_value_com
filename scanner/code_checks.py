@@ -48,7 +48,28 @@ def run(code: CodeInput, paid: bool = False, llm=None, **kw) -> list[CheckResult
     if paid and llm is not None:
         from scanner.llm.judge import judge_all
 
-        results += judge_all(code, llm)
+        ai = {r.item_id: r for r in judge_all(code, llm)}
     else:
-        results += [CheckResult(i, Status.NOT_CHECKED, [PAID_ONLY]) for i in (5, 9, 11)]
-    return results
+        ai = {i: CheckResult(i, Status.NOT_CHECKED, [PAID_ONLY]) for i in (5, 9, 11)}
+    # 5·9·11번은 무료의 "규칙으로 확실한 경우" 판정과 합침 (2026-12-01): 무료에서 찾은 문제는 유료에서도 반드시 찾고(LLM이 없거나
+    # 예산이 다 차도), 규칙 실패는 LLM이 뒤집지 못함. AI 호출이 없으면(5) 해당 없음, 삭제 코드가 없으면(11) 통과도 규칙 그대로.
+    from scanner.quick import _check_05_lite, _check_09_lite, _check_11_lite
+    ai[5] = merge_rule_llm(_check_05_lite(code), ai[5])
+    ai[9] = merge_rule_llm(_check_09_lite(code), ai[9])
+    ai[11] = merge_rule_llm(_check_11_lite(code), ai[11])
+    return results + [ai[i] for i in (5, 9, 11)]
+
+
+def merge_rule_llm(rule: CheckResult, llm: CheckResult) -> CheckResult:
+    """규칙 판정 + LLM 판정 → 하나. 규칙 실패가 이김, 규칙이 확정(해당 없음·통과)이고 LLM이 실패가 아니면 규칙,
+    그 밖엔 LLM이 판정했으면 LLM, LLM도 못 했으면 규칙 결과(미점검·이유)."""
+    if rule.status is Status.FAIL:
+        extra = [e for e in llm.evidence if e] if llm.status is Status.FAIL else []
+        return CheckResult(rule.item_id, Status.FAIL, list(rule.evidence) + extra)
+    if llm.status is Status.FAIL:
+        return llm
+    if rule.status in (Status.NOT_APPLICABLE, Status.PASS):
+        return rule
+    if llm.status in (Status.PASS, Status.NOT_APPLICABLE):
+        return llm
+    return rule if llm.status is Status.NOT_CHECKED else llm

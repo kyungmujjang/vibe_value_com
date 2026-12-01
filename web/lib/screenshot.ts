@@ -3,6 +3,7 @@
 // - 내부망 막기: 크롬이 보내는 모든 요청을 가로채 주소를 DNS로 풀어 사설·내부 주소면 끊음. http(s) 말고는 다 끊음.
 //   한계: 크롬이 실제로 연결할 때 다시 푸는 주소까지는 못 묶음(DNS 재바인딩) — 서버리스(Vercel)라 닿을 내부망이 거의 없음.
 // - 입력칸에 글 쓰기·클릭·스크롤 안 함. 내려받기·팝업·알림 창 막음. 최대 12초.
+// - 같은 화면에서 문서 폭도 잼 (2026-12-01, 무료 23번 "휴대폰 화면"): 기기 폭 390보다 넓으면 가로로 넘침. 요청을 더 보내지 않음.
 import "server-only";
 import { lookup } from "node:dns/promises";
 import { privateIp } from "./linkShape.ts";
@@ -34,8 +35,11 @@ async function launch() {
   });
 }
 
-/** 첫 화면 JPEG. 못 찍으면 null (성적표는 그대로). */
-export async function shootFirstScreen(url: string): Promise<Buffer | null> {
+export const DEVICE_WIDTH = W;
+export type FirstScreen = { img: Buffer; width: number | null };
+
+/** 첫 화면 JPEG + 문서 폭(못 재면 null). 못 찍으면 null (성적표는 그대로). */
+export async function shootFirstScreen(url: string): Promise<FirstScreen | null> {
   const u = new URL(url);
   if (u.protocol !== "https:") return null;
   const memo = new Map<string, boolean>();
@@ -60,7 +64,10 @@ export async function shootFirstScreen(url: string): Promise<Buffer | null> {
     await page.goto(url, { waitUntil: "load", timeout: 9_000 }).catch(() => undefined); // load가 늦어도 그때까지 그려진 것을 찍음
     await new Promise((r) => setTimeout(r, 1_200));
     const shot = await page.screenshot({ type: "jpeg", quality: 72, clip: { x: 0, y: 0, width: W, height: H } });
-    return Buffer.from(shot);
+    // 문서 폭 (scanner/checks/check_23_mobile.py와 같은 기준: scrollWidth를 기기 폭과 비교). 첫 화면이 안 열렸으면 재지 않음
+    const opened = /^https?:/.test(page.url());
+    const width = opened ? await page.evaluate(() => document.documentElement.scrollWidth).catch(() => null) : null;
+    return { img: Buffer.from(shot), width: typeof width === "number" && Number.isFinite(width) ? Math.round(width) : null };
   } catch (e) {
     // 실패 이유만 서버 로그에 (주소·화면 내용은 안 남김) — Vercel 로그에서 "shot:" 줄로 확인
     console.error("shot:", e instanceof Error ? `${e.name}: ${e.message}`.slice(0, 200) : "unknown");

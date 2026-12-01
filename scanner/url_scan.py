@@ -18,7 +18,9 @@ from scanner.checks import (
     check_29_data_destinations, check_31_business_info,
     check_28_button_visibility,
 )
-from scanner.collect import collect
+from scanner import grades
+from scanner.collect import collect, default_fetch
+from scanner.http import default_request
 from scanner.ownership import OwnershipProof
 from scanner.result import CheckResult, Status
 
@@ -32,8 +34,11 @@ def _safe(item_id: int, fn) -> CheckResult:
         return CheckResult(item_id, Status.UNKNOWN, [f"점검 중 오류 ({type(e).__name__})"])
 
 
-def scan_url(url: str, proof: Optional[OwnershipProof] = None, on_result: Optional[OnResult] = None) -> list[CheckResult]:
+def scan_url(url: str, proof: Optional[OwnershipProof] = None, on_result: Optional[OnResult] = None,
+             extras: Optional[dict] = None) -> list[CheckResult]:
+    """extras(넘기면 채움, 2026-12-01 등급 묶음용): "web" = 웹 기본 보안 사실(요청 2번), "html" = 첫 화면 HTML, "policy" = 처리방침 내용 묶음."""
     out: list[CheckResult] = []
+    extras = extras if extras is not None else {}
 
     def emit(r: CheckResult) -> None:
         out.append(r)
@@ -44,7 +49,16 @@ def scan_url(url: str, proof: Optional[OwnershipProof] = None, on_result: Option
         emit(_safe(mod.ITEM_ID, lambda m=mod: m.check(url)))
     emit(_safe(17, lambda: check_17_error_leak.check(url, proof=proof)))
 
+    try:
+        extras["web"] = grades.web_facts(url, default_request)
+    except Exception:
+        pass
     page = collect(url)
+    extras["html"] = dict(page.sources).get(url, "")
+    try:
+        extras["policy"] = grades.policy_group(url, page.sources, default_fetch)
+    except Exception:
+        extras["policy"] = None
     for mod in (check_01_api_keys, check_02_payment_social_keys, check_03_db_admin_keys):
         emit(_safe(mod.ITEM_ID, lambda m=mod: m.check(url, page=page)))
     emit(_safe(6, lambda: check_06_db_rules.check(url, proof=proof, page=page)))

@@ -144,6 +144,67 @@ def zip_cases(vuln: Path) -> list[dict]:
     return out
 
 
+def _git_zip(steps: list, gc: bool = False, top: str = "", corrupt: bool = False) -> str:
+    """git 저장소를 만들어 `.git`째 zip으로 (4번 git 기록 대조용, 2026-12-01). 개발 전용 — 서비스는 git 명령을 실행하지 않음."""
+    import os
+    env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com", "GIT_COMMITTER_NAME": "t",
+           "GIT_COMMITTER_EMAIL": "t@example.com", "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+    with tempfile.TemporaryDirectory() as d:
+        r = Path(d)
+        run = lambda *a: subprocess.run(["git", *a], cwd=r, env=env, check=True, capture_output=True)
+        run("init", "-q", "-b", "main")
+        for files, rm in steps:
+            for name, text in files.items():
+                (r / name).parent.mkdir(parents=True, exist_ok=True)
+                (r / name).write_text(text)
+            for name in rm:
+                run("rm", "-q", name)
+            run("add", "-A")
+            run("commit", "-q", "--allow-empty", "-m", "c")
+        if gc:
+            run("gc", "-q", "--aggressive")
+        out = []
+        for p in sorted(r.rglob("*")):
+            if p.is_file():
+                data = p.read_bytes()
+                if corrupt and p.suffix == ".pack":
+                    data = data[: len(data) // 2]
+                out.append((p.relative_to(r).as_posix(), data))
+    return _zip(out, top=top)
+
+
+def git_cases() -> list[dict]:
+    k = _fake_keys()
+    app = lambda v: {"app.py": f'import os\nKEY = "{v}"\n'}
+    clean = {"app.py": "import os\nKEY = os.environ['KEY']\n", "README.md": "# 앱\n" + "설명 줄\n" * 50}
+    big = {f"src/m{i}.js": f"export const v{i} = {i};\n" + "// 주석 줄\n" * 200 for i in range(30)}
+    out = []
+    for gc in (False, True):
+        tag = " (gc)" if gc else ""
+        out += [
+            {"name": "git 깨끗함" + tag, "zip": _git_zip([(clean, []), ({**clean, "b.py": "x = 1\n"}, [])], gc)},
+            {"name": "git 옛 키 지움" + tag, "zip": _git_zip([(app(k[0]), []), (clean, [])], gc)},
+            {"name": "git 키 지금도 있음" + tag, "zip": _git_zip([(app(k[0]), []), ({**app(k[0]), "b.py": "x\n"}, [])], gc)},
+            {"name": "git 앞이 같은 다른 키" + tag, "zip": _git_zip([(app(k[0][:-4] + "ZZZZ"), []), (app(k[0]), [])], gc)},
+            {"name": "git .env 커밋 후 지움" + tag, "zip": _git_zip([({**clean, ".env": "DB_PASSWORD=s3cretValue9\n"}, []), (clean, [".env"])], gc)},
+            {"name": "git 여러 키·파일" + tag, "zip": _git_zip([({**big, **app(k[3])}, []), ({**big, "src/m1.js": "x\n", **app(k[8])}, []), (clean, [])], gc, top="proj/")},
+            {"name": "git 빈 .env.example" + tag, "zip": _git_zip([({**clean, ".env.example": "KEY=\n"}, [])], gc)},
+        ]
+    out.append({"name": "git 깨진 묶음", "zip": _git_zip([(app(k[1]), []), (clean, [])], gc=True, corrupt=True)})
+    for repo in (ROOT, ROOT.parent / "vibe_vuln_apps"):
+        if (repo / ".git").is_dir():  # 실제 저장소 기록 (zip 상한 안이면)
+            files = []
+            for p in sorted((repo / ".git").rglob("*")):
+                rel = p.relative_to(repo).as_posix()
+                if p.is_file() and not p.is_symlink():
+                    files.append((rel, p.read_bytes()))
+            files += [("README.md", "x")]
+            z = _zip(files)
+            if len(base64.b64decode(z)) < 20_000_000:
+                out.append({"name": f"git 실제 {repo.name}", "zip": z})
+    return out
+
+
 def py_side(files: list[list[str]] | None = None, zip_b64: str | None = None) -> dict:
     try:
         code = from_zip(base64.b64decode(zip_b64)) if zip_b64 is not None else from_pasted([tuple(f) for f in files])
@@ -160,6 +221,7 @@ def main(argv: list[str]) -> int:
     cases = corpus(vuln)
     cases += variants(cases)
     cases += zip_cases(vuln)
+    cases += git_cases()
     with tempfile.TemporaryDirectory() as tmp:
         inp, out = Path(tmp) / "in.json", Path(tmp) / "out.json"
         inp.write_text(json.dumps(cases, ensure_ascii=False), encoding="utf-8")

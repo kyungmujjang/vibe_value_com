@@ -120,11 +120,20 @@ def test_zip_with_git_folder_and_hostile_config_is_read_without_running_git(repo
     assert not marker.exists()
 
 
-def test_free_scan_does_not_read_history(repo):
+def test_free_scan_reads_history_too(repo):  # 2026-12-01: 무료도 git 기록을 봄 (브라우저판 lib/check/git.ts)
     commit(repo, {"app.py": f'KEY = "{KEY}"\n'})
     commit(repo, {"app.py": "print(1)\n"})
     r = next(x for x in quick.code_results(from_directory(repo)) if x.item_id == 4)
-    assert r.status is Status.NOT_CHECKED and "정밀 점검" in r.evidence[0]
+    assert r.status is Status.FAIL and KEY not in " ".join(r.evidence)
+
+
+def test_history_key_with_same_prefix_as_current_key_is_found(repo):
+    """가린 값(앞 10자)이 같아도 다른 키면 옛 키로 찾음 (지문 비교, 2026-12-01)."""
+    other = KEY[:-4] + "ZZZZ"
+    commit(repo, {"app.py": f'KEY = "{other}"\n'})
+    commit(repo, {"app.py": f'KEY = "{KEY}"\n'})
+    r = c04.check(from_directory(repo))
+    assert r.status is Status.FAIL and any("git 기록에 남은 키" in e for e in r.evidence)
 
 
 def test_no_git_folder_not_checked(tmp_path):

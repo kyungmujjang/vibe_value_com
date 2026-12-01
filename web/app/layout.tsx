@@ -6,6 +6,8 @@ import { isAdmin, loginEnabled } from "@/lib/session";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  // 대표 주소 (2026-12-01 도메인 구매, Vercel 권장대로 www가 대표 — vibellonia.com은 Vercel이 www로 넘김). 공유 미리보기 등 절대 주소의 기준
+  metadataBase: new URL("https://www.vibellonia.com"),
   title: "VIBEL",
   description: "바이브 코딩 커뮤니티 · 내 프로그램 성적표",
   openGraph: { title: "VIBEL", description: "바이브 코딩 커뮤니티 · 내 프로그램 성적표", type: "website" },

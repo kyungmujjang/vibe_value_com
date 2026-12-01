@@ -149,6 +149,13 @@ class ObjectStore:
 
 
 def _read_pack(data: bytes, store: ObjectStore, budget: _Budget) -> None:
+    try:
+        _read_pack_inner(data, store, budget)
+    except IndexError:  # 머리글이 묶음 끝을 넘어 가리킴 (잘린·조작된 파일)
+        raise GitReadError("묶음 파일이 중간에 끊김")
+
+
+def _read_pack_inner(data: bytes, store: ObjectStore, budget: _Budget) -> None:
     if data[:4] != b"PACK" or int.from_bytes(data[4:8], "big") not in (2, 3):
         raise GitReadError("묶음 파일 형식이 아님")
     count = int.from_bytes(data[8:12], "big")

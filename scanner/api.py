@@ -58,6 +58,7 @@ class Job:
     created: float = field(default_factory=time.time)
     status: str = "queued"  # queued → running → done | error
     results: list[CheckResult] = field(default_factory=list)
+    extras: dict = field(default_factory=dict)  # 웹 기본 보안 사실·첫 화면 HTML·처리방침 묶음 (등급 묶음용)
     report: Optional[dict] = None
     error: Optional[str] = None
 
@@ -89,8 +90,8 @@ def _run(job_id: str) -> None:
     job = _jobs[job_id]
     job.status = "running"
     try:
-        scan_url(job.url, proof=None, on_result=job.results.append)
-        job.report = report.build(job.results, "url", guide=True, platform=guide.detect_platform(url=job.url))
+        scan_url(job.url, proof=None, on_result=job.results.append, extras=job.extras)
+        job.report = report.build(job.results, "url", guide=True, platform=guide.detect_platform(url=job.url), extras=job.extras)
         job.status = "done"
     except Exception as e:
         job.status, job.error = "error", type(e).__name__
@@ -133,7 +134,7 @@ def get_scan(job_id: str) -> dict:
     elif job.status == "error":
         out["error"] = "점검 중 오류가 났습니다"
     else:
-        out["partial"] = report.build(list(job.results), "url")
+        out["partial"] = report.build(list(job.results), "url", extras=dict(job.extras))
     return out
 
 
@@ -180,7 +181,7 @@ def post_scan_code(body: CodeRequest) -> dict:
         code = from_pasted([(f.path, f.text) for f in body.files])
     except CodeInputError as e:
         raise HTTPException(400, str(e))
-    result = report.build(code_checks.run(code), "code", guide=True,
+    result = report.build(code_checks.run(code), "code", guide=True, code=code,
                           platform=guide.detect_platform(paths=[f.path for f in code.files]))
     del code, body  # 원문을 오래 들고 있지 않는다
     return result

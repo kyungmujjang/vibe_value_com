@@ -3,14 +3,17 @@
 // 이 파일은 "어느 규칙을 어떤 순서로 쓰나"만 옮긴 것: scanner/quick.py code_results + summarize (붙여넣기 = complete=False).
 // 파이썬과 결과가 같은지는 `python3 -m eval.parity_js`로 실제 파일 수백 개를 넣어 대조한다. 파이썬 쪽 판정을 바꾸면 여기도 같이.
 import R from "./rules.gen.json" with { type: "json" };
+import { readHistory, tick } from "./git.ts";
 
-export type Status = "통과" | "실패" | "확인 불가" | "해당 없음" | "미점검";
+export const GIT_TIME_MS = 10_000; // git 기록 읽기·검사 상한 (일꾼 전체 상한 run.ts TIME_LIMIT_MS 안)
+
+export type Status = "통과" | "실패" | "확인 불가" | "해당 없음" | "미점검" | "정보";
 type Rx = { source: string; flags: string };
 type Src = [string, string];
 type Pair = [string, Rx];
 const pairs = (x: unknown) => x as Pair[]; // JSON의 [이름, 정규식] 목록
 
-const PASS: Status = "통과", FAIL: Status = "실패", NA: Status = "해당 없음", NC: Status = "미점검";
+const PASS: Status = "통과", FAIL: Status = "실패", NA: Status = "해당 없음", NC: Status = "미점검", UNK: Status = "확인 불가";
 
 const cache = new Map<string, RegExp>();
 function re(r: Rx, extra = ""): RegExp {
@@ -113,14 +116,17 @@ const isLock = (f: CodeFile) => R.input.lockfiles.includes(baseName(f.path));
 const sources = (files: CodeFile[]): Src[] => files.filter((f) => !isLock(f)).map((f) => [f.path, f.text]);
 
 // ── 1·2·3 키 ──
-function c01(srcs: Src[]): Status {
+// kXX = 찾은 비밀값 목록 (4번 git 기록에서 "지금 파일에는 없는 키"를 값으로 비교하려고, scanner Findings 지문과 같은 기준)
+function k01(srcs: Src[]): string[] {
   const ph = (v: string) => search(R.c01.placeholder, v) || new Set(cp(v).slice(-12)).size <= 2;
+  const out: string[] = [];
   for (const [, t] of srcs) {
-    for (const [, p] of pairs(R.c01.patterns)) if (search(p, t)) return FAIL;
-    for (const [, p] of pairs(R.c01.extra)) for (const m of all(p, t)) if (!ph(m[0])) return FAIL;
+    for (const [, p] of pairs(R.c01.patterns)) for (const m of all(p, t)) out.push(m[0]);
+    for (const [, p] of pairs(R.c01.extra)) for (const m of all(p, t)) if (!ph(m[0])) out.push(m[0]);
   }
-  return PASS;
+  return out;
 }
+const c01 = (srcs: Src[]): Status => (k01(srcs).length ? FAIL : PASS);
 
 function classifyName(name: string): Rx | null {
   const spaced = name.replace(/([a-z0-9])([A-Z])/g, "$1 $2");
@@ -134,20 +140,23 @@ function classifyName(name: string): Rx | null {
   return null;
 }
 
-function c02(srcs: Src[]): Status {
+function k02(srcs: Src[]): string[] {
   const real = (v: string) => !search(R.c02.placeholder, v) && new Set(cp(v)).size > 2;
+  const out: string[] = [];
   for (const [, t] of srcs) {
-    if (search(R.c02.toss, t) || search(R.c02.kakaoAk, t)) return FAIL;
+    for (const m of all(R.c02.toss, t)) out.push(m[0]);
+    for (const m of all(R.c02.kakaoAk, t)) out.push(m.groups!.val);
     for (const r of [R.c02.namedQuoted, R.c02.namedEnv]) {
       for (const m of all(r, t)) {
         const name = m.groups!.name, val = m.groups!.val;
         const shape = classifyName(name);
-        if (shape && full(shape, val) && real(val)) return FAIL;
+        if (shape && full(shape, val) && real(val)) out.push(val);
       }
     }
   }
-  return PASS;
+  return out;
 }
+const c02 = (srcs: Src[]): Status => (k02(srcs).length ? FAIL : PASS);
 
 function jwtRole(token: string): unknown {
   try {
@@ -160,30 +169,61 @@ function jwtRole(token: string): unknown {
   } catch { return null; }
 }
 
-function c03(srcs: Src[]): Status {
+function k03(srcs: Src[]): string[] {
+  const out: string[] = [];
   for (const [, t] of srcs) {
-    for (const m of all(R.c03.jwt, t)) if (jwtRole(m[0]) === "service_role") return FAIL;
-    if (search(R.c03.sbSecret, t)) return FAIL;
-    if (search(R.c03.serviceAccount, t) && search(R.c03.privateKey, t)) return FAIL;
+    for (const m of all(R.c03.jwt, t)) if (jwtRole(m[0]) === "service_role") out.push(m[0]);
+    for (const m of all(R.c03.sbSecret, t)) out.push(m[0]);
+    if (search(R.c03.serviceAccount, t)) for (const m of all(R.c03.privateKey, t)) out.push(m.groups!.body);
     for (const m of all(R.c03.dbUrl, t)) {
       if (search(R.c03.pwPlaceholder, m.groups!.pw) || matchStart(R.c03.localHost, m.groups!.host)) continue;
-      return FAIL;
+      out.push(m[0]);
     }
   }
-  return PASS;
+  return out;
+}
+const c03 = (srcs: Src[]): Status => (k03(srcs).length ? FAIL : PASS);
+
+// ── 4 .env 파일 + git 기록 (scanner/checks/check_04_secret_files.py check·history_findings) ──
+const isSecretFile = (path: string) => {
+  const name = baseName(path);
+  return (matchStart(R.c04.envName, name) && !search(R.c04.notReal, name)) || (name === "secrets.toml" && parts(path).includes(".streamlit"));
+};
+const filled = (text: string) => all(R.c04.line, text).some((m) => !matchStart(R.c04.placeholder, pyStrip(m[2].split(" #")[0])));
+/** zip·폴더의 `.git`: 객체·refs 파일, 또는 너무 커서 못 읽음. 붙여넣기·`.git` 없음 = null. */
+export type GitInput = { files: Map<string, Uint8Array> } | { error: string } | null;
+
+function historyProblems(files: CodeFile[], gitFiles: Map<string, Uint8Array>): [boolean, boolean] {
+  const h = readHistory(gitFiles, (typeof performance !== "undefined" ? performance.now() : Date.now()) + GIT_TIME_MS);
+  const dec = new TextDecoder();
+  let env = false;
+  const old: Src[] = [];
+  for (const b of h.blobs) {
+    const body = h.texts.get(b.sha);
+    if (!body || skipPath(b.path) || R.input.lockfiles.includes(baseName(b.path))) continue;
+    const text = normalize(b.path, dec.decode(body));
+    if (isSecretFile(b.path)) { if (filled(text)) env = true; continue; }
+    if (!h.headBlobs.has(b.sha)) old.push([`커밋 ${b.commit}의 ${b.path}`, text]);
+  }
+  const keys = (s: Src[]) => [...k01(s), ...k02(s), ...k03(s)];
+  const now = new Set(keys(sources(files)));
+  let gone = false;
+  for (const src of old) {
+    if (gone || env) break;
+    tick();
+    gone = keys([src]).some((k) => !now.has(k));
+  }
+  return [env || gone, h.truncated];
 }
 
-// ── 4 .env 파일 (무료: 지금 파일만) ──
-function c04(files: CodeFile[]): Status {
-  for (const f of files) {
-    const name = baseName(f.path);
-    const env = matchStart(R.c04.envName, name) && !search(R.c04.notReal, name);
-    if (!(env || (name === "secrets.toml" && parts(f.path).includes(".streamlit")))) continue;
-    for (const m of all(R.c04.line, f.text)) {
-      if (!matchStart(R.c04.placeholder, pyStrip(m[2].split(" #")[0]))) return FAIL;
-    }
-  }
-  return NC;
+function c04(files: CodeFile[], git: GitInput): Status {
+  const found = files.some((f) => isSecretFile(f.path) && filled(f.text));
+  if (git === null) return found ? FAIL : NC;
+  if ("error" in git) return found ? FAIL : UNK;
+  let problem: boolean, truncated: boolean;
+  try { [problem, truncated] = historyProblems(files, git.files); } catch { return found ? FAIL : UNK; }
+  if (found || problem) return FAIL;
+  return truncated ? UNK : PASS;
 }
 
 // ── 공통: 코드 파일, HTML ──
@@ -230,6 +270,48 @@ function c11(srcs: Src[]): Status {
   }
   const byPath = new Map(cs);
   return bulk.some((p) => !search(R.lite.confirmHint, byPath.get(p) ?? "")) ? FAIL : NC;
+}
+
+// ── 9 인젝션: 같은 줄에 값 끼워 넣기가 보이는 확실한 꼴만 (scanner/quick.py _check_09_lite) ──
+function c09(srcs: Src[]): Status {
+  const cs = codeSrcs(srcs);
+  for (const [, t] of cs) for (const line of splitlines(t)) {
+    if (matchStart(R.c09.comment, line)) continue;
+    if (R.c09.fail.some(([, p]) => search(p as Rx, line))) return FAIL;
+  }
+  return cs.some(([, t]) => R.c09.loc.some((p) => search(p, t))) ? NC : PASS;
+}
+
+// ── 29 데이터 보내는 곳 (판정 없음, scanner/checks/check_29_data_destinations.py hosts_in_code) ──
+const KNOWN = Object.keys(R.c29.known).sort((a, b) => b.length - a.length);
+export function category(host: string): string {
+  const h = host.toLowerCase();
+  for (const k of KNOWN) if (h === k || h.endsWith("." + k)) return (R.c29.known as Record<string, string>)[k];
+  return "기타";
+}
+function hostsInCode(srcs: Src[]): string[] {
+  const C = R.c29, found: string[] = [];
+  const add = (host: string) => {
+    host = host.toLowerCase().replace(/\.+$/, "");
+    if (!search(C.reserved, host) && !found.includes(host)) found.push(host);
+  };
+  for (const [path, text] of srcs) {
+    if (!endsWithAny(path, C.codeExt)) continue;
+    const lines = splitlines(text);
+    lines.forEach((line, i) => {
+      if (matchStart(C.comment, line)) return;
+      const near = lines.slice(Math.max(0, i - 2), i + 1).join("\n");
+      for (const m of all(C.url, line)) if (search(C.netLine, near) || category(m[1]) !== "기타") add(m[1]);
+      for (const m of all(C.dbUrl, line)) add(m[1]);
+    });
+    for (const [p, host] of C.sdks as [Rx, string][]) if (search(p, text)) add(host);
+  }
+  return found;
+}
+const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+function sends(srcs: Src[]): { host: string; kind: string }[] {
+  return hostsInCode(srcs).map((host) => ({ host, kind: category(host) }))
+    .sort((a, b) => Number(a.kind === "기타") - Number(b.kind === "기타") || cmp(a.kind, b.kind) || cmp(a.host, b.host));
 }
 
 // ── 8 넓은 권한 ──
@@ -482,13 +564,15 @@ export type QuickResult = {
   alarms: { id: number; title: string; reissue: boolean }[]; clear: boolean; blocked: boolean;
   grades: { key: string; name: string; grade: Grade | null; why: string }[];
   others: { name: string; ok: boolean }[]; polish: { name: string; ok: boolean }[];
+  sends?: { host: string; kind: string }[]; sends_more?: number;
 };
 
-export function codeResults(files: CodeFile[], complete = false): Map<number, Status> {
+export function codeResults(files: CodeFile[], complete = false, git: GitInput = null): Map<number, Status> {
   const srcs = sources(files);
   const st = new Map<number, Status>([
-    [1, c01(srcs)], [2, c02(srcs)], [3, c03(srcs)], [4, c04(files)], [5, c05(srcs, complete)], [8, c08(srcs, complete)],
+    [1, c01(srcs)], [2, c02(srcs)], [3, c03(srcs)], [4, c04(files, git)], [5, c05(srcs, complete)], [8, c08(srcs, complete)], [9, c09(srcs)],
     [11, c11(srcs)], [19, c19(srcs)], [21, c21(files, srcs, complete)], [30, c30(srcs)], [31, c31(srcs, complete)],
+    [29, srcs.some(([p]) => endsWithAny(p, R.c29.codeExt)) ? "정보" : NC],
   ]);
   if (complete) { st.set(13, c13(files, complete)); st.set(20, c20(files, complete)); }
   const entry = htmlEntry(srcs);
@@ -547,13 +631,15 @@ export function summarize(st: Map<number, Status>, files: CodeFile[], seconds: n
   groups.sort((a, b) => order[String(a.grade)] - order[String(b.grade)]);
   const pf = (m: Record<string, string>) => Object.entries(m).filter(([i]) => st.get(+i) === PASS || st.get(+i) === FAIL).map(([i, name]) => ({ name, ok: st.get(+i) === PASS }));
   const unknownAlarm = S.alarmItems.some((i) => st.get(i) === "확인 불가");
-  return { mode: "quick_code", seconds, alarms, clear: !alarms.length && !unknownAlarm, blocked: false, grades: groups, others: pf(S.otherTitles), polish: pf(S.polishTitles) };
+  const hosts = sends(sources(files));
+  return { mode: "quick_code", seconds, alarms, clear: !alarms.length && !unknownAlarm, blocked: false, grades: groups, others: pf(S.otherTitles), polish: pf(S.polishTitles),
+    sends: hosts.slice(0, R.c29.sendsMax), sends_more: Math.max(0, hosts.length - R.c29.sendsMax) };
 }
 
 /** 프로젝트 전체(zip·폴더) 점검: complete=True (lockfile·README·의존성 목록이 없다고 단정할 수 있음). */
-export function quickProject(files: CodeFile[]): QuickResult {
+export function quickProject(files: CodeFile[], git: GitInput = null): QuickResult {
   const t = typeof performance !== "undefined" ? performance.now() : Date.now();
-  const st = codeResults(files, true);
+  const st = codeResults(files, true, git);
   const now = typeof performance !== "undefined" ? performance.now() : Date.now();
   return summarize(st, files, Math.round(now - t) / 1000, true);
 }
