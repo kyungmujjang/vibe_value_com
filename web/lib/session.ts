@@ -71,6 +71,19 @@ export function isAdmin(nickname: string | null | undefined): boolean {
   return (process.env.ADMIN_NICKNAMES || "").split(",").map((s) => s.trim()).filter(Boolean).includes(nickname);
 }
 
+/** 운영자 이메일 (서버 환경 변수 ADMIN_EMAILS, 쉼표). 2026-12-02 사용자: "운영자"처럼 막힌 닉네임을 운영자가 쓰려면.
+ *  운영 권한은 닉네임(ADMIN_NICKNAMES)으로 판단하므로, 운영자 닉네임은 이 이메일로 로그인한 계정만 가입 때 가질 수 있음
+ *  (아니면 아무나 먼저 "운영자"로 가입해 권한을 가져감). 같은 닉네임은 DB에서 하나뿐이라 한 번 가지면 남이 못 씀. */
+export function isAdminEmail(email: string | null | undefined): boolean {
+  if (!email) return false;
+  const e = email.trim().toLowerCase();
+  return (process.env.ADMIN_EMAILS || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean).includes(e);
+}
+/** 이 닉네임으로 이 이메일 계정이 가입해도 되나: 운영자 닉네임이면 운영자 이메일만, 아니면 누구나. */
+export function adminSignupAllowed(nickname: string, email: string | null | undefined): boolean {
+  return !isAdmin(nickname) || isAdminEmail(email);
+}
+
 /** 가입 동의: 약관·개인정보 수집·이용·만 14세 이상 셋 다 필수. 바뀌면 TERMS_VERSION을 올림. */
 export const TERMS_VERSION = "2026-12-02";
 export function checkAgree(a: unknown): boolean {
@@ -117,10 +130,11 @@ export function needsRefresh(access: string | undefined, nowSec = Math.floor(Dat
 export const NICK = /^[가-힣a-zA-Z0-9_]{2,12}$/;
 const RESERVED = /운영자|관리자|admin|vibel|손님|탈퇴/i; // 탈퇴 = 탈퇴한 작성자 표시 (2026-12-01)
 
-export function checkNickname(n: unknown): { ok: true; value: string } | { ok: false; error: string } {
+/** allowReserved: 운영자 닉네임을 운영자 이메일 계정이 가입할 때만 true (2026-12-02, adminSignupAllowed). */
+export function checkNickname(n: unknown, allowReserved = false): { ok: true; value: string } | { ok: false; error: string } {
   const v = typeof n === "string" ? n.trim() : "";
   if (!NICK.test(v)) return { ok: false, error: "닉네임은 한글·영문·숫자·_ 2~12자" };
-  if (RESERVED.test(v)) return { ok: false, error: "쓸 수 없는 닉네임" };
+  if (RESERVED.test(v) && !allowReserved) return { ok: false, error: "쓸 수 없는 닉네임" };
   return { ok: true, value: v };
 }
 

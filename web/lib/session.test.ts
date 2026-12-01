@@ -155,3 +155,17 @@ test("알림 띠: 120자·한 줄, 링크는 우리 사이트 안 주소만", ()
   assert.equal(checkNotice("공지", "//evil.example"), null);
   assert.equal(checkNotice("공지", "/p/1\"onmouseover"), null);
 });
+
+import { adminSignupAllowed, isAdminEmail } from "./session.ts";
+test("운영자 닉네임: 운영자 이메일 계정만, 그때는 막힌 말도 허용 (2026-12-02)", () => {
+  process.env.ADMIN_NICKNAMES = "운영자";
+  process.env.ADMIN_EMAILS = "Boss@Example.com";
+  assert.equal(isAdminEmail("boss@example.com"), true);
+  assert.equal(isAdminEmail("other@example.com"), false);
+  assert.equal(adminSignupAllowed("운영자", "boss@example.com"), true);
+  assert.equal(adminSignupAllowed("운영자", "other@example.com"), false);   // 남이 먼저 "운영자"로 가입 못 함
+  assert.equal(adminSignupAllowed("코딩곰", "other@example.com"), true);
+  assert.equal(checkNickname("운영자").ok, false);
+  assert.equal(checkNickname("운영자", true).ok, true);
+  delete process.env.ADMIN_NICKNAMES; delete process.env.ADMIN_EMAILS;
+});

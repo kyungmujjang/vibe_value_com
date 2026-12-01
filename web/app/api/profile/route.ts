@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { changeNickname, createProfile, currentUser, deleteAccount, signOut } from "@/lib/auth";
-import { COOKIE, TERMS_VERSION, checkAgree, checkNickname, isAdmin, sameOrigin } from "@/lib/session";
+import { COOKIE, TERMS_VERSION, adminSignupAllowed, checkAgree, checkNickname, isAdmin, sameOrigin } from "@/lib/session";
 
 export async function POST(req: NextRequest) {
   if (!sameOrigin(req.headers.get("origin"), req.headers.get("host"))) return NextResponse.json({ error: "잘못된 요청" }, { status: 403 });
@@ -10,7 +10,11 @@ export async function POST(req: NextRequest) {
   // 이메일 필수 (2026-12-02 사용자): 유출 통지 등 꼭 필요한 알림을 보낼 곳. 카카오에서 이메일 제공을 거절한 계정은 가입 안 됨
   if (!me.hasEmail) return NextResponse.json({ error: "이메일 제공 동의 필요" }, { status: 400 });
   const body = await req.json().catch(() => ({}));
-  const nick = checkNickname((body as { nickname?: unknown }).nickname);
+  const raw = (body as { nickname?: unknown }).nickname;
+  const want = typeof raw === "string" ? raw.trim() : "";
+  // 운영자 닉네임(ADMIN_NICKNAMES)은 운영자 이메일(ADMIN_EMAILS) 계정만 — 그 경우엔 "운영자" 같은 막힌 말도 허용 (2026-12-02)
+  if (!adminSignupAllowed(want, me.email)) return NextResponse.json({ error: "쓸 수 없는 닉네임" }, { status: 400 });
+  const nick = checkNickname(raw, isAdmin(want));
   if (!nick.ok) return NextResponse.json({ error: nick.error }, { status: 400 });
   if (!checkAgree((body as { agree?: unknown }).agree)) return NextResponse.json({ error: "필수 동의 필요" }, { status: 400 });
   try {
