@@ -42,6 +42,7 @@ class H(http.server.BaseHTTPRequestHandler):
             data=[dict(id="00000000-0000-4000-8000-000000000001",nickname=__import__("os").environ["MOCK_NICK"])]
         elif "/rest/v1/llm_budget" in self.path: data=[dict(monthly_usd="1.00",updated_at=t(60))]  # 운영 화면 예산 확인용
         elif "/rest/v1/llm_usage" in self.path: data=[dict(usd="0.23")]
+        elif "/rest/v1/site_notice" in self.path: data=[dict(text="점검 12/3 02:00~03:00 · 글쓰기 잠시 멈춤",link="/p/9",enabled=__import__("os").environ.get("MOCK_NOTICE","1")=="1")]  # MOCK_NOTICE=0이면 꺼진 상태  # 알림 띠 확인용
         elif "/rest/v1/mail_usage" in self.path: data=[dict(day=(now+datetime.timedelta(hours=9)).date().isoformat(),n=86),dict(day="2026-12-01",n=0)]  # 운영 화면 메일 수 확인용
         elif "/rest/v1/reports" in self.path:  # 신고 목록 확인용
             data=[dict(target="post",target_id=7,reason="스팸·광고",created_at=t(3)),dict(target="post",target_id=7,reason="스팸·광고",created_at=t(4)),dict(target="post",target_id=7,reason="기타",created_at=t(8)),

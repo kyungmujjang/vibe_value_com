@@ -9,7 +9,9 @@ export async function GET(req: NextRequest) {
   const next = safeNext(req.nextUrl.searchParams.get("next"));
   const { verifier, challenge } = makePkce();
   const callback = new URL("/auth/callback", req.url).toString();
-  const res = NextResponse.redirect(authorizeUrl(provider, callback, challenge, SCOPES[provider]));
+  // ask=email: 카카오에서 이메일 제공을 거절했던 계정에 이메일 항목만 다시 물음 (2026-12-02, 가입에 이메일 필수)
+  const scopes = provider === "kakao" && req.nextUrl.searchParams.get("ask") === "email" ? "account_email" : SCOPES[provider];
+  const res = NextResponse.redirect(authorizeUrl(provider, callback, challenge, scopes));
   res.cookies.set(COOKIE.pkce, JSON.stringify({ v: verifier, n: next }), cookieOpts(600));
   return res;
 }

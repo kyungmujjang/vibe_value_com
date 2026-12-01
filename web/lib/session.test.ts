@@ -145,3 +145,13 @@ test("비밀번호 스위치가 닫는 주소", () => {
   assert.ok(!isPasswordPath("/api/auth/unlink"));
   assert.ok(!isPasswordPath("/login"));
 });
+
+import { checkNotice } from "./noticeText.ts";
+test("알림 띠: 120자·한 줄, 링크는 우리 사이트 안 주소만", () => {
+  assert.deepEqual(checkNotice(" 점검\n12/3 ", "/p/9"), { text: "점검 12/3", link: "/p/9" });
+  assert.deepEqual(checkNotice("공지", ""), { text: "공지", link: null });
+  assert.equal(checkNotice("가".repeat(121), ""), null);
+  assert.equal(checkNotice("공지", "https://evil.example"), null);
+  assert.equal(checkNotice("공지", "//evil.example"), null);
+  assert.equal(checkNotice("공지", "/p/1\"onmouseover"), null);
+});

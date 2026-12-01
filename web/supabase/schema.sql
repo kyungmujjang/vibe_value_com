@@ -458,3 +458,17 @@ end $$;
 revoke all on function public.bump_mail() from public, anon, authenticated;
 grant execute on function public.bump_mail() to service_role;
 notify pgrst, 'reload schema';
+
+-- ── 사이트 알림 띠 (2026-12-02): 운영자가 운영 화면에서 한 줄 쓰고 켜고 끔 → 모든 화면 맨 위 버건디 띠 (사고·점검·서비스 종료 공지). 서버만 읽고 씀. 머지 전에 SQL Editor에서 먼저 실행 ──
+create table if not exists public.site_notice (
+  id int primary key default 1 check (id = 1),
+  text text not null default '' check (char_length(text) <= 120),
+  link text check (link is null or (char_length(link) <= 200 and link ~ '^/')),   -- 우리 사이트 안 주소만 (예: /p/123)
+  enabled boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+insert into public.site_notice (id) values (1) on conflict (id) do nothing;
+alter table public.site_notice enable row level security;
+revoke all on public.site_notice from anon, authenticated;
+grant select, insert, update on public.site_notice to service_role;
+notify pgrst, 'reload schema';

@@ -27,7 +27,7 @@ export default function WithdrawButton() {
       </ul>
       <label className="leave-ok">
         <input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />
-        <span>탈퇴 뒤에는 남은 글·댓글을 지울 수 없다는 것을 확인했습니다.</span>
+        <span>위 주의사항을 모두 읽었고, 탈퇴 뒤에는 남은 글·댓글을 지울 수 없다는 것을 확인했습니다.</span>
       </label>
       <div className="leave-acts">
         <button type="button" className="btn ghost" disabled={busy} onClick={() => { setOpen(false); setOk(false); setFailed(false); }}>취소</button>

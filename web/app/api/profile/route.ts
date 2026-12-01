@@ -7,6 +7,8 @@ export async function POST(req: NextRequest) {
   const me = await currentUser();
   if (!me) return NextResponse.json({ error: "로그인 필요" }, { status: 401 });
   if (me.nickname) return NextResponse.json({ error: "이미 정함" }, { status: 409 });
+  // 이메일 필수 (2026-12-02 사용자): 유출 통지 등 꼭 필요한 알림을 보낼 곳. 카카오에서 이메일 제공을 거절한 계정은 가입 안 됨
+  if (!me.hasEmail) return NextResponse.json({ error: "이메일 제공 동의 필요" }, { status: 400 });
   const body = await req.json().catch(() => ({}));
   const nick = checkNickname((body as { nickname?: unknown }).nickname);
   if (!nick.ok) return NextResponse.json({ error: nick.error }, { status: 400 });
