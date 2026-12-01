@@ -143,7 +143,7 @@
 ## 9. 구조·배포
 | 부분 | 위치 | 배포 |
 |---|---|---|
-| 웹 (Next.js 16·React 19) | `web/` | Vercel `vibe-value-com` (Root `web`, 서울 `icn1`) **https://vibellonia.com**(2026-12-01 가비아 구매, 대표 주소 = `metadataBase`) · 옛 https://vibe-value-com.vercel.app |
+| 웹 (Next.js 16·React 19) | `web/` | Vercel `vibe-value-com` (Root `web`, 서울 `icn1`) **https://www.vibellonia.com**(2026-12-01 가비아 구매, www가 대표 = `metadataBase`, 맨 도메인은 Vercel이 www로 넘김) · 옛 https://vibe-value-com.vercel.app |
 | 무료 채점 서버 (FastAPI, requests만) | `scanner/quick_api.py` ← `api/index.py` | Vercel 두 번째 프로젝트 `vibel-scanner.vercel.app` (Root 맨 위) — **스캐너를 고치면 이쪽도 다시 배포돼야 반영** |
 | 정밀 채점 (브라우저·LLM) | `scanner/api.py`·`url_scan.py`·`browser_session.py` | **호스팅 안 함** (정할 것) |
 | DB·로그인·사진 | Supabase **VIBEL** `pwdqiuqabjvdnqdochsh`(서울) | 구조 `web/supabase/schema.sql`. 브라우저는 읽기만(열 단위 권한·RLS), 쓰기는 서버 secret 키만 |
