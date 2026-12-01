@@ -50,6 +50,7 @@ a:hover { color: var(--ink); }
 .btn.ghost:disabled, .btn.ghost:disabled:hover { background: #fff; color: var(--ink); }
 .btn.yellow:disabled, .btn.yellow:disabled:hover { background: var(--yellow); color: var(--ink); }
 .btn.ghost:hover { background: var(--soft); color: var(--ink); }
+.btn.brand, .btn.brand:hover { background: var(--brand); color: #fff; }
 /* 로그인 버튼: 카카오·구글 버튼 가이드 색 (카카오 #FEE500 + 검정 85%, 구글 흰 바탕 + 테두리) */
 .btn.login-kakao, .btn.login-kakao:hover { background: #FEE500; color: rgba(0,0,0,.85); }
 .btn.login-google, .btn.login-google:hover { background: #fff; color: #1F1F1F; border: 1px solid #747775; }
@@ -65,6 +66,8 @@ a:hover { color: var(--ink); }
 .badge { font-family: 'Orbitron', sans-serif; font-size: 12px; color: var(--ink); background: var(--yellow); padding: 2px 7px; border-radius: 999px; flex: none; }
 .anon { color: var(--muted); }
 .member { font-weight: 700; }
+a.member { text-decoration: none; }
+a.member:hover { text-decoration: underline; }
 .empty { padding: 40px 0; text-align: center; color: var(--muted); font-size: 14px; }
 .box { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
 .box.dark { background: var(--brand-deep); color: #fff; border: none; }
@@ -167,6 +170,7 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 .search { display: flex; gap: 6px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .search .input { flex: 1 1 180px; }
 .search .btn { min-height: 44px; }
+.search .search-by { flex: 0 0 auto; width: auto; min-height: 44px; padding-right: 8px; }
 .search-tg { display: none; }
 .row:focus-visible, .bnav a:focus-visible, .btn:focus-visible, .nav a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .tag { color: var(--muted); margin-left: 1px; }
@@ -189,6 +193,14 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 .agree label + label { border-top: 1px solid var(--line); }
 .agree input { width: 18px; height: 18px; accent-color: var(--brand); flex: none; }
 .agree a { color: var(--ink); }
+.agree-notice { margin: 0; padding: 0 12px 10px 40px; display: flex; flex-direction: column; gap: 2px; color: var(--muted); }
+.agree-notice div { display: flex; gap: 8px; }
+.agree-notice dt { flex: none; width: 28px; font-weight: 700; }
+.agree-notice dd { margin: 0; }
+.agree-notice + label { border-top: 1px solid var(--line); }
+.nick-change { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; }
+.nick-change .nick-row { display: flex; gap: 6px; }
+.nick-change .input { flex: 1 1 auto; min-width: 0; }
 
 /* ── 점검 등급 카드 (글 화면, 2026-11-29) ── */
 .gc { margin-top: 18px; }

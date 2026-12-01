@@ -71,7 +71,9 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
           <h1 className="post-h"><span className={`head h-${post.head}`}>{headLabel(post.head)}</span>{post.title}</h1>
         )}
         <div className="meta">
-          <span className="member">{post.author?.nickname ?? "탈퇴"}</span>
+          {post.author?.nickname
+            ? <Link href={`/?by=author&q=${encodeURIComponent(post.author.nickname)}`} className="member">{post.author.nickname}</Link>
+            : <span className="member">탈퇴</span>}
           <span>{shortTime(post.created_at)}{post.edited_at ? " · 수정됨" : ""}</span>
           <span>조회 {post.views}</span>
           <a href="#comments">댓글 {comments.length}</a>
@@ -110,11 +112,11 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
           {comments.map((c) => (
             <div key={c.id} className="comment">
               <div className="c-h">
-                {c.author_id ? <b className="c-who">{c.author?.nickname ?? "탈퇴"}</b> : <span className="c-who anon">{c.anon_nick}<span className="tag">{c.anon_no}</span></span>}
+                {c.author_id || !c.anon_nick ? <b className="c-who">{c.author?.nickname ?? "탈퇴"}</b> : <span className="c-who anon">{c.anon_nick}<span className="tag">{c.anon_no}</span></span>}
                 <span className="c-time">{shortTime(c.created_at)}</span>
               </div>
               <span className="body">{c.body}</span>
-              <CommentMenu id={c.id} body={c.body} canEdit={!c.author_id ? "anon" : me?.nickname && me.id === c.author_id ? "member" : null} admin={admin} />
+              <CommentMenu id={c.id} body={c.body} canEdit={!c.author_id && c.anon_nick ? "anon" : me?.nickname && me.id === c.author_id ? "member" : null} admin={admin} />
             </div>
           ))}
           <CommentForm postId={post.id} siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""} member={me?.nickname ?? null} />

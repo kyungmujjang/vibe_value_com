@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import HideButton from "@/components/HideButton";
+import PurgeButton from "@/components/PurgeButton";
 import { currentUser } from "@/lib/auth";
 import BudgetForm from "@/components/BudgetForm";
-import { BUDGET_MAX, getBudget, listReported, type Reported } from "@/lib/moderation";
+import { BUDGET_MAX, getBudget, listHidden, listReported, type HiddenItem, type Reported } from "@/lib/moderation";
 import { isAdmin } from "@/lib/session";
 import { shortTime } from "@/lib/time";
 
@@ -19,6 +20,8 @@ export default async function Reports() {
   let failed = false;
   try { list = await listReported(); } catch { failed = true; }
   const budget = await getBudget();
+  let hidden: HiddenItem[] = [];
+  try { hidden = await listHidden(); } catch { /* 아래 목록만 비움 */ }
   return (
     <div className="wrap layout">
       <main className="main" style={{ maxWidth: 860, margin: "0 auto" }}>
@@ -52,7 +55,21 @@ export default async function Reports() {
                 </span>
                 <span className="mod-why">{Object.entries(r.reasons).map(([k, v]) => `${k === "남의 앱 점수" ? "남의 앱 점검 결과" : k} ${v}`).join(" · ")} · {shortTime(r.last)}</span>
               </span>
-              {!r.gone && <span className="c-acts"><HideButton target={r.target} id={r.id} hidden={r.hidden} /></span>}
+              {!r.gone && <span className="c-acts"><HideButton target={r.target} id={r.id} hidden={r.hidden} />{r.hidden && <PurgeButton target={r.target} id={r.id} />}</span>}
+            </li>
+          ))}
+        </ul>
+        {/* 숨긴 것 (2026-12-01): 신고 없이 숨긴 것도. 숨긴 동안 기록·사진이 남으므로 다 본 것은 완전 삭제 */}
+        <h2 className="mod-h">숨긴 글·댓글</h2>
+        {hidden.length === 0 && <p className="empty">없음</p>}
+        <ul className="mod">
+          {hidden.map((h) => (
+            <li key={`${h.target}:${h.id}`} className="mod-hidden">
+              <span className="mod-body">
+                <span className="mod-t"><em>{h.target === "post" ? "글" : "댓글"}</em><span>{h.title}</span></span>
+                <span className="mod-why">숨김 {shortTime(h.at)}</span>
+              </span>
+              <span className="c-acts"><HideButton target={h.target} id={h.id} hidden /><PurgeButton target={h.target} id={h.id} /></span>
             </li>
           ))}
         </ul>

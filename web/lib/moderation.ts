@@ -1,7 +1,8 @@
 // 운영자 신고 처리 (2026-12-01 사용자 결정): 신고 목록 + 숨김·되살리기. 서버 전용, secret 키.
 // 숨김 = deleted_at에 시각을 넣음 → DB 읽기 규칙("지운 글 빼고 읽기")으로 목록·글 화면에서 바로 사라짐. 되살리기 = deleted_at 비움.
-// 기록은 지우지 않음 (잘못 숨긴 것을 되돌릴 수 있게). 자동 숨김은 여전히 없음 (IP 바꿔 여러 명인 척 가능).
+// 숨김은 기록을 남김 (잘못 숨긴 것을 되돌릴 수 있게). 숨긴 것만 "완전 삭제"로 지움(2026-12-01, 사진까지). 자동 숨김·자동 삭제 없음.
 import "server-only";
+import { purgeHiddenPost } from "./appStore";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const SECRET = process.env.SUPABASE_SECRET_KEY || "";
@@ -65,6 +66,31 @@ export async function setHidden(target: "post" | "comment", id: number, hide: bo
     }
   }
   return true;
+}
+
+export type HiddenItem = { target: "post" | "comment"; id: number; title: string; at: string };
+
+/** 숨긴 글·댓글 (신고 없이 숨긴 것도). 숨긴 순 최근 100개씩. */
+export async function listHidden(): Promise<HiddenItem[]> {
+  if (!URL_ || !SECRET) throw new Error("서버 설정 없음");
+  const [p, c] = await Promise.all([
+    get<{ id: number; title: string; deleted_at: string }[]>("posts?select=id,title,deleted_at&deleted_at=not.is.null&order=deleted_at.desc&limit=100"),
+    get<{ id: number; body: string; deleted_at: string }[]>("comments?select=id,body,deleted_at&deleted_at=not.is.null&order=deleted_at.desc&limit=100"),
+  ]);
+  return [
+    ...p.map((x) => ({ target: "post" as const, id: x.id, title: x.title, at: x.deleted_at })),
+    ...c.map((x) => ({ target: "comment" as const, id: x.id, title: x.body.slice(0, 80), at: x.deleted_at })),
+  ].sort((a, b) => b.at.localeCompare(a.at));
+}
+
+/** 숨긴 글·댓글 완전 삭제 (2026-12-01). 숨긴 것만 지워짐(숨기지 않은 것은 조건에 안 걸림). 지운 게 있으면 true. */
+export async function purgeHidden(target: "post" | "comment", id: number): Promise<boolean> {
+  if (!URL_ || !SECRET) return false;
+  if (target === "post") return purgeHiddenPost(id);
+  const res = await fetch(`${URL_}/rest/v1/comments?id=eq.${id}&deleted_at=not.is.null`, {
+    method: "DELETE", headers: { ...auth(), Prefer: "return=representation" }, cache: "no-store",
+  });
+  return res.ok && ((await res.json()) as unknown[]).length === 1; // 숨길 때 댓글 수를 이미 뺐으므로 다시 안 뺌
 }
 
 // ── LLM 월 예산 (2026-12-01 사용자: "언제든 설정을 바꿀 수 있게") ── 채점 서버(scanner/llm/budget.py DbMonthlyBudget)가 1분마다 다시 읽음

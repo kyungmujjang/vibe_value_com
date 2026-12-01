@@ -30,6 +30,12 @@ export function cleanQuery(q: unknown): string {
   return q.replace(/[*,().:"'\\%_<>[\]{}|;&=!?#\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 30);
 }
 
+/** 작성자 검색어 (2026-12-01): 닉네임 글자(한글·영문·숫자·_)만, 12자까지. */
+export function cleanNick(q: unknown): string {
+  if (typeof q !== "string") return "";
+  return q.replace(/[^가-힣a-zA-Z0-9_]/g, "").slice(0, 12);
+}
+
 export const REPORT_REASONS = ["스팸·광고", "욕설·혐오", "개인정보·비밀 키", "남의 앱 점수", "사칭", "악성 링크", "기타"] as const;
 export type ReportTarget = "post" | "comment";
 

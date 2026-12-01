@@ -396,3 +396,44 @@ begin
 end $$;
 revoke all on function public.purge_auth_logs() from public, anon, authenticated;
 select cron.schedule('purge-auth-logs', '27 3 * * *', 'select public.purge_auth_logs()');  -- 매일 새벽(UTC 3:27)
+
+-- ═══ 2026-12-01: 약관·처리방침 구멍 정리. 머지 전에 Supabase SQL Editor에서 먼저 실행 ═══
+-- (거꾸로 하면 탈퇴 때 그 사람 글이 전부 지워짐 — 옛 규칙 on delete cascade)
+
+-- ① 탈퇴해도 글·사진·남의 댓글은 남기고 작성자만 비움(화면 "탈퇴")
+alter table public.posts alter column author_id drop not null;
+alter table public.posts drop constraint if exists posts_author_id_fkey;
+alter table public.posts add constraint posts_author_id_fkey foreign key (author_id) references public.profiles(id) on delete set null;
+-- 댓글: 회원 댓글은 작성자만 비움. 옛 검사(회원·비회원 중 하나는 꼭 있음)가 탈퇴를 막으므로 바꿈
+do $$ declare r record; begin
+  for r in select conname from pg_constraint
+           where conrelid = 'public.comments'::regclass and contype = 'c' and pg_get_constraintdef(oid) like '%anon_nick%' and pg_get_constraintdef(oid) not like '%char_length%'
+  loop execute format('alter table public.comments drop constraint %I', r.conname); end loop;
+  for r in select conname from pg_constraint
+           where conrelid = 'public.comments'::regclass and contype = 'c' and pg_get_constraintdef(oid) like '%anon_pw_hash%'
+  loop execute format('alter table public.comments drop constraint %I', r.conname); end loop;
+end $$;
+-- 비회원 댓글이면 비밀번호 해시·번호 필수, 회원(또는 탈퇴한 회원) 댓글이면 비회원 칸 없음
+alter table public.comments add constraint comments_who check (
+  (anon_nick is null and anon_pw_hash is null) or (author_id is null and anon_pw_hash is not null and anon_no is not null));
+
+-- ② 기간이 지난 기록은 새 요청이 없어도 지움 (처리방침 2번의 숫자 그대로)
+create or replace function public.purge_expired() returns int
+language plpgsql security definer set search_path = public as $$
+declare n int := 0; m int;
+begin
+  delete from public.score_cache where at < now() - interval '10 minutes';
+  get diagnostics m = row_count; n := n + m;
+  delete from public.reports where created_at < now() - interval '90 days';
+  get diagnostics m = row_count; n := n + m;
+  delete from public.rate_limits where day < (now() at time zone 'Asia/Seoul')::date - 1;
+  get diagnostics m = row_count; n := n + m;
+  return n;
+end $$;
+revoke all on function public.purge_expired() from public, anon, authenticated;
+select cron.schedule('purge-expired', '*/10 * * * *', 'select public.purge_expired()');  -- 10분마다
+notify pgrst, 'reload schema';
+
+-- ── 닉네임 바꾸기 (2026-12-01): 30일에 한 번, 바꾼 시각. 서버만 읽음(공개 키 권한 없음). 머지 전에 SQL Editor에서 먼저 실행 ──
+alter table public.profiles add column if not exists nickname_changed_at timestamptz;
+notify pgrst, 'reload schema';

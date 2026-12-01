@@ -3,7 +3,7 @@
 // - 쓰기: secret 키 (RLS를 우회하는 관리자 키 → 서버 환경 변수에만, 브라우저 코드에 절대 안 들어감)
 import "server-only";
 import { bumpLimit } from "./limit";
-import { BEST_MIN_UP, cleanQuery } from "./post";
+import { BEST_MIN_UP, cleanNick, cleanQuery } from "./post";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const PUB = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
@@ -57,11 +57,19 @@ async function write(method: "POST" | "PATCH", path: string, body: unknown): Pro
 }
 
 /** 게시판 글 목록. head = 말머리 하나로 거름(게시판), best = 인기글. */
-export async function listPosts(opts: { page: number; head?: string; best?: boolean; q?: string }): Promise<PostRow[]> {
+export async function listPosts(opts: { page: number; head?: string; best?: boolean; q?: string; by?: "author" }): Promise<PostRow[]> {
   const from = (Math.max(1, opts.page) - 1) * PAGE_SIZE;
   let filter = "";
   if (opts.best) filter = `&up=gte.${BEST_MIN_UP}`;
   else if (opts.head && (HEADS as readonly string[]).includes(opts.head)) filter = `&head=eq.${opts.head}`;
+  if (opts.by === "author") {
+    // 작성자 검색 (2026-12-01): 닉네임 일부. 탈퇴한 작성자 글은 안 나옴(이어 붙일 닉네임 없음). _는 LIKE 와일드카드라 \_로
+    const nick = cleanNick(opts.q);
+    if (!nick) return [];
+    const cols = POST_COLS.replace("author:profiles(nickname)", "author:profiles!inner(nickname)");
+    const like = encodeURIComponent(`*${nick.replace(/_/g, "\\_")}*`);
+    return read<PostRow[]>(`posts?select=${cols}${encodeURI(filter)}&author.nickname=ilike.${like}&order=created_at.desc&offset=${from}&limit=${PAGE_SIZE}`);
+  }
   const q = cleanQuery(opts.q);
   const search = q ? `&or=${encodeURIComponent(`(title.ilike.*${q}*,body.ilike.*${q}*)`)}` : "";
   return read<PostRow[]>(`posts?select=${POST_COLS}${encodeURI(filter)}${search}&order=created_at.desc&offset=${from}&limit=${PAGE_SIZE}`);

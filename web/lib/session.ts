@@ -47,7 +47,7 @@ export function isAdmin(nickname: string | null | undefined): boolean {
 }
 
 /** 가입 동의: 약관·개인정보 수집·이용·만 14세 이상 셋 다 필수. 바뀌면 TERMS_VERSION을 올림. */
-export const TERMS_VERSION = "2026-11-29";
+export const TERMS_VERSION = "2026-12-08";
 export function checkAgree(a: unknown): boolean {
   const o = (a ?? {}) as Record<string, unknown>;
   return o.terms === true && o.privacy === true && o.age === true;
@@ -90,13 +90,21 @@ export function needsRefresh(access: string | undefined, nowSec = Math.floor(Dat
 }
 
 export const NICK = /^[가-힣a-zA-Z0-9_]{2,12}$/;
-const RESERVED = /운영자|관리자|admin|vibel|손님/i;
+const RESERVED = /운영자|관리자|admin|vibel|손님|탈퇴/i; // 탈퇴 = 탈퇴한 작성자 표시 (2026-12-01)
 
 export function checkNickname(n: unknown): { ok: true; value: string } | { ok: false; error: string } {
   const v = typeof n === "string" ? n.trim() : "";
   if (!NICK.test(v)) return { ok: false, error: "닉네임은 한글·영문·숫자·_ 2~12자" };
   if (RESERVED.test(v)) return { ok: false, error: "쓸 수 없는 닉네임" };
   return { ok: true, value: v };
+}
+
+/** 닉네임 바꾸기 간격 (2026-12-01): 30일에 한 번. 바꾼 시각 = profiles.nickname_changed_at */
+export const NICK_CHANGE_DAYS = 30;
+export function nextNickChange(changedAt: string | null | undefined, now = Date.now()): number | null {
+  if (!changedAt) return null;
+  const t = Date.parse(changedAt) + NICK_CHANGE_DAYS * 86_400_000;
+  return Number.isFinite(t) && t > now ? t : null;
 }
 
 /** 쿠키를 쓰는 POST는 우리 사이트에서 온 요청만 (다른 사이트가 몰래 보내는 요청 막기). */
