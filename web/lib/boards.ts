@@ -4,7 +4,7 @@ export type Board = { key: string; label: string; head?: string; best?: true; hr
 
 /** 말머리 화면 이름 (DB 값 "앱"은 그대로, 화면엔 "프로젝트" — 2026-11-30 사용자: "앱"은 모바일만 같음). */
 export const headLabel = (h: string) => (h === "앱" ? "프로젝트" : h);
-export type BoardGroup = { title: string | null; boards: Board[] };
+export type BoardGroup = { title: string | null; boards: Board[]; outside?: true }; // outside = 바깥 사이트 소식 (모양을 따로, 2026-12-01)
 
 export const BOARD_GROUPS: BoardGroup[] = [
   { title: null, boards: [
@@ -21,6 +21,9 @@ export const BOARD_GROUPS: BoardGroup[] = [
   { title: "결과물", boards: [
     { key: "apps", label: "프로젝트", href: "/apps" },
     { key: "skill", label: "Agent Skills", head: "스킬" }, // Impeccable 같은 Agent Skill·Cursor 규칙 등 AI 코딩 도구 설정 공유 (2026-11-30, 2026-12-01 이름 "스킬 공유" → "Agent Skills", DB 말머리는 그대로 스킬)
+  ] },
+  { title: "바깥 소식", outside: true, boards: [
+    { key: "news", label: "AI 뉴스", href: "/news" }, // AI타임스·긱뉴스 RSS 제목·링크만 (2026-12-01 사용자 결정)
   ] },
   { title: "성적표", boards: [
     { key: "check", label: "내 코드·사이트 성적표", href: "/score" },
