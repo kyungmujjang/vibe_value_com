@@ -119,3 +119,29 @@ test("닉네임 바꾸기: 30일 안이면 다음 날짜, 아니면 null", () =>
   assert.equal(nextNickChange("2026-10-01T00:00:00Z", now), null);
   assert.equal(nextNickChange("엉터리", now), null);
 });
+
+import { checkEmail, isPasswordPath, passwordProblem } from "./session.ts";
+test("이메일 형식: 흔한 꼴만, 소문자로", () => {
+  assert.equal(checkEmail(" Kim@Example.COM "), "kim@example.com");
+  assert.equal(checkEmail("no-at.example.com"), null);
+  assert.equal(checkEmail("a@b"), null);
+  assert.equal(checkEmail("a b@c.com"), null);
+  assert.equal(checkEmail(5), null);
+});
+test("비밀번호: 8자 이상·영문+숫자·72바이트·이메일 앞부분 금지", () => {
+  assert.equal(passwordProblem("abc12345"), null);
+  assert.ok(passwordProblem("abc123"));
+  assert.ok(passwordProblem("abcdefgh"));
+  assert.ok(passwordProblem("12345678"));
+  assert.ok(passwordProblem("a1" + "가".repeat(30)));
+  assert.ok(passwordProblem("vibelover99", "vibelover@x.com"));
+  assert.equal(passwordProblem("zz99xxyyqq", "ab@x.com"), null);
+});
+test("비밀번호 스위치가 닫는 주소", () => {
+  assert.ok(isPasswordPath("/forgot"));
+  assert.ok(isPasswordPath("/reset"));
+  assert.ok(isPasswordPath("/api/auth/email/login"));
+  assert.ok(isPasswordPath("/api/auth/password"));
+  assert.ok(!isPasswordPath("/api/auth/unlink"));
+  assert.ok(!isPasswordPath("/login"));
+});

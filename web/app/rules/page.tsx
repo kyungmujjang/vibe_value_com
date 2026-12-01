@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = { title: "운영원칙 · VIBEL" };
 
 // 바꾸면 이용약관과 같이 시행 7일 전(불리하면 30일 전) 알리고 아래 변경 이력에 적는다 (약관 제11조, 2026-12-01).
-const EFFECTIVE = "2026년 12월 8일";
+const EFFECTIVE = "2026년 12월 1일";
 
 export default function Rules() {
   return (
@@ -62,7 +62,7 @@ export default function Rules() {
         <h2>변경</h2>
         <p>바꾸면 시행 7일 전(불리한 변경은 30일 전)부터 이 화면과 공지 게시판에 알림.</p>
         <ul className="small">
-          <li>2026년 12월 8일 시행 (12월 1일 알림): 시행일·변경 이력, 조치(숨김 → 확인 후 되살리기·완전 삭제, 회원 자격 삭제와 소명, 이의) 추가</li>
+          <li>2026년 12월 1일 (가입한 회원이 없어 알림 기간 없이 바로 시행): 시행일·변경 이력, 조치(숨김 → 확인 후 되살리기·완전 삭제, 회원 자격 삭제와 소명, 이의) 추가</li>
           <li>2026년 11월 27일: 처음 게시</li>
         </ul>
 
