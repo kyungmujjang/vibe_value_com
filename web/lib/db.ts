@@ -75,6 +75,13 @@ export async function listPosts(opts: { page: number; head?: string; best?: bool
   return read<PostRow[]>(`posts?select=${POST_COLS}${encodeURI(filter)}${search}&order=created_at.desc&offset=${from}&limit=${PAGE_SIZE}`);
 }
 
+/** 내 글 (2026-12-01, 내 정보 화면): 내가 쓴 글·프로젝트 최신순. 숨겨진 글은 안 나옴(읽기 규칙). id는 로그인한 본인 것만 넘김. */
+export async function listMyPosts(authorId: string, page: number): Promise<PostRow[]> {
+  if (!/^[0-9a-f-]{36}$/.test(authorId)) return [];
+  const from = (Math.max(1, page) - 1) * PAGE_SIZE;
+  return read<PostRow[]>(`posts?select=${POST_COLS}&author_id=eq.${authorId}&order=created_at.desc&offset=${from}&limit=${PAGE_SIZE}`);
+}
+
 /** 전체글 맨 위에 고정할 최근 공지 (2026-11-29, 네이버 카페처럼). */
 export async function listNotices(limit = 2): Promise<PostRow[]> {
   return read<PostRow[]>(`posts?select=${POST_COLS}&head=eq.${encodeURIComponent("공지")}&order=created_at.desc&limit=${limit}`);

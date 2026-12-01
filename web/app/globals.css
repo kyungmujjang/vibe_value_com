@@ -532,3 +532,11 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 .budget-in .input { width: 110px; }
 .budget-f .btn { min-height: 44px; }
 .budget-f .err { flex-basis: 100%; }
+
+/* 내 정보 (2026-12-01): 내 글 목록 + 탈퇴 안내 */
+.me h2 { margin-top: 32px; }
+.me .me-posts { border-top: 1px solid var(--line); }
+.me .me-posts:empty { display: none; }
+.me .empty { padding: 20px 0; text-align: left; }
+.me .me-leave { margin: 8px 0 16px; }
+.me .me-leave li { margin: 6px 0; line-height: 1.6; }
