@@ -40,7 +40,7 @@
   이메일: `/signup` 가입 → 인증 메일(링크 → `/login?verified=1`) → 로그인 → `/onboarding`. `/forgot` 재설정 메일(PKCE, 같은 브라우저) → `/auth/callback` → `/reset`. 서버가 Supabase로 넘기기만(`lib/auth.ts` emailSignup 등, `lib/emailAuth.ts` IP 해시 하루 횟수), Turnstile 토큰은 Supabase 캡차로 그대로 넘김.
   `/me` **로그인 수단** 연결(`/auth/link` POST → 공급자 → 콜백)·해제(`/api/auth/unlink`, 마지막 하나는 불가). Supabase 설정: Email 공급자·Confirm email·Manual linking·캡차(Turnstile)·SMTP(Resend)·Redirect URLs.
   **내 게시물**(회원만, 왼쪽 목록 맨 아래 `MINE_GROUP`, 루트 레이아웃 → `components/Member.tsx` 문맥): 글 `/mine`·댓글 `/mine?t=comments`, 최신순 30개씩, 검색(`q`: 글은 제목·내용, 댓글은 본문, `cleanQuery`). **한꺼번에 지우는 단추는 안 둠**(2026-12-01 사용자: 하나씩 지우고 탈퇴).
-  **내 정보 `/me`**: 닉네임 바꾸기 + "회원 탈퇴" → 안내 펼침(~ㅂ니다체, 사용자 결정) → 확인 칸 1개 체크 → "탈퇴". 확인 칸은 법적 의무 아님(남은 글은 탈퇴 뒤 못 지운다는 고지를 읽은 표시).
+  **내 정보 `/me`**: 닉네임 바꾸기 + "회원 탈퇴" → 안내 펼침(~ㅂ니다체, 사용자 결정) → 확인 칸 1개("위 주의사항을 모두 읽었고 …") 체크 → "탈퇴". 확인 칸은 법적 의무 아님(남은 글은 탈퇴 뒤 못 지운다는 고지를 읽은 표시).
   닉네임은 `/me`에서 **30일에 한 번** 변경(`nickname_changed_at`, 옛 글 작성자 이름도 같이 바뀜). 운영자는 화면에서 못 바꿈(ADMIN_NICKNAMES와 함께), 운영자 닉네임·`탈퇴`로는 못 바꿈.
   스위치: `LOGIN_ENABLED=1`·`WRITE_ENABLED=1`(글쓰기)·`LOGIN_PROVIDERS`·운영자 `ADMIN_NICKNAMES`.
   **탈퇴**(2026-12-01): 머리글 닉네임 → `/me` "회원 탈퇴"(안내 펼침 → 확인 칸 → 탈퇴, Supabase 계정 삭제). 글·댓글·사진은 남고 작성자만 "탈퇴"(DB `on delete set null`).
