@@ -27,6 +27,11 @@ export async function deleteOwnPost(id: number, authorId: string): Promise<boole
   return deletePostWhere(id, `author_id=eq.${authorId}`);
 }
 
+/** 운영자 삭제 (2026-12-02): 숨겼든 안 숨겼든 어느 글이나, 사진·댓글·추천·등급 카드까지. */
+export async function purgeAnyPost(id: number): Promise<boolean> {
+  return deletePostWhere(id, "id=gt.0");
+}
+
 /** 운영자가 숨긴 글 완전 삭제 (2026-12-01): 숨긴(deleted_at 있음) 글만, 사진·댓글·추천·등급 카드까지. */
 export async function purgeHiddenPost(id: number): Promise<boolean> {
   return deletePostWhere(id, "deleted_at=not.is.null");

@@ -4,6 +4,7 @@
 import "server-only";
 import { bumpLimit } from "./limit";
 import { BEST_MIN_UP, cleanNick, cleanQuery } from "./post";
+import { maskComment, maskPost, type Viewer } from "./hiddenMask.ts";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const PUB = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
@@ -19,6 +20,7 @@ export type AppInfo = { category: string; tagline: string; url: string | null; i
 export type PostRow = {
   id: number; head: string; title: string; views: number; up: number; down: number; comment_count: number; created_at: string;
   author: { nickname: string } | null; card: ScoreCard | null;
+  hidden?: boolean; // 운영자가 숨긴 글 (2026-12-02): 쓴 사람·운영자 말고는 제목이 비어 있음 → "운영자가 숨긴 글입니다"
 };
 export type PostFull = PostRow & { body: string; app: AppInfo | null; author_id: string; edited_at: string | null; images?: string[] | null };
 export type AppRow = Pick<PostRow, "id" | "title" | "up" | "comment_count" | "created_at"> & { app: AppInfo; card: { verified: boolean; target_host: string | null } | null };
@@ -28,7 +30,7 @@ export function ownerVerified(app: { url: string | null } | null, card: { verifi
   if (!app?.url || !card?.verified) return false;
   try { return new URL(app.url).hostname.toLowerCase() === card.target_host; } catch { return false; }
 }
-export type CommentRow = { id: number; author_id: string | null; anon_nick: string | null; anon_no: number | null; body: string; created_at: string; author: { nickname: string } | null };
+export type CommentRow = { id: number; author_id: string | null; anon_nick: string | null; anon_no: number | null; body: string; created_at: string; author: { nickname: string } | null; hidden?: boolean };
 
 const POST_COLS = "id,head,title,views,up,down,comment_count,created_at,author:profiles(nickname),card:score_cards(verified,target_host,grades)";
 const APP_COLS = "app:apps(category,tagline,url,icon,shots,link_hidden)";
@@ -40,6 +42,14 @@ export function configured(): boolean {
 async function read<T>(path: string): Promise<T> {
   if (!configured()) throw new Error("DB 설정 없음");
   const res = await fetch(`${URL_}/rest/v1/${path}`, { headers: { apikey: PUB }, cache: "no-store" });
+  if (!res.ok) throw new Error(`DB 읽기 실패 ${res.status}`);
+  return (await res.json()) as T;
+}
+
+/** 숨긴 글·댓글까지 읽기 (secret 키, 2026-12-02). 결과는 반드시 lib/hiddenMask.ts로 가린 뒤에만 내보냄. */
+async function readAll<T>(path: string): Promise<T> {
+  if (!URL_ || !SECRET) throw new Error("서버 설정 없음");
+  const res = await fetch(`${URL_}/rest/v1/${path}`, { headers: { apikey: SECRET, Authorization: `Bearer ${SECRET}` }, cache: "no-store" });
   if (!res.ok) throw new Error(`DB 읽기 실패 ${res.status}`);
   return (await res.json()) as T;
 }
@@ -57,7 +67,7 @@ async function write(method: "POST" | "PATCH", path: string, body: unknown): Pro
 }
 
 /** 게시판 글 목록. head = 말머리 하나로 거름(게시판), best = 인기글. */
-export async function listPosts(opts: { page: number; head?: string; best?: boolean; q?: string; by?: "author" }): Promise<PostRow[]> {
+export async function listPosts(opts: { page: number; head?: string; best?: boolean; q?: string; by?: "author"; viewer?: Viewer }): Promise<PostRow[]> {
   const from = (Math.max(1, opts.page) - 1) * PAGE_SIZE;
   let filter = "";
   if (opts.best) filter = `&up=gte.${BEST_MIN_UP}`;
@@ -71,8 +81,14 @@ export async function listPosts(opts: { page: number; head?: string; best?: bool
     return read<PostRow[]>(`posts?select=${cols}${encodeURI(filter)}&author.nickname=ilike.${like}&order=created_at.desc&offset=${from}&limit=${PAGE_SIZE}`);
   }
   const q = cleanQuery(opts.q);
-  const search = q ? `&or=${encodeURIComponent(`(title.ilike.*${q}*,body.ilike.*${q}*)`)}` : "";
-  return read<PostRow[]>(`posts?select=${POST_COLS}${encodeURI(filter)}${search}&order=created_at.desc&offset=${from}&limit=${PAGE_SIZE}`);
+  if (q) { // 검색은 숨긴 글을 빼고 (숨긴 글 내용으로 찾아지면 안 됨)
+    const search = `&or=${encodeURIComponent(`(title.ilike.*${q}*,body.ilike.*${q}*)`)}`;
+    return read<PostRow[]>(`posts?select=${POST_COLS}${encodeURI(filter)}${search}&order=created_at.desc&offset=${from}&limit=${PAGE_SIZE}`);
+  }
+  // 목록은 숨긴 글도 자리 표시로 (2026-12-02 사용자: "운영자가 숨긴 글입니다", 누를 수 없음 — 쓴 사람·운영자는 제목이 보임)
+  const rows = await readAll<(PostRow & { deleted_at: string | null; author_id: string | null })[]>(
+    `posts?select=${POST_COLS},author_id,deleted_at${encodeURI(filter)}&order=created_at.desc&offset=${from}&limit=${PAGE_SIZE}`);
+  return rows.map((r) => { const { author_id: _a, ...m } = maskPost(r, opts.viewer ?? {}); void _a; return m; });
 }
 
 /** 내 글 (2026-12-01, 내 정보 화면): 내가 쓴 글·프로젝트 최신순. 숨겨진 글은 안 나옴(읽기 규칙). id는 로그인한 본인 것만 넘김. */
@@ -81,7 +97,10 @@ export async function listMyPosts(authorId: string, page: number, q0?: string): 
   const from = (Math.max(1, page) - 1) * PAGE_SIZE;
   const q = cleanQuery(q0); // 내 글 검색 (2026-12-01): 제목·내용, 게시판 검색과 같은 글자 거르기
   const search = q ? `&or=${encodeURIComponent(`(title.ilike.*${q}*,body.ilike.*${q}*)`)}` : "";
-  return read<PostRow[]>(`posts?select=${POST_COLS}&author_id=eq.${authorId}${search}&order=created_at.desc&offset=${from}&limit=${PAGE_SIZE}`);
+  // 운영자가 숨긴 내 글도 "숨김" 표시와 함께 (2026-12-02). 검색할 때도 내 글이라 숨긴 것 포함
+  const rows = await readAll<(PostRow & { deleted_at: string | null; author_id: string })[]>(
+    `posts?select=${POST_COLS},author_id,deleted_at&author_id=eq.${authorId}${search}&order=created_at.desc&offset=${from}&limit=${PAGE_SIZE}`);
+  return rows.map((r) => { const { author_id: _a, ...m } = maskPost(r, { id: authorId }); void _a; return m; });
 }
 
 export type MyCommentRow = { id: number; post_id: number; body: string; created_at: string; post: { title: string } | null };
@@ -103,6 +122,21 @@ export async function listNotices(limit = 2): Promise<PostRow[]> {
 export async function getPost(id: number): Promise<PostFull | null> {
   const rows = await read<PostFull[]>(`posts?select=${POST_COLS},body,author_id,edited_at,images,${APP_COLS}&id=eq.${id}&limit=1`);
   return rows[0] ?? null;
+}
+
+/** 글 화면 (2026-12-02): 숨긴 글도 읽되 쓴 사람·운영자가 아니면 제목·본문·사진을 비움(hidden=true). */
+export async function getPostFor(id: number, viewer: Viewer): Promise<(PostFull & { hidden: boolean }) | null> {
+  const rows = await readAll<(PostFull & { deleted_at: string | null })[]>(`posts?select=${POST_COLS},body,author_id,edited_at,images,deleted_at,${APP_COLS}&id=eq.${id}&limit=1`);
+  if (!rows[0]) return null;
+  const m = maskPost(rows[0], viewer);
+  return m.hidden && !m.title ? { ...m, app: null } : m;
+}
+
+/** 글 화면 댓글 (2026-12-02): 숨긴 댓글도 자리 표시로 — 쓴 회원·운영자만 내용. */
+export async function listCommentsFor(postId: number, viewer: Viewer): Promise<CommentRow[]> {
+  const rows = await readAll<(CommentRow & { deleted_at: string | null })[]>(
+    `comments?select=id,author_id,anon_nick,anon_no,body,created_at,deleted_at,author:profiles(nickname)&post_id=eq.${postId}&order=created_at.asc&limit=500`);
+  return rows.map((c) => maskComment(c, viewer));
 }
 
 export const APPS_PAGE = 24;

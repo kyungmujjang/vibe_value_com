@@ -10,7 +10,10 @@ import { splitBody } from "@/lib/postImages";
 import { imageUrl } from "@/lib/app";
 import ReportButton from "@/components/ReportButton";
 import VoteBox from "@/components/VoteBox";
-import { getMyVote, getPost, listComments, ownerVerified } from "@/lib/db";
+import { getMyVote, getPostFor, listCommentsFor, ownerVerified } from "@/lib/db";
+import AuthorTag from "@/components/AuthorTag";
+import PurgeButton from "@/components/PurgeButton";
+import { canSeeHidden } from "@/lib/hiddenMask";
 import { currentUser } from "@/lib/auth";
 import { isAdmin, writeEnabled } from "@/lib/session";
 import HideButton from "@/components/HideButton";
@@ -26,18 +29,30 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   const { id: raw } = await params;
   const id = Number(raw);
   if (!Number.isSafeInteger(id) || id <= 0) notFound();
+  const me = await currentUser();
+  const admin = isAdmin(me?.nickname); // 운영자: 글·댓글 숨김·삭제, 작성자 이용 정지 (2026-12-01·02)
+  const viewer = { id: me?.id, admin };
   let post, comments;
   try {
-    [post, comments] = await Promise.all([getPost(id), listComments(id)]);
+    [post, comments] = await Promise.all([getPostFor(id, viewer), listCommentsFor(id, viewer)]);
   } catch {
     return <div className="wrap layout"><p className="empty">글을 불러오지 못함</p></div>;
   }
   if (!post) notFound();
+  const seeHidden = post.hidden && canSeeHidden(post.author_id, viewer);
+  if (post.hidden && !seeHidden) {
+    // 운영자가 숨긴 글 (2026-12-02): 쓴 사람·운영자가 아니면 내용 없이 한 줄
+    return (
+      <div className="wrap layout board">
+        <BoardNav current="all" />
+        <main className="main post"><div className="post-top"><BoardMenuButton /><Link href="/" className="back">← 전체글</Link></div>
+          <p className="hidden-page">운영자가 숨긴 글입니다</p></main>
+      </div>
+    );
+  }
   const h = await headers();
   const key = voterKeyFromHeaders((n) => h.get(n));
   const mine = key ? await getMyVote(post.id, key) : 0;
-  const me = await currentUser();
-  const admin = isAdmin(me?.nickname); // 운영자: 글·댓글 숨김 단추 (2026-12-01)
   const mineOwn = Boolean(me && writeEnabled() && me.id === post.author_id);
   const canEdit = mineOwn && canOpenEdit(post.created_at);
   const card = post.card;
@@ -72,12 +87,13 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
         )}
         <div className="meta">
           {post.author?.nickname
-            ? <Link href={`/?by=author&q=${encodeURIComponent(post.author.nickname)}`} className="member">{post.author.nickname}</Link>
+            ? <AuthorTag nickname={post.author.nickname} userId={admin && post.author_id !== me?.id && !isAdmin(post.author.nickname) ? post.author_id : undefined} />
             : <span className="member">탈퇴</span>}
           <span>{shortTime(post.created_at)}{post.edited_at ? " · 수정됨" : ""}</span>
           <span>조회 {post.views}</span>
           <a href="#comments">댓글 {comments.length}</a>
         </div>
+        {post.hidden && <p className="hidden-note">{admin ? "운영자가 숨긴 글 · 쓴 사람과 운영자만 보임" : "운영자가 숨긴 글 · 나와 운영자만 보임"}</p>}
         {app && app.shots.length > 0 && (
           <div className="app-gallery" aria-label="사진">
             {app.shots.map((p, i) => {
@@ -101,7 +117,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
         <VoteBox postId={post.id} up={post.up} mine={mine} />
         <div className="post-acts">
           {mineOwn && <PostOwnerActions id={post.id} canEdit={canEdit} back={backHref} />}
-          {admin && <span className="c-acts"><HideButton target="post" id={post.id} hidden={false} after={backHref} /></span>}
+          {admin && <span className="c-acts"><HideButton target="post" id={post.id} hidden={post.hidden} after={post.hidden ? undefined : backHref} /><PurgeButton target="post" id={post.id} after={backHref} label="삭제" /></span>}
           <ReportButton target="post" targetId={post.id} withLink={Boolean(app?.url && !app.link_hidden)} />
         </div>
 
@@ -110,16 +126,26 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
         <section className="comments" id="comments" aria-label="댓글">
           <h2 className="comments-h">댓글 {comments.length}</h2>
           {comments.map((c) => (
+            c.hidden && !c.body ? (
+              // 운영자가 숨긴 댓글 (2026-12-02): 쓴 회원·운영자가 아니면 내용 없이 한 줄
+              <div key={c.id} className="comment c-hidden"><span className="body">운영자가 숨긴 댓글입니다</span></div>
+            ) : (
             <div key={c.id} className="comment">
               <div className="c-h">
-                {c.author_id || !c.anon_nick ? <b className="c-who">{c.author?.nickname ?? "탈퇴"}</b> : <span className="c-who anon">{c.anon_nick}<span className="tag">{c.anon_no}</span></span>}
+                {c.author_id
+                  ? (c.author?.nickname
+                    ? <AuthorTag nickname={c.author.nickname} className="c-who" userId={admin && c.author_id !== me?.id && !isAdmin(c.author.nickname) ? c.author_id : undefined} />
+                    : <b className="c-who">탈퇴</b>)
+                  : !c.anon_nick ? <b className="c-who">탈퇴</b> : <span className="c-who anon">{c.anon_nick}<span className="tag">{c.anon_no}</span></span>}
                 <span className="c-time">{shortTime(c.created_at)}</span>
+                {c.hidden && <span className="hidden-tag">숨김</span>}
               </div>
               <span className="body">{c.body}</span>
-              <CommentMenu id={c.id} body={c.body} canEdit={!c.author_id && c.anon_nick ? "anon" : me?.nickname && me.id === c.author_id ? "member" : null} admin={admin} />
+              <CommentMenu id={c.id} body={c.body} canEdit={c.hidden ? null : !c.author_id && c.anon_nick ? "anon" : me?.nickname && me.id === c.author_id ? "member" : null} admin={admin} hidden={c.hidden} />
             </div>
+            )
           ))}
-          <CommentForm postId={post.id} siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""} member={me?.nickname ?? null} />
+          {!post.hidden && <CommentForm postId={post.id} siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""} member={me?.nickname ?? null} />}
         </section>
       </main>
     </div>

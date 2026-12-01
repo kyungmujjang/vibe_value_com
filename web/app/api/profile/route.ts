@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { banBlock } from "@/lib/ban";
 import { changeNickname, createProfile, currentUser, deleteAccount, signOut } from "@/lib/auth";
 import { COOKIE, TERMS_VERSION, adminSignupAllowed, checkAgree, checkNickname, isAdmin, sameOrigin } from "@/lib/session";
 
@@ -33,6 +34,8 @@ export async function PATCH(req: NextRequest) {
   const me = await currentUser();
   if (!me?.nickname) return NextResponse.json({ error: "로그인 필요" }, { status: 401 });
   if (isAdmin(me.nickname)) return NextResponse.json({ error: "운영자는 못 바꿈" }, { status: 403 });
+  { const blocked = await banBlock(me?.id); if (blocked) return blocked; } // 이용 정지 (2026-12-02)
+
   const body = await req.json().catch(() => ({}));
   const nick = checkNickname((body as { nickname?: unknown }).nickname);
   if (!nick.ok) return NextResponse.json({ error: nick.error }, { status: 400 });

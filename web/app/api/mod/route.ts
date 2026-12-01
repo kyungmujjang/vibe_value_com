@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
   const id = Number(d.id);
   if (!target || !Number.isSafeInteger(id) || id <= 0) return fail(400, "잘못된 요청");
   if (d.purge === true) {
-    try { return (await purgeHidden(target, id)) ? NextResponse.json({ ok: true }) : fail(409, "숨긴 것만 삭제"); }
+    try { return (await purgeHidden(target, id)) ? NextResponse.json({ ok: true }) : fail(409, "이미 없음"); }
     catch { return fail(503, "실패"); }
   }
   if (typeof d.hide !== "boolean") return fail(400, "잘못된 요청");

@@ -23,12 +23,22 @@ function Eye() {
 }
 
 export default function PostRow({ p, pinned = false, mine = false }: { p: Row; pinned?: boolean; mine?: boolean }) {
+  // 운영자가 숨긴 글 (2026-12-02): 볼 수 없는 사람에겐 제목이 비어 옴 → 누를 수 없는 자리 표시
+  if (p.hidden && !p.title) {
+    return (
+      <div className="row row-hidden" aria-disabled="true">
+        <span className="row-l"><span className="t"><span className="title">운영자가 숨긴 글입니다</span></span>
+          <span className="meta"><span>{shortTime(p.created_at)}</span></span></span>
+      </div>
+    );
+  }
   return (
     <Link href={`/p/${p.id}`} className={`row${pinned ? " pinned" : ""}`}>
       <span className="row-l">
         <span className="t">
           <span className={`head h-${p.head}`}>{headLabel(p.head)}</span>
           <span className="title">{p.title}</span>
+          {p.hidden && <span className="hidden-tag">숨김</span>}
           {p.comment_count > 0 && <span className="cc" aria-label={`댓글 ${p.comment_count}`}><Bubble />{p.comment_count}</span>}
         </span>
         <span className="meta">

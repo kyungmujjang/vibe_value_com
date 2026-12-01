@@ -472,3 +472,31 @@ alter table public.site_notice enable row level security;
 revoke all on public.site_notice from anon, authenticated;
 grant select, insert, update on public.site_notice to service_role;
 notify pgrst, 'reload schema';
+
+-- ── 회원 이용 정지 (2026-12-02 사용자): 운영자가 닉네임을 눌러 30분·1일·30일·영구. 서버만 읽고 씀. 머지 전에 SQL Editor에서 먼저 실행 ──
+-- 정지 중엔 글·댓글·추천·신고·닉네임 바꾸기 막힘(읽기·내 글 삭제·탈퇴는 됨). 끝나거나 풀린 지 1년 지난 기록은 매일 지움(처리방침 2번), 탈퇴하면 같이 지워짐.
+create table if not exists public.bans (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  until timestamptz,                                   -- null = 영구
+  reason text not null check (reason in ('스팸·광고', '욕설·혐오', '개인정보·비밀 키', '사칭', '악성 링크', '기타')),
+  created_at timestamptz not null default now(),
+  created_by text check (char_length(created_by) <= 40), -- 정지한 운영자 닉네임
+  lifted_at timestamptz                                -- 운영자가 푼 시각
+);
+create index if not exists bans_user on public.bans (user_id, created_at desc);
+alter table public.bans enable row level security;
+revoke all on public.bans from anon, authenticated;
+grant select, insert, update, delete on public.bans to service_role;
+grant usage, select on all sequences in schema public to service_role;
+create or replace function public.purge_old_bans() returns int
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  delete from public.bans where coalesce(lifted_at, until) < now() - interval '1 year';
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke all on function public.purge_old_bans() from public, anon, authenticated;
+select cron.schedule('purge-old-bans', '37 3 * * *', 'select public.purge_old_bans()');  -- 매일 새벽(UTC 3:37)
+notify pgrst, 'reload schema';

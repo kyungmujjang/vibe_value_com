@@ -1,5 +1,6 @@
 // 앱 글 수정 (2026-11-29): 글쓴이만, 올린 뒤 30분까지 저장(수정 화면은 5분 안에만 열림). 같은 사이트 요청만, 1분 5번.
 import { NextResponse, type NextRequest } from "next/server";
+import { banBlock } from "@/lib/ban";
 import { APP_LIMITS, validateApp } from "@/lib/app";
 import { updateApp } from "@/lib/appStore";
 import { currentUser } from "@/lib/auth";
@@ -23,6 +24,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if (!len || len > APP_LIMITS.requestBytes) return fail(413, "사진 용량 초과");
   const me = await currentUser();
   if (!me?.nickname) return fail(401, "로그인 필요");
+  { const blocked = await banBlock(me?.id); if (blocked) return blocked; } // 이용 정지 (2026-12-02)
   if (!allow(`ae:${me.id}`, 5, 60_000)) return fail(429, "잠시 뒤 다시");
   let form: FormData;
   try { form = await req.formData(); } catch { return fail(400, "잘못된 요청"); }

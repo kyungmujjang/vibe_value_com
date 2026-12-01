@@ -5,6 +5,9 @@ import { notFound } from "next/navigation";
 import HideButton from "@/components/HideButton";
 import PurgeButton from "@/components/PurgeButton";
 import NoticeForm from "@/components/NoticeForm";
+import LiftBanButton from "@/components/LiftBanButton";
+import { listActiveBans, type ActiveBanRow } from "@/lib/ban";
+import { banUntilLabel } from "@/lib/banText";
 import { readNotice } from "@/lib/notice";
 import { currentUser } from "@/lib/auth";
 import BudgetForm from "@/components/BudgetForm";
@@ -24,6 +27,8 @@ export default async function Reports() {
   const budget = await getBudget();
   const mail = await getMailUsage();
   const notice = await readNotice();
+  let bans: ActiveBanRow[] = [];
+  try { bans = await listActiveBans(); } catch { /* 표가 아직 없으면 빈 목록 */ }
   let hidden: HiddenItem[] = [];
   try { hidden = await listHidden(); } catch { /* 아래 목록만 비움 */ }
   return (
@@ -59,6 +64,20 @@ export default async function Reports() {
             </>
           ) : <p className="empty" style={{ padding: "12px 0" }}>메일 표 없음 (schema.sql "인증·재설정 메일 수" SQL 먼저)</p>}
         </section>
+        {/* 이용 정지 중인 회원 (2026-12-02): 해제 가능. 영구 정지는 알림 메일 보낼 이메일을 운영자에게만 보여 줌(약관 제6조) */}
+        <h2 className="mod-h">이용 정지 중</h2>
+        {bans.length === 0 && <p className="empty">없음</p>}
+        <ul className="mod">
+          {bans.map((b) => (
+            <li key={b.id}>
+              <span className="mod-body">
+                <span className="mod-t"><b>{b.user?.nickname ?? "탈퇴"}</b></span>
+                <span className="mod-why">{banUntilLabel(b.until)} · {b.reason} · {b.created_by ?? "운영자"}{b.until ? "" : b.email ? ` · ${b.email}` : ""}</span>
+              </span>
+              <span className="c-acts"><LiftBanButton id={b.id} /></span>
+            </li>
+          ))}
+        </ul>
         <h2 className="mod-h">신고 목록</h2>
         {failed && <p className="empty">불러오지 못함</p>}
         {!failed && list.length === 0 && <p className="empty">신고 없음</p>}
