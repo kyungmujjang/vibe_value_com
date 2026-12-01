@@ -8,8 +8,9 @@ const out = [];
 for (const c of cases) out.push(await (async () => {
   try {
     const zip = c.zip !== undefined;
-    const f = zip ? await fromZip(Uint8Array.from(Buffer.from(c.zip, "base64"))) : fromPasted(c.files);
-    const st = codeResults(f, zip);
+    const p = zip ? await fromZip(Uint8Array.from(Buffer.from(c.zip, "base64"))) : { files: fromPasted(c.files), git: null };
+    const f = p.files;
+    const st = codeResults(f, zip, p.git);
     const s = summarize(st, f, null, zip);
     delete s.seconds;
     return { items: Object.fromEntries(st), summary: s };

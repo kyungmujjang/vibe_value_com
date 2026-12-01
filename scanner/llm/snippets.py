@@ -84,7 +84,9 @@ _RULE_FAIL_9 = [
     (re.compile(r"\.(?:execute|executemany|query|raw)\s*\(\s*[\"'][^\"']*[\"']\s*(?:\+|%\s*[\w(])"), "SQL 문을 + 또는 %로 이어 붙임"),
     (re.compile(r"\.(?:execute|query|raw|\$queryRawUnsafe|\$executeRawUnsafe)\s*\(\s*`[^`]*\$\{"), "SQL 문에 ${}로 값을 끼워 넣음"),
     (re.compile(r"\b(?:os\.system|os\.popen)\s*\(\s*(?:f[\"']|[\"'][^\"']*[\"']\s*[+%])"), "셸 명령에 값을 끼워 넣음"),
-    (re.compile(r"\bsubprocess\.\w+\([^)]*shell\s*=\s*True") , "subprocess를 shell=True로 실행"),
+    # shell=True만으로는 실패가 아님 (고정 명령 `subprocess.run("ls", shell=True)`는 안전, 2026-12-01) → 같은 호출에 값을 끼워 넣을 때만
+    (re.compile(r"\bsubprocess\.\w+\(\s*(?:f[\"']|[\"'][^\"']*[\"']\s*(?:\+|%\s*[\w(]|\.format\())[^\n]*shell\s*=\s*True"),
+     "셸 명령에 값을 끼워 넣어 shell=True로 실행"),
     (re.compile(r"\b(?:exec|execSync)\s*\(\s*`[^`]*\$\{"), "셸 명령에 ${}로 값을 끼워 넣음"),
 ]
 

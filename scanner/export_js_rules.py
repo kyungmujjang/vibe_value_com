@@ -111,7 +111,8 @@ def build() -> dict:
                                 check_03_db_admin_keys as c03, check_04_secret_files as c04,
                                 check_08_excess_permissions as c08, check_13_lockfile as c13, check_20_readme as c20, check_19_personal_info_in_code as c19,
                                 check_21_portability as c21, check_24_title_og as c24, check_30_swallowed_errors as c30,
-                                check_31_business_info as c31)
+                                check_31_business_info as c31, check_29_data_destinations as c29)
+    from scanner import git_history as gh
     from scanner.llm import snippets
 
     return {
@@ -153,6 +154,13 @@ def build() -> dict:
                  "confirmHint": _rx(quick._CONFIRM_HINT), "codeExt": list(quick._CODE_EXT), "rmTarget": _rx(quick._RM_TARGET),
                  "mkdir": _rx(quick._MKDIR), "loc5": [_rx(p) for p in snippets.LOCATORS[5]],
                  "loc11": [_rx(p) for p in snippets.LOCATORS[11]], "loc11gs": [_rx(p) for p in snippets.GS_LOCATORS[11]]},
+        "c09": {"fail": [[why, _rx(p)] for p, why in snippets._RULE_FAIL_9], "loc": [_rx(p) for p in snippets.LOCATORS[9]],
+                "comment": _rx(quick._COMMENT_LINE)},
+        "c29": {"known": c29.KNOWN, "sdks": [[_rx(p), h] for p, h in c29.SDKS], "dbUrl": _rx(c29._DB_URL), "url": _rx(c29._URL),
+                "netLine": _rx(c29._NET_LINE), "comment": _rx(c29._COMMENT), "reserved": _rx(c29._RESERVED), "codeExt": list(c29.CODE_EXT),
+                "sendsMax": quick.SENDS_MAX},
+        "git": {"maxFile": gh.MAX_GIT_FILE_BYTES, "maxTotal": gh.MAX_GIT_TOTAL_BYTES, "maxInflated": gh.MAX_INFLATED,
+                "maxObjects": gh.MAX_OBJECTS, "maxDelta": gh.MAX_DELTA_DEPTH, "maxCommits": gh.MAX_COMMITS, "maxBlob": gh.MAX_BLOB_BYTES},
         "summary": {"alarmItems": list(quick.ALARM_ITEMS), "alarmTitles": {str(k): v for k, v in quick.ALARM_TITLES.items()},
                     "otherTitles": {str(k): v for k, v in quick.OTHER_TITLES.items()},
                     "polishTitles": {str(k): v for k, v in quick.POLISH_TITLES.items()}, "keyItems": list(quick.KEY_ITEMS),

@@ -42,6 +42,12 @@ class Findings:
         if origin not in origins:
             origins.append(origin)
 
+    def items(self):
+        return self._found.items()
+
+    def fingerprints(self) -> set[str]:
+        return set(self._found)
+
     def result(self, item_id: int) -> CheckResult:
         evidence = [
             f"{kind} 노출: {shown} (위치: {', '.join(origins)})"

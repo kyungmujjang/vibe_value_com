@@ -5,7 +5,7 @@ import { canShareImage, drawShareImage, saveImage, shareImage, type ShareGrade }
 import { stashShot } from "@/lib/shotHandoff";
 
 /** 첫 화면 사진 상태: 불러오는 중 / 받음 (못 찍으면 null로 숨김). 카드 밖에 따로 보여 줌 — 카드를 찍어 공유할 때 잘리지 않게 (2026-12-01 사용자). */
-export type Shot = { state: "loading" } | { state: "ok"; src: string; blob: Blob };
+export type Shot = { state: "loading" } | { state: "ok"; src: string; blob: Blob; width: number | null } | { state: "none" };
 // 무료 평가 결과 (2026-11-29, 2026-11-30 등급 옆 이유·날짜): 무엇이 문제인지만. 근거·위치·고치는 법은 유료 정밀 평가에서.
 // 경보(지금 고칠 것) → 등급 묶음(등급이 나온 것만, 옆에 빠진 칸 이름) → 판정 못 한 묶음(흐리게) → 그 밖·다듬기(안 된 것만). 색은 검정·회색 + 문제만 버건디.
 export type Grade = "S" | "A" | "B" | "C" | "F";
@@ -17,7 +17,19 @@ export type QuickResult = {
   grades: { key: string; name: string; grade: Grade | null; why?: string }[];
   others: { name: string; ok: boolean }[];
   polish: { name: string; ok: boolean }[];
+  sends?: { host: string; kind: string }[]; // 코드: 데이터 보내는 곳 (29번, 판정 없음)
+  sends_more?: number;
 };
+
+const ORDER: Record<string, number> = { F: 0, C: 1, B: 2, A: 3, S: 4, null: 5 };
+/** 배포 주소: 첫 화면 사진을 찍을 때 잰 문서 폭으로 "휴대폰 화면" 묶음 (2026-12-01, 23번 무료). 사진을 기다리는 동안은 안 보임. */
+export function withMobile(r: QuickResult, shot: Shot | null, deviceWidth = 390): QuickResult {
+  if (r.mode !== "quick_url" || !shot || shot.state === "loading") return r;
+  const w = shot.state === "ok" ? shot.width : null;
+  const g = { key: "mobile", name: "휴대폰 화면", grade: (w === null ? null : w > deviceWidth ? "B" : "A") as Grade | null, why: w !== null && w > deviceWidth ? "가로 넘침" : "" };
+  const grades = [...r.grades.filter((x) => x.key !== "mobile"), g].sort((a, b) => ORDER[String(a.grade)] - ORDER[String(b.grade)]);
+  return { ...r, grades };
+}
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; };
 
@@ -128,6 +140,16 @@ export default function QuickResultView({ result, target, shareUrl = "", canShar
           </div>
         ))}
       </div>
+      {result.sends && result.sends.length > 0 && (
+        // 데이터 보내는 곳 (29번): 판정 없이 호스트·분류만 — 처리방침의 외부 전송·위탁 항목과 맞춰 볼 때
+        <div className="qr-sends">
+          <div className="qr-sh">데이터 보내는 곳</div>
+          <ul className="qr-misc">
+            {result.sends.map((s) => <li key={s.host}><span className="qr-host">{s.host}</span><b>{s.kind}</b></li>)}
+            {(result.sends_more ?? 0) > 0 && <li><span>그 밖에 {result.sends_more}곳</span></li>}
+          </ul>
+        </div>
+      )}
       {misc.length > 0 && (
         <ul className="qr-misc">
           {misc.map((o) => <li key={o.name}><span>{o.name}</span><b>{o.name === "내 개인정보" || o.name === "넓은 권한" ? "있음" : "안 됨"}</b></li>)}

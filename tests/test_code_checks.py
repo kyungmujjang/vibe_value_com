@@ -48,8 +48,8 @@ def test_run_includes_key_checks_on_pasted_code():
     assert results[0].item_id == 1 and results[0].status is Status.FAIL
     assert key not in " ".join(results[0].evidence)
     assert [r.item_id for r in results] == [1, 2, 3, 4, 8, 12, 13, 19, 20, 21, 22, 29, 30, 31, 5, 9, 11]
-    # LLM 없이도 5·11번은 규칙으로 확실한 것만 (2026-12-01): AI 호출 없음 → 5 해당 없음, 삭제 코드 없음 → 11 통과, 9는 LLM만
-    assert [r.status for r in results[-3:]] == [Status.NOT_APPLICABLE, Status.NOT_CHECKED, Status.PASS]
+    # LLM 없이도 5·9·11번은 규칙으로 확실한 것만 (2026-12-01): AI 호출 없음 → 5 해당 없음, 실행·삭제 코드 없음 → 9·11 통과
+    assert [r.status for r in results[-3:]] == [Status.NOT_APPLICABLE, Status.PASS, Status.PASS]
 
 
 # --- 13번 ---

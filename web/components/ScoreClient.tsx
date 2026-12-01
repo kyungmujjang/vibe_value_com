@@ -1,7 +1,7 @@
 "use client";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import QuickResultView, { type QuickResult, type Shot } from "@/components/QuickResult";
+import QuickResultView, { withMobile, type QuickResult, type Shot } from "@/components/QuickResult";
 import { guessInput } from "@/lib/scoreInput";
 import { runCheck } from "@/lib/check/run";
 import type { Job } from "@/lib/check/worker";
@@ -28,9 +28,13 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
     setShot((old) => { if (old?.state === "ok") URL.revokeObjectURL(old.src); return url ? { state: "loading" } : null; });
     if (!url) return;
     fetch("/api/shot", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) })
-      .then(async (r) => (r.ok && /^image\//.test(r.headers.get("content-type") || "") ? r.blob() : null))
+      .then(async (r) => {
+        if (!r.ok || !/^image\//.test(r.headers.get("content-type") || "")) return null;
+        const w = Number(r.headers.get("x-doc-width"));
+        return { blob: await r.blob(), width: r.headers.has("x-doc-width") && Number.isFinite(w) ? w : null };
+      })
       .catch(() => null)
-      .then((b) => { if (seq !== shotSeq.current) return; setShot(b ? { state: "ok", src: URL.createObjectURL(b), blob: b } : null); });
+      .then((x) => { if (seq !== shotSeq.current) return; setShot(x ? { state: "ok", src: URL.createObjectURL(x.blob), blob: x.blob, width: x.width } : { state: "none" }); });
   }
   // 서버 쪽 실패(입력으로 못 고치는 것)는 글자 없이 버튼만 "다시 받기"로 (버튼 옆 결과 문구 금지 규칙, 2026-11-30)
   const [failed, setFailed] = useState(false);
@@ -114,7 +118,7 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
           <input ref={dirIn} type="file" className="sr" tabIndex={-1} aria-hidden="true" {...({ webkitdirectory: "" } as object)} onChange={(e) => { pickFiles(e.target.files); e.target.value = ""; }} />
         </form>
         <div aria-live="polite">
-        {result && result.mode === "quick_url" && shot && (
+        {result && result.mode === "quick_url" && shot && shot.state !== "none" && (
           // 첫 화면 사진은 성적표 카드 밖, 위에 따로 (2026-12-01 사용자: 카드 안이면 공유할 때 잘림)
           <figure className="qr-shotbox">
             {shot.state === "loading"
@@ -123,7 +127,7 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
               : <img className="qr-shot" src={shot.src} alt={`${target} 첫 화면`} />}
           </figure>
         )}
-        {result && <QuickResultView result={result} target={target} canShare={canShare} shareUrl={result.mode === "quick_url" ? shareUrl : ""} shot={result.mode === "quick_url" ? shot : null}
+        {result && <QuickResultView result={withMobile(result, shot)} target={target} canShare={canShare} shareUrl={result.mode === "quick_url" ? shareUrl : ""} shot={result.mode === "quick_url" ? shot : null}
  />}
         {result && <p className="qr-disclaim">문제를 찾지 못했다고 해서 안전이 보장되는 것은 아닙니다.</p>}
         </div>

@@ -27,7 +27,9 @@ export async function POST(req: NextRequest) {
   const ok = await bumpLimit(`shot:${ipHash}`, DAILY);
   if (ok === false) return fail(429);
   if (ok === null && PROD) return fail(503);
-  const img = await shootFirstScreen(url);
-  if (!img) return fail(422);
-  return new NextResponse(new Uint8Array(img), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, no-store" } });
+  const shot = await shootFirstScreen(url);
+  if (!shot) return fail(422);
+  const headers: Record<string, string> = { "Content-Type": "image/jpeg", "Cache-Control": "private, no-store" };
+  if (shot.width !== null) headers["X-Doc-Width"] = String(shot.width); // 휴대폰 화면 폭 (성적표 23번)
+  return new NextResponse(new Uint8Array(shot.img), { headers });
 }

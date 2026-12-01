@@ -1,8 +1,10 @@
 // zip·폴더 = 프로젝트 전체 입력 (2026-11-29). 사용자 브라우저 안에서만 풀고, 서버로 보내지 않는다.
 // scanner/code_input.py from_zip과 같은 규칙: 크기·개수 상한, ../·절대 경로 거절, 심볼릭 링크·암호 걸린 파일·node_modules·바이너리 건너뜀,
-// 압축 폭탄 = 머리글 크기를 믿지 않고 파일마다 상한+1바이트까지만 풂, 맨 위 폴더 하나는 벗김, .git/은 무료 점검에서 안 봄.
+// 압축 폭탄 = 머리글 크기를 믿지 않고 파일마다 상한+1바이트까지만 풂, 맨 위 폴더 하나는 벗김.
+// .git/은 객체·refs 파일만 따로 모아 4번(git 기록)에 넘김 (2026-12-01, code_input._zip_git_files와 같음 — 설정·훅은 안 읽음).
 import R from "./rules.gen.json" with { type: "json" };
-import { CodeInputError, normalize, skipPath, type CodeFile } from "./quick.ts";
+import { CodeInputError, normalize, skipPath, type CodeFile, type GitInput } from "./quick.ts";
+import { wanted } from "./git.ts";
 
 const Z = R.zip, MAX_FILE = R.input.maxFileBytes;
 const CP437 = "ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■ ";
@@ -72,8 +74,26 @@ export function listZip(buf: Uint8Array): Entry[] {
   return out;
 }
 
+export type Project = { files: CodeFile[]; git: GitInput };
+
+async function gitFiles(files: Entry[], top: string): Promise<GitInput> {
+  const members = files.map((e) => [e, e.name.replace(/\\/g, "/").slice(top.length)] as const).filter(([, p]) => p.startsWith(".git/"));
+  if (!members.length) return null;
+  const out = new Map<string, Uint8Array>();
+  let total = 0;
+  for (const [e, p] of members) {
+    const rel = p.slice(5);
+    if (!wanted(rel) || e.symlink || e.encrypted) continue;
+    const raw = await e.read(R.git.maxFile + 1);
+    total += raw.length;
+    if (raw.length > R.git.maxFile || total > R.git.maxTotal) return { error: "git 기록이 너무 큼" };
+    out.set(rel, raw);
+  }
+  return { files: out };
+}
+
 /** 목록 → 점검 입력 (zip·폴더 공용). */
-export async function fromEntries(entries: Entry[]): Promise<CodeFile[]> {
+export async function fromEntries(entries: Entry[]): Promise<Project> {
   if (entries.length > Z.maxEntries) throw new CodeInputError(`zip 안 항목이 너무 많음 (${entries.length}개)`);
   for (const e of entries) {
     const ps = pparts(e.name.replace(/\\/g, "/"));
@@ -83,6 +103,7 @@ export async function fromEntries(entries: Entry[]): Promise<CodeFile[]> {
   const files = entries.filter((e) => !e.isDir);
   const tops = new Set(files.map((e) => pparts(e.name)[0]).filter(Boolean));
   const top = tops.size === 1 && files.every((e) => pparts(e.name).length > 1) ? [...tops][0] + "/" : "";
+  const git = await gitFiles(files, top);
   const out: CodeFile[] = [];
   let total = 0;
   const dec = new TextDecoder();
@@ -97,10 +118,10 @@ export async function fromEntries(entries: Entry[]): Promise<CodeFile[]> {
     out.push({ path, text: normalize(path, dec.decode(raw)) });
     if (out.length > Z.maxFiles) throw new CodeInputError(`글자 파일이 너무 많음 (> ${Z.maxFiles}개)`);
   }
-  return out;
+  return { files: out, git };
 }
 
-export async function fromZip(buf: Uint8Array): Promise<CodeFile[]> {
+export async function fromZip(buf: Uint8Array): Promise<Project> {
   if (buf.length > Z.maxZipBytes) throw new CodeInputError(`zip이 너무 큼 (${Math.floor(buf.length / 1e6)}MB > ${Z.maxZipBytes / 1e6}MB)`);
   return fromEntries(listZip(buf));
 }

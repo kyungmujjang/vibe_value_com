@@ -2,7 +2,7 @@
 import type { Job } from "./worker";
 import type { QuickResult } from "./quick";
 
-export const TIME_LIMIT_MS = 8000;
+export const TIME_LIMIT_MS = 20_000; // zip에 git 기록이 있으면 길어짐 (기록은 quick.ts GIT_TIME_MS에서 끊고 4번만 확인 불가)
 
 export function runCheck(job: Job): Promise<QuickResult> {
   return new Promise((resolve, reject) => {

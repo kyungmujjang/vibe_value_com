@@ -12,13 +12,14 @@ self.onmessage = async (e: MessageEvent<Job>) => {
   try {
     let result;
     if (job.kind === "paste") result = quickCode(job.files);
-    else if (job.kind === "zip") result = quickProject(await fromZip(new Uint8Array(job.buf)));
+    else if (job.kind === "zip") { const p = await fromZip(new Uint8Array(job.buf)); result = quickProject(p.files, p.git); }
     else {
       const entries: Entry[] = job.files.map(({ path, file }) => ({
         name: path, isDir: false, size: file.size, symlink: false, encrypted: false,
         read: async (limit: number) => new Uint8Array(await file.slice(0, limit).arrayBuffer()),
       }));
-      result = quickProject(await fromEntries(entries));
+      const p = await fromEntries(entries);
+      result = quickProject(p.files, p.git);
     }
     self.postMessage({ ok: true, result });
   } catch (err) {

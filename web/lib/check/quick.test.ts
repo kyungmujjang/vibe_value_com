@@ -45,3 +45,16 @@ test("바이너리·상한", () => {
   assert.throws(() => quickCode([["a.py", "x\u0000y"]]));
   assert.equal(quickCode([["img.png", "abc"]]).alarms.length, 0);
 });
+
+test("9번: 같은 줄에 SQL 조립 → 경보, 자리표시는 아님, 주석은 무시", () => {
+  const bad = quickCode([["db.py", 'def find(q):\n    cur.execute(f"SELECT * FROM t WHERE name = \'{q}\'")\n']]);
+  assert.ok(bad.alarms.some((a) => a.id === 9));
+  const ok = quickCode([["db.py", 'cur.execute("SELECT * FROM t WHERE name = ?", (q,))\n# cur.execute(f"SELECT {q}")\n']]);
+  assert.ok(!ok.alarms.some((a) => a.id === 9));
+});
+
+test("29번: 보내는 곳은 호스트·분류만", () => {
+  const r = quickCode([["app.js", 'import OpenAI from "openai";\nfetch("https://hooks.slack.com/services/T000/B000/XXXX");\n']]);
+  assert.deepEqual(r.sends, [{ host: "api.openai.com", kind: "AI" }, { host: "hooks.slack.com", kind: "메신저·알림" }]);
+  assert.ok(!JSON.stringify(r).includes("services/T000"));
+});

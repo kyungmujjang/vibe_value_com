@@ -51,9 +51,9 @@ def jwt_payload(token: str) -> Optional[dict]:
     return payload if isinstance(payload, dict) else None
 
 
-def scan_texts(sources: Iterable[tuple[str, str]]) -> CheckResult:
+def scan_texts(sources: Iterable[tuple[str, str]], found: Optional[Findings] = None) -> CheckResult:
     """sources: (출처 이름, 내용) 목록. 발견된 관리자 키를 마스킹해 근거로 담는다."""
-    found = Findings()
+    found = Findings() if found is None else found  # 4번 git 기록 비교는 밖에서 넘겨 지문을 모음
     for origin, text in sources:
         for m in _JWT.finditer(text):
             payload = jwt_payload(m.group(0))

@@ -155,7 +155,7 @@ def test_paid_gets_llm_items_free_does_not(ctx):
     assert res[5].status is Status.PASS and res[11].status is Status.PASS and res[9].status is Status.PASS
     assert len(client.calls) == 2  # 9번은 조각이 없어 LLM을 부르지 않음
     res = {r.item_id: r for r in code_checks.run(files)}
-    assert all(res[i].status is Status.NOT_CHECKED for i in (5, 9, 11))
+    assert all(res[i].status is Status.NOT_CHECKED for i in (5, 11)) and res[9].status is Status.PASS  # 9: 실행 코드 없음 (규칙)
 
 
 def test_anthropic_client_request_shape():
