@@ -1,7 +1,7 @@
 "use client";
 // 게시판 목록: 컴퓨터 = 왼쪽에 주르륵 (네이버 카페 PC판처럼), 휴대폰 = ☰ 버튼을 누르면 왼쪽에서 밀려 나오는 서랍.
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { CATEGORIES } from "@/lib/app";
 import { BOARD_GROUPS } from "@/lib/boards";
 
@@ -41,6 +41,11 @@ function Cats({ sub, onPick }: { sub?: string; onPick?: () => void }) {
 }
 
 function List({ current, sub, onPick }: Props & { onPick?: () => void }) {
+  // 프로젝트 아래 카테고리: 프로젝트 화면에서 "프로젝트"를 한 번 더 누르면 접고 펼침, 열고 닫을 때 미끄러지듯 (2026-12-01 사용자)
+  const onApps = current === "apps";
+  const [shut, setShut] = useState(true);
+  const catsId = useId(); // 컴퓨터 목록·휴대폰 서랍 두 곳에 그려져서 id가 겹치지 않게
+  useEffect(() => { if (onApps) requestAnimationFrame(() => setShut(false)); }, [onApps]); // 들어올 때도 펼쳐지는 움직임
   return (
     <>
       {BOARD_GROUPS.map((g, i) => (
@@ -48,14 +53,23 @@ function List({ current, sub, onPick }: Props & { onPick?: () => void }) {
           {g.title && <div className="bnav-t">{g.title}</div>}
           {g.boards.map((b) => {
             const on = b.key === current;
-            const open = on && b.key === "apps";
+            const apps = b.key === "apps" && onApps;
             return (
               <div key={b.key} className="bnav-i">
-                <Link href={b.href ?? (b.key === "all" ? "/" : `/?b=${b.key}`)} onClick={onPick}
-                  className={on && !open ? "on" : open ? "open" : ""} aria-current={on && !open ? "page" : undefined}>
+                <Link href={b.href ?? (b.key === "all" ? "/" : `/?b=${b.key}`)}
+                  onClick={(e) => { if (apps) { e.preventDefault(); setShut((v) => !v); } else onPick?.(); }}
+                  className={on && !apps ? "on" : apps ? "open" : ""} aria-current={on && !apps ? "page" : undefined}
+                  aria-expanded={apps ? !shut : undefined} aria-controls={apps ? catsId : undefined}>
                   {g.outside && <NewsIcon />}{b.label}
+                  {b.key === "apps" && (
+                    <svg className={`bnav-caret${apps && !shut ? " up" : ""}`} width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  )}
                 </Link>
-                {open && <Cats sub={sub} onPick={onPick} />}
+                {apps && (
+                  <div id={catsId} className={`bnav-fold${shut ? "" : " open"}`} inert={shut}>
+                    <div><Cats sub={sub} onPick={onPick} /></div>
+                  </div>
+                )}
               </div>
             );
           })}
