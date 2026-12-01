@@ -338,3 +338,9 @@ update public.posts set head = '자유' where head in ('잡담', '자랑');
 alter table public.posts drop constraint if exists posts_head_check;
 alter table public.posts add constraint posts_head_check check (head in ('자유', '질문', '정보', '후기', '협업', '스킬', '공지', '점수', '앱'));
 notify pgrst, 'reload schema';
+
+-- ── 도구 후기 게시판 없앰 (2026-12-01): 후기 글은 정보·팁으로. 머지 전에 Supabase SQL Editor에서 먼저 실행 ──
+update public.posts set head = '정보' where head = '후기';
+alter table public.posts drop constraint if exists posts_head_check;
+alter table public.posts add constraint posts_head_check check (head in ('자유', '질문', '정보', '협업', '스킬', '공지', '점수', '앱'));
+notify pgrst, 'reload schema';

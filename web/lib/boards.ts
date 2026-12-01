@@ -16,7 +16,6 @@ export const BOARD_GROUPS: BoardGroup[] = [
     { key: "free", label: "자유", head: "자유" },
     { key: "question", label: "질문", head: "질문" },
     { key: "tip", label: "정보·팁", head: "정보" },
-    { key: "review", label: "도구 후기", head: "후기" },
     { key: "team", label: "협업·구인", head: "협업" },
   ] },
   { title: "결과물", boards: [
