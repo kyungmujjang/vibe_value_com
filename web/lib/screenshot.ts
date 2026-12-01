@@ -61,7 +61,9 @@ export async function shootFirstScreen(url: string): Promise<Buffer | null> {
     await new Promise((r) => setTimeout(r, 1_200));
     const shot = await page.screenshot({ type: "jpeg", quality: 72, clip: { x: 0, y: 0, width: W, height: H } });
     return Buffer.from(shot);
-  } catch {
+  } catch (e) {
+    // 실패 이유만 서버 로그에 (주소·화면 내용은 안 남김) — Vercel 로그에서 "shot:" 줄로 확인
+    console.error("shot:", e instanceof Error ? `${e.name}: ${e.message}`.slice(0, 200) : "unknown");
     return null;
   } finally {
     clearTimeout(timer);
