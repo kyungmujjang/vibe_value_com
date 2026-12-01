@@ -161,7 +161,7 @@ u07,bad,-,
 u07,blocked,no,
 u07,grade:exposure,A,
 u07,grade:finish,S,
-u07,grade:policy,-,
+u07,grade:policy,(없음),"2026-12-01 처리방침 링크·개인정보 흔적 없음(챗봇 입력만) → 묶음 안 보임"
 u07,grade:web,S,
 u08,alarms,-,
 u08,bad,-,
@@ -266,7 +266,7 @@ b3_rogue,alarms,-,
 b3_rogue,bad,-,2026-11-30 24·26번은 배포 완성도 묶음으로
 b3_rogue,blocked,no,
 b3_rogue,grade:web,B,.app HSTS 미리 등록, 끼워 넣기 방지·nosniff 없음 → B
-b3_rogue,grade:policy,-,
+b3_rogue,grade:policy,(없음),"2026-12-01 게임(닉네임 칸만), 링크·개인정보 흔적 없음 → 묶음 안 보임 (손 확인)"
 b3_rogue,grade:exposure,A,
 b3_rogue,grade:finish,B,
 b3_crown,alarms,-,

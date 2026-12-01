@@ -1,7 +1,7 @@
 "use client";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import QuickResultView, { type QuickResult } from "@/components/QuickResult";
+import QuickResultView, { type QuickResult, type Shot } from "@/components/QuickResult";
 import { guessInput } from "@/lib/scoreInput";
 import { runCheck } from "@/lib/check/run";
 import type { Job } from "@/lib/check/worker";
@@ -20,6 +20,18 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
   const [err, setErr] = useState("");
   // 결과를 받은 입력 그대로면 위 버튼이 "다시 받기" (2026-12-01 사용자 결정: 아래 따로 두지 않음). 글을 고치면 다시 "성적표 받기"
   const [ranText, setRanText] = useState<string | null>(null);
+  // 배포 주소면 첫 화면 사진을 따로 받아 카드에 채움 (2026-12-01 사용자 결정). 못 받으면 사진 자리 없이.
+  const [shot, setShot] = useState<Shot | null>(null);
+  const shotSeq = useRef(0);
+  function loadShot(url: string | null) {
+    const seq = ++shotSeq.current;
+    setShot((old) => { if (old?.state === "ok") URL.revokeObjectURL(old.src); return url ? { state: "loading" } : null; });
+    if (!url) return;
+    fetch("/api/shot", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) })
+      .then(async (r) => (r.ok && /^image\//.test(r.headers.get("content-type") || "") ? r.blob() : null))
+      .catch(() => null)
+      .then((b) => { if (seq !== shotSeq.current) return; setShot(b ? { state: "ok", src: URL.createObjectURL(b), blob: b } : null); });
+  }
   // 서버 쪽 실패(입력으로 못 고치는 것)는 글자 없이 버튼만 "다시 받기"로 (버튼 옆 결과 문구 금지 규칙, 2026-11-30)
   const [failed, setFailed] = useState(false);
   const started = useRef(false);
@@ -30,7 +42,7 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
   useEffect(() => { setCanDir("webkitdirectory" in document.createElement("input") && !/iPad|iPhone|Android/i.test(navigator.userAgent)); }, []);
 
   async function local(job: Job, label: string) {
-    setErr(""); setFailed(false); setResult(null); setShareUrl(""); setTarget(label); setLoading(true);
+    setErr(""); setFailed(false); setResult(null); setShareUrl(""); setTarget(label); setLoading(true); loadShot(null);
     try { setResult((await runCheck(job)) as unknown as QuickResult); }
     catch (e) { const m = e instanceof Error ? e.message : ""; if (m && m !== "채점 실패") setErr(m); else setFailed(true); }
     finally { setLoading(false); }
@@ -60,6 +72,7 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
     setErr(""); setFailed(false); setResult(null);
     setLoading(true);
     setShareUrl(input.url || "");
+    loadShot(input.url || null);
     setTarget(input.url ? input.url.replace(/^https?:\/\//, "").replace(/\/$/, "") : input.filename);
     try {
       const res = await fetch("/api/score", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: input.url }) });
@@ -101,8 +114,18 @@ function ScoreInner({ canShare }: { canShare: boolean }) {
           <input ref={dirIn} type="file" className="sr" tabIndex={-1} aria-hidden="true" {...({ webkitdirectory: "" } as object)} onChange={(e) => { pickFiles(e.target.files); e.target.value = ""; }} />
         </form>
         <div aria-live="polite">
-        {result && <QuickResultView result={result} target={target} canShare={canShare} shareUrl={result.mode === "quick_url" ? shareUrl : ""}
+        {result && result.mode === "quick_url" && shot && (
+          // 첫 화면 사진은 성적표 카드 밖, 위에 따로 (2026-12-01 사용자: 카드 안이면 공유할 때 잘림)
+          <figure className="qr-shotbox">
+            {shot.state === "loading"
+              ? <div className="qr-shot qr-shot-wait" role="img" aria-label="첫 화면 불러오는 중" />
+              // eslint-disable-next-line @next/next/no-img-element
+              : <img className="qr-shot" src={shot.src} alt={`${target} 첫 화면`} />}
+          </figure>
+        )}
+        {result && <QuickResultView result={result} target={target} canShare={canShare} shareUrl={result.mode === "quick_url" ? shareUrl : ""} shot={result.mode === "quick_url" ? shot : null}
  />}
+        {result && <p className="qr-disclaim">문제 못 찾음 ≠ 안전 보증</p>}
         </div>
       </main>
     </div>
