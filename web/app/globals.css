@@ -475,3 +475,10 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 .w-pic b { position: absolute; left: 4px; bottom: 4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--ink); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
 .w-pic button { position: absolute; top: 2px; right: 2px; width: 24px; height: 24px; border: none; border-radius: 50%; background: rgba(35,25,29,.75); color: #fff; font-size: 14px; line-height: 1; cursor: pointer; }
 .w-add { gap: 6px; min-height: 44px; cursor: pointer; }
+/* 프로젝트 카테고리 접고 펼치기 (2026-12-01): 높이를 0fr ↔ 1fr로 미끄러지듯 */
+.bnav-fold { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .26s ease, opacity .2s ease; }
+.bnav-fold.open { grid-template-rows: 1fr; opacity: 1; }
+.bnav-fold > div { overflow: hidden; min-height: 0; }
+.bnav-caret { margin-left: auto; color: var(--muted); transition: transform .2s ease; }
+.bnav-caret.up { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .bnav-fold, .bnav-caret { transition: none; } }
