@@ -45,6 +45,7 @@ export default function Rules() {
 
         <h2>신고·문의</h2>
         <p>글의 신고 버튼 또는 개인정보처리방침 8번 연락처로. 신고는 운영자가 직접 보고 숨김 여부를 정함(신고 수만으로 자동으로 가리지 않음). 개인정보·비밀 키 노출은 먼저 처리함.</p>
+        <p>사생활 침해·명예훼손 삭제 요청과 임시조치(30일 가림)는 <Link href="/terms">이용약관</Link> 제7조, 저작권 침해 신고는 제8조 절차대로.</p>
 
         <p className="small"><Link href="/terms">이용약관</Link> · <Link href="/privacy">개인정보처리방침</Link></p>
       </main>
