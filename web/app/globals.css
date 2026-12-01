@@ -558,10 +558,27 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 .or-line::before, .or-line::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .auth-links { display: flex; justify-content: center; gap: 16px; }
 .auth-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); }
-.methods { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; }
-.methods li { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 6px 0 12px; }
+.methods { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.methods li { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 12px 10px 14px; }
 .methods li + li { border-top: 1px solid var(--line); }
-.methods .m-name { flex: 1; }
-.methods .m-on { color: var(--muted); font-size: 12px; }
+.m-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.m-kakao { background: #FEE500; } .m-google { background: #fff; border: 1px solid var(--line); } .m-github { background: #181717; color: #fff; } .m-email { background: var(--soft); color: var(--ink); }
+.m-t { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.m-t .bn { font-size: 16px; }
+.m-on, .m-off { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+.m-on i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+.m-btn { min-height: 40px; min-width: 64px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font: inherit; font-size: 13px; cursor: pointer; }
+.m-btn.go { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 700; }
+.m-btn.off { color: var(--muted); }
+.m-btn.arm { color: #fff; background: var(--brand); border-color: var(--brand); font-weight: 700; }
+.m-btn:disabled { opacity: .5; cursor: not-allowed; }
+/* 브랜드 글자 모양 (2026-12-01) */
+.bn { letter-spacing: -0.01em; font-weight: 700; }
+.bn-google { font-weight: 500; }
+.bn-kakao { font-weight: 800; letter-spacing: -0.03em; }
+.bn-github { font-weight: 700; }
+.btn[class*="login-"] { gap: 10px; }
+.btn.login-github .bn, .btn.login-kakao .bn { font-size: 16px; }
+.btn.login-google .bn { font-size: 16px; }
 .doc ul.methods { padding-left: 0; margin: 0 0 8px; }
 .doc .methods li { margin: 0; list-style: none; }

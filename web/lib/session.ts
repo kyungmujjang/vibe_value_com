@@ -1,7 +1,7 @@
 // 로그인 보조 (순수 함수 — 테스트 가능). 토큰 값은 로그·화면에 내보내지 않는다.
 import { createHash, randomBytes } from "node:crypto";
 
-export const PROVIDERS = { github: "GitHub", kakao: "카카오", google: "구글" } as const;
+export const PROVIDERS = { github: "GitHub", kakao: "Kakao", google: "Google" } as const; // 화면 이름은 영어 (2026-12-01 사용자)
 export type Provider = keyof typeof PROVIDERS;
 
 // 범위: Supabase 로그인은 GitHub·구글에서 이메일을 못 받으면 로그인 자체가 실패함 → 이메일 범위는 요청한다.

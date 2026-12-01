@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
+import { BrandIcon, BrandName } from "@/components/BrandMark";
 import { EmailLogin } from "@/components/EmailAuth";
-import { PROVIDERS, enabledProviders, passwordLoginEnabled, safeNext } from "@/lib/session";
+import { enabledProviders, passwordLoginEnabled, safeNext } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -17,9 +18,9 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
         <div className="boardHead"><h1>로그인</h1></div>
         <div className="box" style={{ marginTop: 14 }}>
           {sp.verified && <b>이메일 인증 완료 · 로그인</b>}
-          {enabledProviders().map((p) => [p, PROVIDERS[p]] as const).map(([p, name]) => (
+          {enabledProviders().map((p) => (
             <Link key={p} href={`/auth/login?provider=${p}&next=${encodeURIComponent(next)}`} className={`btn login-${p}`} style={{ minHeight: 48, fontSize: 15 }}>
-              {name}로 로그인
+              <BrandIcon brand={p} /><span><BrandName brand={p} />로 로그인</span>
             </Link>
           ))}
           {sp.error && <span className="err" role="alert">로그인 실패 · 다시 시도</span>}

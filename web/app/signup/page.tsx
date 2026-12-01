@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
+import { BrandIcon, BrandName } from "@/components/BrandMark";
 import { EmailSignup } from "@/components/EmailAuth";
-import { PROVIDERS, enabledProviders, passwordLoginEnabled } from "@/lib/session";
+import { enabledProviders, passwordLoginEnabled } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export default async function Signup() {
         <div className="box" style={{ marginTop: 14 }}>
           {enabledProviders().map((p) => (
             <Link key={p} href={`/auth/login?provider=${p}&next=%2F`} className={`btn login-${p}`} style={{ minHeight: 48, fontSize: 15 }}>
-              {PROVIDERS[p]}로 시작
+              <BrandIcon brand={p} /><span><BrandName brand={p} />로 시작</span>
             </Link>
           ))}
           {passwordLoginEnabled() && <>

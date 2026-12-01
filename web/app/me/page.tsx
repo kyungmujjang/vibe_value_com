@@ -7,7 +7,7 @@ import LoginMethods from "@/components/LoginMethods";
 import NicknameChange from "@/components/NicknameChange";
 import WithdrawButton from "@/components/WithdrawButton";
 import { currentUser, listIdentities, nicknameChangedAt } from "@/lib/auth";
-import { COOKIE, PROVIDERS, enabledProviders, isAdmin, nextNickChange, passwordLoginEnabled } from "@/lib/session";
+import { COOKIE, enabledProviders, isAdmin, nextNickChange, passwordLoginEnabled } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "내 정보 · VIBEL", robots: { index: false } };
@@ -21,8 +21,8 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ lin
   const ids = (await listIdentities((await cookies()).get(COOKIE.access)?.value || "")) ?? [];
   const idOf = (p: string) => ids.find((i) => i.provider === p)?.identity_id ?? null;
   const rows = [
-    ...(idOf("email") ? [{ provider: "email", name: "이메일·비밀번호", identityId: idOf("email"), canLink: false }] : []),
-    ...enabledProviders().map((p) => ({ provider: p, name: PROVIDERS[p], identityId: idOf(p), canLink: true })),
+    ...(idOf("email") ? [{ provider: "email" as const, identityId: idOf("email"), canLink: false }] : []),
+    ...enabledProviders().map((p) => ({ provider: p, identityId: idOf(p), canLink: true })),
   ];
   const linkFailed = (await searchParams).link === "fail";
   const until = next ? new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric" }).format(next) : null;
