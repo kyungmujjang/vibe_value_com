@@ -143,7 +143,7 @@
 ## 9. 구조·배포
 | 부분 | 위치 | 배포 |
 |---|---|---|
-| 웹 (Next.js 16·React 19) | `web/` | Vercel `vibe-value-com` (Root `web`, 서울 `icn1`) https://vibe-value-com.vercel.app |
+| 웹 (Next.js 16·React 19) | `web/` | Vercel `vibe-value-com` (Root `web`, 서울 `icn1`) **https://vibellonia.com**(2026-12-01 가비아 구매, 대표 주소 = `metadataBase`) · 옛 https://vibe-value-com.vercel.app |
 | 무료 채점 서버 (FastAPI, requests만) | `scanner/quick_api.py` ← `api/index.py` | Vercel 두 번째 프로젝트 `vibel-scanner.vercel.app` (Root 맨 위) — **스캐너를 고치면 이쪽도 다시 배포돼야 반영** |
 | 정밀 채점 (브라우저·LLM) | `scanner/api.py`·`url_scan.py`·`browser_session.py` | **호스팅 안 함** (정할 것) |
 | DB·로그인·사진 | Supabase **VIBEL** `pwdqiuqabjvdnqdochsh`(서울) | 구조 `web/supabase/schema.sql`. 브라우저는 읽기만(열 단위 권한·RLS), 쓰기는 서버 secret 키만 |
@@ -168,4 +168,4 @@
    유료 결과를 보여 줄 웹 화면은 아직 없음(정밀 채점 서버 호스팅과 함께).
 2. 배포 확인: 일반 글 사진 실제 저장, 운영자 숨김·예산 저장 실제 동작, 채점 서버 재배포(처리방침 묶음 뺀 것 반영). 첫 화면 사진은 배포본에서 됨(2026-12-01 사용자 확인).
 3. 유료 정밀 채점: 출시 보류 — 무료와의 차별점 연구가 먼저(그다음 서버 호스팅·결제·사업자등록).
-4. 작은 것: 일반 글 수정 때 사진 추가, 등급 회귀 기대값 2건, 개발 보고서 갱신, 도메인 구매(로그인 열기 전), 카카오톡 앱 로그인·구글 원탭(나중).
+4. 작은 것: 일반 글 수정 때 사진 추가, 등급 회귀 기대값 2건, 개발 보고서 갱신, 도메인 vibellonia.com 연결 마무리(가비아 자동 연장·메일 안 씀 표시 SPF/DMARC — 메일은 Gmail `CONTACT_EMAIL`), 카카오톡 앱 로그인·구글 원탭(나중).
