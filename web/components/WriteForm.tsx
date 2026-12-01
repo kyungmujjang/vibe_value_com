@@ -20,6 +20,7 @@ export default function WriteForm({ heads, edit, initialHead }: { heads: string[
   // 글 화면이 그 자리에 사진을 그림. 새 글만 (수정 땐 있던 사진 자리 표시를 옮기거나 지울 수만 있음).
   const [pics, setPics] = useState<Num[]>([]);
   const area = useRef<HTMLTextAreaElement>(null);
+  const [drag, setDrag] = useState(false); // 사진을 끌어 오는 중 (글 칸 테두리 점선)
 
   async function add(files: File[]) {
     const room = MAX_POST_IMAGES - pics.length;
@@ -32,7 +33,7 @@ export default function WriteForm({ heads, edit, initialHead }: { heads: string[
     const at = el ? el.selectionStart : body.length;
     const insert = made.map((p) => token(p.n)).join("\n");
     const before = body.slice(0, at), after = body.slice(at);
-    const text = `${before}${before && !before.endsWith("\n") ? "\n" : ""}${insert}\n${after}`;
+    const text = `${before}${before && !before.endsWith("\n") ? "\n" : ""}${insert}${after.startsWith("\n") ? "" : "\n"}${after}`;
     setBody(text.slice(0, 10000));
     setPics((s) => [...s, ...made]);
     requestAnimationFrame(() => { const pos = text.length - after.length; el?.focus(); el?.setSelectionRange(pos, pos); });
@@ -80,7 +81,28 @@ export default function WriteForm({ heads, edit, initialHead }: { heads: string[
           if (edit) return;
           const files = Array.from(e.clipboardData.files).filter((f) => f.type.startsWith("image/"));
           if (files.length) { e.preventDefault(); add(files); }
-        }} />
+        }}
+        // 사진 파일을 끌어다 놓기 (2026-12-01): 놓은 자리로 커서를 옮긴 뒤 그 자리에 "[사진 n]"
+        onDragOver={(e) => { if (!edit && e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDrag(true); } }}
+        onDragLeave={() => setDrag(false)}
+        onDrop={(e) => {
+          setDrag(false);
+          if (edit) return;
+          const files = Array.from(e.dataTransfer.files).filter((f) => f.type.startsWith("image/"));
+          if (!files.length) return;
+          e.preventDefault();
+          const el = e.currentTarget;
+          // 놓은 자리의 글자 위치 (지원하는 브라우저만, 아니면 지금 커서 자리)
+          const doc = document as Document & { caretPositionFromPoint?: (x: number, y: number) => { offset: number; offsetNode: Node } | null };
+          const pos = doc.caretPositionFromPoint?.(e.clientX, e.clientY);
+          if (pos && pos.offsetNode === el && pos.offset >= 0) {
+            const nl = el.value.indexOf("\n", pos.offset); // 줄 중간을 자르지 않게 그 줄 끝에
+            const at = nl < 0 ? el.value.length : nl;
+            el.setSelectionRange(at, at);
+          }
+          add(files);
+        }}
+        style={drag ? { outline: "2px dashed var(--ink)", outlineOffset: 2 } : undefined} />
       {!edit && (
         <div className="w-pics">
           {pics.map((p) => (
