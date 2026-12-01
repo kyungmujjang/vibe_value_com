@@ -165,3 +165,91 @@ export async function deleteAccount(id: string): Promise<boolean> {
     return false;
   }
 }
+
+// ── 이메일·비밀번호 (2026-12-01, A안: 이메일 인증 필수) ──
+// 사람 확인 토큰(Turnstile)은 Supabase로 그대로 넘김: Supabase 인증 설정의 캡차를 켜 두면 공개 키로 Supabase를 직접 불러도 막힘.
+// Supabase 오류 본문은 화면·로그에 내보내지 않고 error_code만 봄.
+type AuthErr = { error_code?: string; code?: string | number };
+async function authCall(method: string, path: string, body?: unknown, access?: string): Promise<{ status: number; data: unknown }> {
+  if (!URL_) return { status: 503, data: null };
+  try {
+    const res = await fetch(`${URL_}/auth/v1/${path}`, {
+      method, cache: "no-store",
+      headers: { apikey: PUB, "Content-Type": "application/json", ...(access ? { Authorization: `Bearer ${access}` } : {}) },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    return { status: res.status, data: await res.json().catch(() => null) };
+  } catch {
+    return { status: 503, data: null };
+  }
+}
+const errCode = (d: unknown) => String((d as AuthErr | null)?.error_code ?? "");
+const captcha = (t: string) => ({ gotrue_meta_security: { captcha_token: t } });
+
+export type EmailResult = "ok" | "captcha" | "weak" | "limit" | "error";
+const common = (status: number, d: unknown): EmailResult =>
+  status < 300 ? "ok" : errCode(d).startsWith("captcha") ? "captcha" : errCode(d) === "weak_password" ? "weak"
+    : status === 429 || errCode(d).includes("rate_limit") ? "limit" : "error";
+
+/** 가입: 인증 메일이 감. 이미 있는 이메일도 Supabase가 똑같이 "ok"를 돌려줌(가입 여부를 알려 주지 않음).
+ *  인증 링크는 PKCE 꼴(?code=)로 /login?verified=1 로 돌아옴 — 코드는 쓰지 않고 이메일·비밀번호로 다시 로그인. */
+export async function emailSignup(email: string, password: string, captchaToken: string, origin: string, challenge: string): Promise<EmailResult> {
+  const r = await authCall("POST", `signup?redirect_to=${encodeURIComponent(`${origin}/login?verified=1`)}`,
+    { email, password, code_challenge: challenge, code_challenge_method: "s256", ...captcha(captchaToken) });
+  return common(r.status, r.data);
+}
+
+export async function resendSignup(email: string, captchaToken: string, origin: string): Promise<EmailResult> {
+  const r = await authCall("POST", `resend?redirect_to=${encodeURIComponent(`${origin}/login?verified=1`)}`, { type: "signup", email, ...captcha(captchaToken) });
+  return common(r.status, r.data);
+}
+
+export type LoginResult = Tokens | "wrong" | "unconfirmed" | "captcha" | "limit" | "error";
+export async function passwordLogin(email: string, password: string, captchaToken: string): Promise<LoginResult> {
+  const r = await authCall("POST", "token?grant_type=password", { email, password, ...captcha(captchaToken) });
+  const t = r.data as Tokens | null;
+  if (r.status < 300 && t?.access_token && t.refresh_token) return t;
+  const c = errCode(r.data);
+  if (c === "email_not_confirmed") return "unconfirmed";
+  if (c === "invalid_credentials" || (r.status === 400 && !c)) return "wrong";
+  const k = common(r.status, r.data);
+  return k === "captcha" || k === "limit" ? k : "error";
+}
+
+/** 비밀번호 재설정 메일 (PKCE: 같은 브라우저에서 열어야 함). 있는 이메일인지 알려 주지 않음. */
+export async function recoverPassword(email: string, captchaToken: string, origin: string, challenge: string): Promise<EmailResult> {
+  const r = await authCall("POST", `recover?redirect_to=${encodeURIComponent(`${origin}/auth/callback`)}`,
+    { email, code_challenge: challenge, code_challenge_method: "s256", ...captcha(captchaToken) });
+  return common(r.status, r.data);
+}
+
+export async function updatePassword(access: string, password: string): Promise<"ok" | "same" | "weak" | "error"> {
+  const r = await authCall("PUT", "user", { password }, access);
+  if (r.status < 300) return "ok";
+  const c = errCode(r.data);
+  return c === "same_password" ? "same" : c === "weak_password" ? "weak" : "error";
+}
+
+// ── 로그인 수단 연결 (Supabase "Manual linking"을 켜야 함) ──
+export type Identity = { identity_id: string; provider: string };
+export async function listIdentities(access: string): Promise<Identity[] | null> {
+  const r = await authCall("GET", "user", undefined, access);
+  if (r.status >= 300) return null;
+  const ids = (r.data as { identities?: { identity_id?: string; provider?: string }[] } | null)?.identities ?? [];
+  return ids.filter((i) => i.identity_id && i.provider).map((i) => ({ identity_id: String(i.identity_id), provider: String(i.provider) }));
+}
+
+/** 연결 시작 주소 (공급자 로그인 화면). 실패하면 null. */
+export async function linkUrl(access: string, provider: string, redirectTo: string, challenge: string, scopes: string): Promise<string | null> {
+  const q = new URLSearchParams({ provider, redirect_to: redirectTo, code_challenge: challenge, code_challenge_method: "s256", skip_http_redirect: "true" });
+  if (scopes) q.set("scopes", scopes);
+  const r = await authCall("GET", `user/identities/authorize?${q}`, undefined, access);
+  const url = (r.data as { url?: string } | null)?.url;
+  return r.status < 300 && typeof url === "string" && url.startsWith("https://") ? url : null;
+}
+
+export async function unlinkIdentity(access: string, identityId: string): Promise<boolean> {
+  if (!/^[0-9a-f-]{36}$/.test(identityId)) return false;
+  const r = await authCall("DELETE", `user/identities/${identityId}`, undefined, access);
+  return r.status < 300;
+}

@@ -1,7 +1,7 @@
 // 요청마다: 로그인 토큰이 곧 만료되면 refresh 토큰으로 새로 받아 쿠키를 바꿈 (서버 화면은 쿠키를 못 쓰므로 여기서).
 import { NextResponse, type NextRequest } from "next/server";
 import { REFRESH_MAX_AGE, cookieOpts, refreshTokens } from "@/lib/auth";
-import { COOKIE, isLoginPath, isWritePath, loginEnabled, needsRefresh, writeEnabled } from "@/lib/session";
+import { COOKIE, isLoginPath, isPasswordPath, isWritePath, loginEnabled, needsRefresh, passwordLoginEnabled, writeEnabled } from "@/lib/session";
 
 export async function proxy(req: NextRequest) {
   if (!loginEnabled()) {
@@ -13,6 +13,7 @@ export async function proxy(req: NextRequest) {
     return res;
   }
   if (!writeEnabled() && isWritePath(req.nextUrl.pathname)) return new NextResponse("Not Found", { status: 404 });
+  if (!passwordLoginEnabled() && isPasswordPath(req.nextUrl.pathname)) return new NextResponse("Not Found", { status: 404 }); // 이메일 로그인 스위치 (2026-12-01)
   const refresh = req.cookies.get(COOKIE.refresh)?.value;
   const access = req.cookies.get(COOKIE.access)?.value;
   if (!refresh || !needsRefresh(access)) return NextResponse.next();

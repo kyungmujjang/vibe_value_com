@@ -548,3 +548,20 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 .my-c .my-c-post { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .my-c .meta { min-width: 0; }
 .row.my-c { flex-direction: column; align-items: stretch; }
+
+/* 이메일·비밀번호 (2026-12-01) */
+.email-auth { display: flex; flex-direction: column; gap: 10px; }
+.email-auth .field { display: flex; flex-direction: column; gap: 4px; }
+.email-auth .input { min-height: 44px; }
+.email-auth .ts:empty { display: none; }
+.or-line { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; margin: 6px 0; }
+.or-line::before, .or-line::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.auth-links { display: flex; justify-content: center; gap: 16px; }
+.auth-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); }
+.methods { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; }
+.methods li { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 6px 0 12px; }
+.methods li + li { border-top: 1px solid var(--line); }
+.methods .m-name { flex: 1; }
+.methods .m-on { color: var(--muted); font-size: 12px; }
+.doc ul.methods { padding-left: 0; margin: 0 0 8px; }
+.doc .methods li { margin: 0; list-style: none; }

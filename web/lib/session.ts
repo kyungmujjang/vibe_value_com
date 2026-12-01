@@ -28,7 +28,32 @@ export const loginEnabled = () => process.env.LOGIN_ENABLED === "1";
 
 /** 로그인이 꺼져 있을 때 닫는 주소. */
 export function isLoginPath(path: string): boolean {
-  return /^\/(login|signup|write|onboarding|auth)(\/|$)/.test(path) || /^\/api\/(posts|profile)(\/|$)/.test(path);
+  return /^\/(login|signup|write|onboarding|auth|me|forgot|reset)(\/|$)/.test(path) || /^\/api\/(posts|profile|auth)(\/|$)/.test(path);
+}
+
+/** 이메일·비밀번호 가입·로그인 스위치 (PASSWORD_LOGIN=1, 로그인도 켜져 있어야). 2026-12-01 사용자 결정(A안: 이메일 인증).
+ *  처리방침 새 항목(이메일·비밀번호·메일 발송 업체)을 7일 전에 알린 뒤 켬. */
+export const passwordLoginEnabled = () => loginEnabled() && process.env.PASSWORD_LOGIN === "1";
+
+/** 비밀번호 로그인이 꺼져 있을 때 닫는 주소. */
+export function isPasswordPath(path: string): boolean {
+  return /^\/(forgot|reset)(\/|$)/.test(path) || /^\/api\/auth\/(email|password)(\/|$)/.test(path);
+}
+
+/** 이메일: 흔한 꼴만 (진짜 확인은 인증 메일). 소문자로. */
+export function checkEmail(e: unknown): string | null {
+  const v = typeof e === "string" ? e.trim().toLowerCase() : "";
+  return v.length <= 254 && /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/.test(v) ? v : null;
+}
+
+/** 비밀번호: 8~72자(bcrypt 한계), 영문과 숫자 둘 다. 고쳐야 할 이유를 돌려줌, 괜찮으면 null. */
+export const PW_MIN = 8;
+export function passwordProblem(pw: unknown, email = ""): string | null {
+  if (typeof pw !== "string" || pw.length < PW_MIN) return `비밀번호 ${PW_MIN}자 이상`;
+  if (Buffer.byteLength(pw, "utf8") > 72) return "비밀번호가 너무 김";
+  if (!/[a-zA-Z]/.test(pw) || !/[0-9]/.test(pw)) return "영문과 숫자를 섞어야 함";
+  if (email && pw.toLowerCase().includes(email.split("@")[0].toLowerCase()) && email.split("@")[0].length >= 4) return "이메일 앞부분이 든 비밀번호는 못 씀";
+  return null;
 }
 
 /** 글쓰기 스위치 (WRITE_ENABLED=1, 로그인도 켜져 있어야). 2026-11-28 사용자 결정: 글쓰기는 런칭 직전에 엶 → 로그인만 먼저 열 수 있게 따로 둠. */

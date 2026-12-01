@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
-import { PROVIDERS, enabledProviders } from "@/lib/session";
+import { EmailSignup } from "@/components/EmailAuth";
+import { PROVIDERS, enabledProviders, passwordLoginEnabled } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
-// 회원가입: 공급자 계정으로 시작 → 돌아오면 /onboarding(닉네임 + 필수 동의)에서 가입 끝
+// 회원가입: 공급자 계정 또는 이메일(인증 메일 → 로그인)로 시작 → /onboarding(닉네임 + 필수 동의)에서 가입 끝
 export default async function Signup() {
   const me = await currentUser();
   if (me) redirect(me.nickname ? "/" : "/onboarding");
@@ -19,6 +20,10 @@ export default async function Signup() {
               {PROVIDERS[p]}로 시작
             </Link>
           ))}
+          {passwordLoginEnabled() && <>
+            <div className="or-line">또는</div>
+            <EmailSignup siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""} />
+          </>}
         </div>
         <p className="small" style={{ textAlign: "center" }}><Link href="/login">로그인</Link></p>
       </main>
