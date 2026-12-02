@@ -26,6 +26,11 @@ export async function readJson(req: NextRequest, max = 2_000): Promise<Record<st
 }
 
 /** 서버 화면에서 지금 방문자의 투표 열쇠 ('ip:' + IP 해시). 소금 값이 없으면 null. */
+/** 추천 열쇠 (2026-12-02): 회원은 회원 번호, 손님은 IP 해시. */
+export function voterKeyFor(userId: string | null | undefined, get: (name: string) => string | null): string | null {
+  return userId ? `u:${userId}` : voterKeyFromHeaders(get);
+}
+
 export function voterKeyFromHeaders(get: (name: string) => string | null): string | null {
   if (!SALT && PROD) return null;
   return `ip:${hashIp(clientIp(get) || "unknown", SALT || "dev-salt")}`;

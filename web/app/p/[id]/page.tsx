@@ -25,7 +25,7 @@ import { isAdmin, writeEnabled } from "@/lib/session";
 import HideButton from "@/components/HideButton";
 import PostOwnerActions from "@/components/PostOwnerActions";
 import OwnerVerify from "@/components/OwnerVerify";
-import { voterKeyFromHeaders } from "@/lib/visitor";
+import { voterKeyFor } from "@/lib/visitor";
 import { shortTime } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
@@ -57,7 +57,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
     );
   }
   const h = await headers();
-  const key = voterKeyFromHeaders((n) => h.get(n));
+  const key = voterKeyFor(me?.nickname ? me.id : null, (n) => h.get(n)); // 회원 = 회원 번호, 손님 = IP 해시 (2026-12-02)
   const mine = key ? await getMyVote(post.id, key) : 0;
   // 정지 중이면 댓글 입력칸 숨김 (2026-12-02): 회원은 계정, 손님은 IP 해시. 회원은 맨 위 띠가 이유를 알려 주고, 손님은 입력칸 자리에 한 줄
   const ban = me?.nickname ? await myBan() : key ? await activeIpBan(key.replace(/^ip:/, "")) : null;
@@ -123,7 +123,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
             }} />
           </article>
         )}
-        <VoteBox postId={post.id} up={post.up} mine={mine} />
+        <VoteBox postId={post.id} up={post.up} mine={mine} canUndo={!!me?.nickname} />
         <div className="post-acts">
           {mineOwn && <PostOwnerActions id={post.id} canEdit={canEdit} back={backHref} />}
           {admin && <span className="c-acts"><HideButton target="post" id={post.id} hidden={post.hidden} after={post.hidden ? undefined : backHref} /><PurgeButton target="post" id={post.id} after={backHref} label="삭제" /></span>}
