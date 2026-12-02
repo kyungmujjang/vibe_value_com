@@ -550,3 +550,13 @@ notify pgrst, 'reload schema';
 alter table public.comments add column if not exists edited_at timestamptz;
 grant select (edited_at) on public.comments to anon, authenticated;
 notify pgrst, 'reload schema';
+
+-- ── 조회수 (2026-12-02 사용자: 글을 열면 올라가게). 머지 전에 SQL Editor에서 먼저 실행 ──
+-- 서버(secret 키)만 부름. 같은 사람·같은 글은 서버가 30분에 한 번만 부름.
+create or replace function public.bump_view(p_post bigint) returns void
+language sql security definer set search_path = public as $$
+  update public.posts set views = views + 1 where id = p_post and deleted_at is null;
+$$;
+revoke all on function public.bump_view(bigint) from public, anon, authenticated;
+grant execute on function public.bump_view(bigint) to service_role;
+notify pgrst, 'reload schema';
