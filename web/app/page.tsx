@@ -60,7 +60,7 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
         {failed && <div className="empty">글을 불러오지 못함<div><a href={`/?${keep({})}`} className="btn ghost retry">다시 불러오기</a></div></div>}
         {!failed && posts.length === 0 && <p className="empty">{q ? `${byAuthor ? "작성자 " : ""}"${q}" 결과 없음` : "글 없음"}</p>}
         {notices.map((p) => <PostRow key={`n${p.id}`} p={p} pinned />)}
-        {posts.filter((p) => !notices.some((n) => n.id === p.id)).map((p) => <PostRow key={p.id} p={p} />)}
+        {posts.filter((p) => !notices.some((n) => n.id === p.id)).map((p) => <PostRow key={p.id} p={p} showBoard={!board.head || board.head === "공지" || !!q} />)}
         {(page > 1 || posts.length >= 30) && <nav className="pager" aria-label="쪽">
           {page > 1 && <Link href={`/?${keep({ page: String(page - 1) })}`}>이전</Link>}
           <span className="on" aria-current="page">{page}</span>

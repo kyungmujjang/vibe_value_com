@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BOARDS, headLabel } from "@/lib/boards";
+import { BOARDS } from "@/lib/boards";
 import BoardNav, { BoardMenuButton } from "@/components/BoardNav";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
@@ -7,6 +7,7 @@ import CommentMenu from "@/components/CommentActions";
 import CommentForm from "@/components/CommentForm";
 import { AppIcon } from "@/components/AppCard";
 import RichBody from "@/components/RichBody";
+import ViewPing from "@/components/ViewPing";
 import { hasLink } from "@/lib/linkify";
 import GoneName from "@/components/GoneName";
 import { thread } from "@/lib/commentThread";
@@ -49,7 +50,8 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
     return (
       <div className="wrap layout board">
         <BoardNav current="all" />
-        <main className="main post"><div className="post-top"><BoardMenuButton /><Link href="/" className="back">← 전체글</Link></div>
+        <main className="main post">
+          <div className="post-top"><BoardMenuButton /><Link href="/" className="back">← 전체글</Link></div>
           <p className="hidden-page">운영자가 숨긴 글입니다</p></main>
       </div>
     );
@@ -74,6 +76,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
     <div className="wrap layout board">
       <BoardNav current={board.key} />
       <main className="main post">
+        <ViewPing id={post.id} />
         <div className="post-top">
           <BoardMenuButton />
           <Link href={backHref} className="back">← {board.label}</Link>
@@ -89,14 +92,14 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
             {app.url && !app.link_hidden && <a className="btn app-open" href={app.url} target="_blank" rel="noopener noreferrer nofollow ugc">열기</a>}
           </div>
         ) : (
-          <h1 className="post-h"><span className={`head h-${post.head}`}>{headLabel(post.head)}</span>{post.title}</h1>
+          <h1 className="post-h">{post.head === "공지" && <span className="head h-공지">공지</span>}{post.title}</h1>
         )}
         <div className="meta">
           {post.author?.nickname
             ? <AuthorTag nickname={post.author.nickname} userId={admin && post.author_id !== me?.id && !isAdmin(post.author.nickname) ? post.author_id : undefined} />
             : <GoneName nick={post.author_nick} />}
           <span>{shortTime(post.created_at)}{post.edited_at ? ` · 수정 ${shortTime(post.edited_at)}` : ""}</span>
-          <span>조회 {post.views}</span>
+          <span>조회 {post.views + 1}</span>{/* 지금 연 것까지 (실제로 세는 건 ViewPing) */}
           <a href="#comments">댓글 {comments.length}</a>
         </div>
         {post.hidden && <p className="hidden-note">{admin ? "운영자가 숨긴 글 · 쓴 사람과 운영자만 보임" : "운영자가 숨긴 글 · 나와 운영자만 보임"}</p>}

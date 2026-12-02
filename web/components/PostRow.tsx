@@ -23,7 +23,8 @@ function Eye() {
   );
 }
 
-export default function PostRow({ p, pinned = false, mine = false }: { p: Row; pinned?: boolean; mine?: boolean }) {
+// 말머리 칸은 공지만 (2026-12-02 사용자: 게시판 안에서는 어느 게시판 글인지 뻔함). 여러 게시판이 섞인 목록(전체글·인기글·검색·내 글)은 아랫줄에 게시판 이름(색 점)
+export default function PostRow({ p, pinned = false, mine = false, showBoard = false }: { p: Row; pinned?: boolean; mine?: boolean; showBoard?: boolean }) {
   // 운영자가 숨긴 글 (2026-12-02): 볼 수 없는 사람에겐 제목이 비어 옴 → 누를 수 없는 자리 표시
   if (p.hidden && !p.title) {
     return (
@@ -37,12 +38,13 @@ export default function PostRow({ p, pinned = false, mine = false }: { p: Row; p
     <Link href={`/p/${p.id}`} className={`row${pinned ? " pinned" : ""}`}>
       <span className="row-l">
         <span className="t">
-          <span className={`head h-${p.head}`}>{headLabel(p.head)}{p.head === "공지" && p.notice_board && !pinned ? <span className="nb"> · {noticeBoardLabel(p.notice_board)}</span> : null}</span>
+          {p.head === "공지" && <span className="head h-공지">공지{p.notice_board && !pinned ? <span className="nb"> · {noticeBoardLabel(p.notice_board)}</span> : null}</span>}
           <span className="title">{p.title}</span>
           {p.hidden && <span className="hidden-tag">숨김</span>}
           {p.comment_count > 0 && <span className="cc" aria-label={`댓글 ${p.comment_count}`}><Bubble />{p.comment_count}</span>}
         </span>
         <span className="meta">
+          {showBoard && p.head !== "공지" && <span className={`bname h-${p.head}`}>{headLabel(p.head)}</span>}
           {!mine && (p.author?.nickname ? <span className="member">{p.author.nickname}</span> : <GoneName nick={p.author_nick} />)}
           <span>{shortTime(p.created_at)}</span>
         </span>

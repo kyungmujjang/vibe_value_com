@@ -45,7 +45,7 @@ export default async function Mine({ searchParams }: { searchParams: Promise<{ t
         </form>
         {failed && <div className="empty">불러오지 못함<div><a href={`${base}page=${page}`} className="btn ghost retry">다시 불러오기</a></div></div>}
         {!failed && n === 0 && <p className="empty">{page > 1 ? "더 없음" : q ? `"${q}" 결과 없음` : comments ? "단 댓글 없음" : "쓴 글 없음"}</p>}
-        {posts.map((p) => <PostRow key={p.id} p={p} mine />)}
+        {posts.map((p) => <PostRow key={p.id} p={p} mine showBoard />)}
         {mine.map((c) => (
           <Link key={c.id} href={`/p/${c.post_id}#comments`} className="row my-c">
             <span className="my-c-body">{c.body}</span>

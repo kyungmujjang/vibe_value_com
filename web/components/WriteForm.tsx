@@ -69,7 +69,7 @@ export default function WriteForm({ heads, edit, initialHead }: { heads: string[
       <div className="inline">
         <label htmlFor="head" className="sr">말머리</label>
         <select id="head" className="input" style={{ flex: "none", width: 96 }} value={head} onChange={(e) => setHead(e.target.value)}>
-          {heads.map((h) => <option key={h}>{h}</option>)}
+          {heads.map((h) => <option key={h} value={h}>{noticeBoardLabel(h)}</option>)}
         </select>
         <label htmlFor="title" className="sr">제목</label>
         <input id="title" className="input" placeholder="제목" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} />
