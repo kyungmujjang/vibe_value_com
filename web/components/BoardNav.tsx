@@ -29,7 +29,7 @@ function NewsIcon() {
   );
 }
 
-/** 프로젝트 칸 아래 카테고리: 프로젝트 화면에서만 펼침 (2026-11-30 사용자). */
+/** 프로젝트 칸 아래 카테고리 (2026-12-02 사용자: "프로젝트"는 펼치기만, 이동은 카테고리로 — 맨 위 "전체" = 모든 프로젝트). */
 function Cats({ sub, onPick }: { sub?: string; onPick?: () => void }) {
   return (
     <div className="bnav-sub">
@@ -42,7 +42,7 @@ function Cats({ sub, onPick }: { sub?: string; onPick?: () => void }) {
 }
 
 function List({ current, sub, onPick }: Props & { onPick?: () => void }) {
-  // 프로젝트 아래 카테고리: 프로젝트 화면에서 "프로젝트"를 한 번 더 누르면 접고 펼침, 열고 닫을 때 미끄러지듯 (2026-12-01 사용자)
+  // 프로젝트 아래 카테고리: "프로젝트"를 누르면 어느 화면에서든 접고 펼치기만 (이동 없음, 2026-12-02 사용자). 프로젝트 화면이면 펼쳐진 채로 시작, 미끄러지듯 열고 닫음
   const onApps = current === "apps";
   const [shut, setShut] = useState(true);
   const catsId = useId(); // 컴퓨터 목록·휴대폰 서랍 두 곳에 그려져서 id가 겹치지 않게
@@ -56,23 +56,24 @@ function List({ current, sub, onPick }: Props & { onPick?: () => void }) {
           {g.title && <div className="bnav-t">{g.title}</div>}
           {g.boards.map((b) => {
             const on = b.key === current;
-            const apps = b.key === "apps" && onApps;
+            if (b.key === "apps") return (
+              <div key={b.key} className="bnav-i">
+                <button type="button" className={`bnav-toggle${onApps ? " open" : ""}`} onClick={() => setShut((v) => !v)}
+                  aria-expanded={!shut} aria-controls={catsId}>
+                  {b.label}
+                  <svg className={`bnav-caret${!shut ? " up" : ""}`} width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </button>
+                <div id={catsId} className={`bnav-fold${shut ? "" : " open"}`} inert={shut}>
+                  <div><Cats sub={onApps ? sub : "-"} onPick={onPick} /></div>
+                </div>
+              </div>
+            );
             return (
               <div key={b.key} className="bnav-i">
-                <Link href={b.href ?? (b.key === "all" ? "/" : `/?b=${b.key}`)}
-                  onClick={(e) => { if (apps) { e.preventDefault(); setShut((v) => !v); } else onPick?.(); }}
-                  className={on && !apps ? "on" : apps ? "open" : ""} aria-current={on && !apps ? "page" : undefined}
-                  aria-expanded={apps ? !shut : undefined} aria-controls={apps ? catsId : undefined}>
+                <Link href={b.href ?? (b.key === "all" ? "/" : `/?b=${b.key}`)} onClick={() => onPick?.()}
+                  className={on ? "on" : ""} aria-current={on ? "page" : undefined}>
                   {g.outside && <NewsIcon />}{b.label}
-                  {b.key === "apps" && (
-                    <svg className={`bnav-caret${apps && !shut ? " up" : ""}`} width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                  )}
                 </Link>
-                {apps && (
-                  <div id={catsId} className={`bnav-fold${shut ? "" : " open"}`} inert={shut}>
-                    <div><Cats sub={sub} onPick={onPick} /></div>
-                  </div>
-                )}
               </div>
             );
           })}

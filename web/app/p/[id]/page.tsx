@@ -7,6 +7,7 @@ import CommentMenu from "@/components/CommentActions";
 import CommentForm from "@/components/CommentForm";
 import { AppIcon } from "@/components/AppCard";
 import RichBody from "@/components/RichBody";
+import { hasLink } from "@/lib/linkify";
 import GoneName from "@/components/GoneName";
 import { thread } from "@/lib/commentThread";
 import { imageUrl } from "@/lib/app";
@@ -124,7 +125,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
         <div className="post-acts">
           {mineOwn && <PostOwnerActions id={post.id} canEdit={canEdit} back={backHref} />}
           {admin && <span className="c-acts"><HideButton target="post" id={post.id} hidden={post.hidden} after={post.hidden ? undefined : backHref} /><PurgeButton target="post" id={post.id} after={backHref} label="삭제" /></span>}
-          <ReportButton target="post" targetId={post.id} withLink={Boolean(app?.url && !app.link_hidden)} />
+          <ReportButton target="post" targetId={post.id} withLink={Boolean(app?.url && !app.link_hidden) || (!app && hasLink(post.body))} />
         </div>
 
         {mineOwn && app?.url && !showCard && <OwnerVerify postId={post.id} />}

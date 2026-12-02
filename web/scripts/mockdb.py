@@ -23,7 +23,7 @@ apps=[
  dict(id=14,title="AI 회의록 정리기",up=21,comment_count=8,created_at=t(1600),app=dict(category="AI",tagline="녹음 올리면 할 일만 뽑아 줌",url="https://notes.example.com",icon="m/icon3.webp",shots=["m/s2.webp"])),
 ]
 COLORS=["#B0244A","#FFC72C","#2F6F5E","#3A4A8C","#8C5A2B"]
-RICH = "[big]환경 변수 정리[/big]\n[b]NEXT_PUBLIC_[/b]이 붙으면 [c=r]브라우저에 그대로 보임[/c].\n[i]기울임[/i] · [u]밑줄[/u] · [c=b]파랑[/c] · [c=g]회색[/c]\n```\nSUPABASE_SECRET_KEY=...   # 서버만\nNEXT_PUBLIC_SUPABASE_URL=https://x.supabase.co\n```\n글자 그대로: [[]b] 는 굵게가 아님"
+RICH = "[big]환경 변수 정리[/big]\n[b]NEXT_PUBLIC_[/b]이 붙으면 [c=r]브라우저에 그대로 보임[/c].\n[i]기울임[/i] · [u]밑줄[/u] · [c=b]파랑[/c] · [c=g]회색[/c]\n```\nSUPABASE_SECRET_KEY=...   # 서버만\nNEXT_PUBLIC_SUPABASE_URL=https://x.supabase.co\n```\n글자 그대로: [[]b] 는 굵게가 아님\n인스타: https://instagram.com/vibel_test. 단축은 글자: https://bit.ly/x\n[b]굵은 https://github.com/kyung[/b]"
 
 class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
