@@ -131,8 +131,10 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
 
         <section className="comments" id="comments" aria-label="댓글">
           <h2 className="comments-h">댓글 {comments.length}</h2>
-          {/* 답글 (2026-12-02): 원래 댓글 바로 아래, 한 단계. 원래 댓글이 지워진 답글은 그대로(들여 쓰지 않음) */}
-          {thread(comments).map((t) => ((c, reply) => (
+          {/* 답글 (2026-12-02): 원래 댓글 바로 아래, 한 단계. 원래 댓글이 지워졌으면 자리만 */}
+          {thread(comments).map((t) => "ghost" in t ? (
+            <div key={`g${t.ghost}`} className="comment c-hidden"><span className="body">삭제된 댓글입니다</span></div>
+          ) : ((c, reply) => (
             c.hidden && !c.body ? (
               // 운영자가 숨긴 댓글 (2026-12-02): 쓴 회원·운영자가 아니면 내용 없이 한 줄
               <div key={c.id} className={`comment c-hidden${reply ? " reply" : ""}`}><span className="body">운영자가 숨긴 댓글입니다</span></div>
