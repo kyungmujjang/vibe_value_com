@@ -687,6 +687,10 @@ a.ban-bar, a.ban-bar:hover { color: #fff; text-decoration: none; }
 .hb-mini { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 12px 0 16px; border: 2px solid #FFC72C; border-radius: 0; background: linear-gradient(135deg, #4A1226, #24080F 70%); color: #fff; font: inherit; font-size: 13px; font-weight: 700; text-align: left; cursor: pointer; }
 .hb-mini .hb-mini-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hb-mini .hb-mini-i { flex: none; color: #FFC72C; }
+.hb-mini.hb-mini-b { background: #fff; color: var(--ink); border-color: var(--line); }
+.hb-mini.hb-mini-b .hb-mini-i { color: var(--brand); }
+.banner-order { display: flex; flex-direction: column; gap: 8px; }
+.banner-order .btn { justify-content: flex-start; min-height: 44px; text-align: left; }
 .hb-dots { display: flex; justify-content: center; }
 .hb-dots button { width: 36px; height: 28px; padding: 0; border: none; background: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .hb-dots span { display: block; width: 18px; height: 3px; background: #D9D4D6; }

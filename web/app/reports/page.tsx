@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import HideButton from "@/components/HideButton";
 import PurgeButton from "@/components/PurgeButton";
 import NoticeForm from "@/components/NoticeForm";
+import BannerOrder from "@/components/BannerOrder";
+import { bannerFirst } from "@/lib/banner";
 import LiftBanButton from "@/components/LiftBanButton";
 import { listActiveBans, type ActiveBanRow } from "@/lib/ban";
 import { banUntilLabel } from "@/lib/banText";
@@ -27,6 +29,7 @@ export default async function Reports() {
   const budget = await getBudget();
   const mail = await getMailUsage();
   const notice = await readNotice();
+  const first = await bannerFirst(0);
   let bans: ActiveBanRow[] = [];
   try { bans = await listActiveBans(); } catch { /* 표가 아직 없으면 빈 목록 */ }
   let hidden: HiddenItem[] = [];
@@ -40,6 +43,11 @@ export default async function Reports() {
           <h2>사이트 알림 띠 {notice?.enabled ? <b className="warn">켜짐</b> : <span className="small">꺼짐</span>}</h2>
           {notice ? <NoticeForm text={notice.text} link={notice.link ?? ""} enabled={notice.enabled} />
             : <p className="empty" style={{ padding: "12px 0" }}>알림 표 없음 (schema.sql "사이트 알림 띠" SQL 먼저)</p>}
+        </section>
+        {/* 첫 화면 배너 1번 (2026-12-02): 맨 앞 장 = 최소화했을 때 보이는 내용 */}
+        <section className="budget" aria-label="첫 화면 배너 1번">
+          <h2>첫 화면 배너 1번</h2>
+          <BannerOrder first={first} />
         </section>
         {/* LLM 월 예산 (2026-12-01): LLM을 쓰는 기능이 생기면 그 상한. 0이면 LLM 끔 (운영자만 보임) */}
         <section className="budget" aria-label="LLM 월 예산">

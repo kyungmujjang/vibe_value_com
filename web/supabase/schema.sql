@@ -509,3 +509,8 @@ alter table public.bans drop constraint if exists bans_who;
 alter table public.bans add constraint bans_who check ((user_id is null) <> (ip_hash is null));
 create index if not exists bans_ip on public.bans (ip_hash, created_at desc) where ip_hash is not null;
 notify pgrst, 'reload schema';
+
+-- ── 첫 화면 배너 1번 (2026-12-02 사용자): 운영자가 맨 앞 배너(A·B)를 고름. 머지 전에 SQL Editor에서 먼저 실행 ──
+-- 칸이 없어도 화면은 기본 순서(A 먼저)로 나옴 — 운영 화면에서 바꾸기만 실패.
+alter table public.site_notice add column if not exists banner_first text not null default 'A' check (banner_first in ('A', 'B'));
+notify pgrst, 'reload schema';

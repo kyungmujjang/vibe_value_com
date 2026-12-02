@@ -1,9 +1,10 @@
 "use client";
 // 첫 화면 배너 (2026-12-02 사용자): 시안 A(홀로그램)·B(흰 카드 + 작은 성적표) 두 장을 옆으로 넘김.
 // 손가락으로 밀기(scroll-snap)·점 단추, 7초마다 다음 장(누르거나 손대는 동안·탭이 숨으면 멈춤, 움직임 줄이기면 자동 넘김 없음).
-// 닫기 없음 — 최소화(얇은 한 줄, 다시 누르면 펼침). 기억하지 않음(쿠키·저장소 안 씀, 새로 들어오면 펼친 상태). 모서리는 직사각형.
+// 순서: 1번은 운영자가 고름(운영 화면, lib/banner.ts). 닫기 없음 — 최소화(얇은 한 줄 = 늘 1번 내용, 다시 누르면 펼침). 기억하지 않음(쿠키·저장소 안 씀, 새로 들어오면 펼친 상태). 모서리는 직사각형.
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { BANNER_TITLE, bannerOrder, type BannerKey } from "@/lib/bannerText";
 
 const N = 2;
 const EVERY = 7000;
@@ -40,7 +41,8 @@ function MiniCard() {
   );
 }
 
-export default function HomeBanner() {
+export default function HomeBanner({ first = "A" }: { first?: BannerKey }) {
+  const order = bannerOrder(first);
   const track = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
   const [mini, setMini] = useState(false);
@@ -64,9 +66,9 @@ export default function HomeBanner() {
   }, []);
 
   if (mini) return (
-    <button type="button" className="hb hb-mini" aria-expanded="false" onClick={() => { atRef.current = 0; setAt(0); setMini(false); }}>
+    <button type="button" className={`hb hb-mini hb-mini-${order[0].toLowerCase()}`} aria-expanded="false" onClick={() => { atRef.current = 0; setAt(0); setMini(false); }}>
       <Mark size={14} />
-      <span className="hb-mini-t">VIBEL · 바이브 코딩으로 만든 것들이 모이는 곳</span>
+      <span className="hb-mini-t">VIBEL · {BANNER_TITLE[order[0]]}</span>
       <svg className="hb-mini-i" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
       <span className="sr-only">배너 펼치기</span>
     </button>
@@ -76,6 +78,31 @@ export default function HomeBanner() {
       <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 9l4-4 4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </button>
   );
+
+  const slides: Record<BannerKey, ReactNode> = {
+    A: (<>
+      <p className="hb-k"><Mark /> VIBEL</p>
+      <h2>{BANNER_TITLE.A}</h2>
+      <p className="hb-s">주소·코드를 넣으면 몇 초 만에 성적표</p>
+      <div className="hb-acts">
+        <Link href="/score" className="hb-gold">성적표 받기</Link>
+        <Link href="/apps" className="hb-line">프로젝트 구경</Link>
+      </div>
+      {x(true)}
+    </>),
+    B: (<>
+      <div className="hb-tx">
+        <p className="hb-k">VIBEL</p>
+        <h2>{BANNER_TITLE.B}</h2>
+      </div>
+      <MiniCard />
+      <div className="hb-acts">
+        <Link href="/score" className="btn brand">성적표 받기</Link>
+        <Link href="/apps" className="btn ghost">프로젝트 구경</Link>
+      </div>
+      {x(false)}
+    </>),
+  };
 
   return (
     <section className="hb" aria-roledescription="carousel" aria-label="VIBEL 소개"
@@ -87,28 +114,11 @@ export default function HomeBanner() {
         const n = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
         if (n !== atRef.current) { atRef.current = n; setAt(n); }
       }}>
-        <div className="hb-slide hb-a" role="group" aria-roledescription="slide" aria-label="1 / 2">
-          <p className="hb-k"><Mark /> VIBEL</p>
-          <h2>바이브 코딩으로 만든 것들이 모이는 곳</h2>
-          <p className="hb-s">주소·코드를 넣으면 몇 초 만에 성적표</p>
-          <div className="hb-acts">
-            <Link href="/score" className="hb-gold">성적표 받기</Link>
-            <Link href="/apps" className="hb-line">프로젝트 구경</Link>
+        {order.map((k, n) => (
+          <div key={k} className={`hb-slide hb-${k.toLowerCase()}`} role="group" aria-roledescription="slide" aria-label={`${n + 1} / ${N}`}>
+            {slides[k]}
           </div>
-          {x(true)}
-        </div>
-        <div className="hb-slide hb-b" role="group" aria-roledescription="slide" aria-label="2 / 2">
-          <div className="hb-tx">
-            <p className="hb-k">VIBEL</p>
-            <h2>자랑·질문·협업, 그리고 배포 전 성적표</h2>
-          </div>
-          <MiniCard />
-          <div className="hb-acts">
-            <Link href="/score" className="btn brand">성적표 받기</Link>
-            <Link href="/apps" className="btn ghost">프로젝트 구경</Link>
-          </div>
-          {x(false)}
-        </div>
+        ))}
       </div>
       <div className="hb-dots">
         {Array.from({ length: N }, (_, n) => (
