@@ -523,7 +523,7 @@ grant select (parent_id) on public.comments to anon, authenticated;
 notify pgrst, 'reload schema';
 
 -- ── 탈퇴해도 닉네임은 남김 (2026-12-02 사용자). 머지 전에 SQL Editor에서 먼저 실행 ──
--- 탈퇴 직전에 서버가 남는 글·댓글에 닉네임을 적어 둠(author_nick, 화면엔 닉네임 + 작은 "탈퇴").
+-- 탈퇴 직전에 서버가 남는 글·댓글에 닉네임을 적어 둠(author_nick, 화면엔 닉네임 그대로).
 -- 그 닉네임은 30일 동안 다른 사람이 가입·변경으로 못 씀(nickname_holds) — 바로 가져가 그 사람인 척하지 않게. 끝난 묶음은 매일 지움.
 alter table public.posts add column if not exists author_nick text check (author_nick is null or char_length(author_nick) <= 12);
 alter table public.comments add column if not exists author_nick text check (author_nick is null or char_length(author_nick) <= 12);

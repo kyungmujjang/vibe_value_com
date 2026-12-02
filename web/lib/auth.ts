@@ -186,7 +186,7 @@ export async function keepNicknameOnLeave(id: string, nickname: string): Promise
 const NICK_HOLD_DAYS = 30;
 
 /** 회원 탈퇴 (2026-12-01): Supabase 로그인 계정을 지움 → profiles가 따라 지워지고,
- *  글·댓글은 남음(DB on delete set null). 화면 작성자 = 탈퇴 전에 적어 둔 닉네임(author_nick) + "탈퇴" 표시 (2026-12-02). 주인 인증 기록은 함께 지워짐. */
+ *  글·댓글은 남음(DB on delete set null). 화면 작성자 = 탈퇴 전에 적어 둔 닉네임(author_nick) 그대로 (2026-12-02). 주인 인증 기록은 함께 지워짐. */
 export async function deleteAccount(id: string): Promise<boolean> {
   if (!URL_ || !SECRET || !/^[0-9a-f-]{36}$/.test(id)) return false;
   try {

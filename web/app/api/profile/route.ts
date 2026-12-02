@@ -52,7 +52,7 @@ export async function PATCH(req: NextRequest) {
   return NextResponse.json({ ok: true });
 }
 
-/** 회원 탈퇴 (2026-12-01, 개인정보보호법 38조④: 가입보다 어렵지 않게 화면에서 바로). 글·댓글·사진은 남고, 작성자 닉네임도 남음(+"탈퇴" 표시, 2026-12-02). */
+/** 회원 탈퇴 (2026-12-01, 개인정보보호법 38조④: 가입보다 어렵지 않게 화면에서 바로). 글·댓글·사진은 남고, 작성자 닉네임도 그대로 남음(2026-12-02). */
 export async function DELETE(req: NextRequest) {
   if (!sameOrigin(req.headers.get("origin"), req.headers.get("host"))) return NextResponse.json({ error: "잘못된 요청" }, { status: 403 });
   const me = await currentUser();
