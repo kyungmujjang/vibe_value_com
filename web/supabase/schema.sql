@@ -538,3 +538,10 @@ revoke all on public.nickname_holds from anon, authenticated;
 grant select, insert, update, delete on public.nickname_holds to service_role;
 select cron.schedule('purge-nickname-holds', '41 19 * * *', $$delete from public.nickname_holds where until < now()$$);  -- 매일 04:41 KST
 notify pgrst, 'reload schema';
+
+-- ── 게시판마다 공지 (2026-12-02 사용자). 머지 전에 SQL Editor에서 먼저 실행 ──
+-- 공지 글(head = '공지')이 맨 위에 걸릴 게시판. null = 전체글. 공지 게시판엔 모든 공지가 모임.
+alter table public.posts add column if not exists notice_board text check (notice_board is null or notice_board in ('자유', '질문', '정보', '협업', '스킬', '앱'));
+grant select (notice_board) on public.posts to anon, authenticated;
+create index if not exists posts_notice on public.posts (notice_board, created_at desc) where head = '공지';
+notify pgrst, 'reload schema';

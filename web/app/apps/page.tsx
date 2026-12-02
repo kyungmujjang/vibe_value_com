@@ -5,7 +5,8 @@ import Link from "next/link";
 import AppCard from "@/components/AppCard";
 import BoardNav, { BoardMenuButton } from "@/components/BoardNav";
 import { CATEGORIES } from "@/lib/app";
-import { configured, listApps, APPS_PAGE, type AppRow } from "@/lib/db";
+import { configured, listApps, listNotices, APPS_PAGE, type AppRow, type PostRow as Row } from "@/lib/db";
+import PostRow from "@/components/PostRow";
 import { writeEnabled } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -23,9 +24,12 @@ export default async function Apps({ searchParams }: { searchParams: Promise<{ c
     return s ? `/apps?${s}` : "/apps";
   };
   let apps: AppRow[] = [];
+  let notices: Row[] = [];
   let failed = !configured();
   if (!failed) {
     try { apps = await listApps({ page, category, sort }); } catch { failed = true; }
+    // 프로젝트 게시판 공지 (2026-12-02 사용자: 게시판마다 공지) — 첫 쪽 맨 위. 못 읽어도 목록은 그대로
+    if (page === 1) try { notices = await listNotices("앱"); } catch { /* 공지만 빠짐 */ }
   }
   return (
     <div className="wrap layout board">
@@ -41,6 +45,7 @@ export default async function Apps({ searchParams }: { searchParams: Promise<{ c
           <span style={{ flex: 1 }} />
           {writeEnabled() && !(await myBan()) && <Link href="/apps/new" className="btn">글쓰기</Link>}
         </div>
+        {notices.length > 0 && <div className="app-notices">{notices.map((p) => <PostRow key={p.id} p={p} pinned />)}</div>}
         {failed && <p className="empty">앱을 불러오지 못함</p>}
         {!failed && apps.length === 0 && <p className="empty">글 없음</p>}
         <div className="app-grid">{apps.map((a) => <AppCard key={a.id} a={a} />)}</div>

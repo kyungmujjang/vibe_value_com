@@ -4,6 +4,11 @@ export type Board = { key: string; label: string; head?: string; best?: true; hr
 
 /** 말머리 화면 이름 (DB 값 "앱"은 그대로, 화면엔 "프로젝트" — 2026-11-30 사용자: "앱"은 모바일만 같음). */
 export const headLabel = (h: string) => (h === "앱" ? "프로젝트" : h);
+/** 공지가 걸린 게시판의 화면 이름 (2026-12-02): 말머리 값 → 왼쪽 목록 이름 (정보 → 정보·팁 등). */
+export function noticeBoardLabel(head: string): string {
+  if (head === "앱") return "프로젝트";
+  return BOARD_GROUPS.flatMap((g) => g.boards).find((b) => b.head === head)?.label ?? head;
+}
 export type BoardGroup = { title: string | null; boards: Board[]; outside?: true }; // outside = 바깥 사이트 소식 (모양을 따로, 2026-12-01)
 
 export const BOARD_GROUPS: BoardGroup[] = [

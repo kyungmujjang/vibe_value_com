@@ -4,16 +4,20 @@ import { useRef, useState } from "react";
 import { shrink, type Pic } from "@/lib/imageShrink";
 import { compact, MAX_POST_IMAGES } from "@/lib/postImages";
 import { plainText } from "@/lib/richText";
+import { NOTICE, NOTICE_TARGETS } from "@/lib/post";
+import { noticeBoardLabel } from "@/lib/boards";
 import RichEditor, { type EditorApi } from "./RichEditor";
 
 type Num = Pic & { n: number }; // n = 본문 자리 표시 "[사진 n]"의 번호
 
-type Edit = { id: number; head: string; title: string; body: string; images?: string[] }; // images = 있던 사진 주소 (편집기에 그림)
+type Edit = { id: number; head: string; title: string; body: string; images?: string[]; noticeBoard?: string | null }; // images = 있던 사진 주소 (편집기에 그림)
 
 /** 글쓰기·수정 같은 양식. heads = 고를 수 있는 말머리 (운영자는 공지 포함). */
 export default function WriteForm({ heads, edit, initialHead }: { heads: string[]; edit?: Edit; initialHead?: string }) {
   const router = useRouter();
   const [head, setHead] = useState<string>(edit && heads.includes(edit.head) ? edit.head : initialHead && heads.includes(initialHead) ? initialHead : heads[0]);
+  // 공지가 걸릴 게시판 (2026-12-02 사용자: 게시판마다 공지). "" = 전체글. 게시판에서 글쓰기를 눌렀으면 그 게시판으로 시작
+  const [noticeBoard, setNoticeBoard] = useState<string>(edit ? edit.noticeBoard ?? "" : initialHead && (NOTICE_TARGETS as readonly string[]).includes(initialHead) ? initialHead : "");
   const [title, setTitle] = useState(edit?.title ?? "");
   const [body, setBody] = useState(edit?.body ?? "");
   const [msg, setMsg] = useState("");
@@ -50,11 +54,11 @@ export default function WriteForm({ heads, edit, initialHead }: { heads: string[
         const c = compact(body, pics.map((p) => p.n)); // 본문에 남은 사진만, 나온 순서대로 1..k
         if (!edit && c.order.length) {
           const fd = new FormData();
-          fd.set("head", head); fd.set("title", title); fd.set("body", c.body);
+          fd.set("head", head); fd.set("title", title); fd.set("body", c.body); if (head === NOTICE) fd.set("noticeBoard", noticeBoard);
           c.order.forEach((n, i) => fd.append("images", pics.find((p) => p.n === n)!.blob, `s${i + 1}`));
           init = { method: "POST", body: fd };
         } else {
-          init = { method: edit ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ head, title, body }) };
+          init = { method: edit ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ head, title, body, ...(head === NOTICE ? { noticeBoard } : {}) }) };
         }
         const res = await fetch(edit ? `/api/posts/${edit.id}` : "/api/posts", init).catch(() => null);
         const data = res ? await res.json().catch(() => ({})) : {};
@@ -70,6 +74,15 @@ export default function WriteForm({ heads, edit, initialHead }: { heads: string[
         <label htmlFor="title" className="sr">제목</label>
         <input id="title" className="input" placeholder="제목" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} />
       </div>
+      {head === NOTICE && (
+        <div className="inline">
+          <label htmlFor="nb" className="small" style={{ flex: "none" }}>공지 걸 곳</label>
+          <select id="nb" className="input" value={noticeBoard} onChange={(e) => setNoticeBoard(e.target.value)}>
+            <option value="">전체글</option>
+            {NOTICE_TARGETS.map((b) => <option key={b} value={b}>{noticeBoardLabel(b)}</option>)}
+          </select>
+        </div>
+      )}
       <RichEditor initial={edit?.body ?? ""} api={editor} onChange={setBody}
         pic={(n) => edit?.images?.[n - 1] ?? null}
         onFiles={edit ? undefined : (files) => { add(files); }}
