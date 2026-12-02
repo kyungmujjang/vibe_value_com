@@ -3,7 +3,9 @@
 export type Board = { key: string; label: string; head?: string; best?: true; href?: string };
 
 /** 말머리 화면 이름 (DB 값 "앱"은 그대로, 화면엔 "프로젝트" — 2026-11-30 사용자: "앱"은 모바일만 같음). */
-export const headLabel = (h: string) => (h === "앱" ? "프로젝트" : h);
+// 말머리 화면 이름 = 게시판 이름과 같게 (2026-12-02 사용자: "스킬"·"정보"처럼 게시판 이름과 다르던 것 맞춤). 옛 "점수"는 "성적표"
+const HEAD_LABEL: Record<string, string> = { 앱: "프로젝트", 정보: "정보·팁", 협업: "협업·구인", 스킬: "Agent Skills", 점수: "성적표" };
+export const headLabel = (h: string) => HEAD_LABEL[h] ?? h;
 /** 공지가 걸린 게시판의 화면 이름 (2026-12-02): 말머리 값 → 왼쪽 목록 이름 (정보 → 정보·팁 등). */
 export function noticeBoardLabel(head: string): string {
   if (head === "앱") return "프로젝트";

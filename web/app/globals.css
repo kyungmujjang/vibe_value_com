@@ -60,8 +60,18 @@ a:hover { color: var(--ink); }
 .row .title { font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row .meta { display: flex; gap: 10px; font-size: 12px; color: var(--muted); align-items: center; }
 .row .meta .up { display: inline-flex; align-items: center; gap: 2px; }
-.head { font-size: 12px; font-weight: 700; color: var(--muted); padding: 2px 0; border-radius: 999px; white-space: nowrap; flex: none; }
-.head.h-공지 { color: #fff; background: var(--ink); padding: 2px 7px; }
+/* 말머리 (2026-12-02 사용자): 옅은 테두리 칸 + 게시판마다 색 점, 공지만 검은 칸 */
+.head { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: #4A3F45; padding: 1px 8px 1px 7px; border: 1px solid #DDD7DA; border-radius: 999px; background: #fff; white-space: nowrap; flex: none; line-height: 18px; }
+.head::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--dot, #A79CA2); flex: none; }
+.head.h-자유 { --dot: #E8902A; }
+.head.h-질문 { --dot: #1F5FBF; }
+.head.h-정보 { --dot: #2E9E6A; }
+.head.h-협업 { --dot: #7A4FC4; }
+.head.h-스킬 { --dot: #0E9AA7; }
+.head.h-앱 { --dot: #C99A06; }
+.head.h-점수 { --dot: #A79CA2; }
+.head.h-공지 { color: #fff; background: var(--ink); border-color: var(--ink); padding: 1px 8px; }
+.head.h-공지::before { display: none; }
 .cc { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; flex: none; }
 .badge { font-family: 'Orbitron', sans-serif; font-size: 12px; color: var(--ink); background: var(--yellow); padding: 2px 7px; border-radius: 999px; flex: none; }
 .anon { color: var(--muted); }
