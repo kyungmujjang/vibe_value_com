@@ -12,7 +12,8 @@ const securityHeaders = [
 // sharp(사진 다시 그리기, 48MB)는 사진을 올리는 함수만 씀. 나머지 함수 묶음에서 빼서 배포 하나 크기를 줄임
 // (2026-12-01: 함수 49개마다 sharp가 들어가 배포 하나 ≈ 1.5GB → Vercel 무료 Functions Storage 10GB 초과)
 const SHARP_ROUTES = ["/api/posts", "/api/apps"]; // Next는 "포함" 비교라 /api/posts/[id]·/api/apps/[id]·verify도 같이 걸림 (2개 더, 약 100MB — 받아들임)
-const SHARP_FILES = ["./node_modules/sharp/**", "./node_modules/@img/**"];
+// sharp가 부르는 패키지도 같이 넣어야 함 (2026-12-02: 빠져서 "Cannot find package 'detect-libc'"로 사진 저장이 모두 실패). @img/colour는 @img 안.
+const SHARP_FILES = ["./node_modules/sharp/**", "./node_modules/@img/**", "./node_modules/detect-libc/**", "./node_modules/semver/**"];
 
 const config: NextConfig = {
   poweredByHeader: false,
