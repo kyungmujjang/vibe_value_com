@@ -545,3 +545,8 @@ alter table public.posts add column if not exists notice_board text check (notic
 grant select (notice_board) on public.posts to anon, authenticated;
 create index if not exists posts_notice on public.posts (notice_board, created_at desc) where head = '공지';
 notify pgrst, 'reload schema';
+
+-- ── 댓글 고친 시각 (2026-12-02 사용자: 글·댓글 언제든 수정 + 고친 시각 표시). 머지 전에 SQL Editor에서 먼저 실행 ──
+alter table public.comments add column if not exists edited_at timestamptz;
+grant select (edited_at) on public.comments to anon, authenticated;
+notify pgrst, 'reload schema';

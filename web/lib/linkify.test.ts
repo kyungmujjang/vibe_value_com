@@ -22,3 +22,10 @@ test("링크로 안 바꾸는 것: http·단축·내려받기·IP·아이디 붙
 test("링크 없는 글은 글자 하나", () => {
   assert.deepEqual(linkify("그냥 글"), [{ text: "그냥 글" }]);
 });
+
+test("댓글 달린 뒤 새 링크 찾기 (있던 링크는 괜찮음)", async () => {
+  const { newLinks } = await import("./linkify.ts");
+  assert.deepEqual(newLinks("앞 https://a.com/x", "고침 https://a.com/x 끝"), []);
+  assert.deepEqual(newLinks("앞 https://a.com/x", "https://a.com/x https://evil.com/p"), ["https://evil.com/p"]);
+  assert.deepEqual(newLinks("링크 없음", "http://evil.com 은 링크 아님"), []);
+});

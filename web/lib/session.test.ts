@@ -105,13 +105,6 @@ test("글쓰기 주소", async () => {
 });
 
 
-test("수정은 올린 뒤 5분 안에만 열림", async () => {
-  const { canOpenEdit } = await import("./post.ts");
-  const now = Date.parse("2026-11-29T12:00:00Z");
-  assert.ok(canOpenEdit("2026-11-29T11:56:00Z", now));
-  assert.ok(!canOpenEdit("2026-11-29T11:54:59Z", now));
-});
-
 import { cleanNick } from "./post.ts";
 import { nextNickChange } from "./session.ts";
 test("작성자 검색어: 닉네임 글자만 12자", () => {

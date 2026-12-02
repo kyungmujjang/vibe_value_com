@@ -32,7 +32,7 @@ export function ownerVerified(app: { url: string | null } | null, card: { verifi
   if (!app?.url || !card?.verified) return false;
   try { return new URL(app.url).hostname.toLowerCase() === card.target_host; } catch { return false; }
 }
-export type CommentRow = { id: number; author_id: string | null; anon_nick: string | null; anon_no: number | null; body: string; created_at: string; author: { nickname: string } | null; hidden?: boolean; parent_id?: number | null; author_nick?: string | null }; // parent_id = 답글이면 원래 댓글 (2026-12-02)
+export type CommentRow = { id: number; author_id: string | null; anon_nick: string | null; anon_no: number | null; body: string; created_at: string; author: { nickname: string } | null; hidden?: boolean; parent_id?: number | null; author_nick?: string | null; edited_at?: string | null }; // parent_id = 답글이면 원래 댓글 (2026-12-02)
 
 const POST_COLS = "id,head,title,views,up,down,comment_count,created_at,author_nick,notice_board,author:profiles(nickname),card:score_cards(verified,target_host,grades)";
 const APP_COLS = "app:apps(category,tagline,url,icon,shots,link_hidden)";
@@ -139,7 +139,7 @@ export async function getPostFor(id: number, viewer: Viewer): Promise<(PostFull 
 /** 글 화면 댓글 (2026-12-02): 숨긴 댓글도 자리 표시로 — 쓴 회원·운영자만 내용. */
 export async function listCommentsFor(postId: number, viewer: Viewer): Promise<CommentRow[]> {
   const rows = await readAll<(CommentRow & { deleted_at: string | null })[]>(
-    `comments?select=id,author_id,anon_nick,anon_no,body,created_at,deleted_at,parent_id,author_nick,author:profiles(nickname)&post_id=eq.${postId}&order=created_at.asc&limit=500`);
+    `comments?select=id,author_id,anon_nick,anon_no,body,created_at,edited_at,deleted_at,parent_id,author_nick,author:profiles(nickname)&post_id=eq.${postId}&order=created_at.asc&limit=500`);
   return rows.map((c) => maskComment(c, viewer));
 }
 
@@ -217,7 +217,7 @@ export async function replyParent(id: number, postId: number): Promise<number | 
 }
 
 export async function updateCommentBody(id: number, body: string): Promise<void> {
-  const res = await adminFetch("PATCH", `comments?id=eq.${id}&deleted_at=is.null`, { body });
+  const res = await adminFetch("PATCH", `comments?id=eq.${id}&deleted_at=is.null`, { body, edited_at: new Date().toISOString() }); // 고친 시각 (2026-12-02)
   if (!res.ok) throw new Error(`DB 쓰기 실패 ${res.status}`);
 }
 

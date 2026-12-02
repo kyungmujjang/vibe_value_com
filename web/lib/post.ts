@@ -6,10 +6,7 @@ export const NOTICE = "공지"; // 운영자(ADMIN_NICKNAMES)만
 /** 게시판별 공지 (2026-12-02 사용자): 공지를 어느 게시판 맨 위에 걸지. 없음(null) = 전체글. 공지 게시판엔 모든 공지가 모임. */
 export const NOTICE_TARGETS = ["자유", "질문", "정보", "협업", "스킬", "앱"] as const;
 
-/** 수정 (2026-11-29 사용자 결정): 올린 뒤 5분 안에 "수정"을 눌러야 함. 저장은 그 뒤 고치는 시간을 줘서 30분까지. */
-export const EDIT_OPEN_MS = 5 * 60_000;
-export const EDIT_SAVE_MS = 30 * 60_000;
-export const canOpenEdit = (createdAt: string, now = Date.now()) => now - Date.parse(createdAt) <= EDIT_OPEN_MS;
+// 수정 (2026-12-02 사용자): 글·프로젝트 글·댓글 모두 언제든 고칠 수 있음 (예전 "올린 뒤 5분 안" 제한 없앰). 고친 글엔 "수정됨".
 const CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f​-‏‪-‮⁦-⁩]/g; // 줄바꿈(\n)은 남김
 
 export function validatePost(input: { head?: unknown; title?: unknown; body?: unknown; noticeBoard?: unknown }, opts: { admin?: boolean } = {}):
