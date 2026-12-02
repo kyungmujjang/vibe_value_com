@@ -3,7 +3,7 @@ export const BANNER_KEYS = ["A", "B"] as const;
 export type BannerKey = (typeof BANNER_KEYS)[number];
 export const BANNER_TITLE: Record<BannerKey, string> = {
   A: "바이브 코딩으로 만든 것들이 모이는 곳",
-  B: "자랑·질문·협업, 그리고 배포 전 성적표",
+  B: "질문·정보·협업, 그리고 배포 전 성적표",
 };
 
 export function isBannerKey(v: unknown): v is BannerKey {
