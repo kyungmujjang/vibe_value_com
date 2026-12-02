@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { banBlock, banBlockIp } from "@/lib/ban";
 import { currentUser } from "@/lib/auth";
 import { clientIp, hashIp, hashPassword, validateAnonComment, validateMemberBody } from "@/lib/comment";
-import { getPost, insertAnonComment, insertMemberComment, recentCommentCount } from "@/lib/db";
+import { getPost, insertAnonComment, insertMemberComment, recentCommentCount, replyParent } from "@/lib/db";
 import { bumpLimit } from "@/lib/limit";
 import { allow, verifyHuman } from "@/lib/guard";
 import { sameOrigin } from "@/lib/session";
@@ -29,6 +29,10 @@ export async function POST(req: NextRequest) {
   }
   const postId = Number(data.postId);
   if (!Number.isSafeInteger(postId) || postId <= 0) return fail(400, "잘못된 글");
+  // 답글 (2026-12-02): 원래 댓글 번호 (없으면 그냥 댓글)
+  const rawParent = data.parentId == null ? null : Number(data.parentId);
+  if (rawParent !== null && (!Number.isSafeInteger(rawParent) || rawParent <= 0)) return fail(400, "잘못된 댓글");
+  const parent = async (): Promise<number | null | "gone"> => (rawParent === null ? null : (await replyParent(rawParent, postId)) ?? "gone");
 
   // 회원(닉네임까지 정함): 본문만, 사람 확인 없이 회원 id로 횟수 제한 (2026-11-30)
   const me = await currentUser();
@@ -41,7 +45,9 @@ export async function POST(req: NextRequest) {
     if (day === false) return fail(429, "오늘 댓글 너무 많음");
     try {
       if (!(await getPost(postId))) return fail(404, "없는 글");
-      await insertMemberComment({ postId, authorId: me.id, body: m.value });
+      const parentId = await parent();
+      if (parentId === "gone") return fail(404, "없는 댓글");
+      await insertMemberComment({ postId, authorId: me.id, body: m.value, parentId });
     } catch {
       return fail(503, "등록 실패");
     }
@@ -61,8 +67,10 @@ export async function POST(req: NextRequest) {
     if (!(await getPost(postId))) return fail(404, "없는 글"); // 지운 글에는 안 달림
     const since = new Date(Date.now() - 10 * 60_000).toISOString();
     if ((await recentCommentCount(ipHash, since)) >= 10) return fail(429, "댓글 너무 많음 (10분에 10개)");
+    const parentId = await parent();
+    if (parentId === "gone") return fail(404, "없는 댓글");
     await insertAnonComment({
-      postId, nick: v.value.nick,  pwHash: hashPassword(v.value.password), ipHash, body: v.value.body,
+      postId, nick: v.value.nick,  pwHash: hashPassword(v.value.password), ipHash, body: v.value.body, parentId,
     });
   } catch {
     return fail(503, "등록 실패");

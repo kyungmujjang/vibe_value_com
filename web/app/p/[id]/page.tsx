@@ -6,7 +6,8 @@ import { notFound } from "next/navigation";
 import CommentMenu from "@/components/CommentActions";
 import CommentForm from "@/components/CommentForm";
 import { AppIcon } from "@/components/AppCard";
-import { splitBody } from "@/lib/postImages";
+import RichBody from "@/components/RichBody";
+import { thread } from "@/lib/commentThread";
 import { imageUrl } from "@/lib/app";
 import ReportButton from "@/components/ReportButton";
 import VoteBox from "@/components/VoteBox";
@@ -110,12 +111,12 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
         {app ? <article>{post.body}</article> : (
           // 글 중간 사진 (2026-12-01): 본문의 "[사진 N]" 자리에 posts.images[N-1]
           <article>
-            {splitBody(post.body, post.images?.length ?? 0).map((piece, i) => {
-              if ("text" in piece) return <span key={i}>{piece.text}</span>;
-              const src = imageUrl(base, post.images![piece.image]);
+            {/* 글 꾸미기 (2026-12-02): 굵게·크게·색·코드 블록 + 사진 자리 */}
+            <RichBody body={post.body} image={(i) => {
+              const src = i < (post.images?.length ?? 0) ? imageUrl(base, post.images![i]) : null;
               // eslint-disable-next-line @next/next/no-img-element
-              return src ? <img key={i} className="post-img" src={src} alt={`${post.title} 사진 ${piece.image + 1}`} loading="lazy" /> : null;
-            })}
+              return src ? <img className="post-img" src={src} alt={`${post.title} 사진 ${i + 1}`} loading="lazy" /> : null;
+            }} />
           </article>
         )}
         <VoteBox postId={post.id} up={post.up} mine={mine} />
@@ -129,12 +130,15 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
 
         <section className="comments" id="comments" aria-label="댓글">
           <h2 className="comments-h">댓글 {comments.length}</h2>
-          {comments.map((c) => (
+          {/* 답글 (2026-12-02): 원래 댓글 바로 아래, 한 단계. 원래 댓글이 지워졌으면 자리만 */}
+          {thread(comments).map((t) => "ghost" in t ? (
+            <div key={`g${t.ghost}`} className="comment c-hidden"><span className="body">삭제된 댓글입니다</span></div>
+          ) : ((c, reply) => (
             c.hidden && !c.body ? (
               // 운영자가 숨긴 댓글 (2026-12-02): 쓴 회원·운영자가 아니면 내용 없이 한 줄
-              <div key={c.id} className="comment c-hidden"><span className="body">운영자가 숨긴 댓글입니다</span></div>
+              <div key={c.id} className={`comment c-hidden${reply ? " reply" : ""}`}><span className="body">운영자가 숨긴 댓글입니다</span></div>
             ) : (
-            <div key={c.id} className="comment">
+            <div key={c.id} className={`comment${reply ? " reply" : ""}`}>
               <div className="c-h">
                 {c.author_id
                   ? (c.author?.nickname
@@ -147,10 +151,11 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
                 {c.hidden && <span className="hidden-tag">숨김</span>}
               </div>
               <span className="body">{c.body}</span>
-              <CommentMenu id={c.id} body={c.body} canEdit={c.hidden ? null : !c.author_id && c.anon_nick ? "anon" : me?.nickname && me.id === c.author_id ? "member" : null} admin={admin} hidden={c.hidden} />
+              <CommentMenu id={c.id} body={c.body} canEdit={c.hidden ? null : !c.author_id && c.anon_nick ? "anon" : me?.nickname && me.id === c.author_id ? "member" : null} admin={admin} hidden={c.hidden}
+                reply={!post.hidden && !ban && !c.hidden ? { postId: post.id, siteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "", member: me?.nickname ?? null } : null} />
             </div>
             )
-          ))}
+          ))(t.c, t.reply))}
           {!post.hidden && ban && !me?.nickname && <p className="hidden-note">이용 정지 · {banUntilLabel(ban.until)}</p>}
           {!post.hidden && !ban && <CommentForm postId={post.id} siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""} member={me?.nickname ?? null} />}
         </section>

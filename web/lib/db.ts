@@ -30,7 +30,7 @@ export function ownerVerified(app: { url: string | null } | null, card: { verifi
   if (!app?.url || !card?.verified) return false;
   try { return new URL(app.url).hostname.toLowerCase() === card.target_host; } catch { return false; }
 }
-export type CommentRow = { id: number; author_id: string | null; anon_nick: string | null; anon_no: number | null; body: string; created_at: string; author: { nickname: string } | null; hidden?: boolean };
+export type CommentRow = { id: number; author_id: string | null; anon_nick: string | null; anon_no: number | null; body: string; created_at: string; author: { nickname: string } | null; hidden?: boolean; parent_id?: number | null }; // parent_id = 답글이면 원래 댓글 (2026-12-02)
 
 const POST_COLS = "id,head,title,views,up,down,comment_count,created_at,author:profiles(nickname),card:score_cards(verified,target_host,grades)";
 const APP_COLS = "app:apps(category,tagline,url,icon,shots,link_hidden)";
@@ -135,7 +135,7 @@ export async function getPostFor(id: number, viewer: Viewer): Promise<(PostFull 
 /** 글 화면 댓글 (2026-12-02): 숨긴 댓글도 자리 표시로 — 쓴 회원·운영자만 내용. */
 export async function listCommentsFor(postId: number, viewer: Viewer): Promise<CommentRow[]> {
   const rows = await readAll<(CommentRow & { deleted_at: string | null })[]>(
-    `comments?select=id,author_id,anon_nick,anon_no,body,created_at,deleted_at,author:profiles(nickname)&post_id=eq.${postId}&order=created_at.asc&limit=500`);
+    `comments?select=id,author_id,anon_nick,anon_no,body,created_at,deleted_at,parent_id,author:profiles(nickname)&post_id=eq.${postId}&order=created_at.asc&limit=500`);
   return rows.map((c) => maskComment(c, viewer));
 }
 
@@ -168,17 +168,17 @@ export async function recentCommentCount(ipHash: string, sinceIso: string): Prom
   return Number(range.split("/")[1] || 0);
 }
 
-export async function insertAnonComment(c: { postId: number; nick: string; pwHash: string; ipHash: string; body: string }) {
+export async function insertAnonComment(c: { postId: number; nick: string; pwHash: string; ipHash: string; body: string; parentId?: number | null }) {
   await write("POST", "comments", {
-    post_id: c.postId, anon_nick: c.nick, anon_pw_hash: c.pwHash, ip_hash: c.ipHash, body: c.body,
+    post_id: c.postId, anon_nick: c.nick, anon_pw_hash: c.pwHash, ip_hash: c.ipHash, body: c.body, ...(c.parentId ? { parent_id: c.parentId } : {}),
   });
   const post = await read<{ comment_count: number }[]>(`posts?select=comment_count&id=eq.${c.postId}`);
   if (post[0]) await write("PATCH", `posts?id=eq.${c.postId}`, { comment_count: post[0].comment_count + 1 });
 }
 
 /** 회원 댓글 (2026-11-30): 닉네임은 profiles에서, 비밀번호·IP 해시 없음. */
-export async function insertMemberComment(c: { postId: number; authorId: string; body: string }) {
-  await write("POST", "comments", { post_id: c.postId, author_id: c.authorId, body: c.body });
+export async function insertMemberComment(c: { postId: number; authorId: string; body: string; parentId?: number | null }) {
+  await write("POST", "comments", { post_id: c.postId, author_id: c.authorId, body: c.body, ...(c.parentId ? { parent_id: c.parentId } : {}) });
   const post = await read<{ comment_count: number }[]>(`posts?select=comment_count&id=eq.${c.postId}`);
   if (post[0]) await write("PATCH", `posts?id=eq.${c.postId}`, { comment_count: post[0].comment_count + 1 });
 }
@@ -201,6 +201,15 @@ export async function getCommentAuth(id: number): Promise<AnonCommentAuth | null
   if (!res.ok) throw new Error(`DB 읽기 실패 ${res.status}`);
   const rows = (await res.json()) as AnonCommentAuth[];
   return rows[0] ?? null;
+}
+
+/** 답글을 달 댓글 (2026-12-02): 같은 글의 안 지운 댓글만. 답글에 답하면 그 답글의 원래 댓글로 (한 단계만). 없으면 null. */
+export async function replyParent(id: number, postId: number): Promise<number | null> {
+  const res = await adminFetch("GET", `comments?select=id,post_id,parent_id&id=eq.${id}&deleted_at=is.null&limit=1`);
+  if (!res.ok) throw new Error(`DB 읽기 실패 ${res.status}`);
+  const c = ((await res.json()) as { id: number; post_id: number; parent_id: number | null }[])[0];
+  if (!c || c.post_id !== postId) return null;
+  return c.parent_id ?? c.id;
 }
 
 export async function updateCommentBody(id: number, body: string): Promise<void> {

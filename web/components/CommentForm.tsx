@@ -14,7 +14,8 @@ export function userFixable(status: number, error: string | undefined): boolean 
 }
 
 // 회원(닉네임 있음): 본문 + 등록만. 비회원: 닉네임(기본 손님) + 비밀번호 + 사람 확인. 링크는 회원만 (서버에서 다시 검사).
-export default function CommentForm({ postId, siteKey, member }: { postId: number; siteKey: string; member: string | null }) {
+// 답글 (2026-12-02): parentId가 있으면 그 댓글의 답글 양식 (댓글 "⋯ → 답글"에서 열림, 다 쓰면 닫힘)
+export default function CommentForm({ postId, siteKey, member, parentId, onDone, onCancel }: { postId: number; siteKey: string; member: string | null; parentId?: number; onDone?: () => void; onCancel?: () => void }) {
   const router = useRouter();
   const [nick, setNick] = useState("손님");
   const [pw, setPw] = useState("");
@@ -55,7 +56,7 @@ export default function CommentForm({ postId, siteKey, member }: { postId: numbe
       const res = await fetch("/api/comments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(member ? { postId, body } : { postId, nick, password: pw, body, captcha: token.current }),
+        body: JSON.stringify({ ...(member ? { postId, body } : { postId, nick, password: pw, body, captcha: token.current }), ...(parentId ? { parentId } : {}) }),
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
@@ -64,6 +65,7 @@ export default function CommentForm({ postId, siteKey, member }: { postId: numbe
       } else {
         setBody("");
         setPw("");
+        onDone?.();
         router.refresh();
       }
     } catch {
@@ -78,9 +80,9 @@ export default function CommentForm({ postId, siteKey, member }: { postId: numbe
   const edit = (f: () => void) => { f(); setMsg(""); setFailed(false); };
 
   return (
-    <form onSubmit={submit} className="cform">
-      <label className="field">{member ? <b className="cform-me">{member}</b> : "댓글"}
-        <textarea className="input" rows={3} maxLength={400} value={body} onFocus={() => setOpen(true)} onChange={(e) => edit(() => { setBody(e.target.value); setOpen(true); })} />
+    <form onSubmit={submit} className={`cform${parentId ? " creply" : ""}`}>
+      <label className="field">{member ? <b className="cform-me">{member}</b> : parentId ? "답글" : "댓글"}
+        <textarea className="input" rows={parentId ? 2 : 3} maxLength={400} value={body} autoFocus={!!parentId} onFocus={() => setOpen(true)} onChange={(e) => edit(() => { setBody(e.target.value); setOpen(true); })} />
       </label>
       {!member && open && (
         <div className="cform-who">
@@ -95,6 +97,7 @@ export default function CommentForm({ postId, siteKey, member }: { postId: numbe
       {msg && <span className="err" role="alert">{msg}</span>}
       {!member && open && siteKey && <div ref={widget} />}
       <div className="cform-go">
+        {onCancel && <button type="button" className="btn ghost" onClick={onCancel}>취소</button>}
         <button type="submit" className="btn" disabled={busy || !ready}>{busy ? "등록 중" : failed ? "다시 등록" : "등록"}</button>
       </div>
     </form>

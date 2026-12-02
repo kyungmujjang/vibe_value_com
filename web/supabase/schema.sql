@@ -514,3 +514,10 @@ notify pgrst, 'reload schema';
 -- 칸이 없어도 화면은 기본 순서(A 먼저)로 나옴 — 운영 화면에서 바꾸기만 실패.
 alter table public.site_notice add column if not exists banner_first text not null default 'A' check (banner_first in ('A', 'B'));
 notify pgrst, 'reload schema';
+
+-- ── 댓글의 댓글(답글) (2026-12-02 사용자): 한 단계만. 머지 전에 SQL Editor에서 먼저 실행 ──
+-- 원래 댓글 번호만 적음(외래 키 없음): 원래 댓글을 지워도 답글은 남고 그 자리에 "삭제된 댓글입니다". 답글에 답하면 서버가 원래 댓글로 붙임.
+alter table public.comments add column if not exists parent_id bigint check (parent_id is null or parent_id > 0);
+create index if not exists comments_parent on public.comments (parent_id) where parent_id is not null;
+grant select (parent_id) on public.comments to anon, authenticated;
+notify pgrst, 'reload schema';
