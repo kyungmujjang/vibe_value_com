@@ -95,7 +95,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
           {post.author?.nickname
             ? <AuthorTag nickname={post.author.nickname} userId={admin && post.author_id !== me?.id && !isAdmin(post.author.nickname) ? post.author_id : undefined} />
             : <GoneName nick={post.author_nick} />}
-          <span>{shortTime(post.created_at)}{post.edited_at ? " · 수정됨" : ""}</span>
+          <span>{shortTime(post.created_at)}{post.edited_at ? ` · 수정 ${shortTime(post.edited_at)}` : ""}</span>
           <span>조회 {post.views}</span>
           <a href="#comments">댓글 {comments.length}</a>
         </div>
@@ -148,7 +148,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
                   : !c.anon_nick ? <GoneName nick={c.author_nick} className="c-who" />
                     : admin ? <AuthorTag nickname={c.anon_nick} tag={c.anon_no} commentId={c.id} className="c-who anon" />
                     : <span className="c-who anon">{c.anon_nick}<span className="tag">{c.anon_no}</span></span>}
-                <span className="c-time">{shortTime(c.created_at)}</span>
+                <span className="c-time">{shortTime(c.created_at)}{c.edited_at ? ` · 수정 ${shortTime(c.edited_at)}` : ""}</span>
                 {c.hidden && <span className="hidden-tag">숨김</span>}
               </div>
               <span className="body">{c.body}</span>

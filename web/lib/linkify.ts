@@ -42,6 +42,17 @@ export function linkify(text: string): LinkPiece[] {
   return out;
 }
 
+/** 본문의 누를 수 있는 링크 주소들. */
+export function linksIn(body: string): string[] {
+  return linkify(body).flatMap((p) => ("href" in p ? [p.href] : []));
+}
+
+/** 댓글이 달린 글에서 고칠 때 새로 생긴 링크 (2026-12-02 사용자: 댓글을 모은 뒤 링크로 바꿔치기 막기). */
+export function newLinks(before: string, after: string): string[] {
+  const had = new Set(linksIn(before));
+  return linksIn(after).filter((h) => !had.has(h));
+}
+
 /** 본문에 누를 수 있는 링크가 있나 (신고 사유 "악성 링크"를 보일지). */
 export function hasLink(body: string): boolean {
   return linkify(body).some((p) => "href" in p);

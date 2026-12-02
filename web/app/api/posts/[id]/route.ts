@@ -6,6 +6,8 @@ import { deleteOwnPost } from "@/lib/postDelete";
 import { currentUser, updatePost } from "@/lib/auth";
 import { allow } from "@/lib/guard";
 import { validatePost } from "@/lib/post";
+import { getPost } from "@/lib/db";
+import { newLinks } from "@/lib/linkify";
 import { isAdmin, sameOrigin } from "@/lib/session";
 
 const fail = (status: number, error: string) => NextResponse.json({ error }, { status });
@@ -25,6 +27,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if (!v.ok) return fail(400, v.error);
   if (!allow(`pe:${me.id}`, 5, 60_000)) return fail(429, "잠시 뒤 다시");
   try {
+    // 댓글이 달린 뒤엔 새 링크를 못 넣음 (2026-12-02 사용자: 댓글·추천을 모은 뒤 광고·피싱 링크로 바꿔치기 막기). 있던 링크는 그대로 둬도 됨
+    const old = await getPost(id);
+    if (old && old.comment_count > 0 && newLinks(old.body, v.value.body).length) return fail(400, "댓글이 달린 글엔 새 링크를 넣을 수 없음");
     // 글쓴이·앱 글 아님·안 지운 글 조건을 DB 수정 조건에 같이 넣어, 남의 글이면 한 줄도 안 바뀜
     return (await updatePost(id, me.id, v.value)) ? NextResponse.json({ id }) : fail(403, "수정할 수 없는 글");
   } catch {
