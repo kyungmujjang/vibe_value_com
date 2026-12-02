@@ -10,10 +10,9 @@ export type EditorApi = { insertPics: (p: { n: number; url: string }[]) => void;
 
 const INK = "#23191D";
 const SIZES = Array.from({ length: (SIZE_MAX - SIZE_MIN) / SIZE_STEP + 1 }, (_, i) => SIZE_MIN + i * SIZE_STEP);
-// 엑셀 "표준 색"과 회색 줄 (흰색은 글자색에서 뺌 — 흰 바탕에서 안 보임)
-const TEXT_COLORS = ["#C00000", "#FF0000", "#FFC000", "#FFFF00", "#92D050", "#00B050", "#00B0F0", "#0070C0", "#002060", "#7030A0",
-  "#262626", "#595959", "#7F7F7F", "#A6A6A6", "#B0244A", "#1F5FBF"];
-const MARK_COLORS = ["#FFFF00", "#FFE699", "#C6EFCE", "#00FF00", "#BDD7EE", "#00FFFF", "#F8CBAD", "#FF99CC", "#E4C1F9", "#D9D9D9"];
+// 기본 색 한 줄 (2026-12-02 사용자: 밀대가 있으니 반으로) — "기본"/"없음" + 7칸. 흰색은 글자색에서 뺌(흰 바탕에서 안 보임)
+const TEXT_COLORS = ["#FF0000", "#FFC000", "#00B050", "#00B0F0", "#0070C0", "#7030A0", "#7F7F7F"];
+const MARK_COLORS = ["#FFFF00", "#FFE699", "#C6EFCE", "#BDD7EE", "#F8CBAD", "#FF99CC", "#E4C1F9"];
 
 function hslHex(h: number, s: number, l: number): string {
   const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
@@ -32,8 +31,8 @@ function ColorPanel({ mode, onPick }: { mode: "text" | "mark"; onPick: (hex: str
   return (
     <div className="rte-panel" role="group" aria-label={mode === "text" ? "글자색" : "형광펜 색"}>
       <div className="rte-sw">
-        <button type="button" className="rte-auto" onMouseDown={press} onClick={() => onPick(null)}>
-          {mode === "text" ? <><span style={{ background: INK }} />기본</> : <><span className="none" />없음</>}
+        <button type="button" aria-label={mode === "text" ? "기본 (검정)" : "형광펜 없음"} title={mode === "text" ? "기본" : "없음"} onMouseDown={press} onClick={() => onPick(null)}>
+          {mode === "text" ? <span style={{ background: INK }} /> : <span className="none" />}
         </button>
         {list.map((c) => (
           <button key={c} type="button" aria-label={c} title={c} onMouseDown={press} onClick={() => onPick(c)}><span style={{ background: c }} /></button>
