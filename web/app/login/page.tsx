@@ -7,7 +7,7 @@ import { enabledProviders, passwordLoginEnabled, safeNext } from "@/lib/session"
 
 export const dynamic = "force-dynamic";
 
-export default async function Login({ searchParams }: { searchParams: Promise<{ next?: string; error?: string; verified?: string }> }) {
+export default async function Login({ searchParams }: { searchParams: Promise<{ next?: string; verified?: string }> }) {
   const sp = await searchParams;
   const next = safeNext(sp.next);
   const me = await currentUser();
@@ -23,7 +23,6 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
               <BrandIcon brand={p} /><span><BrandName brand={p} />로 로그인</span>
             </Link>
           ))}
-          {sp.error && <span className="err" role="alert">로그인 실패 · 다시 시도</span>}
           {/* 이메일·비밀번호 (2026-12-01, PASSWORD_LOGIN=1일 때만) */}
           {passwordLoginEnabled() && <>
             <div className="or-line">또는</div>
