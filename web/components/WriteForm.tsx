@@ -5,7 +5,7 @@ import { shrink, type Pic } from "@/lib/imageShrink";
 import { compact, MAX_POST_IMAGES } from "@/lib/postImages";
 import { plainText } from "@/lib/richText";
 import { NOTICE, NOTICE_TARGETS } from "@/lib/post";
-import { headLabel, noticeBoardLabel } from "@/lib/boards";
+import { noticeBoardLabel } from "@/lib/boards";
 import RichEditor, { type EditorApi } from "./RichEditor";
 
 type Num = Pic & { n: number }; // n = 본문 자리 표시 "[사진 n]"의 번호
@@ -69,7 +69,7 @@ export default function WriteForm({ heads, edit, initialHead }: { heads: string[
       <div className="inline">
         <label htmlFor="head" className="sr">말머리</label>
         <select id="head" className="input" style={{ flex: "none", width: 96 }} value={head} onChange={(e) => setHead(e.target.value)}>
-          {heads.map((h) => <option key={h} value={h}>{headLabel(h)}</option>)}
+          {heads.map((h) => <option key={h} value={h}>{noticeBoardLabel(h)}</option>)}
         </select>
         <label htmlFor="title" className="sr">제목</label>
         <input id="title" className="input" placeholder="제목" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} />
