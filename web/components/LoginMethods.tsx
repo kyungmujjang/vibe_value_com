@@ -40,13 +40,12 @@ export default function LoginMethods({ rows, linkFailed }: { rows: Row[]; linkFa
             {r.identityId ? <Unlink id={r.identityId} last={linked < 2} /> : r.canLink ? (
               <form action="/auth/link" method="post">
                 <input type="hidden" name="provider" value={r.provider} />
-                <button type="submit" className="m-btn go">연결</button>
+                <button type="submit" className="m-btn go">{linkFailed ? "다시 연결" : "연결"}</button>
               </form>
             ) : null}
           </li>
         ))}
       </ul>
-      {linkFailed && <span className="err" role="alert">연결 실패 · 이미 다른 회원에 연결된 계정일 수 있음</span>}
     </>
   );
 }

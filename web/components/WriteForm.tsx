@@ -1,4 +1,5 @@
 "use client";
+import { showError } from "@/lib/formError";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { shrink, type Pic } from "@/lib/imageShrink";
@@ -22,6 +23,7 @@ export default function WriteForm({ heads, edit, initialHead }: { heads: string[
   const [body, setBody] = useState(edit?.body ?? "");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   // 글 중간 사진 (2026-12-01 사용자: "글 중간중간에 사진 붙여넣기"): 사진을 고르거나 붙여 넣으면 커서 자리에 "[사진 n]"이 들어가고,
   // 글 화면이 그 자리에 사진을 그림. 새 글만 (수정 땐 있던 사진 자리 표시를 옮기거나 지울 수만 있음).
   const [pics, setPics] = useState<Num[]>([]);
@@ -63,7 +65,8 @@ export default function WriteForm({ heads, edit, initialHead }: { heads: string[
         const res = await fetch(edit ? `/api/posts/${edit.id}` : "/api/posts", init).catch(() => null);
         const data = res ? await res.json().catch(() => ({})) : {};
         setBusy(false);
-        if (res?.ok && data.id) { router.push(`/p/${data.id}`); router.refresh(); } else setMsg(data.error || "저장 실패");
+        if (res?.ok && data.id) { router.push(`/p/${data.id}`); router.refresh(); return; }
+        const m = showError(res?.status, data.error); setMsg(m); setFailed(!m);
       }}
     >
       <div className="inline">
@@ -107,7 +110,7 @@ export default function WriteForm({ heads, edit, initialHead }: { heads: string[
       )}
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <span className="small" style={{ flex: 1 }}>키·비밀번호 붙여 넣지 말 것</span>
-        <button type="submit" className="btn" disabled={busy || !title.trim() || (!plainText(body).trim() && !/\[사진 ?\d/.test(body))} style={{ minHeight: 44 }}>{edit ? "수정" : "등록"}</button>
+        <button type="submit" className="btn" disabled={busy || !title.trim() || (!plainText(body).trim() && !/\[사진 ?\d/.test(body))} style={{ minHeight: 44 }}>{busy ? (edit ? "수정 중" : "등록 중") : failed ? (edit ? "다시 수정" : "다시 등록") : edit ? "수정" : "등록"}</button>
       </div>
       {msg && <span className="err" role="alert">{msg}</span>}
     </form>

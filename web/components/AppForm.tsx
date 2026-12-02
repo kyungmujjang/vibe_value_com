@@ -1,4 +1,5 @@
 "use client";
+import { showError } from "@/lib/formError";
 // 앱 등록 양식. 그림은 브라우저에서 먼저 줄여 보냄(요청 상한 4MB) → 서버가 다시 그려 저장.
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -24,6 +25,7 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
   const [oldShots, setOldShots] = useState(edit?.shots ?? []);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   // 성적표에서 "프로젝트에 올리기"로 왔으면 첫 화면 사진을 사진 칸에 미리 넣음 (2026-12-01 사용자 결정, 빼기 가능)
   useEffect(() => {
     if (edit) return;
@@ -69,7 +71,8 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
         const res = await fetch(edit ? `/api/apps/${edit.id}` : "/api/apps", { method: edit ? "PATCH" : "POST", body: fd }).catch(() => null);
         const data = res ? await res.json().catch(() => ({})) : {};
         setBusy(false);
-        if (res?.ok && data.id) { router.push(`/p/${data.id}`); router.refresh(); } else setMsg(data.error || "저장 실패");
+        if (res?.ok && data.id) { router.push(`/p/${data.id}`); router.refresh(); return; }
+        const m = showError(res?.status, data.error); setMsg(m); setFailed(!m);
       }}
     >
       <label htmlFor="an" className="sr">제목</label>
@@ -116,7 +119,7 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
         )}
       </div>
       <div style={{ display: "flex", justifyContent: "flex-end" }}>
-        <button type="submit" className="btn" disabled={busy} style={{ minHeight: 44 }}>{busy ? (edit ? "수정 중" : "올리는 중") : edit ? "수정" : "올리기"}</button>
+        <button type="submit" className="btn" disabled={busy} style={{ minHeight: 44 }}>{busy ? (edit ? "수정 중" : "올리는 중") : failed ? (edit ? "다시 수정" : "다시 올리기") : edit ? "수정" : "올리기"}</button>
       </div>
       {msg && <span className="err" role="alert">{msg}</span>}
     </form>

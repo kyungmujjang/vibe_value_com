@@ -2,6 +2,7 @@
 // 프로젝트 주인 인증 (내 글, 주소 있음, 아직 인증 안 됨일 때만 보임). 인증하면 글에 "주인 인증" 표시 (점검 등급은 안 붙음).
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { showError } from "@/lib/formError";
 
 export default function OwnerVerify({ postId }: { postId: number }) {
   const router = useRouter();
@@ -9,12 +10,13 @@ export default function OwnerVerify({ postId }: { postId: number }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [copied, setCopied] = useState(false);
+  const [failed, setFailed] = useState(false);
   const call = async (action: "start" | "check") => {
-    setBusy(true); setErr("");
+    setBusy(true); setErr(""); setFailed(false);
     const res = await fetch(`/api/apps/${postId}/verify`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) }).catch(() => null);
     const data = res ? await res.json().catch(() => ({})) : {};
     setBusy(false);
-    if (!res?.ok) { setErr(data.error || "실패"); return; }
+    if (!res?.ok) { const m = showError(res?.status, data.error); setErr(m); setFailed(!m); return; }
     if (action === "start") setToken(data.token);
     else { setToken(""); router.refresh(); }
   };
@@ -22,7 +24,7 @@ export default function OwnerVerify({ postId }: { postId: number }) {
   return (
     <section className="ov" aria-label="주인 인증">
       {!token ? (
-        <button type="button" className="btn ghost" disabled={busy} onClick={() => call("start")}>주인 인증</button>
+        <button type="button" className="btn ghost" disabled={busy} onClick={() => call("start")}>{failed ? "다시 주인 인증" : "주인 인증"}</button>
       ) : (
         <div className="ov-box">
           <div className="ov-t">첫 화면 &lt;head&gt; 안에</div>
@@ -42,7 +44,7 @@ export default function OwnerVerify({ postId }: { postId: number }) {
               <li>인증 후에도 지우지 않기</li>
             </ol>
           </details>
-          <button type="button" className="btn" disabled={busy} onClick={() => call("check")}>{busy ? "확인 중" : "확인"}</button>
+          <button type="button" className="btn" disabled={busy} onClick={() => call("check")}>{busy ? "확인 중" : failed ? "다시 확인" : "확인"}</button>
         </div>
       )}
       {err && <span className="err" role="alert">{err}</span>}

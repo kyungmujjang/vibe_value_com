@@ -102,7 +102,7 @@ export function EmailSignup({ siteKey }: { siteKey: string }) {
 export function ForgotForm({ siteKey, expired }: { siteKey: string; expired: boolean }) {
   const ts = useTurnstile(siteKey);
   const [email, setEmail] = useState("");
-  const [msg, setMsg] = useState(expired ? "링크가 만료됐거나 다른 브라우저에서 열림 · 다시 받기" : "");
+  const [msg, setMsg] = useState("");
   const [state, setState] = useState<"" | "busy" | "failed" | "sent">("");
   return (
     <form className="email-auth" onSubmit={async (e) => {
@@ -118,7 +118,7 @@ export function ForgotForm({ siteKey, expired }: { siteKey: string; expired: boo
       <div ref={ts.box} className="ts" />
       {msg && <span className="err" role="alert">{msg}</span>}
       <button type="submit" className="btn" disabled={!email.includes("@") || state === "busy" || state === "sent"} style={{ minHeight: 48 }}>
-        {state === "sent" ? "메일 보냄 · 이 브라우저에서 열기" : state === "busy" ? "보내는 중" : state === "failed" ? "다시 받기" : "재설정 메일 받기"}
+        {state === "sent" ? "메일 보냄 · 이 브라우저에서 열기" : state === "busy" ? "보내는 중" : state === "failed" || expired ? "재설정 메일 다시 받기" : "재설정 메일 받기"}
       </button>
     </form>
   );
