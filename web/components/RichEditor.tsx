@@ -1,18 +1,58 @@
 "use client";
-// 글 꾸미기 편집기 (2026-12-02 사용자: "한글처럼"): 도구 막대(굵게·기울임·밑줄·크게·글자색·코드 블록)를 누르면 바로 그 모양으로 보임.
+// 글 꾸미기 편집기 (2026-12-02 사용자: "한글처럼"): 도구 막대(굵게·기울임·밑줄·글자 크기 8~40pt·글자색·형광펜·코드 블록)를 누르면 바로 그 모양으로 보임.
+// 글자색·형광펜은 엑셀처럼 기본 색 + 아래 밀대(색상·채도·밝기)로 아무 색 (2026-12-02 사용자).
 // 저장은 lib/richText.ts 표시 글자만 (lib/richDom.ts serialize) — 붙여 넣은 글은 꾸밈 없이 글자만.
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { COLORS, type ColorKey } from "@/lib/richText";
+import { SIZE_MAX, SIZE_MIN, SIZE_STEP } from "@/lib/richText";
 import { codeEl, fillEditor, picEl, PIC_ATTR, serialize } from "@/lib/richDom";
 
 export type EditorApi = { insertPics: (p: { n: number; url: string }[]) => void; removePic: (n: number) => void; focus: () => void };
 
-const SWATCH: { key: ColorKey | "k"; hex: string; name: string }[] = [
-  { key: "k", hex: "#23191D", name: "검정" },
-  { key: "g", hex: COLORS.g, name: "회색" },
-  { key: "r", hex: COLORS.r, name: "버건디" },
-  { key: "b", hex: COLORS.b, name: "파랑" },
-];
+const INK = "#23191D";
+const SIZES = Array.from({ length: (SIZE_MAX - SIZE_MIN) / SIZE_STEP + 1 }, (_, i) => SIZE_MIN + i * SIZE_STEP);
+// 기본 색 한 줄 (2026-12-02 사용자: 밀대가 있으니 반으로) — "기본"/"없음" + 7칸. 흰색은 글자색에서 뺌(흰 바탕에서 안 보임)
+const TEXT_COLORS = ["#FF0000", "#FFC000", "#00B050", "#00B0F0", "#0070C0", "#7030A0", "#7F7F7F"];
+const MARK_COLORS = ["#FFFF00", "#FFE699", "#C6EFCE", "#BDD7EE", "#F8CBAD", "#FF99CC", "#E4C1F9"];
+
+function hslHex(h: number, s: number, l: number): string {
+  const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+  const f = (n: number) => { const k = (n + h / 30) % 12; const c = l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return Math.round(c * 255).toString(16).padStart(2, "0"); };
+  return `#${f(0)}${f(8)}${f(4)}`.toUpperCase();
+}
+
+/** 색 고르기 판: 기본 색 칸 + 아래 밀대(색상·채도·밝기)와 미리보기 → "적용". */
+function ColorPanel({ mode, onPick }: { mode: "text" | "mark"; onPick: (hex: string | null) => void }) {
+  const [h, setH] = useState(mode === "text" ? 350 : 55);
+  const [sat, setSat] = useState(mode === "text" ? 70 : 100);
+  const [l, setL] = useState(mode === "text" ? 40 : 60);
+  const hex = hslHex(h, sat, l);
+  const press = (e: React.SyntheticEvent) => e.preventDefault();
+  const list = mode === "text" ? TEXT_COLORS : MARK_COLORS;
+  return (
+    <div className="rte-panel" role="group" aria-label={mode === "text" ? "글자색" : "형광펜 색"}>
+      <div className="rte-sw">
+        <button type="button" aria-label={mode === "text" ? "기본 (검정)" : "형광펜 없음"} title={mode === "text" ? "기본" : "없음"} onMouseDown={press} onClick={() => onPick(null)}>
+          {mode === "text" ? <span style={{ background: INK }} /> : <span className="none" />}
+        </button>
+        {list.map((c) => (
+          <button key={c} type="button" aria-label={c} title={c} onMouseDown={press} onClick={() => onPick(c)}><span style={{ background: c }} /></button>
+        ))}
+      </div>
+      <div className="rte-sliders">
+        <label>색상<input type="range" min={0} max={360} value={h} onChange={(e) => setH(Number(e.target.value))}
+          style={{ background: "linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)" }} /></label>
+        <label>채도<input type="range" min={0} max={100} value={sat} onChange={(e) => setSat(Number(e.target.value))}
+          style={{ background: `linear-gradient(90deg,${hslHex(h, 0, l)},${hslHex(h, 100, l)})` }} /></label>
+        <label>밝기<input type="range" min={mode === "text" ? 5 : 30} max={mode === "text" ? 75 : 95} value={l} onChange={(e) => setL(Number(e.target.value))}
+          style={{ background: `linear-gradient(90deg,${hslHex(h, sat, mode === "text" ? 5 : 30)},${hslHex(h, sat, 50)},${hslHex(h, sat, mode === "text" ? 75 : 95)})` }} /></label>
+      </div>
+      <div className="rte-pick">
+        <span className="rte-prev" style={mode === "text" ? { color: hex } : { background: hex }}>가나다 Aa</span>
+        <button type="button" className="btn" onMouseDown={press} onClick={() => onPick(hex)}>적용</button>
+      </div>
+    </div>
+  );
+}
 
 type Props = {
   initial: string;
@@ -26,11 +66,22 @@ type Props = {
 export default function RichEditor({ initial, pic, onChange, onFiles, api, tools }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const saved = useRef<Range | null>(null);
-  const [on, setOn] = useState({ b: false, i: false, u: false, big: false, code: false });
+  const [on, setOn] = useState({ b: false, i: false, u: false, size: 0, code: false });
   const [drag, setDrag] = useState(false);
-  const [colorOpen, setColorOpen] = useState(false);
+  const [panel, setPanel] = useState<"" | "text" | "mark">("");
+  const [lastText, setLastText] = useState("#C00000");
+  const [lastMark, setLastMark] = useState("#FFFF00");
+  const pendingSize = useRef(0);
 
-  const emit = () => { if (box.current) onChange(serialize(box.current)); };
+  // 글자 크기: 브라우저 명령은 1~7단계뿐이라 7로 표시해 둔 뒤 그 자리를 pt로 바꿈 (요소를 그대로 둬서 선택이 안 풀림)
+  const fixSizes = () => {
+    box.current?.querySelectorAll('font[size="7"]').forEach((f) => {
+      if (!pendingSize.current) return;
+      f.removeAttribute("size");
+      (f as HTMLElement).style.fontSize = `${pendingSize.current}pt`;
+    });
+  };
+  const emit = () => { if (box.current) { fixSizes(); onChange(serialize(box.current)); } };
 
   useEffect(() => {
     const el = box.current;
@@ -47,7 +98,14 @@ export default function RichEditor({ initial, pic, onChange, onFiles, api, tools
       };
       setOn({
         b: document.queryCommandState("bold"), i: document.queryCommandState("italic"), u: document.queryCommandState("underline"),
-        big: Number(document.queryCommandValue("fontSize")) >= 4, // 크게(font size 5)를 CSS 20px로 그려서 브라우저는 4로 알려 줌. // 줄을 바꾼 뒤 아직 글자가 없을 때도 이어지는 크기까지
+        size: (() => { // 커서 자리에 정해 둔 크기 (없으면 0 = 기본)
+          for (let n: Node | null = s.anchorNode; n && n !== el; n = n.parentNode) {
+            const fs = n.nodeType === 1 ? (n as HTMLElement).style.fontSize : "";
+            const m = fs.match(/^([\d.]+)pt$/);
+            if (m) return Number(m[1]);
+          }
+          return 0;
+        })(),
         code: up((e) => e.tagName === "PRE"),
       });
     };
@@ -84,6 +142,29 @@ export default function RichEditor({ initial, pic, onChange, onFiles, api, tools
   }
 
   const cmd = (name: string, value?: string) => { restore(); document.execCommand(name, false, value); emit(); };
+  const setSize = (pt: number) => {
+    restore();
+    pendingSize.current = pt;
+    document.execCommand("styleWithCSS", false, "false");
+    document.execCommand("fontSize", false, "7");
+    emit();
+    setOn((o) => ({ ...o, size: pt }));
+  };
+  const setColor = (mode: "text" | "mark", hex: string | null) => {
+    restore();
+    if (mode === "text") {
+      document.execCommand("foreColor", false, hex ?? INK);
+      if (hex) setLastText(hex);
+    } else {
+      // 형광펜: 배경색 명령은 CSS 방식에서만 모든 브라우저가 같게 동작
+      document.execCommand("styleWithCSS", false, "true");
+      if (!document.execCommand("hiliteColor", false, hex ?? "transparent")) document.execCommand("backColor", false, hex ?? "transparent");
+      document.execCommand("styleWithCSS", false, "false");
+      if (hex) setLastMark(hex);
+    }
+    setPanel("");
+    emit();
+  };
 
   function codeBlock() {
     const el = box.current!;
@@ -111,30 +192,25 @@ export default function RichEditor({ initial, pic, onChange, onFiles, api, tools
         <button type="button" className="rte-b" aria-label="굵게" aria-pressed={on.b} onMouseDown={press} onClick={() => cmd("bold")}><b>가</b></button>
         <button type="button" className="rte-b" aria-label="기울임" aria-pressed={on.i} onMouseDown={press} onClick={() => cmd("italic")}><i style={{ fontFamily: "serif" }}>가</i></button>
         <button type="button" className="rte-b" aria-label="밑줄" aria-pressed={on.u} onMouseDown={press} onClick={() => cmd("underline")}><u>가</u></button>
-        <button type="button" className="rte-b rte-wide" aria-label="크게" aria-pressed={on.big} onMouseDown={press} onClick={() => cmd("fontSize", on.big ? "3" : "5")}>
-          <span style={{ fontSize: 12 }}>가</span><span style={{ fontSize: 18, fontWeight: 900 }}>가</span>
-        </button>
+        <select className="rte-size" aria-label="글자 크기 (pt)" value={on.size || ""} onMouseDown={() => { const r = document.getSelection(); if (r?.rangeCount && box.current?.contains(r.anchorNode)) saved.current = r.getRangeAt(0).cloneRange(); }}
+          onChange={(e) => { const v = Number(e.target.value); if (v) setSize(v); }}>
+          <option value="">크기</option>
+          {SIZES.map((n) => <option key={n} value={n}>{n}</option>)}
+        </select>
         <span className="rte-sep" aria-hidden="true" />
-        <span className="rte-colors">
-          <button type="button" className="rte-b" aria-label="글자색" aria-expanded={colorOpen} onMouseDown={press} onClick={() => setColorOpen((v) => !v)}>
-            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14L10 4l4 10M7.4 10.5h5.2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><rect x="3" y="16" width="14" height="3" fill={COLORS.r} /></svg>
-          </button>
-          {colorOpen && (
-            <span className="rte-pal" role="group" aria-label="색 고르기">
-              {SWATCH.map((c) => (
-                <button key={c.key} type="button" aria-label={c.name} title={c.name} onMouseDown={press} onClick={() => { cmd("foreColor", c.hex); setColorOpen(false); }}>
-                  <span style={{ background: c.hex }} />
-                </button>
-              ))}
-            </span>
-          )}
-        </span>
+        <button type="button" className="rte-b" aria-label="글자색" aria-expanded={panel === "text"} onMouseDown={press} onClick={() => setPanel((p) => (p === "text" ? "" : "text"))}>
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14L10 4l4 10M7.4 10.5h5.2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><rect x="3" y="16" width="14" height="3" fill={lastText} /></svg>
+        </button>
+        <button type="button" className="rte-b" aria-label="형광펜" aria-expanded={panel === "mark"} onMouseDown={press} onClick={() => setPanel((p) => (p === "mark" ? "" : "mark"))}>
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12l6.5-8.5 3.5 2.7L8.5 14.7zM5 12l-1.5 3.5 3.5-.8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /><rect x="3" y="16" width="14" height="3" fill={lastMark} /></svg>
+        </button>
         <button type="button" className="rte-b rte-wide" aria-label="코드 블록" aria-pressed={on.code} onMouseDown={press} onClick={codeBlock}>
           <svg width="22" height="20" viewBox="0 0 22 20" aria-hidden="true"><path d="M7 5l-5 5 5 5M15 5l5 5-5 5M12.5 3l-3 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
         <span className="grow" />
         {tools}
       </div>
+      {panel && <ColorPanel key={panel} mode={panel} onPick={(hex) => setColor(panel, hex)} />}
       <div
         ref={box}
         className="rte-area"

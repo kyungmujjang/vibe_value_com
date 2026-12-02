@@ -739,3 +739,22 @@ a.ban-bar, a.ban-bar:hover { color: #fff; text-decoration: none; }
 .bnav-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .bnav-drawer .bnav-toggle { min-height: 44px; font-size: 15px; }
 .post article a.post-link { color: #1F5FBF; text-decoration: underline; text-underline-offset: 2px; word-break: break-all; }
+.post article mark.rt-hl { color: inherit; padding: 0 1px; border-radius: 2px; }
+
+/* 글자 크기·글자색·형광펜 (2026-12-02, RichEditor) */
+.rte-size { height: 40px; min-width: 64px; padding: 0 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font: inherit; font-size: 14px; color: var(--ink); }
+.rte-panel { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px 12px; background: #fff; border-bottom: 1px solid var(--line); }
+.rte-sw { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 2px; }
+.rte-sw button { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: none; border-radius: 6px; background: none; cursor: pointer; }
+.rte-sw button:hover { background: var(--soft); }
+.rte-sw button > span { width: 24px; height: 24px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+.rte-sw .none { background: linear-gradient(135deg, #fff 45%, #B0244A 45%, #B0244A 55%, #fff 55%); }
+.rte-sliders { display: flex; flex-direction: column; gap: 8px; }
+.rte-sliders label { display: grid; grid-template-columns: 36px 1fr; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.rte-sliders input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 14px; border-radius: 7px; outline: none; margin: 8px 0; }
+.rte-sliders input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.25); cursor: pointer; }
+.rte-sliders input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); cursor: pointer; }
+.rte-pick { display: flex; align-items: center; gap: 10px; }
+.rte-prev { flex: 1; min-height: 40px; display: flex; align-items: center; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; font-weight: 700; }
+.rte-pick .btn { min-height: 40px; }
+@media (max-width: 480px) { .rte-size { min-width: 52px; padding: 0 2px; } .rte-bar .rte-b { min-width: 34px; padding: 0 2px; } .rte-bar { gap: 0; } }
