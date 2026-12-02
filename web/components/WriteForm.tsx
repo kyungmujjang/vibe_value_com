@@ -2,11 +2,13 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { shrink, type Pic } from "@/lib/imageShrink";
-import { compact, MAX_POST_IMAGES, token, TOKEN } from "@/lib/postImages";
+import { compact, MAX_POST_IMAGES } from "@/lib/postImages";
+import { plainText } from "@/lib/richText";
+import RichEditor, { type EditorApi } from "./RichEditor";
 
 type Num = Pic & { n: number }; // n = 본문 자리 표시 "[사진 n]"의 번호
 
-type Edit = { id: number; head: string; title: string; body: string };
+type Edit = { id: number; head: string; title: string; body: string; images?: string[] }; // images = 있던 사진 주소 (편집기에 그림)
 
 /** 글쓰기·수정 같은 양식. heads = 고를 수 있는 말머리 (운영자는 공지 포함). */
 export default function WriteForm({ heads, edit, initialHead }: { heads: string[]; edit?: Edit; initialHead?: string }) {
@@ -19,8 +21,7 @@ export default function WriteForm({ heads, edit, initialHead }: { heads: string[
   // 글 중간 사진 (2026-12-01 사용자: "글 중간중간에 사진 붙여넣기"): 사진을 고르거나 붙여 넣으면 커서 자리에 "[사진 n]"이 들어가고,
   // 글 화면이 그 자리에 사진을 그림. 새 글만 (수정 땐 있던 사진 자리 표시를 옮기거나 지울 수만 있음).
   const [pics, setPics] = useState<Num[]>([]);
-  const area = useRef<HTMLTextAreaElement>(null);
-  const [drag, setDrag] = useState(false); // 사진을 끌어 오는 중 (글 칸 테두리 점선)
+  const editor = useRef<EditorApi | null>(null); // 글 꾸미기 편집기 (2026-12-02): 사진은 커서 자리에 그림으로 들어감
 
   async function add(files: File[]) {
     const room = MAX_POST_IMAGES - pics.length;
@@ -29,19 +30,13 @@ export default function WriteForm({ heads, edit, initialHead }: { heads: string[
     if (!got.length) return;
     let next = Math.max(0, ...pics.map((p) => p.n)) + 1;
     const made = got.map((p) => ({ ...p, n: next++ }));
-    const el = area.current;
-    const at = el ? el.selectionStart : body.length;
-    const insert = made.map((p) => token(p.n)).join("\n");
-    const before = body.slice(0, at), after = body.slice(at);
-    const text = `${before}${before && !before.endsWith("\n") ? "\n" : ""}${insert}${after.startsWith("\n") ? "" : "\n"}${after}`;
-    setBody(text.slice(0, 10000));
     setPics((s) => [...s, ...made]);
-    requestAnimationFrame(() => { const pos = text.length - after.length; el?.focus(); el?.setSelectionRange(pos, pos); });
+    editor.current?.insertPics(made.map((p) => ({ n: p.n, url: p.url })));
   }
 
   function remove(p: Num) {
     setPics((all) => all.filter((x) => x !== p));
-    setBody((b) => b.replace(TOKEN, (m, n: string) => (Number(n) === p.n ? "" : m)).replace(/\n{3,}/g, "\n\n"));
+    editor.current?.removePic(p.n);
   }
 
   return (
@@ -75,35 +70,17 @@ export default function WriteForm({ heads, edit, initialHead }: { heads: string[
         <label htmlFor="title" className="sr">제목</label>
         <input id="title" className="input" placeholder="제목" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} />
       </div>
-      <label htmlFor="body" className="sr">내용</label>
-      <textarea id="body" ref={area} className="input" rows={14} maxLength={10000} value={body} onChange={(e) => setBody(e.target.value)}
-        onPaste={(e) => {
-          if (edit) return;
-          const files = Array.from(e.clipboardData.files).filter((f) => f.type.startsWith("image/"));
-          if (files.length) { e.preventDefault(); add(files); }
-        }}
-        // 사진 파일을 끌어다 놓기 (2026-12-01): 놓은 자리로 커서를 옮긴 뒤 그 자리에 "[사진 n]"
-        onDragOver={(e) => { if (!edit && e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDrag(true); } }}
-        onDragLeave={() => setDrag(false)}
-        onDrop={(e) => {
-          setDrag(false);
-          if (edit) return;
-          const files = Array.from(e.dataTransfer.files).filter((f) => f.type.startsWith("image/"));
-          if (!files.length) return;
-          e.preventDefault();
-          const el = e.currentTarget;
-          // 놓은 자리의 글자 위치 (지원하는 브라우저만, 아니면 지금 커서 자리)
-          const doc = document as Document & { caretPositionFromPoint?: (x: number, y: number) => { offset: number; offsetNode: Node } | null };
-          const pos = doc.caretPositionFromPoint?.(e.clientX, e.clientY);
-          if (pos && pos.offsetNode === el && pos.offset >= 0) {
-            const nl = el.value.indexOf("\n", pos.offset); // 줄 중간을 자르지 않게 그 줄 끝에
-            const at = nl < 0 ? el.value.length : nl;
-            el.setSelectionRange(at, at);
-          }
-          add(files);
-        }}
-        style={drag ? { outline: "2px dashed var(--ink)", outlineOffset: 2 } : undefined} />
-      {!edit && (
+      <RichEditor initial={edit?.body ?? ""} api={editor} onChange={setBody}
+        pic={(n) => edit?.images?.[n - 1] ?? null}
+        onFiles={edit ? undefined : (files) => { add(files); }}
+        tools={!edit && pics.length < MAX_POST_IMAGES ? (
+          <label className="rte-b rte-wide rte-photo" aria-label="사진 넣기">
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="7" cy="8.5" r="1.5" fill="currentColor" /><path d="M3 14l4-4 3 3 3-3 4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>
+            <span>사진</span>
+            <input type="file" accept="image/png,image/jpeg,image/webp,image/heic" multiple className="sr" onChange={(e) => { add(Array.from(e.target.files || [])); e.target.value = ""; }} />
+          </label>
+        ) : null} />
+      {!edit && pics.length > 0 && (
         <div className="w-pics">
           {pics.map((p) => (
             <span key={p.url} className="w-pic">
@@ -113,18 +90,11 @@ export default function WriteForm({ heads, edit, initialHead }: { heads: string[
               <button type="button" aria-label={`사진 ${p.n} 빼기`} onClick={() => remove(p)}>×</button>
             </span>
           ))}
-          {pics.length < MAX_POST_IMAGES && (
-            <label className="btn ghost w-add">
-              <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="7" cy="8.5" r="1.5" fill="currentColor" /><path d="M3 14l4-4 3 3 3-3 4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>
-              사진 넣기
-              <input type="file" accept="image/png,image/jpeg,image/webp,image/heic" multiple className="sr" onChange={(e) => { add(Array.from(e.target.files || [])); e.target.value = ""; }} />
-            </label>
-          )}
         </div>
       )}
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <span className="small" style={{ flex: 1 }}>키·비밀번호 붙여 넣지 말 것</span>
-        <button type="submit" className="btn" disabled={busy || !title.trim() || !body.trim()} style={{ minHeight: 44 }}>{edit ? "수정" : "등록"}</button>
+        <button type="submit" className="btn" disabled={busy || !title.trim() || (!plainText(body).trim() && !/\[사진 ?\d/.test(body))} style={{ minHeight: 44 }}>{edit ? "수정" : "등록"}</button>
       </div>
       {msg && <span className="err" role="alert">{msg}</span>}
     </form>

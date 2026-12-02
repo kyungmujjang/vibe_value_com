@@ -3,7 +3,7 @@ import HideButton from "./HideButton";
 import PurgeButton from "./PurgeButton";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { userFixable } from "./CommentForm";
+import CommentForm, { userFixable } from "./CommentForm";
 import { ReportForm } from "./ReportButton";
 
 /** 댓글 수정·삭제 양식: 비회원 댓글은 작성 때 정한 비밀번호로, 회원 본인 댓글(member)은 로그인으로 확인 (2026-11-30).
@@ -66,8 +66,11 @@ function EditForm({ id, body, member, mode, onClose }: { id: number; body: strin
 
 /** 댓글 하나의 "⋯" 메뉴 (2026-11-30 사용자 결정): 누르면 신고·수정·삭제가 펼쳐짐. 양식은 댓글 본문 아래에 열림.
  *  canEdit: "anon"(비회원 댓글, 비밀번호) · "member"(내 회원 댓글) · null(남의 회원 댓글 — 신고만). */
-export default function CommentMenu({ id, body, canEdit, admin = false, hidden = false }: { id: number; body: string; canEdit: "anon" | "member" | null; admin?: boolean; hidden?: boolean }) {
-  const [state, setState] = useState<"" | "menu" | "report" | "edit" | "delete">("");
+export default function CommentMenu({ id, body, canEdit, admin = false, hidden = false, reply }: {
+  id: number; body: string; canEdit: "anon" | "member" | null; admin?: boolean; hidden?: boolean;
+  reply?: { postId: number; siteKey: string; member: string | null } | null; // 답글 달 수 있으면 (2026-12-02, 숨긴 글·정지 중이면 없음)
+}) {
+  const [state, setState] = useState<"" | "menu" | "report" | "edit" | "delete" | "reply">("");
   const [reported, setReported] = useState(false);
   const close = () => setState("");
   return (
@@ -75,6 +78,7 @@ export default function CommentMenu({ id, body, canEdit, admin = false, hidden =
       <span className="c-ctl">
         {state === "menu" ? (
           <span className="c-acts">
+            {reply && <button type="button" onClick={() => setState("reply")}>답글</button>}
             <button type="button" disabled={reported} onClick={() => setState("report")}>{reported ? "신고됨" : "신고"}</button>
             {canEdit && <button type="button" onClick={() => setState("edit")}>수정</button>}
             {canEdit && <button type="button" onClick={() => setState("delete")}>삭제</button>}
@@ -92,6 +96,7 @@ export default function CommentMenu({ id, body, canEdit, admin = false, hidden =
           </span>
         )}
       </span>
+      {state === "reply" && reply && <div className="c-form"><CommentForm {...reply} parentId={id} onDone={close} onCancel={close} /></div>}
       {state === "report" && <div className="c-form"><ReportForm target="comment" targetId={id} onDone={() => { setReported(true); close(); }} onCancel={close} /></div>}
       {(state === "edit" || state === "delete") && canEdit && (
         <div className="c-form"><EditForm id={id} body={body} member={canEdit === "member"} mode={state} onClose={close} /></div>

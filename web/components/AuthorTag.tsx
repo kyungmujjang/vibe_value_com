@@ -1,5 +1,5 @@
 "use client";
-// 작성자 이름 (2026-12-02): 보통은 "이 사람 글" 검색 링크. 운영자에게는 이름을 누르면 패널 → 이 사람 글 보기 + 이용 정지(30분·1일·30일·영구, 사유 필수).
+// 작성자 이름 (2026-12-02): 보통은 글자만(누를 수 없음). 운영자에게는 이름을 누르면 패널 → 이 사람 글 보기 + 이용 정지(30분·1일·30일·영구, 사유 필수).
 // userId는 운영자 화면에서만 넘어옴 (다른 사람에겐 회원 번호를 내보내지 않음).
 import Link from "next/link";
 import { useState } from "react";
@@ -10,7 +10,8 @@ export default function AuthorTag({ nickname, userId, commentId, tag, className 
   const href = `/?by=author&q=${encodeURIComponent(nickname)}`;
   const [open, setOpen] = useState(false);
   const label = <>{nickname}{tag ? <span className="tag">{tag}</span> : null}</>;
-  if (!userId && !commentId) return commentId === undefined && tag === undefined ? <Link href={href} className={className}>{nickname}</Link> : <span className={className}>{label}</span>;
+  // 이름을 눌러 그 사람 글 검색하는 링크는 뺌 (2026-12-02 사용자) — 운영자 패널의 "이 사람 글 보기"만 남김
+  if (!userId && !commentId) return <span className={className}>{label}</span>;
   return (
     <>
       <button type="button" className={`${className} who-btn`} aria-expanded={open} onClick={() => setOpen(!open)}>{label}</button>

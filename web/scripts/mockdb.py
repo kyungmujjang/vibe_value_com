@@ -22,6 +22,8 @@ apps=[
  dict(id=14,title="AI 회의록 정리기",up=21,comment_count=8,created_at=t(1600),app=dict(category="AI",tagline="녹음 올리면 할 일만 뽑아 줌",url="https://notes.example.com",icon="m/icon3.webp",shots=["m/s2.webp"])),
 ]
 COLORS=["#B0244A","#FFC72C","#2F6F5E","#3A4A8C","#8C5A2B"]
+RICH = "[big]환경 변수 정리[/big]\n[b]NEXT_PUBLIC_[/b]이 붙으면 [c=r]브라우저에 그대로 보임[/c].\n[i]기울임[/i] · [u]밑줄[/u] · [c=b]파랑[/c] · [c=g]회색[/c]\n```\nSUPABASE_SECRET_KEY=...   # 서버만\nNEXT_PUBLIC_SUPABASE_URL=https://x.supabase.co\n```\n글자 그대로: [[]b] 는 굵게가 아님"
+
 class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         if "/storage/v1/object/public/" in self.path:  # 가짜 그림 (색 사각형 SVG)
@@ -39,7 +41,7 @@ class H(http.server.BaseHTTPRequestHandler):
             data={"id":"00000000-0000-4000-8000-000000000001","identities":[{"identity_id":"11111111-1111-4111-8111-111111111111","provider":"email"},{"identity_id":"22222222-2222-4222-8222-222222222222","provider":"github"}]}
         elif "/rest/v1/posts" in self.path and "head=eq.%EA%B3%B5%EC%A7%80" in self.path: data=[dict(x,app=None,images=[],body="") for x in posts if x["head"]=="공지"]  # 공지 고정만
         elif "/rest/v1/posts" in self.path and "id=eq.6" in self.path: data=[dict(posts[1],app=None,author_id="00000000-0000-4000-8000-000000000006",deleted_at="2026-12-02T00:00:00Z",images=[],body="광고 글 본문",edited_at=None)]  # 숨긴 글 확인용
-        elif "/rest/v1/posts" in self.path: data=[dict(x,app=None,author_id="00000000-0000-4000-8000-0000000000%02d"%x["id"],deleted_at=("2026-12-02T00:00:00Z" if x["id"]==6 else None),images=(["p-mock/s1.webp","p-mock/s2.webp"] if x["id"]==7 else []),body=("커서로 만든 가계부 첫 화면\n[사진 1]\n영수증 찍으면 이렇게 분류됨\n[사진 2]\n끝." if x["id"]==7 else "커서로 만들었고 Supabase 씀.")) for x in posts]
+        elif "/rest/v1/posts" in self.path: data=[dict(x,app=None,author_id="00000000-0000-4000-8000-0000000000%02d"%x["id"],deleted_at=("2026-12-02T00:00:00Z" if x["id"]==6 else None),images=(["p-mock/s1.webp","p-mock/s2.webp"] if x["id"]==7 else []),body=(RICH+"\n[사진 1]\n끝." if __import__("os").environ.get("MOCK_RICH") and x["id"]==7 else "커서로 만든 가계부 첫 화면\n[사진 1]\n영수증 찍으면 이렇게 분류됨\n[사진 2]\n끝." if x["id"]==7 else RICH if x["id"]==5 else "커서로 만들었고 Supabase 씀.")) for x in posts]
         elif "/rest/v1/profiles" in self.path and "MOCK_NICK" in __import__("os").environ:
             data=[dict(id="00000000-0000-4000-8000-000000000001",nickname=__import__("os").environ["MOCK_NICK"])]
         elif "/rest/v1/llm_budget" in self.path: data=[dict(monthly_usd="1.00",updated_at=t(60))]  # 운영 화면 예산 확인용
@@ -53,7 +55,7 @@ class H(http.server.BaseHTTPRequestHandler):
         elif "/rest/v1/reports" in self.path:  # 신고 목록 확인용
             data=[dict(target="post",target_id=7,reason="스팸·광고",created_at=t(3)),dict(target="post",target_id=7,reason="스팸·광고",created_at=t(4)),dict(target="post",target_id=7,reason="기타",created_at=t(8)),
                   dict(target="comment",target_id=3,reason="욕설·혐오",created_at=t(20)),dict(target="post",target_id=99,reason="사칭",created_at=t(50))]
-        elif "/rest/v1/comments" in self.path: data=[dict(id=1,author_id=None,anon_nick="손님",anon_no=1,body="오 저도 해봐야겠네요",created_at=posts[0]["created_at"],author=None),dict(id=2,author_id="00000000-0000-4000-8000-0000000000aa",anon_nick=None,anon_no=None,body="RLS 확인해 보세요",created_at=posts[0]["created_at"],author=dict(nickname="밤샘개발")),dict(id=3,author_id=None,anon_nick="손님",anon_no=2,body="점수 몇 나왔어요?",created_at=posts[0]["created_at"],author=None,deleted_at="2026-12-02T00:00:00Z"),dict(id=4,author_id=None,anon_nick=None,anon_no=None,body="탈퇴한 회원 댓글",created_at=posts[0]["created_at"],author=None)]
+        elif "/rest/v1/comments" in self.path: data=[dict(id=1,author_id=None,anon_nick="손님",anon_no=1,body="오 저도 해봐야겠네요",created_at=posts[0]["created_at"],author=None),dict(id=2,author_id="00000000-0000-4000-8000-0000000000aa",anon_nick=None,anon_no=None,body="RLS 확인해 보세요",created_at=posts[0]["created_at"],author=dict(nickname="밤샘개발")),dict(id=3,author_id=None,anon_nick="손님",anon_no=2,body="점수 몇 나왔어요?",created_at=posts[0]["created_at"],author=None,deleted_at="2026-12-02T00:00:00Z"),dict(id=4,author_id=None,anon_nick=None,anon_no=None,body="좋은 정보 감사합니다",created_at=posts[0]["created_at"],author=None,author_nick="떠난개발자"),dict(id=5,author_id="00000000-0000-4000-8000-0000000000bb",anon_nick=None,anon_no=None,body="저도 RLS부터 봤어요",created_at=posts[0]["created_at"],author=dict(nickname="코딩하는곰"),parent_id=2),dict(id=6,author_id=None,anon_nick="손님",anon_no=3,body="감사합니다!",created_at=posts[0]["created_at"],author=None,parent_id=2),dict(id=8,author_id=None,anon_nick="손님",anon_no=1,body="원래 댓글은 지워진 답글",created_at=posts[0]["created_at"],author=None,parent_id=7)]
         else: data=[]
         body=json.dumps(data).encode()
         self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers(); self.wfile.write(body)

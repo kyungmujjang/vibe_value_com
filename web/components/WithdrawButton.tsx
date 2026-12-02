@@ -17,8 +17,8 @@ export default function WithdrawButton() {
     <section className="leave" aria-labelledby={`${boxId}-h`}>
       <h3 id={`${boxId}-h`} ref={headRef} tabIndex={-1}>탈퇴하기 전에 확인해 주십시오</h3>
       <ul>
-        <li>탈퇴하면 로그인 계정과 닉네임, 이메일이 바로 삭제됩니다.</li>
-        <li><b>쓴 글·댓글·사진은 삭제되지 않고 남습니다.</b> 작성자는 &ldquo;탈퇴&rdquo;로 표시됩니다.</li>
+        <li>탈퇴하면 로그인 계정과 이메일이 바로 삭제됩니다.</li>
+        <li><b>쓴 글·댓글·사진은 삭제되지 않고, 작성자 닉네임도 그대로 남습니다.</b></li>
         <li>지우고 싶은 글과 댓글은 탈퇴하기 전에 직접 삭제해 주십시오. 왼쪽 게시판 목록의 <Link href="/mine">내 게시물</Link>에서 모아 볼 수 있습니다.</li>
         <li>탈퇴한 뒤에는 본인이 쓴 글인지 확인할 방법이 없어, 남은 글의 삭제 요청을 받을 수 없습니다.</li>
         <li>같은 계정으로 다시 가입하면 새 회원이 되며, 예전 글과는 연결되지 않습니다.</li>

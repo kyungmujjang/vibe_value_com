@@ -514,3 +514,27 @@ notify pgrst, 'reload schema';
 -- 칸이 없어도 화면은 기본 순서(A 먼저)로 나옴 — 운영 화면에서 바꾸기만 실패.
 alter table public.site_notice add column if not exists banner_first text not null default 'A' check (banner_first in ('A', 'B'));
 notify pgrst, 'reload schema';
+
+-- ── 댓글의 댓글(답글) (2026-12-02 사용자): 한 단계만. 머지 전에 SQL Editor에서 먼저 실행 ──
+-- 원래 댓글 번호만 적음(외래 키 없음): 원래 댓글을 지워도 답글은 남고 그 자리에 "삭제된 댓글입니다". 답글에 답하면 서버가 원래 댓글로 붙임.
+alter table public.comments add column if not exists parent_id bigint check (parent_id is null or parent_id > 0);
+create index if not exists comments_parent on public.comments (parent_id) where parent_id is not null;
+grant select (parent_id) on public.comments to anon, authenticated;
+notify pgrst, 'reload schema';
+
+-- ── 탈퇴해도 닉네임은 남김 (2026-12-02 사용자). 머지 전에 SQL Editor에서 먼저 실행 ──
+-- 탈퇴 직전에 서버가 남는 글·댓글에 닉네임을 적어 둠(author_nick, 화면엔 닉네임 그대로).
+-- 그 닉네임은 30일 동안 다른 사람이 가입·변경으로 못 씀(nickname_holds) — 바로 가져가 그 사람인 척하지 않게. 끝난 묶음은 매일 지움.
+alter table public.posts add column if not exists author_nick text check (author_nick is null or char_length(author_nick) <= 12);
+alter table public.comments add column if not exists author_nick text check (author_nick is null or char_length(author_nick) <= 12);
+grant select (author_nick) on public.posts to anon, authenticated;
+grant select (author_nick) on public.comments to anon, authenticated;
+create table if not exists public.nickname_holds (
+  nickname text primary key check (char_length(nickname) between 1 and 12),
+  until timestamptz not null
+);
+alter table public.nickname_holds enable row level security;
+revoke all on public.nickname_holds from anon, authenticated;
+grant select, insert, update, delete on public.nickname_holds to service_role;
+select cron.schedule('purge-nickname-holds', '41 19 * * *', $$delete from public.nickname_holds where until < now()$$);  -- 매일 04:41 KST
+notify pgrst, 'reload schema';

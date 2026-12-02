@@ -1,3 +1,4 @@
+import GoneName from "./GoneName";
 import Link from "next/link";
 import type { PostRow as Row } from "@/lib/db";
 import { BEST_MIN_UP } from "@/lib/post";
@@ -42,7 +43,7 @@ export default function PostRow({ p, pinned = false, mine = false }: { p: Row; p
           {p.comment_count > 0 && <span className="cc" aria-label={`댓글 ${p.comment_count}`}><Bubble />{p.comment_count}</span>}
         </span>
         <span className="meta">
-          {!mine && <span className="member">{p.author?.nickname ?? "탈퇴"}</span>}
+          {!mine && (p.author?.nickname ? <span className="member">{p.author.nickname}</span> : <GoneName nick={p.author_nick} />)}
           <span>{shortTime(p.created_at)}</span>
         </span>
       </span>
