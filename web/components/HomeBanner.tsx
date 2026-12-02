@@ -86,7 +86,6 @@ export default function HomeBanner({ first = "A", canPost = false }: { first?: B
     A: (<>
       <p className="hb-k"><Mark /> VIBEL</p>
       <h2>{BANNER_TITLE.A}</h2>
-      <p className="hb-s">주소·코드를 넣으면 몇 초 만에 성적표</p>
       <div className="hb-acts">
         <Link href="/score" className="hb-gold">성적표 받기</Link>
         <Link href={app.href} className="hb-line">{app.label}</Link>
