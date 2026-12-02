@@ -7,6 +7,7 @@ import CommentMenu from "@/components/CommentActions";
 import CommentForm from "@/components/CommentForm";
 import { AppIcon } from "@/components/AppCard";
 import RichBody from "@/components/RichBody";
+import GoneName from "@/components/GoneName";
 import { thread } from "@/lib/commentThread";
 import { imageUrl } from "@/lib/app";
 import ReportButton from "@/components/ReportButton";
@@ -93,7 +94,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
         <div className="meta">
           {post.author?.nickname
             ? <AuthorTag nickname={post.author.nickname} userId={admin && post.author_id !== me?.id && !isAdmin(post.author.nickname) ? post.author_id : undefined} />
-            : <span className="member">탈퇴</span>}
+            : <GoneName nick={post.author_nick} />}
           <span>{shortTime(post.created_at)}{post.edited_at ? " · 수정됨" : ""}</span>
           <span>조회 {post.views}</span>
           <a href="#comments">댓글 {comments.length}</a>
@@ -143,8 +144,8 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
                 {c.author_id
                   ? (c.author?.nickname
                     ? <AuthorTag nickname={c.author.nickname} className="c-who" userId={admin && c.author_id !== me?.id && !isAdmin(c.author.nickname) ? c.author_id : undefined} />
-                    : <b className="c-who">탈퇴</b>)
-                  : !c.anon_nick ? <b className="c-who">탈퇴</b>
+                    : <GoneName nick={c.author_nick} className="c-who" />)
+                  : !c.anon_nick ? <GoneName nick={c.author_nick} className="c-who" />
                     : admin ? <AuthorTag nickname={c.anon_nick} tag={c.anon_no} commentId={c.id} className="c-who anon" />
                     : <span className="c-who anon">{c.anon_nick}<span className="tag">{c.anon_no}</span></span>}
                 <span className="c-time">{shortTime(c.created_at)}</span>

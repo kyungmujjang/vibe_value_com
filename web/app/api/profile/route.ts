@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { banBlock } from "@/lib/ban";
-import { changeNickname, createProfile, currentUser, deleteAccount, signOut } from "@/lib/auth";
+import { changeNickname, createProfile, currentUser, deleteAccount, keepNicknameOnLeave, signOut } from "@/lib/auth";
 import { COOKIE, TERMS_VERSION, adminSignupAllowed, checkAgree, checkNickname, isAdmin, sameOrigin } from "@/lib/session";
 
 export async function POST(req: NextRequest) {
@@ -52,11 +52,13 @@ export async function PATCH(req: NextRequest) {
   return NextResponse.json({ ok: true });
 }
 
-/** 회원 탈퇴 (2026-12-01, 개인정보보호법 38조④: 가입보다 어렵지 않게 화면에서 바로). 글·댓글·사진은 남고 작성자만 "탈퇴". */
+/** 회원 탈퇴 (2026-12-01, 개인정보보호법 38조④: 가입보다 어렵지 않게 화면에서 바로). 글·댓글·사진은 남고, 작성자 닉네임도 남음(+"탈퇴" 표시, 2026-12-02). */
 export async function DELETE(req: NextRequest) {
   if (!sameOrigin(req.headers.get("origin"), req.headers.get("host"))) return NextResponse.json({ error: "잘못된 요청" }, { status: 403 });
   const me = await currentUser();
   if (!me) return NextResponse.json({ error: "로그인 필요" }, { status: 401 });
+  // 남는 글·댓글에 닉네임을 적어 두고 닉네임을 30일 묶음 — 실패하면 탈퇴하지 않음 (다시 누르게)
+  if (me.nickname && !(await keepNicknameOnLeave(me.id, me.nickname))) return NextResponse.json({ error: "실패" }, { status: 503 });
   const access = req.cookies.get(COOKIE.access)?.value;
   if (access) await signOut(access);
   if (!(await deleteAccount(me.id))) return NextResponse.json({ error: "실패" }, { status: 503 });

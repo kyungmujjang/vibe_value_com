@@ -18,6 +18,7 @@ export type Grade = "S" | "A" | "B" | "C" | "F";
 export type ScoreCard = { verified: boolean; target_host: string | null; grades: { key: string; name: string; grade: Grade | null }[] };
 export type AppInfo = { category: string; tagline: string; url: string | null; icon: string | null; shots: string[]; link_hidden?: boolean };
 export type PostRow = {
+  author_nick?: string | null; // 탈퇴한 작성자의 닉네임 (2026-12-02, 탈퇴 때 적어 둠)
   id: number; head: string; title: string; views: number; up: number; down: number; comment_count: number; created_at: string;
   author: { nickname: string } | null; card: ScoreCard | null;
   hidden?: boolean; // 운영자가 숨긴 글 (2026-12-02): 쓴 사람·운영자 말고는 제목이 비어 있음 → "운영자가 숨긴 글입니다"
@@ -30,9 +31,9 @@ export function ownerVerified(app: { url: string | null } | null, card: { verifi
   if (!app?.url || !card?.verified) return false;
   try { return new URL(app.url).hostname.toLowerCase() === card.target_host; } catch { return false; }
 }
-export type CommentRow = { id: number; author_id: string | null; anon_nick: string | null; anon_no: number | null; body: string; created_at: string; author: { nickname: string } | null; hidden?: boolean; parent_id?: number | null }; // parent_id = 답글이면 원래 댓글 (2026-12-02)
+export type CommentRow = { id: number; author_id: string | null; anon_nick: string | null; anon_no: number | null; body: string; created_at: string; author: { nickname: string } | null; hidden?: boolean; parent_id?: number | null; author_nick?: string | null }; // parent_id = 답글이면 원래 댓글 (2026-12-02)
 
-const POST_COLS = "id,head,title,views,up,down,comment_count,created_at,author:profiles(nickname),card:score_cards(verified,target_host,grades)";
+const POST_COLS = "id,head,title,views,up,down,comment_count,created_at,author_nick,author:profiles(nickname),card:score_cards(verified,target_host,grades)";
 const APP_COLS = "app:apps(category,tagline,url,icon,shots,link_hidden)";
 
 export function configured(): boolean {
@@ -135,7 +136,7 @@ export async function getPostFor(id: number, viewer: Viewer): Promise<(PostFull 
 /** 글 화면 댓글 (2026-12-02): 숨긴 댓글도 자리 표시로 — 쓴 회원·운영자만 내용. */
 export async function listCommentsFor(postId: number, viewer: Viewer): Promise<CommentRow[]> {
   const rows = await readAll<(CommentRow & { deleted_at: string | null })[]>(
-    `comments?select=id,author_id,anon_nick,anon_no,body,created_at,deleted_at,parent_id,author:profiles(nickname)&post_id=eq.${postId}&order=created_at.asc&limit=500`);
+    `comments?select=id,author_id,anon_nick,anon_no,body,created_at,deleted_at,parent_id,author_nick,author:profiles(nickname)&post_id=eq.${postId}&order=created_at.asc&limit=500`);
   return rows.map((c) => maskComment(c, viewer));
 }
 

@@ -99,6 +99,7 @@ async function adminWrite(method: "POST" | "PATCH", path: string, body: unknown,
 /** 첫 로그인 닉네임. 이미 있으면 실패, 같은 닉네임이 있으면 "taken". */
 // 가입 = 닉네임 + 필수 동의 (동의 시각·약관 판을 함께 저장, 2026-11-29)
 export async function createProfile(id: string, nickname: string, termsVersion: string): Promise<"ok" | "taken" | "error"> {
+  if (await nickHeld(nickname)) return "taken";
   const res = await adminWrite("POST", "profiles", { id, nickname, agreed_at: new Date().toISOString(), terms_version: termsVersion });
   if (res.ok) return "ok";
   return res.status === 409 ? "taken" : "error";
@@ -131,6 +132,7 @@ export async function recentPostCount(authorId: string, sinceIso: string): Promi
 /** 닉네임 바꾸기 (2026-12-01): 30일에 한 번. 조건(지난번 바꾼 지 30일)을 DB 조건에 같이 넣음.
  *  글·댓글은 profiles를 이어 읽으므로 옛 글 작성자 이름도 같이 바뀜. */
 export async function changeNickname(id: string, nickname: string): Promise<"ok" | "taken" | "wait" | "error"> {
+  if (await nickHeld(nickname)) return "taken";
   const since = new Date(Date.now() - NICK_CHANGE_DAYS * 86_400_000).toISOString();
   const cond = encodeURIComponent(`(nickname_changed_at.is.null,nickname_changed_at.lt.${since})`);
   const res = await adminWrite("PATCH", `profiles?id=eq.${id}&or=${cond}`, { nickname, nickname_changed_at: new Date().toISOString() }, "return=representation");
@@ -153,8 +155,38 @@ export async function nicknameChangedAt(id: string): Promise<string | null> {
   }
 }
 
+/** 탈퇴한 닉네임 30일 묶음 (2026-12-02 사용자: 탈퇴해도 글·댓글에 닉네임이 남으므로, 바로 남이 가져가 그 사람인 척하지 않게).
+ *  표가 아직 없거나 못 읽으면 묶지 않음(가입을 막지 않게). */
+export async function nickHeld(nickname: string): Promise<boolean> {
+  if (!URL_ || !SECRET) return false;
+  try {
+    const res = await fetch(`${URL_}/rest/v1/nickname_holds?select=nickname&nickname=eq.${encodeURIComponent(nickname)}&until=gt.${encodeURIComponent(new Date().toISOString())}&limit=1`, {
+      headers: { apikey: SECRET, Authorization: `Bearer ${SECRET}` }, cache: "no-store",
+    });
+    return res.ok && ((await res.json()) as unknown[]).length > 0;
+  } catch {
+    return false;
+  }
+}
+
+/** 탈퇴 전 (2026-12-02 사용자): 남는 글·댓글에 지금 닉네임을 적어 두고(author_nick), 그 닉네임을 30일 묶음. 하나라도 실패하면 false → 탈퇴 안 함. */
+export async function keepNicknameOnLeave(id: string, nickname: string): Promise<boolean> {
+  if (!URL_ || !SECRET || !/^[0-9a-f-]{36}$/.test(id)) return false;
+  const until = new Date(Date.now() + NICK_HOLD_DAYS * 86_400_000).toISOString();
+  const rs = await Promise.all([
+    adminWrite("PATCH", `posts?author_id=eq.${id}`, { author_nick: nickname }),
+    adminWrite("PATCH", `comments?author_id=eq.${id}`, { author_nick: nickname }),
+    fetch(`${URL_}/rest/v1/nickname_holds?on_conflict=nickname`, {
+      method: "POST", headers: { apikey: SECRET, Authorization: `Bearer ${SECRET}`, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify({ nickname, until }), cache: "no-store",
+    }),
+  ].map((p) => p.catch(() => null)));
+  return rs.every((r) => r?.ok);
+}
+const NICK_HOLD_DAYS = 30;
+
 /** 회원 탈퇴 (2026-12-01): Supabase 로그인 계정을 지움 → profiles가 따라 지워지고,
- *  글·댓글은 작성자만 비워 남김(DB on delete set null, 화면 "탈퇴"). 주인 인증 기록은 함께 지워짐. */
+ *  글·댓글은 남음(DB on delete set null). 화면 작성자 = 탈퇴 전에 적어 둔 닉네임(author_nick) + "탈퇴" 표시 (2026-12-02). 주인 인증 기록은 함께 지워짐. */
 export async function deleteAccount(id: string): Promise<boolean> {
   if (!URL_ || !SECRET || !/^[0-9a-f-]{36}$/.test(id)) return false;
   try {
