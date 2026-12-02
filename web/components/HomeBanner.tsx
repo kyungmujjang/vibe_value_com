@@ -51,6 +51,7 @@ export default function HomeBanner({ first = "A", canPost = false }: { first?: B
   const atRef = useRef(0);
   const hold = useRef(false);
   const still = useRef(false);
+  const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const go = (n: number) => {
     const el = track.current;
@@ -62,7 +63,7 @@ export default function HomeBanner({ first = "A", canPost = false }: { first?: B
     if (still.current) return;
     const t = setInterval(() => {
       if (hold.current || document.hidden || !track.current) return;
-      go((atRef.current + 1) % N);
+      go(atRef.current + 1); // 마지막 다음은 1번 복사본 → 멈추면 진짜 1번으로 순간 이동 (늘 같은 방향, 2026-12-02 사용자)
     }, EVERY);
     return () => clearInterval(t);
   }, []);
@@ -113,14 +114,21 @@ export default function HomeBanner({ first = "A", canPost = false }: { first?: B
       onTouchStart={() => { hold.current = true; }} onTouchEnd={() => { hold.current = false; }}>
       <div className="hb-track" ref={track} onScroll={(e) => {
         const el = e.currentTarget;
-        const n = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
-        if (n !== atRef.current) { atRef.current = n; setAt(n); }
+        const w = Math.max(1, el.clientWidth);
+        const n = Math.round(el.scrollLeft / w);
+        if (n !== atRef.current) { atRef.current = n; setAt(n % N); }
+        // 복사본(1번)에 멈추면 진짜 1번으로 순간 이동 — 스크롤이 멈춘 뒤에 (scrollend가 없는 브라우저도 있어 잠깐 기다림)
+        if (settle.current) clearTimeout(settle.current);
+        settle.current = setTimeout(() => {
+          if (Math.round(el.scrollLeft / w) >= N) { el.scrollTo({ left: 0, behavior: "auto" }); atRef.current = 0; setAt(0); }
+        }, 140);
       }}>
         {order.map((k, n) => (
           <div key={k} className={`hb-slide hb-${k.toLowerCase()}`} role="group" aria-roledescription="slide" aria-label={`${n + 1} / ${N}`}>
             {slides[k]}
           </div>
         ))}
+        <div className={`hb-slide hb-${order[0].toLowerCase()}`} aria-hidden="true" inert>{slides[order[0]]}</div>
       </div>
       <div className="hb-dots">
         {Array.from({ length: N }, (_, n) => (
