@@ -86,6 +86,7 @@ export default function HomeBanner({ first = "A", canPost = false }: { first?: B
     A: (<>
       <p className="hb-k"><Mark /> VIBEL</p>
       <h2>{BANNER_TITLE.A}</h2>
+      <p className="hb-s">가입 없이 누구나 읽고 댓글 다는 열린 커뮤니티</p>
       <div className="hb-acts">
         <Link href="/score" className="hb-gold">성적표 받기</Link>
         <Link href={app.href} className="hb-line">{app.label}</Link>
