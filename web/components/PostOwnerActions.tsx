@@ -1,5 +1,5 @@
 "use client";
-// 내 글: 수정(올린 뒤 5분 안에만 보임) · 삭제(한 번 더 눌러야 지워짐 — 버튼 글자가 "삭제 확인"으로 바뀜, 안내 문구 없음).
+// 내 글: 수정(언제든, 숨긴 글 빼고) · 삭제(한 번 더 눌러야 지워짐 — 버튼 글자가 "삭제 확인"으로 바뀜, 안내 문구 없음).
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";

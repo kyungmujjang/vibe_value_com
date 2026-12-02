@@ -22,7 +22,6 @@ import { canSeeHidden } from "@/lib/hiddenMask";
 import { currentUser } from "@/lib/auth";
 import { isAdmin, writeEnabled } from "@/lib/session";
 import HideButton from "@/components/HideButton";
-import { canOpenEdit } from "@/lib/post";
 import PostOwnerActions from "@/components/PostOwnerActions";
 import OwnerVerify from "@/components/OwnerVerify";
 import { voterKeyFromHeaders } from "@/lib/visitor";
@@ -61,7 +60,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   // 정지 중이면 댓글 입력칸 숨김 (2026-12-02): 회원은 계정, 손님은 IP 해시. 회원은 맨 위 띠가 이유를 알려 주고, 손님은 입력칸 자리에 한 줄
   const ban = me?.nickname ? await myBan() : key ? await activeIpBan(key.replace(/^ip:/, "")) : null;
   const mineOwn = Boolean(me && writeEnabled() && me.id === post.author_id);
-  const canEdit = mineOwn && canOpenEdit(post.created_at);
+  const canEdit = mineOwn && !post.hidden; // 언제든 수정 (2026-12-02 사용자), 숨긴 글은 못 고침
   const card = post.card;
   const app = post.head === "앱" ? post.app : null;
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL || "";

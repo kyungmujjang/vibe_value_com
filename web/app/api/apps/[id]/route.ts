@@ -1,4 +1,4 @@
-// 앱 글 수정 (2026-11-29): 글쓴이만, 올린 뒤 30분까지 저장(수정 화면은 5분 안에만 열림). 같은 사이트 요청만, 1분 5번.
+// 앱 글 수정 (2026-11-29): 글쓴이만, 언제든(2026-12-02 사용자, 숨긴 글 빼고). 같은 사이트 요청만, 1분 5번.
 import { NextResponse, type NextRequest } from "next/server";
 import { banBlock } from "@/lib/ban";
 import { APP_LIMITS, validateApp } from "@/lib/app";

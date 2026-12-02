@@ -86,13 +86,12 @@ export async function saveApp(authorId: string, v: AppInput, icon: Uint8Array | 
   return { id };
 }
 
-/** 앱 글 수정 (2026-11-29). 글쓴이·올린 뒤 30분 안 조건을 DB 조건에 같이 넣음.
+/** 앱 글 수정 (2026-11-29, 2026-12-02 언제든). 글쓴이·안 숨긴 글 조건을 DB 조건에 같이 넣음.
  *  사진: keepIcon·keepShots = 남길 기존 사진(지금 앱의 것만 인정), newIcon·newShots = 새로 올린 것 → 합쳐 최대 5장, 빠진 옛 사진은 저장소에서 지움. */
 export async function updateApp(id: number, authorId: string, v: AppInput,
   keep: { icon: boolean; shots: string[] }, newIcon: Uint8Array | null, newShots: Uint8Array[]): Promise<SaveResult | { error: "forbidden" }> {
   if (!URL_ || !SECRET) return { error: "save" };
-  const since = new Date(Date.now() - 30 * 60_000).toISOString(); // lib/post.ts EDIT_SAVE_MS
-  const own = await rest("GET", `posts?select=id&id=eq.${id}&author_id=eq.${authorId}&head=eq.${encodeURIComponent("앱")}&created_at=gte.${encodeURIComponent(since)}`, undefined, "return=representation");
+  const own = await rest("GET", `posts?select=id&id=eq.${id}&author_id=eq.${authorId}&head=eq.${encodeURIComponent("앱")}&deleted_at=is.null`, undefined, "return=representation");
   if (!own.ok || !((await own.json()) as unknown[]).length) return { error: "forbidden" };
   const a = await rest("GET", `apps?select=icon,shots&post_id=eq.${id}`, undefined, "return=representation");
   const cur = a.ok ? ((await a.json()) as { icon: string | null; shots: string[] }[])[0] : undefined;
