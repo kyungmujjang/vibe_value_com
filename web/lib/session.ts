@@ -91,7 +91,7 @@ export function checkAgree(a: unknown): boolean {
   return o.terms === true && o.privacy === true && o.age === true;
 }
 
-export const COOKIE = { access: "vb_at", refresh: "vb_rt", pkce: "vb_pkce" } as const;
+export const COOKIE = { access: "vb_at", refresh: "vb_rt", pkce: "vb_pkce", google: "vb_g" } as const;
 
 export function isProvider(p: unknown): p is Provider {
   return typeof p === "string" && Object.prototype.hasOwnProperty.call(PROVIDERS, p);
