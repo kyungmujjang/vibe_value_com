@@ -730,3 +730,4 @@ a.ban-bar, a.ban-bar:hover { color: #fff; text-decoration: none; }
 .comment.reply .c-who::before { content: "↳ "; color: var(--muted); font-weight: 400; }
 .cform.creply { margin-top: 8px; }
 .cform.creply .cform-go { display: flex; justify-content: flex-end; gap: 8px; }
+.anon.gone { font-weight: 500; color: var(--muted); }
