@@ -39,8 +39,8 @@ export default function NicknameForm({ next }: { next: string }) {
         if (res?.ok) { router.replace(next); router.refresh(); } else if (res && res.status < 500) setMsg(data.error || "");
       }}
     >
-      <label className="small" style={{ display: "flex", flexDirection: "column", gap: 4 }}>닉네임 · 한글·영문·숫자·_ 2~12자 · 30일에 한 번 변경
-        <input className="input" value={nick} maxLength={12} onChange={(e) => setNick(e.target.value)} autoFocus />
+      <label className="small" style={{ display: "flex", flexDirection: "column", gap: 4 }}>닉네임
+        <input className="input" value={nick} maxLength={12} placeholder="한글·영문·숫자 2~12자" onChange={(e) => setNick(e.target.value)} autoFocus />
       </label>
       <div className="agree">
         <label className="agree-all">

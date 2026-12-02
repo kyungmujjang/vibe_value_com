@@ -22,7 +22,7 @@ export default function NicknameChange({ current, until, locked }: { current: st
       if (res?.ok) { setNick(""); router.refresh(); return; }
       if (res && res.status < 500) setMsg(data.error || ""); else setFailed(true);
     }}>
-      <label className="small" htmlFor="nick-new">새 닉네임 · 한글·영문·숫자·_ 2~12자 · 30일에 한 번</label>
+      <label className="small" htmlFor="nick-new">새 닉네임 · 30일에 한 번</label>
       <div className="nick-row">
         <input id="nick-new" className="input" value={nick} maxLength={12} disabled={off} placeholder={current}
           onChange={(e) => { setNick(e.target.value); setMsg(""); }} />
