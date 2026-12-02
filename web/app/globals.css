@@ -739,6 +739,3 @@ a.ban-bar, a.ban-bar:hover { color: #fff; text-decoration: none; }
 .bnav-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .bnav-drawer .bnav-toggle { min-height: 44px; font-size: 15px; }
 .post article a.post-link { color: #1F5FBF; text-decoration: underline; text-underline-offset: 2px; word-break: break-all; }
-/* 처리방침 변경 이력 (2026-12-03): 최신 판만 보이고 지난 이력은 접어 둠 */
-.hist-more { margin-top: 8px; }
-.hist-more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--muted); font-size: 14px; }
