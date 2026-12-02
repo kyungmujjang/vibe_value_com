@@ -1,6 +1,11 @@
 // 글 입력 검사 (순수 함수). [점수] 말머리는 점수 카드와 주인 인증이 필요해 일반 글쓰기에서 못 고름.
 /** 인기글 기준 = 추천 이만큼 이상. 바나나가 반쯤 까지는 기준도 같음. */
 export const BEST_MIN_UP = 10;
+/** 인기글 점수 (2026-12-02 사용자: 조회수도 섞기) = 추천 + 조회수 ÷ 20. 10점 이상이 인기글, 점수 높은 순.
+ *  DB에선 posts.hot(만들어진 칸, 같은 식)으로 거르고 정렬함 — 식을 바꾸면 schema.sql의 hot 칸도 같이. */
+export const HOT_MIN = 10;
+export const VIEWS_PER_UP = 20;
+export const hotScore = (up: number, views: number) => up + views / VIEWS_PER_UP;
 export const WRITE_HEADS = ["자유", "질문", "정보", "협업", "스킬"] as const; // 2026-12-01 잡담 → 자유, 자랑·도구 후기 게시판 없앰(후기는 정보·팁으로) // 스킬 = AI 코딩 도구 스킬·규칙 파일 공유 (2026-11-30)
 export const NOTICE = "공지"; // 운영자(ADMIN_NICKNAMES)만
 /** 게시판별 공지 (2026-12-02 사용자): 공지를 어느 게시판 맨 위에 걸지. 없음(null) = 전체글. 공지 게시판엔 모든 공지가 모임. */

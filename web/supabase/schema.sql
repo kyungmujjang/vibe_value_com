@@ -560,3 +560,10 @@ $$;
 revoke all on function public.bump_view(bigint) from public, anon, authenticated;
 grant execute on function public.bump_view(bigint) to service_role;
 notify pgrst, 'reload schema';
+
+-- ── 인기글 점수 (2026-12-02 사용자: 조회수도 섞기). 머지 전에 SQL Editor에서 먼저 실행 ──
+-- 점수 = 추천 + 조회수 ÷ 20 (lib/post.ts hotScore와 같게). 10점 이상이 인기글, 점수 높은 순.
+alter table public.posts add column if not exists hot numeric generated always as (up + views / 20.0) stored;
+create index if not exists posts_hot on public.posts (hot desc, created_at desc) where deleted_at is null;
+grant select (hot) on public.posts to anon, authenticated;
+notify pgrst, 'reload schema';

@@ -199,3 +199,11 @@ test("이용 정지 기간·표시 (2026-12-02)", () => {
   assert.ok(isBanPeriod("1d") && !isBanPeriod("2d") && !isBanPeriod("toString"));
   assert.ok(isBanReason("사칭") && !isBanReason("그냥"));
 });
+
+test("인기글 점수 = 추천 + 조회수÷20, 10점 이상", async () => {
+  const { hotScore, HOT_MIN } = await import("./post.ts");
+  assert.equal(hotScore(10, 0), 10);
+  assert.equal(hotScore(0, 200), 10);
+  assert.ok(hotScore(5, 100) >= HOT_MIN);
+  assert.ok(hotScore(4, 100) < HOT_MIN);
+});

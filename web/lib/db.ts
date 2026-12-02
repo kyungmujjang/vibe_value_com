@@ -3,7 +3,7 @@
 // - 쓰기: secret 키 (RLS를 우회하는 관리자 키 → 서버 환경 변수에만, 브라우저 코드에 절대 안 들어감)
 import "server-only";
 import { bumpLimit } from "./limit";
-import { BEST_MIN_UP, cleanNick, cleanQuery } from "./post";
+import { HOT_MIN, cleanNick, cleanQuery } from "./post";
 import { maskComment, maskPost, type Viewer } from "./hiddenMask.ts";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
@@ -72,7 +72,8 @@ async function write(method: "POST" | "PATCH", path: string, body: unknown): Pro
 export async function listPosts(opts: { page: number; head?: string; best?: boolean; q?: string; by?: "author"; viewer?: Viewer }): Promise<PostRow[]> {
   const from = (Math.max(1, opts.page) - 1) * PAGE_SIZE;
   let filter = "";
-  if (opts.best) filter = `&up=gte.${BEST_MIN_UP}`;
+  const order = opts.best ? "hot.desc,created_at.desc" : "created_at.desc"; // 인기글은 점수 높은 순
+  if (opts.best) filter = `&hot=gte.${HOT_MIN}`; // 추천 + 조회수÷20 (2026-12-02)
   else if (opts.head && (HEADS as readonly string[]).includes(opts.head)) filter = `&head=eq.${opts.head}`;
   if (opts.by === "author") {
     // 작성자 검색 (2026-12-01): 닉네임 일부. 탈퇴한 작성자 글은 안 나옴(이어 붙일 닉네임 없음). _는 LIKE 와일드카드라 \_로
@@ -80,16 +81,16 @@ export async function listPosts(opts: { page: number; head?: string; best?: bool
     if (!nick) return [];
     const cols = POST_COLS.replace("author:profiles(nickname)", "author:profiles!inner(nickname)");
     const like = encodeURIComponent(`*${nick.replace(/_/g, "\\_")}*`);
-    return read<PostRow[]>(`posts?select=${cols}${encodeURI(filter)}&author.nickname=ilike.${like}&order=created_at.desc&offset=${from}&limit=${PAGE_SIZE}`);
+    return read<PostRow[]>(`posts?select=${cols}${encodeURI(filter)}&author.nickname=ilike.${like}&order=${order}&offset=${from}&limit=${PAGE_SIZE}`);
   }
   const q = cleanQuery(opts.q);
   if (q) { // 검색은 숨긴 글을 빼고 (숨긴 글 내용으로 찾아지면 안 됨)
     const search = `&or=${encodeURIComponent(`(title.ilike.*${q}*,body.ilike.*${q}*)`)}`;
-    return read<PostRow[]>(`posts?select=${POST_COLS}${encodeURI(filter)}${search}&order=created_at.desc&offset=${from}&limit=${PAGE_SIZE}`);
+    return read<PostRow[]>(`posts?select=${POST_COLS}${encodeURI(filter)}${search}&order=${order}&offset=${from}&limit=${PAGE_SIZE}`);
   }
   // 목록은 숨긴 글도 자리 표시로 (2026-12-02 사용자: "운영자가 숨긴 글입니다", 누를 수 없음 — 쓴 사람·운영자는 제목이 보임)
   const rows = await readAll<(PostRow & { deleted_at: string | null; author_id: string | null })[]>(
-    `posts?select=${POST_COLS},author_id,deleted_at${encodeURI(filter)}&order=created_at.desc&offset=${from}&limit=${PAGE_SIZE}`);
+    `posts?select=${POST_COLS},author_id,deleted_at${encodeURI(filter)}&order=${order}&offset=${from}&limit=${PAGE_SIZE}`);
   return rows.map((r) => { const { author_id: _a, ...m } = maskPost(r, opts.viewer ?? {}); void _a; return m; });
 }
 
