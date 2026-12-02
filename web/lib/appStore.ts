@@ -125,7 +125,7 @@ export const POST_IMAGES = MAX_POST_IMAGES; // 일반 글 사진 최대 장수 (
 
 /** 일반 글 + 사진 저장 (2026-12-01). 본문의 "[사진 N]" 중 실제로 쓴 사진만 나온 순서대로 다시 매겨 저장(안 쓴 사진은 안 올림).
  *  사진을 먼저 다시 그려 올리고 글에 경로를 넣음, 글 저장이 실패하면 사진을 지움. */
-export async function savePost(authorId: string, p0: { head: string; title: string; body: string }, images0: Uint8Array[]): Promise<SaveResult> {
+export async function savePost(authorId: string, p0: { head: string; title: string; body: string; noticeBoard?: string | null }, images0: Uint8Array[]): Promise<SaveResult> {
   if (!URL_ || !SECRET) return { error: "save" };
   const c = compact(p0.body, images0.map((_, i) => i + 1));
   const p = { ...p0, body: c.body };
@@ -139,7 +139,7 @@ export async function savePost(authorId: string, p0: { head: string; title: stri
     if (!(await upload(path, re[i]))) { await removeImages(made); return { error: "save" }; }
     made.push(path);
   }
-  const res = await rest("POST", "posts", { author_id: authorId, head: p.head, title: p.title, body: p.body, images: made }, "return=representation");
+  const res = await rest("POST", "posts", { author_id: authorId, head: p.head, title: p.title, body: p.body, images: made, ...(p.head === "공지" ? { notice_board: p.noticeBoard ?? null } : {}) }, "return=representation");
   const id = res.ok ? ((await res.json()) as { id: number }[])[0]?.id : undefined;
   if (!id) { await removeImages(made); return { error: "save" }; }
   return { id };

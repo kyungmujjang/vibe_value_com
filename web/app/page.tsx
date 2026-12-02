@@ -6,7 +6,7 @@ import HomeBanner from "@/components/HomeBanner";
 import { bannerFirst } from "@/lib/banner";
 import { boardOf } from "@/lib/boards";
 import { configured, listNotices, listPosts, type PostRow as Row } from "@/lib/db";
-import { cleanNick, cleanQuery } from "@/lib/post";
+import { cleanNick, cleanQuery, NOTICE_TARGETS } from "@/lib/post";
 import { isAdmin, writeEnabled } from "@/lib/session";
 import { currentUser } from "@/lib/auth";
 import { myBan } from "@/lib/ban";
@@ -25,9 +25,11 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
   let failed = false;
   if (configured()) {
     try {
-      const pin = board.key === "all" && page === 1 && !q; // 전체글 첫 쪽에만 공지 고정
+      // 게시판마다 첫 쪽 맨 위에 그 게시판 공지 (2026-12-02 사용자). 전체글 = 게시판을 정하지 않은 공지, 공지 게시판·인기글은 고정 없음
+      const pinBoard = board.key === "all" ? null : board.head && (NOTICE_TARGETS as readonly string[]).includes(board.head) ? board.head : undefined;
+      const pin = pinBoard !== undefined && page === 1 && !q;
       const me = await currentUser(); // 숨긴 글: 쓴 사람·운영자는 제목이 보임 (2026-12-02)
-      [posts, notices] = await Promise.all([listPosts({ page, head: board.head, best: board.best, q, by: byAuthor ? "author" : undefined, viewer: { id: me?.id, admin: isAdmin(me?.nickname) } }), pin ? listNotices(2) : Promise.resolve([])]);
+      [posts, notices] = await Promise.all([listPosts({ page, head: board.head, best: board.best, q, by: byAuthor ? "author" : undefined, viewer: { id: me?.id, admin: isAdmin(me?.nickname) } }), pin ? listNotices(pinBoard ?? null) : Promise.resolve([])]);
     } catch {
       failed = true;
     }

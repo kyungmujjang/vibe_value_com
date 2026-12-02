@@ -18,6 +18,7 @@ export type Grade = "S" | "A" | "B" | "C" | "F";
 export type ScoreCard = { verified: boolean; target_host: string | null; grades: { key: string; name: string; grade: Grade | null }[] };
 export type AppInfo = { category: string; tagline: string; url: string | null; icon: string | null; shots: string[]; link_hidden?: boolean };
 export type PostRow = {
+  notice_board?: string | null; // 공지가 걸린 게시판 (없으면 전체글, 2026-12-02)
   author_nick?: string | null; // 탈퇴한 작성자의 닉네임 (2026-12-02, 탈퇴 때 적어 둠)
   id: number; head: string; title: string; views: number; up: number; down: number; comment_count: number; created_at: string;
   author: { nickname: string } | null; card: ScoreCard | null;
@@ -33,7 +34,7 @@ export function ownerVerified(app: { url: string | null } | null, card: { verifi
 }
 export type CommentRow = { id: number; author_id: string | null; anon_nick: string | null; anon_no: number | null; body: string; created_at: string; author: { nickname: string } | null; hidden?: boolean; parent_id?: number | null; author_nick?: string | null }; // parent_id = 답글이면 원래 댓글 (2026-12-02)
 
-const POST_COLS = "id,head,title,views,up,down,comment_count,created_at,author_nick,author:profiles(nickname),card:score_cards(verified,target_host,grades)";
+const POST_COLS = "id,head,title,views,up,down,comment_count,created_at,author_nick,notice_board,author:profiles(nickname),card:score_cards(verified,target_host,grades)";
 const APP_COLS = "app:apps(category,tagline,url,icon,shots,link_hidden)";
 
 export function configured(): boolean {
@@ -116,8 +117,10 @@ export async function listMyComments(authorId: string, page: number, q0?: string
 }
 
 /** 전체글 맨 위에 고정할 최근 공지 (2026-11-29, 네이버 카페처럼). */
-export async function listNotices(limit = 2): Promise<PostRow[]> {
-  return read<PostRow[]>(`posts?select=${POST_COLS}&head=eq.${encodeURIComponent("공지")}&order=created_at.desc&limit=${limit}`);
+/** 게시판 맨 위 공지 (2026-12-02 사용자: 게시판마다 공지). board = 말머리 값(자유·…·앱), null = 전체글에 거는 공지. */
+export async function listNotices(board: string | null, limit = 3): Promise<PostRow[]> {
+  const where = board ? `notice_board=eq.${encodeURIComponent(board)}` : "notice_board=is.null";
+  return read<PostRow[]>(`posts?select=${POST_COLS}&head=eq.${encodeURIComponent("공지")}&${where}&order=created_at.desc&limit=${limit}`);
 }
 
 export async function getPost(id: number): Promise<PostFull | null> {

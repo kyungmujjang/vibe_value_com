@@ -46,11 +46,19 @@ test("POST는 같은 사이트에서 온 것만", () => {
 import { validatePost } from "./post.ts";
 test("글 검사: 말머리·제목·내용, [점수]는 일반 글쓰기에서 막힘", () => {
   assert.deepEqual(validatePost({ head: "질문", title: "  RLS  켜면 ​안 써짐 ", body: "a\r\nb" }),
-    { ok: true, value: { head: "질문", title: "RLS 켜면 안 써짐", body: "a\nb" } });
+    { ok: true, value: { head: "질문", title: "RLS 켜면 안 써짐", body: "a\nb", noticeBoard: null } });
   assert.equal(validatePost({ head: "점수", title: "t", body: "b" }).ok, false);
   assert.equal(validatePost({ head: "공지", title: "t", body: "b" }).ok, false); // 공지는 운영자만
   assert.equal(validatePost({ head: "공지", title: "t", body: "b" }, { admin: true }).ok, true);
   assert.equal(validatePost({ head: "협업", title: "t", body: "b" }).ok, true);
+  // 게시판마다 공지 (2026-12-02): 공지 글만 걸 곳을 가짐, 모르는 게시판은 거절
+  const nb = (x: unknown) => { const r = validatePost({ head: "공지", title: "t", body: "b", noticeBoard: x }, { admin: true }); return r.ok ? r.value.noticeBoard : "거절"; };
+  assert.equal(nb("자유"), "자유");
+  assert.equal(nb("앱"), "앱");
+  assert.equal(nb(""), null);
+  assert.equal(nb("공지"), "거절");
+  const notNotice = validatePost({ head: "자유", title: "t", body: "b", noticeBoard: "질문" });
+  assert.equal(notNotice.ok && notNotice.value.noticeBoard, null);
   assert.equal(validatePost({ head: "자유", title: "", body: "b" }).ok, false);
   assert.equal(validatePost({ head: "자유", title: "가".repeat(81), body: "b" }).ok, false);
   assert.equal(validatePost({ head: "자유", title: "t", body: "가".repeat(10001) }).ok, false);

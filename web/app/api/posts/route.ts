@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
   if ((req.headers.get("content-type") || "").startsWith("multipart/form-data")) {
     let form: FormData;
     try { form = await req.formData(); } catch { return fail(400, "잘못된 요청"); }
-    data = Object.fromEntries(["head", "title", "body"].map((k) => [k, form.get(k)]));
+    data = Object.fromEntries(["head", "title", "body", "noticeBoard"].map((k) => [k, form.get(k)]));
     const files = form.getAll("images");
     if (files.length > POST_IMAGES) return fail(400, `사진은 ${POST_IMAGES}장까지`);
     for (const f of files) {

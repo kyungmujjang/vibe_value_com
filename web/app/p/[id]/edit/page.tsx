@@ -36,7 +36,7 @@ export default async function EditPost({ params }: { params: Promise<{ id: strin
     <div className="wrap layout">
       <main className="main" style={{ maxWidth: 760, margin: "0 auto" }}>
         <div className="boardHead"><h1>글 수정</h1></div>
-        <WriteForm heads={heads} edit={{ id: post.id, head: post.head, title: post.title, body: post.body, images: (post.images ?? []).map((p) => imageUrl(base, p) ?? "") }} />
+        <WriteForm heads={heads} edit={{ id: post.id, head: post.head, title: post.title, body: post.body, noticeBoard: post.notice_board ?? null, images: (post.images ?? []).map((p) => imageUrl(base, p) ?? "") }} />
       </main>
     </div>
   );

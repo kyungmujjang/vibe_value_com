@@ -35,6 +35,7 @@
 
 ## 4. 커뮤니티
 - **왼쪽 게시판 목록**(`web/lib/boards.ts`, 휴대폰은 ☰ 서랍): 전체글·인기글(추천 10 이상)·공지 / 이야기: 자유·질문·정보·팁·협업·구인 / 결과물: 프로젝트(`/apps`, 누르면 카테고리 접고 펼침)·Agent Skills / **바깥 소식: AI 뉴스**(`/news`) / 성적표.
+  **게시판마다 공지**(2026-12-02 사용자): 운영자가 공지를 쓸 때 "공지 걸 곳"(전체글·자유·질문·정보·팁·협업·구인·Agent Skills·프로젝트, DB `posts.notice_board` — null = 전체글) → 그 게시판 첫 쪽 맨 위에 최근 3개 고정(`listNotices(board)`, 프로젝트는 카드 목록 위). 공지 게시판엔 모든 공지 + 말머리 옆 "· 게시판 이름".
   DB 말머리 값: `자유`·`질문`·`정보`·`협업`·`스킬`(화면 "Agent Skills")·`공지`(운영자만)·`앱`(화면 "프로젝트")·`점수`(옛).
 - **회원:** GitHub·카카오·구글 로그인(Supabase Auth, PKCE 직접) + **이메일·비밀번호**(2026-12-01 사용자 A안: 이메일 인증 필수, `PASSWORD_LOGIN=1`일 때만 — Supabase·Resend 설정 마친 뒤 켬). 가입 = 닉네임 + 필수 동의 3개(약관·개인정보·만 14세) + **이메일 필수**(2026-12-02 사용자: 유출 통지 등 꼭 필요한 알림용, 광고 메일 없음 — 이메일 없는 카카오 계정은 `/onboarding`에서 막고 "카카오 이메일 동의하고 다시 로그인"(`/auth/login?provider=kakao&ask=email`, scopes `account_email`)). 화면엔 닉네임만.
   이메일: `/signup` 가입 → 인증 메일(링크 → `/login?verified=1`) → 로그인 → `/onboarding`. `/forgot` 재설정 메일(PKCE, 같은 브라우저) → `/auth/callback` → `/reset`. 서버가 Supabase로 넘기기만(`lib/auth.ts` emailSignup 등, `lib/emailAuth.ts` IP 해시 하루 횟수), Turnstile 토큰은 Supabase 캡차로 그대로 넘김.

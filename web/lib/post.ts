@@ -3,6 +3,8 @@
 export const BEST_MIN_UP = 10;
 export const WRITE_HEADS = ["자유", "질문", "정보", "협업", "스킬"] as const; // 2026-12-01 잡담 → 자유, 자랑·도구 후기 게시판 없앰(후기는 정보·팁으로) // 스킬 = AI 코딩 도구 스킬·규칙 파일 공유 (2026-11-30)
 export const NOTICE = "공지"; // 운영자(ADMIN_NICKNAMES)만
+/** 게시판별 공지 (2026-12-02 사용자): 공지를 어느 게시판 맨 위에 걸지. 없음(null) = 전체글. 공지 게시판엔 모든 공지가 모임. */
+export const NOTICE_TARGETS = ["자유", "질문", "정보", "협업", "스킬", "앱"] as const;
 
 /** 수정 (2026-11-29 사용자 결정): 올린 뒤 5분 안에 "수정"을 눌러야 함. 저장은 그 뒤 고치는 시간을 줘서 30분까지. */
 export const EDIT_OPEN_MS = 5 * 60_000;
@@ -10,8 +12,8 @@ export const EDIT_SAVE_MS = 30 * 60_000;
 export const canOpenEdit = (createdAt: string, now = Date.now()) => now - Date.parse(createdAt) <= EDIT_OPEN_MS;
 const CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f​-‏‪-‮⁦-⁩]/g; // 줄바꿈(\n)은 남김
 
-export function validatePost(input: { head?: unknown; title?: unknown; body?: unknown }, opts: { admin?: boolean } = {}):
-  { ok: true; value: { head: string; title: string; body: string } } | { ok: false; error: string } {
+export function validatePost(input: { head?: unknown; title?: unknown; body?: unknown; noticeBoard?: unknown }, opts: { admin?: boolean } = {}):
+  { ok: true; value: { head: string; title: string; body: string; noticeBoard: string | null } } | { ok: false; error: string } {
   const head = typeof input.head === "string" ? input.head : "";
   const heads: readonly string[] = opts.admin ? [...WRITE_HEADS, NOTICE] : WRITE_HEADS;
   if (!heads.includes(head)) return { ok: false, error: "말머리 선택" };
@@ -21,7 +23,10 @@ export function validatePost(input: { head?: unknown; title?: unknown; body?: un
   if ([...title].length > 80) return { ok: false, error: "제목은 80자까지" };
   if (!body) return { ok: false, error: "내용 없음" };
   if ([...body].length > 10000) return { ok: false, error: "내용은 1만 자까지" };
-  return { ok: true, value: { head, title, body } };
+  // 공지가 걸릴 게시판 (공지 글만, 모르는 값은 거절)
+  const nb = head === NOTICE && typeof input.noticeBoard === "string" && input.noticeBoard ? input.noticeBoard : null;
+  if (nb && !(NOTICE_TARGETS as readonly string[]).includes(nb)) return { ok: false, error: "공지 게시판 선택" };
+  return { ok: true, value: { head, title, body, noticeBoard: nb } };
 }
 
 /** 검색어: DB 질의 문법 글자(`*,().:"\\` 등)를 빼고 30자까지. 남는 게 없으면 "". */
