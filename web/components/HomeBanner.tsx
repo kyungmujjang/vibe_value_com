@@ -41,7 +41,9 @@ function MiniCard() {
   );
 }
 
-export default function HomeBanner({ first = "A" }: { first?: BannerKey }) {
+export default function HomeBanner({ first = "A", canPost = false }: { first?: BannerKey; canPost?: boolean }) {
+  // 처음 온 사람도 바로 프로젝트를 올리게 (2026-12-02 사용자) — 로그인 안 했으면 /apps/new가 로그인 → 돌아옴. 글쓰기가 꺼졌거나 정지 중이면 구경.
+  const app = canPost ? { href: "/apps/new", label: "프로젝트 올리기" } : { href: "/apps", label: "프로젝트 구경" };
   const order = bannerOrder(first);
   const track = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
@@ -86,7 +88,7 @@ export default function HomeBanner({ first = "A" }: { first?: BannerKey }) {
       <p className="hb-s">주소·코드를 넣으면 몇 초 만에 성적표</p>
       <div className="hb-acts">
         <Link href="/score" className="hb-gold">성적표 받기</Link>
-        <Link href="/apps" className="hb-line">프로젝트 구경</Link>
+        <Link href={app.href} className="hb-line">{app.label}</Link>
       </div>
       {x(true)}
     </>),
@@ -98,7 +100,7 @@ export default function HomeBanner({ first = "A" }: { first?: BannerKey }) {
       <MiniCard />
       <div className="hb-acts">
         <Link href="/score" className="btn brand">성적표 받기</Link>
-        <Link href="/apps" className="btn ghost">프로젝트 구경</Link>
+        <Link href={app.href} className="btn ghost">{app.label}</Link>
       </div>
       {x(false)}
     </>),

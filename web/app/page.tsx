@@ -37,7 +37,7 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
     <div className="wrap layout board">
       <BoardNav current={board.key} />
       <main className="main">
-        {board.key === "all" && page === 1 && !q && <HomeBanner first={await bannerFirst()} />}
+        {board.key === "all" && page === 1 && !q && <HomeBanner first={await bannerFirst()} canPost={writeEnabled() && !(await myBan())} />}
         <div className="boardHead">
           <BoardMenuButton />
           <h1>{board.label}</h1>
