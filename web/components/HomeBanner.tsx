@@ -1,7 +1,7 @@
 "use client";
 // 첫 화면 배너 (2026-12-02 사용자): 시안 A(홀로그램)·B(흰 카드 + 작은 성적표) 두 장을 옆으로 넘김.
 // 손가락으로 밀기(scroll-snap)·점 단추, 7초마다 다음 장(누르거나 손대는 동안·탭이 숨으면 멈춤, 움직임 줄이기면 자동 넘김 없음).
-// 닫기 = 쿠키 vb_hb=off 30일 (서버가 읽어 아예 안 그림 — 깜빡임 없음). 모서리는 직사각형.
+// 닫기 없음 — 최소화(얇은 한 줄, 다시 누르면 펼침). 기억하지 않음(쿠키·저장소 안 씀, 새로 들어오면 펼친 상태). 모서리는 직사각형.
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -43,7 +43,7 @@ function MiniCard() {
 export default function HomeBanner() {
   const track = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
-  const [off, setOff] = useState(false);
+  const [mini, setMini] = useState(false);
   const atRef = useRef(0);
   const hold = useRef(false);
   const still = useRef(false);
@@ -57,20 +57,23 @@ export default function HomeBanner() {
     still.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (still.current) return;
     const t = setInterval(() => {
-      if (hold.current || document.hidden) return;
+      if (hold.current || document.hidden || !track.current) return;
       go((atRef.current + 1) % N);
     }, EVERY);
     return () => clearInterval(t);
   }, []);
 
-  if (off) return null;
-  const close = () => {
-    document.cookie = `vb_hb=off; max-age=${60 * 60 * 24 * 30}; path=/; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
-    setOff(true);
-  };
+  if (mini) return (
+    <button type="button" className="hb hb-mini" aria-expanded="false" onClick={() => { atRef.current = 0; setAt(0); setMini(false); }}>
+      <Mark size={14} />
+      <span className="hb-mini-t">VIBEL · 바이브 코딩으로 만든 것들이 모이는 곳</span>
+      <svg className="hb-mini-i" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <span className="sr-only">배너 펼치기</span>
+    </button>
+  );
   const x = (light: boolean) => (
-    <button type="button" className={`hb-x${light ? " light" : ""}`} aria-label="배너 닫기" onClick={close}>
-      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+    <button type="button" className={`hb-x${light ? " light" : ""}`} aria-label="배너 작게" aria-expanded="true" onClick={() => setMini(true)}>
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 9l4-4 4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </button>
   );
 
