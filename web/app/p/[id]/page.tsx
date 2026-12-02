@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BOARDS, headLabel } from "@/lib/boards";
+import { BOARDS } from "@/lib/boards";
 import BoardNav, { BoardMenuButton } from "@/components/BoardNav";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
@@ -89,7 +89,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
             {app.url && !app.link_hidden && <a className="btn app-open" href={app.url} target="_blank" rel="noopener noreferrer nofollow ugc">열기</a>}
           </div>
         ) : (
-          <h1 className="post-h"><span className={`head h-${post.head}`}>{headLabel(post.head)}</span>{post.title}</h1>
+          <h1 className="post-h">{post.head === "공지" && <span className="head h-공지">공지</span>}{post.title}</h1>
         )}
         <div className="meta">
           {post.author?.nickname
