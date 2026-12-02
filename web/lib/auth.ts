@@ -22,7 +22,7 @@ export function authorizeUrl(provider: string, redirectTo: string, challenge: st
   return `${URL_}/auth/v1/authorize?${q}`;
 }
 
-async function token(grant: "pkce" | "refresh_token", body: object): Promise<Tokens | null> {
+async function token(grant: "pkce" | "refresh_token" | "id_token", body: object): Promise<Tokens | null> {
   try {
     const res = await fetch(`${URL_}/auth/v1/token?grant_type=${grant}`, {
       method: "POST", headers: { apikey: PUB, "Content-Type": "application/json" }, body: JSON.stringify(body), cache: "no-store",
@@ -37,6 +37,26 @@ async function token(grant: "pkce" | "refresh_token", body: object): Promise<Tok
 
 export const exchangeCode = (code: string, verifier: string) => token("pkce", { auth_code: code, code_verifier: verifier });
 export const refreshTokens = (refresh: string) => token("refresh_token", { refresh_token: refresh });
+
+/** 구글 직접 받기 (lib/googleOauth.ts): 코드 → 구글 신원 토큰. 구글 비밀 키는 이 서버 요청에만. */
+export async function googleIdToken(code: string, redirectUri: string): Promise<string | null> {
+  const id = process.env.GOOGLE_CLIENT_ID, secret = process.env.GOOGLE_CLIENT_SECRET;
+  if (!id || !secret) return null;
+  try {
+    const res = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ code, client_id: id, client_secret: secret, redirect_uri: redirectUri, grant_type: "authorization_code" }),
+      cache: "no-store", signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return null;
+    const j = (await res.json()) as { id_token?: unknown };
+    return typeof j.id_token === "string" ? j.id_token : null;
+  } catch {
+    return null;
+  }
+}
+/** 구글 신원 토큰 → Supabase 세션 (Supabase가 서명·대상(클라이언트 ID)·nonce를 확인). */
+export const idTokenLogin = (idToken: string, nonce: string) => token("id_token", { provider: "google", id_token: idToken, nonce });
 
 export async function signOut(access: string): Promise<void> {
   try {
