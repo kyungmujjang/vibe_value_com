@@ -202,7 +202,7 @@ export default function RichEditor({ initial, pic, onChange, onFiles, api, tools
           <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14L10 4l4 10M7.4 10.5h5.2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><rect x="3" y="16" width="14" height="3" fill={lastText} /></svg>
         </button>
         <button type="button" className="rte-b" aria-label="형광펜" aria-expanded={panel === "mark"} onMouseDown={press} onClick={() => setPanel((p) => (p === "mark" ? "" : "mark"))}>
-          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12l6.5-8.5 3.5 2.7L8.5 14.7zM5 12l-1.5 3.5 3.5-.8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /><rect x="3" y="16" width="14" height="3" fill={lastMark} /></svg>
+          <span className="rte-hl-ic" aria-hidden="true" style={{ background: `linear-gradient(transparent 38%, ${lastMark} 38%, ${lastMark} 92%, transparent 92%)` }}>가</span>
         </button>
         <button type="button" className="rte-b rte-wide" aria-label="코드 블록" aria-pressed={on.code} onMouseDown={press} onClick={codeBlock}>
           <svg width="22" height="20" viewBox="0 0 22 20" aria-hidden="true"><path d="M7 5l-5 5 5 5M15 5l5 5-5 5M12.5 3l-3 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
