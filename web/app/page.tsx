@@ -2,6 +2,8 @@ import Link from "next/link";
 import BoardNav, { BoardMenuButton } from "@/components/BoardNav";
 import PostRow from "@/components/PostRow";
 import SearchToggle from "@/components/SearchToggle";
+import HomeBanner from "@/components/HomeBanner";
+import { cookies } from "next/headers";
 import { boardOf } from "@/lib/boards";
 import { configured, listNotices, listPosts, type PostRow as Row } from "@/lib/db";
 import { cleanNick, cleanQuery } from "@/lib/post";
@@ -35,6 +37,7 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
     <div className="wrap layout board">
       <BoardNav current={board.key} />
       <main className="main">
+        {board.key === "all" && page === 1 && !q && (await cookies()).get("vb_hb")?.value !== "off" && <HomeBanner />}
         <div className="boardHead">
           <BoardMenuButton />
           <h1>{board.label}</h1>
