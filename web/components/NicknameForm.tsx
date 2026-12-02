@@ -12,10 +12,10 @@ const ITEMS = [
 type Key = (typeof ITEMS)[number]["key"];
 // 개인정보 수집·이용 동의 때 꼭 알릴 네 가지 (개인정보보호법 15조②, 2026-12-01). 처리방침 1·2번과 같게 고칠 것
 const PRIVACY_NOTICE = [
-  ["목적", "회원 확인·로그인 유지, 게시판 운영, 부정 이용 방지, 꼭 필요한 알림(유출 통지 등, 광고 없음)"],
-  ["항목", "소셜 계정 번호·이름·이메일·프로필 사진 주소 또는 이메일·비밀번호(해시), 닉네임, 동의 시각, 로그인 시각·접속 IP"],
-  ["보유", "탈퇴 때까지 (닉네임은 남긴 글·댓글이 지워질 때까지, 로그인 기록 180일, 백업본 4주)"],
-  ["거부", "거부 가능 · 거부하면 가입 불가 (댓글·성적표는 가입 없이 이용)"],
+  ["목적", "회원 확인과 로그인 유지, 게시판 운영, 부정 이용 방지, 꼭 필요한 알림(유출 통지 등)에 씁니다. 광고 메일은 보내지 않습니다."],
+  ["항목", "소셜 계정 번호·이름·이메일·프로필 사진 주소(이메일 가입은 이메일·비밀번호 해시), 닉네임, 동의 시각, 로그인 시각·접속 IP를 받습니다."],
+  ["보유", "탈퇴할 때까지 보관합니다. 닉네임은 남긴 글·댓글이 지워질 때까지, 로그인 기록은 180일, 백업본은 4주 동안 남습니다."],
+  ["거부", "동의하지 않을 수 있습니다. 동의하지 않으면 가입할 수 없지만, 댓글과 성적표는 가입 없이 이용할 수 있습니다."],
 ] as const;
 
 export default function NicknameForm({ next }: { next: string }) {
@@ -39,8 +39,8 @@ export default function NicknameForm({ next }: { next: string }) {
         if (res?.ok) { router.replace(next); router.refresh(); } else if (res && res.status < 500) setMsg(data.error || "");
       }}
     >
-      <label className="small" style={{ display: "flex", flexDirection: "column", gap: 4 }}>닉네임 · 한글·영문·숫자·_ 2~12자 · 30일에 한 번 변경
-        <input className="input" value={nick} maxLength={12} onChange={(e) => setNick(e.target.value)} autoFocus />
+      <label className="small" style={{ display: "flex", flexDirection: "column", gap: 4 }}>닉네임
+        <input className="input" value={nick} maxLength={12} placeholder="한글·영문·숫자 2~12자" onChange={(e) => setNick(e.target.value)} autoFocus />
       </label>
       <div className="agree">
         <label className="agree-all">
