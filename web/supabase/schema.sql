@@ -575,3 +575,23 @@ alter table public.apps drop constraint if exists apps_platforms_check;
 alter table public.apps add constraint apps_platforms_check check (platforms <@ array['웹', 'iOS', 'Android', 'Windows', 'Mac', '크롬 확장', '봇', '기타']::text[]);
 grant select (platforms) on public.apps to anon, authenticated;
 notify pgrst, 'reload schema';
+
+-- ── Agent Skills 글의 GitHub 저장소 (2026-12-07 사용자). 머지 전에 SQL Editor에서 먼저 실행 ──
+-- 웹이 모든 글 목록에서 이 표를 같이 읽음 → 이 SQL 없이 배포하면 글 목록이 안 열림.
+-- 공개 저장소의 공개 정보만(이름·설명·별 수·라이선스). 쓰기는 서버(secret 키)만, 글을 지우면 같이 지워짐.
+create table if not exists public.post_repos (
+  post_id bigint primary key references public.posts(id) on delete cascade,
+  full_name text not null check (char_length(full_name) <= 201),
+  description text check (char_length(description) <= 200),
+  stars int not null default 0 check (stars >= 0),
+  license text check (char_length(license) <= 40),
+  checked_at timestamptz not null default now()
+);
+create index if not exists post_repos_checked on public.post_repos (checked_at);
+alter table public.post_repos enable row level security;
+revoke all on public.post_repos from anon, authenticated;
+grant select (post_id, full_name, description, stars, license) on public.post_repos to anon, authenticated;
+grant select, insert, update, delete on public.post_repos to service_role;
+drop policy if exists "저장소 읽기" on public.post_repos;
+create policy "저장소 읽기" on public.post_repos for select to anon, authenticated using (true);
+notify pgrst, 'reload schema';

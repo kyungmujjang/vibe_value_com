@@ -6,6 +6,7 @@ now=datetime.datetime.now(datetime.timezone.utc)
 def t(m): return (now-datetime.timedelta(minutes=m)).isoformat()
 posts=[
  dict(id=7,head="자유",title="커서로 만든 가계부 앱 점수 92 나옴",comment_count=4,card=dict(verified=True,grades=[dict(key="secrets",name="비밀값 관리",grade="A"),dict(key="web",name="웹 기본 보안",grade="S"),dict(key="stability",name="실행 안정성",grade="B")]),author=dict(nickname="코딩하는곰"),created_at=t(5),views=41,up=12,down=0),
+ dict(id=8,head="스킬",title="UI 다듬기 스킬 모음 써 봤는데 괜찮음",comment_count=1,card=None,author=dict(nickname="밤샘개발"),created_at=t(20),views=40,up=4,down=0,repo=dict(full_name="example-dev/ui-skills",description="Agent skills for UI polish, accessibility and motion.",stars=1900,license="MIT")),
  dict(id=6,head="질문",title="Supabase RLS 켜니까 글이 안 보여요 어디를 봐야 하나요",comment_count=7,card=None,author=dict(nickname="초보바이버"),created_at=t(32),views=88,up=3,down=0),
  dict(id=5,head="정보",title="Vercel 환경 변수에 키 넣을 때 NEXT_PUBLIC 붙이면 안 되는 것들 정리",comment_count=12,card=None,author=dict(nickname="밤샘개발"),created_at=t(95),views=230,up=27,down=1),
  dict(id=4,head="자유",title="노션 연동 스크립트 고쳤더니 에러 처리 B → A",comment_count=2,card=None,author=dict(nickname="자동화덕후"),created_at=t(300),views=57,up=5,down=0),
@@ -45,7 +46,8 @@ class H(http.server.BaseHTTPRequestHandler):
             nb=None if nbq=="is.null" else nbq[3:]
             data=[dict(x,app=None,images=[],body="",notice_board=None) for x in posts if x["head"]=="공지"] if nb is None else [dict(id=90+i,head="공지",title=t,views=12,up=0,down=0,comment_count=0,created_at=posts[0]["created_at"],author=dict(nickname="운영자"),card=None,notice_board=nb,author_nick=None) for i,t in enumerate({"자유":["자유 게시판 이용 안내"],"앱":["프로젝트 올릴 때 사진은 5장까지"]}.get(nb,[]))]
         elif "/rest/v1/posts" in self.path and "head=eq.%EA%B3%B5%EC%A7%80" in self.path: data=[dict(x,app=None,images=[],body="") for x in posts if x["head"]=="공지"]  # 공지 고정만
-        elif "/rest/v1/posts" in self.path and "id=eq.6" in self.path: data=[dict(posts[1],app=None,author_id="00000000-0000-4000-8000-000000000006",deleted_at="2026-12-02T00:00:00Z",images=[],body="광고 글 본문",edited_at=None)]  # 숨긴 글 확인용
+        elif "/rest/v1/posts" in self.path and "id=eq.8&" in self.path: data=[dict(posts[1],app=None,author_id="00000000-0000-4000-8000-000000000008",images=[],body="써 본 소감: 접근성 점검이 꽤 꼼꼼함.",edited_at=None,notice_board=None,author_nick=None)]  # 저장소 상자 확인용
+        elif "/rest/v1/posts" in self.path and "id=eq.6" in self.path: data=[dict(posts[2],app=None,author_id="00000000-0000-4000-8000-000000000006",deleted_at="2026-12-02T00:00:00Z",images=[],body="광고 글 본문",edited_at=None)]  # 숨긴 글 확인용
         elif "/rest/v1/posts" in self.path: data=[dict(x,app=None,author_id="00000000-0000-4000-8000-0000000000%02d"%x["id"],deleted_at=("2026-12-02T00:00:00Z" if x["id"]==6 else None),images=(["p-mock/s1.webp","p-mock/s2.webp"] if x["id"]==7 else []),body=(RICH+"\n[사진 1]\n끝." if __import__("os").environ.get("MOCK_RICH") and x["id"]==7 else "커서로 만든 가계부 첫 화면\n[사진 1]\n영수증 찍으면 이렇게 분류됨\n[사진 2]\n끝." if x["id"]==7 else RICH if x["id"]==5 else "커서로 만들었고 Supabase 씀.")) for x in posts]
         elif "/rest/v1/profiles" in self.path and "MOCK_NICK" in __import__("os").environ:
             data=[dict(id="00000000-0000-4000-8000-000000000001",nickname=__import__("os").environ["MOCK_NICK"])]

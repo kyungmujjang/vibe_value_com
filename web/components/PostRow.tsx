@@ -5,6 +5,7 @@ import { BEST_MIN_UP } from "@/lib/post";
 import { shortTime } from "@/lib/time";
 import { Banana } from "./VoteIcons";
 import { headLabel, noticeBoardLabel } from "@/lib/boards";
+import { starsText } from "@/lib/repo";
 
 function Bubble() {
   return (
@@ -47,6 +48,7 @@ export default function PostRow({ p, pinned = false, mine = false, showBoard = f
           {showBoard && p.head !== "공지" && <span className={`bname h-${p.head}`}>{headLabel(p.head)}</span>}
           {!mine && (p.author?.nickname ? <span className="member">{p.author.nickname}</span> : <GoneName nick={p.author_nick} />)}
           <span>{shortTime(p.created_at)}</span>
+          {p.repo && <span className="repo-mini" aria-label={`GitHub 별 ${p.repo.stars}`}>★ {starsText(p.repo.stars)}{p.repo.license ? ` · ${p.repo.license}` : ""}</span>}{/* 2026-12-07 사용자: 한 줄 그대로 + 별·라이선스 */}
         </span>
       </span>
       <span className="row-r">

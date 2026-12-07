@@ -7,6 +7,7 @@ import CommentMenu from "@/components/CommentActions";
 import CommentForm from "@/components/CommentForm";
 import { AppIcon } from "@/components/AppCard";
 import RichBody from "@/components/RichBody";
+import { starsText } from "@/lib/repo";
 import ViewPing from "@/components/ViewPing";
 import { hasLink } from "@/lib/linkify";
 import GoneName from "@/components/GoneName";
@@ -93,6 +94,17 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
           </div>
         ) : (
           <h1 className="post-h">{post.head === "공지" && <span className="head h-공지">공지</span>}{post.title}</h1>
+        )}
+        {post.repo && (
+          // GitHub 저장소 상자 (2026-12-07 사용자: 대표 그림 없음). 별·라이선스는 매일 다시 받음
+          <div className="repo-box">
+            <div className="repo-t">
+              <span className="repo-name">{post.repo.full_name}</span>
+              {post.repo.description && <span className="repo-desc">{post.repo.description}</span>}
+              <span className="repo-meta"><span>★ {starsText(post.repo.stars)}</span>{post.repo.license && <span>{post.repo.license}</span>}</span>
+            </div>
+            <a className="btn ghost repo-open" href={`https://github.com/${post.repo.full_name}`} target="_blank" rel="noopener noreferrer nofollow ugc">GitHub</a>
+          </div>
         )}
         <div className="meta">
           {post.author?.nickname

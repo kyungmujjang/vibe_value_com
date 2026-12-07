@@ -8,6 +8,8 @@ import { allow } from "@/lib/guard";
 import { validatePost } from "@/lib/post";
 import { getPost } from "@/lib/db";
 import { newLinks } from "@/lib/linkify";
+import { parseRepoUrl } from "@/lib/repo";
+import { fetchRepo, removeRepo, saveRepo } from "@/lib/repoStore";
 import { isAdmin, sameOrigin } from "@/lib/session";
 
 const fail = (status: number, error: string) => NextResponse.json({ error }, { status });
@@ -30,8 +32,23 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     // 댓글이 달린 뒤엔 새 링크를 못 넣음 (2026-12-02 사용자: 댓글·추천을 모은 뒤 광고·피싱 링크로 바꿔치기 막기). 있던 링크는 그대로 둬도 됨
     const old = await getPost(id);
     if (old && old.comment_count > 0 && newLinks(old.body, v.value.body).length) return fail(400, "댓글이 달린 글엔 새 링크를 넣을 수 없음");
+    // GitHub 저장소 (2026-12-07, Agent Skills 글만): 댓글이 달린 뒤엔 다른 저장소로 못 바꿈(빼는 건 됨, 운영자 예외)
+    const repoName = v.value.head === "스킬" ? parseRepoUrl(data.repo) : null;
+    if (repoName === false) return fail(400, "GitHub 저장소 주소만");
+    const oldRepo = old?.repo?.full_name ?? null;
+    if (repoName && repoName !== oldRepo && old && old.comment_count > 0 && !isAdmin(me.nickname)) return fail(400, "댓글이 달린 글은 저장소를 바꿀 수 없음");
+    let repo = null;
+    if (repoName && repoName !== oldRepo) {
+      const r = await fetchRepo(repoName);
+      if (r === "missing") return fail(400, "공개 GitHub 저장소만");
+      if (r === "error") return fail(503, "저장 실패");
+      repo = r;
+    }
     // 글쓴이·앱 글 아님·안 지운 글 조건을 DB 수정 조건에 같이 넣어, 남의 글이면 한 줄도 안 바뀜
-    return (await updatePost(id, me.id, v.value)) ? NextResponse.json({ id }) : fail(403, "수정할 수 없는 글");
+    if (!(await updatePost(id, me.id, v.value))) return fail(403, "수정할 수 없는 글");
+    if (repo) await saveRepo(id, repo);
+    else if (oldRepo && !repoName) await removeRepo(id);
+    return NextResponse.json({ id });
   } catch {
     return fail(503, "저장 실패");
   }

@@ -5,6 +5,7 @@ import "server-only";
 import { bumpLimit } from "./limit";
 import { HOT_MIN, cleanNick, cleanQuery } from "./post";
 import { maskComment, maskPost, type Viewer } from "./hiddenMask.ts";
+import type { RepoInfo } from "./repo.ts";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const PUB = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
@@ -22,6 +23,7 @@ export type PostRow = {
   author_nick?: string | null; // 탈퇴한 작성자의 닉네임 (2026-12-02, 탈퇴 때 적어 둠)
   id: number; head: string; title: string; views: number; up: number; down: number; comment_count: number; created_at: string;
   author: { nickname: string } | null; card: ScoreCard | null;
+  repo?: RepoInfo | null; // Agent Skills 글의 GitHub 저장소 (2026-12-07)
   hidden?: boolean; // 운영자가 숨긴 글 (2026-12-02): 쓴 사람·운영자 말고는 제목이 비어 있음 → "운영자가 숨긴 글입니다"
 };
 export type PostFull = PostRow & { body: string; app: AppInfo | null; author_id: string; edited_at: string | null; images?: string[] | null };
@@ -34,7 +36,7 @@ export function ownerVerified(app: { url: string | null } | null, card: { verifi
 }
 export type CommentRow = { id: number; author_id: string | null; anon_nick: string | null; anon_no: number | null; body: string; created_at: string; author: { nickname: string } | null; hidden?: boolean; parent_id?: number | null; author_nick?: string | null; edited_at?: string | null }; // parent_id = 답글이면 원래 댓글 (2026-12-02)
 
-const POST_COLS = "id,head,title,views,up,down,comment_count,created_at,author_nick,notice_board,author:profiles(nickname),card:score_cards(verified,target_host,grades)";
+const POST_COLS = "id,head,title,views,up,down,comment_count,created_at,author_nick,notice_board,author:profiles(nickname),card:score_cards(verified,target_host,grades),repo:post_repos(full_name,description,stars,license)";
 const APP_COLS = "app:apps(category,tagline,url,icon,shots,link_hidden,platforms)";
 
 export function configured(): boolean {
