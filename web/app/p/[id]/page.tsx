@@ -87,7 +87,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
             <div className="app-t">
               <h1>{post.title}</h1>
               <span className="app-line">{app.tagline}</span>
-              <span className="app-meta"><Link href={`/apps?c=${encodeURIComponent(app.category)}`}>{app.category}</Link>{showCard && <span className="app-verified">주인 인증</span>}</span>
+              <span className="app-meta"><Link href={`/apps?c=${encodeURIComponent(app.category)}`}>{app.category}</Link>{showCard ? <span className="app-verified">주인 인증</span> : <span className="app-intro">소개</span>}</span>
             </div>
             {app.url && !app.link_hidden && <a className="btn app-open" href={app.url} target="_blank" rel="noopener noreferrer nofollow ugc">열기</a>}
           </div>

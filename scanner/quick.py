@@ -125,7 +125,8 @@ def url_results(url: str, deadline: float = URL_DEADLINE, fetch=None, request=No
     return _url_all(url, deadline, fetch, request)[0]
 
 
-def _url_all(url: str, deadline: float = URL_DEADLINE, fetch=None, request=None) -> tuple[list[CheckResult], list[grades.Group]]:
+def _url_all(url: str, deadline: float = URL_DEADLINE, fetch=None, request=None, sends: Optional[list] = None) -> tuple[list[CheckResult], list[grades.Group]]:
+    """sends(목록)를 주면 데이터 보내는 곳 호스트를 채움 (2026-12-07, 카드 뒷면)."""
     dl = _Deadline(deadline)
     given_fetch, given_request = fetch, request  # 테스트용 가짜 함수 (없으면 실제 요청)
 
@@ -153,6 +154,11 @@ def _url_all(url: str, deadline: float = URL_DEADLINE, fetch=None, request=None)
         f31 = ex.submit(_safe, 31, lambda: check_31_business_info.check(url, page=page, fetch=fetch))  # 약관·회사 페이지 GET 최대 4번
         # 처리방침 묶음은 무료 성적표에서 뺌 (2026-12-01 사용자 결정, grades.policy_group은 정밀용으로 남김)
         out += [f14.result(), f15.result(), f17.result(), f24.result(), _check_26(page), f31.result()]
+        if sends is not None:
+            try:
+                sends.extend(check_29_data_destinations.hosts_in_page(url, page.sources))
+            except Exception:
+                pass
         byid = {r.item_id: r for r in out}
         extra = [grades.exposure_group(byid), grades.finish_group(byid, dict(page.sources).get(url, ""))]
         try:
@@ -272,7 +278,7 @@ def code_results(code: CodeInput) -> list[CheckResult]:
 
 
 def summarize(results: list[CheckResult], mode: str, seconds: Optional[float] = None,
-              extra: Optional[list] = None, code: Optional[CodeInput] = None) -> dict:
+              extra: Optional[list] = None, code: Optional[CodeInput] = None, url_sends: Optional[list] = None) -> dict:
     """결과 카드 (2026-11-29): 총점 없음. 경보 → 등급 묶음 → 그 밖 → 다듬기.
     **무엇이 문제인지만** (사용자 결정): 근거·위치는 키 노출(가린 값)도 내보내지 않음 → 세부·고치는 법은 유료. 키 노출은 경보 이름 + 재발급."""
     st = {r.item_id: r.status for r in results}
@@ -309,6 +315,9 @@ def summarize(results: list[CheckResult], mode: str, seconds: Optional[float] = 
     if code is not None:
         # 데이터 보내는 곳 (29번, 판정 없음, 2026-12-01 무료에 넣음): 호스트·분류만, 주소 전체·파일 위치는 안 냄
         found = check_29_data_destinations.hosts_in_code([(p, t) for p, t in code.sources() if p.endswith(check_29_data_destinations.CODE_EXT)])
+    elif url_sends is not None:  # 배포 주소 (2026-12-07 사용자: 주소 성적표에도 뒷면) — 첫 화면 HTML·JS에 적힌 곳만
+        found = list(url_sends)
+    if code is not None or url_sends is not None:
         hosts = sorted(found, key=lambda h: (check_29_data_destinations.category(h) == "기타", check_29_data_destinations.category(h), h))
         out["sends"] = [{"host": h, "kind": check_29_data_destinations.category(h)} for h in hosts[:SENDS_MAX]]
         out["sends_more"] = max(0, len(hosts) - SENDS_MAX)
@@ -317,8 +326,9 @@ def summarize(results: list[CheckResult], mode: str, seconds: Optional[float] = 
 
 def quick_url(url: str, deadline: float = URL_DEADLINE) -> dict:
     t = time.monotonic()
-    res, extra = _url_all(url, deadline)
-    return summarize(res, "quick_url", round(time.monotonic() - t, 1), extra=extra)
+    sends: list = []
+    res, extra = _url_all(url, deadline, sends=sends)
+    return summarize(res, "quick_url", round(time.monotonic() - t, 1), extra=extra, url_sends=sends)
 
 
 def quick_code(code: CodeInput) -> dict:

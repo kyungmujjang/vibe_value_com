@@ -17,7 +17,7 @@ export type QuickResult = {
   grades: { key: string; name: string; grade: Grade | null; why?: string }[];
   others: { name: string; ok: boolean }[];
   polish: { name: string; ok: boolean }[];
-  sends?: { host: string; kind: string }[]; // 코드: 데이터 보내는 곳 (29번, 판정 없음)
+  sends?: { host: string; kind: string }[]; // 데이터 보내는 곳 (29번, 판정 없음) — 코드, 2026-12-07부터 배포 주소도
   sends_more?: number;
 };
 
@@ -110,14 +110,15 @@ export default function QuickResultView({ result, target, shareUrl = "", canShar
   const unjudged = result.grades.filter((g) => !g.grade);
   const misc = [...result.others, ...result.polish].filter((o) => !o.ok);
   const [date] = useState(today);
-  // 카드 뒷면 (2026-12-01 사용자): 9번 인젝션 경보 + 데이터 보내는 곳. 둘 다 없으면 뒷면 없음(뒤집기 없음)
+  // 카드 뒷면 (2026-12-01 사용자): 9번 인젝션 경보 + 데이터 보내는 곳. 2026-12-07 사용자: 모든 성적표에 뒷면 — 둘 다 없으면 큰 로고
   const backAlarms = result.alarms.filter((a) => BACK_ALARMS.includes(a.id));
   const frontAlarms = result.alarms.filter((a) => !BACK_ALARMS.includes(a.id));
   const sends = result.sends ?? [];
   // 뒷면 칩은 8곳까지(두 칸 × 4줄, 앞면 높이 안에), 나머지는 "그 밖에 n곳" (2026-12-01)
   const shown = sends.slice(0, SENDS_SHOWN);
   const more = sends.length - shown.length + (result.sends_more ?? 0);
-  const hasBack = backAlarms.length > 0 || sends.length > 0;
+  const hasBack = true;
+  const emptyBack = backAlarms.length === 0 && sends.length === 0;
   const [flipped, setFlipped] = useState(false);
   const flip = () => { if (hasBack) setFlipped((f) => !f); };
   const top = (
@@ -174,7 +175,7 @@ export default function QuickResultView({ result, target, shareUrl = "", canShar
             )}
           </section>
           {hasBack && (
-            <section className="qr holo qr-face qr-back" aria-label="성적표 뒷면" aria-hidden={!flipped}>
+            <section className={`qr holo qr-face qr-back${emptyBack ? " qr-back-empty" : ""}`} aria-label="성적표 뒷면" aria-hidden={!flipped}>
               {/* 은색 뒷면 (2026-12-01 사용자): "뒷면" 제목 없음, 경보는 빨간 ✕ 대신 "주의" */}
               {top}
               <h2 className="qr-h">{target}</h2>
@@ -190,6 +191,10 @@ export default function QuickResultView({ result, target, shareUrl = "", canShar
                     {more > 0 && <li className="qr-more"><span>그 밖에 {more}곳</span></li>}
                   </ul>
                 </div>
+              )}
+              {emptyBack && (
+                // 뒷면에 적을 게 없으면 로고만 (2026-12-07 사용자)
+                <div className="qr-backlogo" aria-hidden="true"><span className="qr-logo" /><span className="qr-brand">VIBEL</span></div>
               )}
             </section>
           )}

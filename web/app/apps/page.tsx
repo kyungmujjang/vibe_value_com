@@ -5,6 +5,7 @@ import Link from "next/link";
 import AppCard from "@/components/AppCard";
 import BoardNav, { BoardMenuButton } from "@/components/BoardNav";
 import { CATEGORIES } from "@/lib/app";
+import { APPS_BOARD } from "@/lib/boards";
 import { configured, listApps, listNotices, APPS_PAGE, type AppRow, type PostRow as Row } from "@/lib/db";
 import PostRow from "@/components/PostRow";
 import { writeEnabled } from "@/lib/session";
@@ -37,7 +38,7 @@ export default async function Apps({ searchParams }: { searchParams: Promise<{ c
       <main className="main">
         <div className="boardHead">
           <BoardMenuButton />
-          <h1>{category ?? "프로젝트"}</h1>
+          <h1>{category ?? APPS_BOARD}</h1>
           <nav className="tabs" aria-label="정렬">
             <Link href={href({ sort: undefined, page: undefined })} className={sort === "new" ? "on" : ""}>최신</Link>
             <Link href={href({ sort: "best", page: undefined })} className={sort === "best" ? "on" : ""}>추천순</Link>

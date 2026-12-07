@@ -1,25 +1,23 @@
 "use client";
-// 내 글: 수정(언제든, 숨긴 글 빼고) · 삭제(한 번 더 눌러야 지워짐 — 버튼 글자가 "삭제 확인"으로 바뀜, 안내 문구 없음).
+// 내 글: 수정(언제든, 숨긴 글 빼고) · 삭제(2026-12-07 사용자: "삭제하시겠습니까?" 확인 창에서 확인해야 지워짐).
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export default function PostOwnerActions({ id, canEdit, back }: { id: number; canEdit: boolean; back: string }) {
   const router = useRouter();
-  const [arm, setArm] = useState(false);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (!arm) return; const t = setTimeout(() => setArm(false), 4000); return () => clearTimeout(t); }, [arm]);
   return (
     <span className="c-acts">
       {canEdit && <Link href={`/p/${id}/edit`}>수정</Link>}
-      <button type="button" className={arm ? "danger" : ""} disabled={busy}
+      <button type="button" disabled={busy}
         onClick={async () => {
-          if (!arm) { setArm(true); return; }
+          if (!window.confirm("삭제하시겠습니까?")) return;
           setBusy(true);
           const res = await fetch(`/api/posts/${id}`, { method: "DELETE" }).catch(() => null);
-          setBusy(false); setArm(false);
+          setBusy(false);
           if (res?.ok) { router.push(back); router.refresh(); }
-        }}>{arm ? "삭제 확인" : "삭제"}</button>
+        }}>삭제</button>
     </span>
   );
 }

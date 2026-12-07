@@ -30,7 +30,7 @@ KNOWN = {
     "api.groq.com": "AI", "api.mistral.ai": "AI", "api.cohere.com": "AI", "api-inference.huggingface.co": "AI",
     "openrouter.ai": "AI", "api.perplexity.ai": "AI", "api.deepseek.com": "AI",
     "supabase.co": "DB·저장소", "firestore.googleapis.com": "DB·저장소", "firebaseio.com": "DB·저장소",
-    "firebasestorage.googleapis.com": "DB·저장소", "sheets.googleapis.com": "DB·저장소", "amazonaws.com": "DB·저장소",
+    "firebasestorage.googleapis.com": "DB·저장소", "identitytoolkit.googleapis.com": "로그인", "sheets.googleapis.com": "DB·저장소", "amazonaws.com": "DB·저장소",
     "mongodb.net": "DB·저장소", "airtable.com": "DB·저장소", "notion.com": "DB·저장소", "api.notion.com": "DB·저장소",
     "hooks.slack.com": "메신저·알림", "slack.com": "메신저·알림", "discord.com": "메신저·알림",
     "discordapp.com": "메신저·알림", "api.telegram.org": "메신저·알림", "kapi.kakao.com": "메신저·알림",
@@ -167,6 +167,55 @@ def check_url(url: str, session=None, **_: object) -> CheckResult:
         if host and _site(host) != own and not _RESERVED.search(host):
             found.setdefault(host, [])
     return _report(found, "화면을 30초 열어 두는 동안 브라우저가 보낸 요청 기준")
+
+
+# 배포 주소 무료판 (2026-12-07 사용자: 주소 성적표에도 카드 뒷면): 브라우저 없이, 이미 받은 첫 화면 HTML·같은 사이트 JS만 읽음 (요청 추가 없음).
+# 묶인 JS는 한 줄이 길어 "네트워크 줄" 기준을 못 씀 → 주소를 직접 부르는 꼴(fetch("https://…") 등)과 알려진 서비스 주소만.
+_TAG_SRC = re.compile(r"""<(?:script|iframe)\b[^>]*\bsrc\s*=\s*["']?(https?:)?//([A-Za-z0-9.-]+\.[A-Za-z]{2,})""", re.I)
+_LINK_TAG = re.compile(r"<link\b[^>]*>", re.I)
+_LINK_REL = re.compile(r"""\brel\s*=\s*["']?[^"'>]*\b(?:stylesheet|preconnect|dns-prefetch)\b""", re.I)
+_LINK_HREF = re.compile(r"""\bhref\s*=\s*["']?(?:https?:)?//([A-Za-z0-9.-]+\.[A-Za-z]{2,})""", re.I)
+_FORM_ACTION = re.compile(r"""<form\b[^>]*\baction\s*=\s*["']?https?://([A-Za-z0-9.-]+\.[A-Za-z]{2,})""", re.I)
+_CALL_URL = re.compile(r"""(?:\bfetch|\baxios(?:\.\w+)?|\bWebSocket|\bEventSource|\bsendBeacon|\.(?:post|get|put|patch|request))\(\s*["'`](?:https?|wss?)://([A-Za-z0-9.-]+\.[A-Za-z]{2,})"""
+                       r"""|\bbaseURL\s*[:=]\s*["'`]https?://([A-Za-z0-9.-]+\.[A-Za-z]{2,})""")
+_ANY_URL = re.compile(r"""(?:https?|wss?)://([A-Za-z0-9.-]+\.[A-Za-z]{2,})""")
+_LINK_BEFORE = re.compile(r"""\bhref\s*[:=]\s*\{?\s*["'`]?$""", re.I)  # 누르는 링크(href)는 보내는 곳이 아님
+_A_TAG = re.compile(r"<a\b[^>]*>", re.I)
+# SDK 묶음 안에 "https://" 없이 호스트만 적힌 곳 (Firebase: host:"firestore.googleapis.com")
+_BARE_SDK_HOST = re.compile(r"""["'`]((?:firestore|firebasestorage|identitytoolkit)\.googleapis\.com)["'`]""")
+
+
+def hosts_in_page(page_url: str, sources: Iterable[tuple[str, str]]) -> list[str]:
+    """첫 화면 HTML·같은 사이트 JS에서 다른 사이트로 가는 호스트 (판정 없음, 호스트만)."""
+    own = _site(urlsplit(page_url).hostname or "")
+    found: list[str] = []
+
+    def add(host: str):
+        h = host.lower().rstrip(".")
+        if h and _site(h) != own and not _RESERVED.search(h) and h not in found:
+            found.append(h)
+
+    for src_url, text in sources:
+        is_html = src_url == page_url or "<html" in text[:2000].lower()
+        if is_html:
+            for m in _TAG_SRC.finditer(text):
+                add(m.group(2))
+            for tag in _LINK_TAG.findall(text):
+                if _LINK_REL.search(tag):
+                    for m in _LINK_HREF.finditer(tag):
+                        add(m.group(1))
+            for m in _FORM_ACTION.finditer(text):
+                add(m.group(1))
+            text = _A_TAG.sub(" ", text)  # 화면 속 링크 주소는 뺌
+        for m in _BARE_SDK_HOST.finditer(text):
+            add(m.group(1))
+        for m in _CALL_URL.finditer(text):
+            add(m.group(1) or m.group(2))
+        for m in _ANY_URL.finditer(text):
+            host = m.group(1)
+            if category(host) != "기타" and not _LINK_BEFORE.search(text[max(0, m.start() - 12):m.start()]):
+                add(host)
+    return found
 
 
 def _site(host: str) -> str:

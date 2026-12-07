@@ -238,6 +238,7 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 .app-meta a { color: var(--muted); display: inline-flex; align-items: center; min-height: 32px; padding: 0 6px; margin: 0 -6px; }
 .app-meta .up { display: inline-flex; align-items: center; gap: 2px; }
 .app-verified { font-weight: 700; color: var(--ink); }
+.app-intro { color: var(--muted); } /* 주인 인증 안 한 글 = "소개" (2026-12-07 사용자) */
 .app-head { display: flex; gap: 14px; align-items: center; margin-top: 12px; }
 .app-head h1 { margin: 0; font-size: 21px; overflow-wrap: anywhere; }
 .app-head .app-line { white-space: normal; }
@@ -462,6 +463,11 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 .qr-back .qr-date { color: rgba(31,35,40,.6); }
 .qr-back .qr-h { color: rgba(31,35,40,.75); }
 .qr-back .qr-logo { background: linear-gradient(135deg, #B0244A 50%, #FFC72C 50%); }
+/* 적을 게 없는 뒷면 = 가운데 큰 로고 (2026-12-07 사용자) */
+.qr.holo.qr-back-empty { display: flex; flex-direction: column; }
+.qr-backlogo { flex: 1; display: flex; align-items: center; justify-content: center; gap: 16px; min-height: 160px; }
+.qr-backlogo .qr-logo { width: 64px; height: 64px; }
+.qr-backlogo .qr-brand { font-size: 48px; color: #1F2328; letter-spacing: .04em; }
 .qr-back .qr-flipbtn { background: rgba(255,255,255,.55); border-color: rgba(31,35,40,.25); color: #1F2328; }
 .qr-back .qr-al.qr-caution { display: flex; align-items: center; gap: 10px; border: 2px solid #B0244A; background: rgba(255,255,255,.6); box-shadow: none; }
 .qr-back .qr-al.qr-caution b { color: #1F2328; text-shadow: none; font-size: 16px; }
@@ -771,3 +777,4 @@ a.ban-bar, a.ban-bar:hover { color: #fff; text-decoration: none; }
 /* 형광펜 단추 = 형광펜 칠한 "가" (2026-12-02 사용자: 더 바로 알아보게) */
 .rte-hl-ic { display: inline-block; padding: 0 3px; font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--ink); }
 .row .t .head { font-size: 12px; } /* 목록 제목(15px)에 맞춤 */
+.qr-back-empty .qr-top .qr-logo, .qr-back-empty .qr-top .qr-brand { visibility: hidden; } /* 가운데 큰 로고와 겹치지 않게 */
