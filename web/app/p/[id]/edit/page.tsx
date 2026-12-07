@@ -25,7 +25,7 @@ export default async function EditPost({ params }: { params: Promise<{ id: strin
       <div className="wrap layout">
         <main className="main" style={{ maxWidth: 760, margin: "0 auto" }}>
           <div className="boardHead"><h1>프로젝트 수정</h1></div>
-          <AppForm edit={{ id: post.id, name: post.title, tagline: a.tagline, category: a.category, url: a.url ?? "", body: post.body,
+          <AppForm edit={{ id: post.id, name: post.title, tagline: a.tagline, category: a.category, url: a.url ?? "", body: post.body, platforms: a.platforms ?? [],
             icon: img(a.icon), shots: a.shots.map(img).filter((x): x is { path: string; url: string } => x !== null) }} />
         </main>
       </div>

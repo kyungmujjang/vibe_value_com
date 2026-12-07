@@ -567,3 +567,11 @@ alter table public.posts add column if not exists hot numeric generated always a
 create index if not exists posts_hot on public.posts (hot desc, created_at desc) where deleted_at is null;
 grant select (hot) on public.posts to anon, authenticated;
 notify pgrst, 'reload schema';
+
+-- ── 플랫폼 태그 (2026-12-07 사용자: iOS 전용인지 웹인지 보이게, 표시만). 머지 전에 SQL Editor에서 먼저 실행 ──
+-- 값은 lib/app.ts PLATFORMS와 같게. 비어 있어도 됨(선택).
+alter table public.apps add column if not exists platforms text[] not null default '{}';
+alter table public.apps drop constraint if exists apps_platforms_check;
+alter table public.apps add constraint apps_platforms_check check (platforms <@ array['웹', 'iOS', 'Android', 'Windows', 'Mac', '크롬 확장', '봇', '기타']::text[]);
+grant select (platforms) on public.apps to anon, authenticated;
+notify pgrst, 'reload schema';

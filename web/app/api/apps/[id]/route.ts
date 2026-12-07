@@ -29,7 +29,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if (!allow(`ae:${me.id}`, 5, 60_000)) return fail(429, "잠시 뒤 다시");
   let form: FormData;
   try { form = await req.formData(); } catch { return fail(400, "잘못된 요청"); }
-  const v = validateApp(Object.fromEntries(["name", "tagline", "category", "url", "body"].map((k) => [k, form.get(k)])));
+  const v = validateApp(Object.fromEntries(["name", "tagline", "category", "url", "body", "platforms"].map((k) => [k, form.get(k)])));
   if (!v.ok) return fail(400, v.error);
   let keepShots: string[] = [];
   try { const k = JSON.parse(String(form.get("keepShots") || "[]")); if (Array.isArray(k)) keepShots = k.filter((x) => typeof x === "string").slice(0, APP_LIMITS.shots); } catch { /* 없음 */ }

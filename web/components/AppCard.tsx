@@ -31,6 +31,7 @@ export default function AppCard({ a }: { a: AppRow }) {
         <span className="app-line">{a.app.tagline}</span>
         <span className="app-meta">
           <span>{a.app.category}</span>
+          {a.app.platforms?.length ? <span className="app-plat">{a.app.platforms.join(" · ")}</span> : null}{/* 2026-12-07 사용자: 플랫폼 표시만 */}
           {ownerVerified(a.app, a.card) ? <span className="app-verified">주인 인증</span> : <span className="app-intro">소개</span>}{/* 2026-12-07 사용자: 인증 안 했으면 "소개" */}
           <span className="up" aria-label={`추천 ${a.up}`}><Banana size={14} />{a.up}</span>
         </span>

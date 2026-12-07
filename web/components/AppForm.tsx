@@ -4,11 +4,11 @@ import { showError } from "@/lib/formError";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { takeShot } from "@/lib/shotHandoff";
-import { APP_LIMITS, CATEGORIES } from "@/lib/app";
+import { APP_LIMITS, CATEGORIES, PLATFORMS, guessPlatforms } from "@/lib/app";
 import { shrink, type Pic } from "@/lib/imageShrink";
 
 export type AppEdit = {
-  id: number; name: string; tagline: string; category: string; url: string; body: string;
+  id: number; name: string; tagline: string; category: string; url: string; body: string; platforms: string[];
   icon: { path: string; url: string } | null; shots: { path: string; url: string }[];
 };
 
@@ -19,6 +19,10 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
   const [category, setCategory] = useState(edit?.category ?? "");
   const [url, setUrl] = useState(edit?.url ?? initialUrl);
   const [body, setBody] = useState(edit?.body ?? "");
+  // 플랫폼 (2026-12-07 사용자): 주소로 미리 고름, 손으로 한 번 고치면 그다음엔 주소가 바뀌어도 그대로
+  const [platforms, setPlatforms] = useState<string[]>(edit?.platforms ?? guessPlatforms(edit?.url ?? initialUrl));
+  const [platTouched, setPlatTouched] = useState(Boolean(edit));
+  const togglePlat = (p: string) => { setPlatTouched(true); setPlatforms((all) => (all.includes(p) ? all.filter((x) => x !== p) : [...all, p])); };
   const [icon, setIcon] = useState<Pic | null>(null);
   const [shots, setShots] = useState<Pic[]>([]);
   const [oldIcon, setOldIcon] = useState(edit?.icon ?? null);
@@ -64,7 +68,7 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
         if (Object.values(miss).some(Boolean)) { setTried(true); return; }
         setBusy(true); setMsg("");
         const fd = new FormData();
-        fd.set("name", name); fd.set("tagline", tagline); fd.set("category", category); fd.set("url", url); fd.set("body", body);
+        fd.set("name", name); fd.set("tagline", tagline); fd.set("category", category); fd.set("url", url); fd.set("body", body); fd.set("platforms", JSON.stringify(platforms));
         if (icon) fd.set("icon", icon.blob, "icon");
         shots.forEach((s, i) => fd.append("shots", s.blob, `s${i}`));
         if (edit) { fd.set("keepIcon", oldIcon && !icon ? "1" : "0"); fd.set("keepShots", JSON.stringify(oldShots.map((s) => s.path))); }
@@ -88,7 +92,12 @@ export default function AppForm({ initialUrl = "", edit }: { initialUrl?: string
         {need("category") && <span className="need-t">카테고리 선택 필수</span>}
       </div>
       <label htmlFor="au" className="sr">주소</label>
-      <input id="au" className="input" placeholder="주소 (https://…, 선택)" maxLength={APP_LIMITS.url} value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" />
+      <input id="au" className="input" placeholder="주소 (https://…, 선택)" maxLength={APP_LIMITS.url} value={url} onChange={(e) => { setUrl(e.target.value); if (!platTouched) setPlatforms(guessPlatforms(e.target.value)); }} inputMode="url" />
+      <div className="cats plats" role="group" aria-label="플랫폼 (여러 개)">
+        {PLATFORMS.map((p) => (
+          <button key={p} type="button" aria-pressed={platforms.includes(p)} className={platforms.includes(p) ? "on" : ""} onClick={() => togglePlat(p)}>{p}</button>
+        ))}
+      </div>
       <div className="app-shots">
         <label className="app-shot app-pick-icon" aria-label="아이콘">
           {icon || oldIcon

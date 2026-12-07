@@ -17,10 +17,10 @@ posts=[
  dict(id=1,head="정보",title="안녕하세요",comment_count=1,card=None,author=dict(nickname="무경"),created_at=t(4400),views=0,up=1,down=0),
 ]
 apps=[
- dict(id=11,title="가계부 요정",up=14,comment_count=3,created_at=t(40),app=dict(category="금융",tagline="영수증 찍으면 알아서 분류되는 가계부",url="https://gagyebu.example.com",icon="m/icon1.webp",shots=["m/s1.webp","m/s2.webp","m/s3.webp"]),card=dict(verified=True,target_host="gagyebu.example.com")),
- dict(id=12,title="단어 폭탄",up=6,comment_count=1,created_at=t(200),app=dict(category="게임",tagline="60초 안에 끝말잇기로 폭탄 넘기기",url=None,icon="m/icon2.webp",shots=[])),
+ dict(id=11,title="가계부 요정",up=14,comment_count=3,created_at=t(40),app=dict(category="금융",tagline="영수증 찍으면 알아서 분류되는 가계부",url="https://gagyebu.example.com",icon="m/icon1.webp",shots=["m/s1.webp","m/s2.webp","m/s3.webp"],platforms=["웹","iOS","Android"]),card=dict(verified=True,target_host="gagyebu.example.com")),
+ dict(id=12,title="단어 폭탄",up=6,comment_count=1,created_at=t(200),app=dict(category="게임",tagline="60초 안에 끝말잇기로 폭탄 넘기기",url=None,icon="m/icon2.webp",shots=[],platforms=["iOS"])),
  dict(id=13,title="엑셀 정리 매크로",up=2,comment_count=0,created_at=t(900),app=dict(category="자동화",tagline="뽀모도로 + 과목별 기록",url="https://timer.example.com",icon=None,shots=[])),
- dict(id=14,title="AI 회의록 정리기",up=21,comment_count=8,created_at=t(1600),app=dict(category="AI",tagline="녹음 올리면 할 일만 뽑아 줌",url="https://notes.example.com",icon="m/icon3.webp",shots=["m/s2.webp"])),
+ dict(id=14,title="AI 회의록 정리기",up=21,comment_count=8,created_at=t(1600),app=dict(category="AI",tagline="녹음 올리면 할 일만 뽑아 줌",url="https://notes.example.com",icon="m/icon3.webp",shots=["m/s2.webp"],platforms=["웹"])),
 ]
 COLORS=["#B0244A","#FFC72C","#2F6F5E","#3A4A8C","#8C5A2B"]
 RICH = "[big]환경 변수 정리[/big]\n[b]NEXT_PUBLIC_[/b]이 붙으면 [c=r]브라우저에 그대로 보임[/c].\n[i]기울임[/i] · [u]밑줄[/u] · [c=b]파랑[/c] · [c=g]회색[/c]\n```\nSUPABASE_SECRET_KEY=...   # 서버만\nNEXT_PUBLIC_SUPABASE_URL=https://x.supabase.co\n```\n글자 그대로: [[]b] 는 굵게가 아님\n인스타: https://instagram.com/vibel_test. 단축은 글자: https://bit.ly/x\n[b]굵은 https://github.com/kyung[/b]"

@@ -16,7 +16,7 @@ export const HEADS = ["자유", "질문", "정보", "협업", "스킬", "공지"
 /** 점수 카드 = 등급 묶음 (2026-11-29). 묶음 이름·등급 글자만 — 경보 이름·구멍 내용은 저장하지 않음. */
 export type Grade = "S" | "A" | "B" | "C" | "F";
 export type ScoreCard = { verified: boolean; target_host: string | null; grades: { key: string; name: string; grade: Grade | null }[] };
-export type AppInfo = { category: string; tagline: string; url: string | null; icon: string | null; shots: string[]; link_hidden?: boolean };
+export type AppInfo = { category: string; tagline: string; url: string | null; icon: string | null; shots: string[]; link_hidden?: boolean; platforms?: string[] | null };
 export type PostRow = {
   notice_board?: string | null; // 공지가 걸린 게시판 (없으면 전체글, 2026-12-02)
   author_nick?: string | null; // 탈퇴한 작성자의 닉네임 (2026-12-02, 탈퇴 때 적어 둠)
@@ -35,7 +35,7 @@ export function ownerVerified(app: { url: string | null } | null, card: { verifi
 export type CommentRow = { id: number; author_id: string | null; anon_nick: string | null; anon_no: number | null; body: string; created_at: string; author: { nickname: string } | null; hidden?: boolean; parent_id?: number | null; author_nick?: string | null; edited_at?: string | null }; // parent_id = 답글이면 원래 댓글 (2026-12-02)
 
 const POST_COLS = "id,head,title,views,up,down,comment_count,created_at,author_nick,notice_board,author:profiles(nickname),card:score_cards(verified,target_host,grades)";
-const APP_COLS = "app:apps(category,tagline,url,icon,shots,link_hidden)";
+const APP_COLS = "app:apps(category,tagline,url,icon,shots,link_hidden,platforms)";
 
 export function configured(): boolean {
   return Boolean(URL_ && PUB);
@@ -152,7 +152,7 @@ export async function listApps(opts: { page: number; category?: string; sort?: "
   const cat = opts.category ? `&app.category=eq.${encodeURIComponent(opts.category)}` : "";
   const order = opts.sort === "best" ? "up.desc,created_at.desc" : "created_at.desc";
   return read<AppRow[]>(
-    `posts?select=id,title,up,comment_count,created_at,app:apps!inner(category,tagline,url,icon,shots),card:score_cards(verified,target_host)&head=eq.${encodeURIComponent("앱")}${cat}&order=${order}&offset=${from}&limit=${APPS_PAGE}`,
+    `posts?select=id,title,up,comment_count,created_at,app:apps!inner(category,tagline,url,icon,shots,platforms),card:score_cards(verified,target_host)&head=eq.${encodeURIComponent("앱")}${cat}&order=${order}&offset=${from}&limit=${APPS_PAGE}`,
   );
 }
 
