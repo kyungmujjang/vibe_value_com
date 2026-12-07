@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
   { const blocked = await banBlock(me?.id); if (blocked) return blocked; } // 이용 정지 (2026-12-02)
   let form: FormData;
   try { form = await req.formData(); } catch { return fail(400, "잘못된 요청"); }
-  const v = validateApp(Object.fromEntries(["name", "tagline", "category", "url", "body"].map((k) => [k, form.get(k)])));
+  const v = validateApp(Object.fromEntries(["name", "tagline", "category", "url", "body", "platforms"].map((k) => [k, form.get(k)])));
   if (!v.ok) return fail(400, v.error);
   const icon = await bytes(form.get("icon"));
   const shotsRaw = form.getAll("shots");

@@ -4,6 +4,7 @@
 // Vercel이 보내는 Authorization: Bearer CRON_SECRET 이 맞을 때만.
 import { NextResponse, type NextRequest } from "next/server";
 import { checkLink } from "@/lib/linkCheck";
+import { refreshRepos } from "@/lib/repoStore";
 
 export const maxDuration = 60;
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
@@ -27,5 +28,6 @@ export async function GET(req: NextRequest) {
       await fetch(`${URL_}/rest/v1/apps?post_id=eq.${a.post_id}`, { method: "PATCH", headers: h, body: JSON.stringify(patch), cache: "no-store" });
     }));
   }
-  return NextResponse.json({ ok: true, checked: apps.length, hidden });
+  const repos = await refreshRepos(PER_DAY).catch(() => 0); // 3) Agent Skills 글의 GitHub 별 수·라이선스 다시 받기 (2026-12-07)
+  return NextResponse.json({ ok: true, checked: apps.length, hidden, repos });
 }

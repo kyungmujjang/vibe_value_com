@@ -36,3 +36,16 @@ test("그림 형식은 첫 바이트로", () => {
   assert.equal(sniffImage(new TextEncoder().encode("<svg xmlns=")), null);
   assert.equal(sniffImage(new TextEncoder().encode("GIF89a")), null);
 });
+
+test("플랫폼: 주소로 짐작, 허용 값만·정해진 순서 (2026-12-07)", async () => {
+  const { guessPlatforms, cleanPlatforms, validateApp } = await import("./app.ts");
+  assert.deepEqual(guessPlatforms("https://apps.apple.com/kr/app/x/id1"), ["iOS"]);
+  assert.deepEqual(guessPlatforms("play.google.com/store/apps/details?id=a"), ["Android"]);
+  assert.deepEqual(guessPlatforms("https://chromewebstore.google.com/detail/x"), ["크롬 확장"]);
+  assert.deepEqual(guessPlatforms("myapp.vercel.app"), ["웹"]);
+  assert.deepEqual(guessPlatforms(""), []);
+  assert.deepEqual(cleanPlatforms('["Android","웹","해킹","웹"]'), ["웹", "Android"]);
+  assert.deepEqual(cleanPlatforms("깨진 값"), []);
+  const v = validateApp({ name: "a", tagline: "b", category: "게임", body: "c", platforms: '["iOS"]' });
+  assert.ok(v.ok && v.value.platforms.length === 1 && v.value.platforms[0] === "iOS");
+});

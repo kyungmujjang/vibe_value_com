@@ -5,6 +5,30 @@ export const CATEGORIES = ["게임", "금융", "생산성", "자동화", "교육
 export type Category = (typeof CATEGORIES)[number];
 // 2026-12-01 사용자 결정: "자동화"(매크로·크롤러·봇·시트 자동화) 추가, 사진 필수 풀림(화면 없는 스크립트도 올리게)
 
+// 플랫폼 태그 (2026-12-07 사용자: iOS 전용인지 웹인지 보이게, 표시만·거르기 없음). 여러 개, 선택. DB apps.platforms
+export const PLATFORMS = ["웹", "iOS", "Android", "Windows", "Mac", "크롬 확장", "봇", "기타"] as const;
+export type Platform = (typeof PLATFORMS)[number];
+
+/** 주소로 짐작 (올리는 사람이 바꿀 수 있음): 앱스토어 → iOS, 구글 플레이·원스토어 → Android, 크롬 웹 스토어 → 크롬 확장, 그 밖 https → 웹. */
+export function guessPlatforms(url: string): Platform[] {
+  let h = "";
+  try { h = new URL(/^https?:\/\//i.test(url.trim()) ? url.trim() : `https://${url.trim()}`).hostname.toLowerCase(); } catch { return []; }
+  if (!h.includes(".")) return [];
+  if (h === "apps.apple.com" || h === "itunes.apple.com" || h === "testflight.apple.com") return ["iOS"];
+  if (h === "play.google.com" || h.endsWith("onestore.co.kr") || h === "onesto.re") return ["Android"];
+  if (h === "chromewebstore.google.com" || h === "chrome.google.com") return ["크롬 확장"];
+  if (h === "microsoft.com" || h === "apps.microsoft.com") return ["Windows"];
+  return ["웹"];
+}
+
+/** 허용된 값만, 겹침 없이, 정해진 순서로. */
+export function cleanPlatforms(v: unknown): Platform[] {
+  let list: unknown = v;
+  if (typeof v === "string") { try { list = JSON.parse(v); } catch { list = []; } }
+  if (!Array.isArray(list)) return [];
+  return PLATFORMS.filter((p) => list.includes(p));
+}
+
 export const APP_LIMITS = {
   name: 30,
   tagline: 60,
@@ -23,7 +47,7 @@ const oneLine = (v: unknown) => (typeof v === "string" ? v.replace(CONTROL, "").
 
 // 직접 만듦/소개 고르기는 없앰 (2026-11-30 사용자: "직접 만듦 대신 소유 인증으로"). 누구 것이든 올릴 수 있고,
 // 만든 사람이라는 표시는 주인 인증(lib/ownership.ts)을 통과해야만 붙음. DB apps.maker 열은 남겨 두되 안 씀.
-export type AppInput = { name: string; tagline: string; category: Category; url: string | null; body: string };
+export type AppInput = { name: string; tagline: string; category: Category; url: string | null; body: string; platforms: Platform[] };
 
 /** https 주소만, 사이트 안 계정·비밀번호 붙은 주소·내부망 이름은 거절. */
 export function cleanAppUrl(v: unknown): string | null | false {
@@ -52,7 +76,7 @@ export function validateApp(d: Record<string, unknown>): { ok: true; value: AppI
   if ([...body].length > APP_LIMITS.body) return { ok: false, error: `설명은 ${APP_LIMITS.body}자까지` };
   const url = cleanAppUrl(d.url);
   if (url === false) return { ok: false, error: "https 주소만" };
-  return { ok: true, value: { name, tagline, category, url, body } };
+  return { ok: true, value: { name, tagline, category, url, body, platforms: cleanPlatforms(d.platforms) } };
 }
 
 /** 저장소 경로 → 공개 주소. 경로 모양이 아니면 null (DB에서 온 값도 한 번 더 확인). */
