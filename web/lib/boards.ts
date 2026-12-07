@@ -4,11 +4,13 @@ export type Board = { key: string; label: string; head?: string; best?: true; hr
 
 /** 말머리 화면 이름 (DB 값 "앱"은 그대로, 화면엔 "프로젝트" — 2026-11-30 사용자: "앱"은 모바일만 같음). */
 // 말머리 화면 이름 = 게시판 이름과 같게 (2026-12-02 사용자: "스킬"·"정보"처럼 게시판 이름과 다르던 것 맞춤). 옛 "점수"는 "성적표"
-const HEAD_LABEL: Record<string, string> = { 앱: "프로젝트", 정보: "정보·팁", 협업: "협업·구인", 스킬: "Agent Skills", 점수: "성적표" };
+// 2026-12-07 사용자: 게시판 이름 "프로젝트" → "바이브 코딩" (DB 값 "앱"·주소 /apps 그대로)
+export const APPS_BOARD = "바이브 코딩";
+const HEAD_LABEL: Record<string, string> = { 앱: APPS_BOARD, 정보: "정보·팁", 협업: "협업·구인", 스킬: "Agent Skills", 점수: "성적표" };
 export const headLabel = (h: string) => HEAD_LABEL[h] ?? h;
 /** 공지가 걸린 게시판의 화면 이름 (2026-12-02): 말머리 값 → 왼쪽 목록 이름 (정보 → 정보·팁 등). */
 export function noticeBoardLabel(head: string): string {
-  if (head === "앱") return "프로젝트";
+  if (head === "앱") return APPS_BOARD;
   return BOARD_GROUPS.flatMap((g) => g.boards).find((b) => b.head === head)?.label ?? head;
 }
 export type BoardGroup = { title: string | null; boards: Board[]; outside?: true }; // outside = 바깥 사이트 소식 (모양을 따로, 2026-12-01)
@@ -26,7 +28,7 @@ export const BOARD_GROUPS: BoardGroup[] = [
     { key: "team", label: "협업·구인", head: "협업" },
   ] },
   { title: "결과물", boards: [
-    { key: "apps", label: "프로젝트", href: "/apps" },
+    { key: "apps", label: APPS_BOARD, href: "/apps" },
     { key: "skill", label: "Agent Skills", head: "스킬" }, // Impeccable 같은 Agent Skill·Cursor 규칙 등 AI 코딩 도구 설정 공유 (2026-11-30, 2026-12-01 이름 "스킬 공유" → "Agent Skills", DB 말머리는 그대로 스킬)
   ] },
   { title: "바깥 소식", outside: true, boards: [

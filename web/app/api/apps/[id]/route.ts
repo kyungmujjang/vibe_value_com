@@ -7,7 +7,7 @@ import { getPost } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
 import { allow } from "@/lib/guard";
 import { checkLink } from "@/lib/linkCheck";
-import { sameOrigin } from "@/lib/session";
+import { isAdmin, sameOrigin } from "@/lib/session";
 
 const fail = (status: number, error: string) => NextResponse.json({ error }, { status });
 
@@ -38,9 +38,10 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   for (const s of form.getAll("shots").slice(0, APP_LIMITS.shots)) { const b = await bytes(s); if (b === false) return fail(413, "사진 용량 초과"); if (b) shots.push(b); }
   if (icon === false) return fail(413, "아이콘 용량 초과");
   // 댓글이 달린 뒤엔 주소를 새로 넣거나 바꿀 수 없음 (2026-12-02 사용자, 일반 글의 "새 링크 금지"와 같은 뜻). 지우는 건 됨
+  // 운영자 본인 글은 예외 (2026-12-07: 맞후임 앱 주소 변경). 주소가 바뀌면 주인 인증은 저절로 풀림(ownerVerified가 호스트 비교)
   try {
     const old = await getPost(id);
-    if (old && old.comment_count > 0 && v.value.url && v.value.url !== (old.app?.url ?? "")) return fail(400, "댓글이 달린 글은 주소를 바꿀 수 없음");
+    if (old && old.comment_count > 0 && !isAdmin(me.nickname) && v.value.url && v.value.url !== (old.app?.url ?? "")) return fail(400, "댓글이 달린 글은 주소를 바꿀 수 없음");
   } catch { return fail(503, "저장 실패"); }
   if (v.value.url) { const link = await checkLink(v.value.url); if (link.ok === false) return fail(400, link.reason); }
   try {

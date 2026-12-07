@@ -44,3 +44,9 @@ export function allow(key: string, limit: number, windowMs: number, now = Date.n
   if (hits.size > 50_000) hits.clear(); // 메모리 상한
   return true;
 }
+
+/** 저장이 실패한 요청은 셈에서 뺌 (2026-12-07 사용자: 등록 실패 뒤 다시 올리려면 1분 기다려야 했음). allow로 센 마지막 한 번을 되돌림. */
+export function refund(key: string): void {
+  const list = hits.get(key);
+  if (list?.length) list.pop();
+}

@@ -238,6 +238,7 @@ label > .input { flex: none; } /* 세로 줄 이름표 안 입력칸이 찌그�
 .app-meta a { color: var(--muted); display: inline-flex; align-items: center; min-height: 32px; padding: 0 6px; margin: 0 -6px; }
 .app-meta .up { display: inline-flex; align-items: center; gap: 2px; }
 .app-verified { font-weight: 700; color: var(--ink); }
+.app-intro { color: var(--muted); } /* 주인 인증 안 한 글 = "소개" (2026-12-07 사용자) */
 .app-head { display: flex; gap: 14px; align-items: center; margin-top: 12px; }
 .app-head h1 { margin: 0; font-size: 21px; overflow-wrap: anywhere; }
 .app-head .app-line { white-space: normal; }

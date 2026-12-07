@@ -15,7 +15,7 @@ const auth = () => ({ apikey: SECRET, Authorization: `Bearer ${SECRET}` });
 
 /** 그림 한 장 → 다시 그린 webp. 형식이 아니거나 깨졌으면 null. */
 export async function reencode(buf: Uint8Array, kind: "icon" | "shot"): Promise<Buffer | null> {
-  if (!sniffImage(buf)) { console.error("[reencode] not png/jpeg/webp, size", buf.length, "head", Array.from(buf.slice(0, 12))); return null; }
+  if (!sniffImage(buf)) { console.error("[reencode] not png/jpeg/webp, size", buf.length); return null; }
   try {
     // 늦게 불러옴 (2026-12-01): sharp(48MB)를 사진 올리는 함수에만 넣고 나머지 함수에선 빼려고 (next.config.ts SHARP_ROUTES)
     const sharp = (await import("sharp")).default;

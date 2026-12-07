@@ -5,7 +5,7 @@ import { banBlock } from "@/lib/ban";
 import { APP_LIMITS } from "@/lib/app";
 import { POST_IMAGES, savePost } from "@/lib/appStore";
 import { currentUser, recentPostCount } from "@/lib/auth";
-import { allow } from "@/lib/guard";
+import { allow, refund } from "@/lib/guard";
 import { validatePost } from "@/lib/post";
 import { isAdmin, sameOrigin } from "@/lib/session";
 
@@ -39,13 +39,15 @@ export async function POST(req: NextRequest) {
   }
   const v = validatePost(data, { admin: isAdmin(me.nickname) });
   if (!v.ok) return fail(400, v.error);
-  if (!allow(`p:${me.id}`, 1, 60_000)) return fail(429, "1분에 1개");
+  const key = `p:${me.id}`;
+  if (!allow(key, 1, 60_000)) return fail(429, "1분에 1개");
   try {
     if ((await recentPostCount(me.id, new Date(Date.now() - 86_400_000).toISOString())) >= 30) return fail(429, "하루 30개까지");
     const r = await savePost(me.id, v.value, images);
-    if ("error" in r) return r.error === "image" ? fail(400, "PNG·JPG·WebP 그림만") : fail(503, "저장 실패");
+    if ("error" in r) { refund(key); return r.error === "image" ? fail(400, "PNG·JPG·WebP 그림만") : fail(503, "저장 실패"); }
     return NextResponse.json({ id: r.id });
   } catch {
+    refund(key); // 실패한 등록은 1분 한도에 안 셈
     return fail(503, "저장 실패");
   }
 }

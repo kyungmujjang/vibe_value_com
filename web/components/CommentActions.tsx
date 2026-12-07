@@ -18,6 +18,7 @@ function EditForm({ id, body, member, mode, onClose }: { id: number; body: strin
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (mode === "delete" && !window.confirm("삭제하시겠습니까?")) return; // 2026-12-07 사용자
     setBusy(true);
     setMsg("");
     setFailed(false);

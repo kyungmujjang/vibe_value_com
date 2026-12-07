@@ -6,7 +6,7 @@ import { APP_LIMITS, validateApp } from "@/lib/app";
 import { appsToday, saveApp } from "@/lib/appStore";
 import { currentUser } from "@/lib/auth";
 import { checkLink } from "@/lib/linkCheck";
-import { allow } from "@/lib/guard";
+import { allow, refund } from "@/lib/guard";
 import { sameOrigin } from "@/lib/session";
 
 const fail = (status: number, error: string) => NextResponse.json({ error }, { status });
@@ -40,17 +40,19 @@ export async function POST(req: NextRequest) {
     if (b) shots.push(b);
   }
   if (icon === false) return fail(413, "아이콘 용량 초과");
-  if (!allow(`app:${me.id}`, 1, 60_000)) return fail(429, "1분에 1개");
+  const key = `app:${me.id}`;
+  if (!allow(key, 1, 60_000)) return fail(429, "1분에 1개");
   if (v.value.url) {
     const link = await checkLink(v.value.url); // 단축 주소·내려받기·내부망·위험 목록 거절. 사이트가 봇을 막아 확인 못 한 것은 통과(매일 다시 봄)
-    if (link.ok === false) return fail(400, link.reason);
+    if (link.ok === false) { refund(key); return fail(400, link.reason); }
   }
   try {
     if ((await appsToday(me.id)) >= APP_LIMITS.perDay) return fail(429, `하루 ${APP_LIMITS.perDay}개까지`);
     const r = await saveApp(me.id, v.value, icon, shots);
-    if ("error" in r) return r.error === "image" ? fail(400, "PNG·JPG·WebP 그림만") : fail(503, "저장 실패");
+    if ("error" in r) { refund(key); return r.error === "image" ? fail(400, "PNG·JPG·WebP 그림만") : fail(503, "저장 실패"); }
     return NextResponse.json({ id: r.id });
   } catch {
+    refund(key); // 실패한 등록은 1분 한도에 안 셈
     return fail(503, "저장 실패");
   }
 }

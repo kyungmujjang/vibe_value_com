@@ -17,7 +17,7 @@ export type QuickResult = {
   grades: { key: string; name: string; grade: Grade | null; why?: string }[];
   others: { name: string; ok: boolean }[];
   polish: { name: string; ok: boolean }[];
-  sends?: { host: string; kind: string }[]; // 코드: 데이터 보내는 곳 (29번, 판정 없음)
+  sends?: { host: string; kind: string }[]; // 데이터 보내는 곳 (29번, 판정 없음) — 코드, 2026-12-07부터 배포 주소도
   sends_more?: number;
 };
 
