@@ -96,6 +96,11 @@ export async function listPosts(opts: { page: number; head?: string; best?: bool
   return rows.map((r) => { const { author_id: _a, ...m } = maskPost(r, opts.viewer ?? {}); void _a; return m; });
 }
 
+/** 사이트맵용 (2026-12-07): 공개 글 번호·고친 때만. 공개 키로 읽어 숨긴 글은 빠짐(읽기 규칙). 최신 5,000개. */
+export async function listSitemapPosts(): Promise<{ id: number; created_at: string; edited_at: string | null }[]> {
+  return read(`posts?select=id,created_at,edited_at&order=created_at.desc&limit=5000`);
+}
+
 /** 내 글 (2026-12-01, 내 정보 화면): 내가 쓴 글·프로젝트 최신순. 숨겨진 글은 안 나옴(읽기 규칙). id는 로그인한 본인 것만 넘김. */
 export async function listMyPosts(authorId: string, page: number, q0?: string): Promise<PostRow[]> {
   if (!/^[0-9a-f-]{36}$/.test(authorId)) return [];
