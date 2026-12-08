@@ -5,8 +5,7 @@ import { useRef, useState } from "react";
 import { shrink, type Pic } from "@/lib/imageShrink";
 import { compact, MAX_POST_IMAGES } from "@/lib/postImages";
 import { plainText } from "@/lib/richText";
-import { NOTICE, NOTICE_TARGETS } from "@/lib/post";
-const SKILL = "스킬"; // Agent Skills 말머리
+import { NOTICE, NOTICE_TARGETS, hasRepo } from "@/lib/post";
 import { noticeBoardLabel } from "@/lib/boards";
 import RichEditor, { type EditorApi } from "./RichEditor";
 
@@ -58,11 +57,11 @@ export default function WriteForm({ heads, edit, initialHead }: { heads: string[
         const c = compact(body, pics.map((p) => p.n)); // 본문에 남은 사진만, 나온 순서대로 1..k
         if (!edit && c.order.length) {
           const fd = new FormData();
-          fd.set("head", head); fd.set("title", title); fd.set("body", c.body); if (head === NOTICE) fd.set("noticeBoard", noticeBoard); if (head === SKILL) fd.set("repo", repo);
+          fd.set("head", head); fd.set("title", title); fd.set("body", c.body); if (head === NOTICE) fd.set("noticeBoard", noticeBoard); if (hasRepo(head)) fd.set("repo", repo);
           c.order.forEach((n, i) => fd.append("images", pics.find((p) => p.n === n)!.blob, `s${i + 1}`));
           init = { method: "POST", body: fd };
         } else {
-          init = { method: edit ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ head, title, body, ...(head === NOTICE ? { noticeBoard } : {}), ...(head === SKILL ? { repo } : {}) }) };
+          init = { method: edit ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ head, title, body, ...(head === NOTICE ? { noticeBoard } : {}), ...(hasRepo(head) ? { repo } : {}) }) };
         }
         const res = await fetch(edit ? `/api/posts/${edit.id}` : "/api/posts", init).catch(() => null);
         const data = res ? await res.json().catch(() => ({})) : {};
@@ -79,7 +78,7 @@ export default function WriteForm({ heads, edit, initialHead }: { heads: string[
         <label htmlFor="title" className="sr">제목</label>
         <input id="title" className="input" placeholder="제목" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} />
       </div>
-      {head === SKILL && (
+      {hasRepo(head) && (
         <div className="inline">
           <label htmlFor="repo" className="sr">GitHub 저장소 주소</label>
           <input id="repo" className="input" placeholder="GitHub 저장소 주소 (선택)" maxLength={200} value={repo} onChange={(e) => setRepo(e.target.value)} inputMode="url" />

@@ -29,9 +29,9 @@ export default function Rules() {
           <li>등급 ≠ 안전 보증</li>
         </ul>
 
-        <h2>Agent Skills 게시판</h2>
+        <h2>AI 코딩 도구 게시판 (Agent Skills·규칙·프롬프트·MCP)</h2>
         <ul>
-          <li>Agent Skill(Impeccable 같은 SKILL.md 묶음)·Cursor 규칙·프롬프트 등 AI 코딩 도구 설정 공유</li>
+          <li>Agent Skill(SKILL.md 묶음)·Cursor 규칙·CLAUDE.md·AGENTS.md·프롬프트·MCP 서버 등 AI 코딩 도구에 붙여 쓰는 것 공유</li>
           <li>남이 만든 스킬은 출처·라이선스 표시</li>
           <li>실행 파일을 내려받거나 명령을 실행하는 스킬은 그 사실을 본문에 표시</li>
           <li>비밀 키·개인 경로가 든 설정 파일 금지</li>
@@ -77,6 +77,7 @@ export default function Rules() {
         <h2>변경</h2>
         <p>바꾸면 시행 7일 전(불리한 변경은 30일 전)부터 이 화면과 공지 게시판에 알림.</p>
         <ul className="small">
+          <li>2026년 12월 8일: &ldquo;AI 코딩 도구&rdquo; 묶음에 규칙·프롬프트·MCP 게시판 추가 (Agent Skills 게시판 규칙을 같이 적용)</li>
           <li>2026년 12월 7일: 게시판 이름 &ldquo;프로젝트&rdquo;를 &ldquo;쇼케이스&rdquo;으로 바꿈 (이름만 바뀜)</li>
           <li>2026년 12월 2일: 처음 시행 (가입한 회원이 없던 시범 운영 기간(2026년 11월 27일~12월 2일)의 판들을 이 판으로 정리)</li>
         </ul>

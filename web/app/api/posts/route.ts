@@ -6,7 +6,7 @@ import { APP_LIMITS } from "@/lib/app";
 import { POST_IMAGES, savePost } from "@/lib/appStore";
 import { currentUser, recentPostCount } from "@/lib/auth";
 import { allow, refund } from "@/lib/guard";
-import { validatePost } from "@/lib/post";
+import { validatePost, hasRepo } from "@/lib/post";
 import { parseRepoUrl } from "@/lib/repo";
 import { fetchRepo, saveRepo } from "@/lib/repoStore";
 import { isAdmin, sameOrigin } from "@/lib/session";
@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
   const v = validatePost(data, { admin: isAdmin(me.nickname) });
   if (!v.ok) return fail(400, v.error);
   // Agent Skills 글의 GitHub 저장소 (2026-12-07 사용자, 선택): 공개 저장소만
-  const repoName = v.value.head === "스킬" ? parseRepoUrl(data.repo) : null;
+  const repoName = hasRepo(v.value.head) ? parseRepoUrl(data.repo) : null;
   if (repoName === false) return fail(400, "GitHub 저장소 주소만");
   const key = `p:${me.id}`;
   if (!allow(key, 1, 60_000)) return fail(429, "1분에 1개");

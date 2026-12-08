@@ -6,7 +6,7 @@ export type Board = { key: string; label: string; head?: string; best?: true; hr
 // 말머리 화면 이름 = 게시판 이름과 같게 (2026-12-02 사용자: "스킬"·"정보"처럼 게시판 이름과 다르던 것 맞춤). 옛 "점수"는 "성적표"
 // 2026-12-07 사용자: 게시판 이름 "프로젝트" → "쇼케이스" (DB 값 "앱"·주소 /apps 그대로)
 export const APPS_BOARD = "쇼케이스";
-const HEAD_LABEL: Record<string, string> = { 앱: APPS_BOARD, 정보: "정보·팁", 협업: "협업·구인", 스킬: "Agent Skills", 점수: "성적표" };
+const HEAD_LABEL: Record<string, string> = { 앱: APPS_BOARD, 정보: "정보·팁", 협업: "협업·구인", 스킬: "Agent Skills", 규칙: "규칙·프롬프트", 점수: "성적표" };
 export const headLabel = (h: string) => HEAD_LABEL[h] ?? h;
 /** 공지가 걸린 게시판의 화면 이름 (2026-12-02): 말머리 값 → 왼쪽 목록 이름 (정보 → 정보·팁 등). */
 export function noticeBoardLabel(head: string): string {
@@ -29,7 +29,12 @@ export const BOARD_GROUPS: BoardGroup[] = [
   ] },
   { title: "결과물", boards: [
     { key: "apps", label: APPS_BOARD, href: "/apps" },
-    { key: "skill", label: "Agent Skills", head: "스킬" }, // Impeccable 같은 Agent Skill·Cursor 규칙 등 AI 코딩 도구 설정 공유 (2026-11-30, 2026-12-01 이름 "스킬 공유" → "Agent Skills", DB 말머리는 그대로 스킬)
+  ] },
+  // AI 코딩 도구 묶음 (2026-12-08 사용자 A안): Agent Skills·규칙·프롬프트(Cursor 규칙·CLAUDE.md·AGENTS.md)·MCP. 셋 다 GitHub 저장소 칸
+  { title: "AI 코딩 도구", boards: [
+    { key: "skill", label: "Agent Skills", head: "스킬" }, // DB 말머리는 그대로 스킬 (2026-12-01 이름 "스킬 공유" → "Agent Skills")
+    { key: "rules", label: "규칙·프롬프트", head: "규칙" },
+    { key: "mcp", label: "MCP", head: "MCP" },
   ] },
   { title: "바깥 소식", outside: true, boards: [
     { key: "news", label: "AI 뉴스", href: "/news" }, // AI타임스·긱뉴스 RSS 제목·링크만 (2026-12-01 사용자 결정)
