@@ -6,10 +6,13 @@ export const BEST_MIN_UP = 10;
 export const HOT_MIN = 10;
 export const VIEWS_PER_UP = 20;
 export const hotScore = (up: number, views: number) => up + views / VIEWS_PER_UP;
-export const WRITE_HEADS = ["자유", "질문", "정보", "협업", "스킬"] as const; // 2026-12-01 잡담 → 자유, 자랑·도구 후기 게시판 없앰(후기는 정보·팁으로) // 스킬 = AI 코딩 도구 스킬·규칙 파일 공유 (2026-11-30)
+export const WRITE_HEADS = ["자유", "질문", "정보", "협업", "스킬", "규칙", "MCP"] as const; // 2026-12-01 잡담 → 자유, 자랑·도구 후기 게시판 없앰(후기는 정보·팁으로) // 스킬 = AI 코딩 도구 스킬·규칙 파일 공유 (2026-11-30)
 export const NOTICE = "공지"; // 운영자(ADMIN_NICKNAMES)만
 /** 게시판별 공지 (2026-12-02 사용자): 공지를 어느 게시판 맨 위에 걸지. 없음(null) = 전체글. 공지 게시판엔 모든 공지가 모임. */
-export const NOTICE_TARGETS = ["자유", "질문", "정보", "협업", "스킬", "앱"] as const;
+export const NOTICE_TARGETS = ["자유", "질문", "정보", "협업", "스킬", "규칙", "MCP", "앱"] as const;
+/** GitHub 저장소 칸이 있는 게시판 (2026-12-08 사용자: AI 코딩 도구 묶음 셋 모두). */
+export const REPO_HEADS = ["스킬", "규칙", "MCP"] as const;
+export const hasRepo = (h: string) => (REPO_HEADS as readonly string[]).includes(h);
 
 // 수정 (2026-12-02 사용자): 글·프로젝트 글·댓글 모두 언제든 고칠 수 있음 (예전 "올린 뒤 5분 안" 제한 없앰). 고친 글엔 "수정됨".
 const CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f​-‏‪-‮⁦-⁩]/g; // 줄바꿈(\n)은 남김

@@ -595,3 +595,10 @@ grant select, insert, update, delete on public.post_repos to service_role;
 drop policy if exists "저장소 읽기" on public.post_repos;
 create policy "저장소 읽기" on public.post_repos for select to anon, authenticated using (true);
 notify pgrst, 'reload schema';
+
+-- ── AI 코딩 도구 묶음 (2026-12-08): 규칙·프롬프트(규칙)·MCP 게시판 추가. 머지 전에 Supabase SQL Editor에서 먼저 실행 ──
+alter table public.posts drop constraint if exists posts_head_check;
+alter table public.posts add constraint posts_head_check check (head in ('자유', '질문', '정보', '협업', '스킬', '규칙', 'MCP', '공지', '점수', '앱'));
+alter table public.posts drop constraint if exists posts_notice_board_check;
+alter table public.posts add constraint posts_notice_board_check check (notice_board is null or notice_board in ('자유', '질문', '정보', '협업', '스킬', '규칙', 'MCP', '앱'));
+notify pgrst, 'reload schema';

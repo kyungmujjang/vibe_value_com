@@ -5,7 +5,7 @@ import { banBlock } from "@/lib/ban";
 import { deleteOwnPost } from "@/lib/postDelete";
 import { currentUser, updatePost } from "@/lib/auth";
 import { allow } from "@/lib/guard";
-import { validatePost } from "@/lib/post";
+import { validatePost, hasRepo } from "@/lib/post";
 import { getPost } from "@/lib/db";
 import { newLinks } from "@/lib/linkify";
 import { parseRepoUrl } from "@/lib/repo";
@@ -33,7 +33,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const old = await getPost(id);
     if (old && old.comment_count > 0 && newLinks(old.body, v.value.body).length) return fail(400, "댓글이 달린 글엔 새 링크를 넣을 수 없음");
     // GitHub 저장소 (2026-12-07, Agent Skills 글만): 댓글이 달린 뒤엔 다른 저장소로 못 바꿈(빼는 건 됨, 운영자 예외)
-    const repoName = v.value.head === "스킬" ? parseRepoUrl(data.repo) : null;
+    const repoName = hasRepo(v.value.head) ? parseRepoUrl(data.repo) : null;
     if (repoName === false) return fail(400, "GitHub 저장소 주소만");
     const oldRepo = old?.repo?.full_name ?? null;
     if (repoName && repoName !== oldRepo && old && old.comment_count > 0 && !isAdmin(me.nickname)) return fail(400, "댓글이 달린 글은 저장소를 바꿀 수 없음");

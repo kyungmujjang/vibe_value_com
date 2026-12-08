@@ -69,6 +69,8 @@ a:hover { color: var(--ink); }
 .bname.h-정보 { --dot: #2E9E6A; }
 .bname.h-협업 { --dot: #7A4FC4; }
 .bname.h-스킬 { --dot: #0E9AA7; }
+.bname.h-규칙 { --dot: #4A8F9E; }
+.bname.h-MCP { --dot: #2B6F80; }
 .bname.h-앱 { --dot: #C99A06; }
 .cc { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; flex: none; }
 .badge { font-family: 'Orbitron', sans-serif; font-size: 12px; color: var(--ink); background: var(--yellow); padding: 2px 7px; border-radius: 999px; flex: none; }
