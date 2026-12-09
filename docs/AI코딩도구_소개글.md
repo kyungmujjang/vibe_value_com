@@ -1,11 +1,12 @@
-# AI 코딩 도구 게시판 소개 글 9개 (2026-12-08)
+# AI 코딩 도구 게시판 소개 글 10개 (2026-12-08, 12-09 ㅂ니다체로 고침)
 
-- 게시판마다 3개. 저장소는 GitHub 검색(별 순)에서 직접 고르고, README와 저장소 폴더를 직접 읽고 요약함.
-- 본문엔 꾸밈 표시 없음. 붙여넣은 뒤 소제목 줄(무엇인가·권한·들어 있는 것·누구에게 좋은가·설치·사용·주의·라이선스 등)만 손으로 굵게. 코드는 ``` 줄(저장하면 코드 블록으로 보일 것 — 첫 글에서 확인). 본문 안 숫자(스킬 개수 등)는 2026-12-08에 저장소에서 직접 센 것.
-- 별 수는 게시판이 자동으로 붙이므로 본문에 안 넣음. 아래 표의 별 수는 고를 때 참고용(GitHub 검색 API, 2026-12-08).
+- 게시판마다 3개 + 먼저 올릴 impeccable 1개(10번). 저장소는 GitHub 검색(별 순)에서 직접 고르고, README와 저장소 폴더를 직접 읽고 요약함.
+- **본문은 ~ㅂ니다체**(2026-12-09 사용자 결정). 목록 줄의 명사형 항목은 그대로 둠.
+- 본문엔 꾸밈 표시 없음. 붙여넣은 뒤 소제목 줄(무엇인가·권한·들어 있는 것·누구에게 좋은가·설치·사용·주의·라이선스 등)만 손으로 굵게. 코드는 ``` 줄(저장하면 코드 블록으로 보일 것 — 첫 글에서 확인). 본문 안 숫자(스킬 개수 등)는 2026-12-08·09에 저장소에서 직접 센 것.
+- 별 수는 게시판이 자동으로 붙이므로 본문에 안 넣음. 아래 표의 별 수는 고를 때 참고용(GitHub 검색 API).
 - 올리는 법: 게시판 고르기 → 제목 붙여넣기 → "GitHub 저장소 주소" 칸에 주소 → 본문은 `~~~~` 사이를 그대로 붙여넣기.
 
-| # | 게시판 | 저장소 | 별(12-08) | 라이선스 |
+| # | 게시판 | 저장소 | 별 | 라이선스 |
 |---|---|---|---|---|
 | 1 | Agent Skills | anthropics/skills | 205,545 | 폴더마다 Apache-2.0 (저장소 전체 표시 없음) |
 | 2 | Agent Skills | obra/superpowers | 334,474 | MIT |
@@ -16,6 +17,7 @@
 | 7 | MCP | upstash/context7 | 66,060 | MIT |
 | 8 | MCP | github/github-mcp-server | 35,056 | MIT |
 | 9 | MCP | microsoft/playwright-mcp | 40,698 | Apache-2.0 |
+| 10 | Agent Skills | pbakaus/impeccable | 124,198 (12-09) | Apache-2.0 |
 
 ---
 
@@ -27,9 +29,9 @@
 
 ~~~~
 무엇인가
-Anthropic이 직접 공개한 Agent Skills 저장소.
-스킬 = 지시문·스크립트·참고 자료를 담은 폴더 하나. 폴더 안 SKILL.md(이름·설명 머리말 + 지시문)를 Claude가 필요할 때 불러 씀.
-README에 "시연·교육용"이라고 밝혀 둠. Claude 제품 안의 실제 동작과 다를 수 있으니 중요한 작업 전엔 직접 시험해 볼 것.
+Anthropic이 직접 공개한 Agent Skills 저장소입니다.
+스킬은 지시문·스크립트·참고 자료를 담은 폴더 하나입니다. 폴더 안 SKILL.md(이름·설명 머리말 + 지시문)를 Claude가 필요할 때 불러 씁니다.
+README에 "시연·교육용"이라고 밝혀 두었습니다. Claude 제품 안의 실제 동작과 다를 수 있으니 중요한 작업 전에는 직접 시험해 보시기 바랍니다.
 
 들어 있는 것 (2026-12-08 기준 skills 폴더 19개)
 - 문서: docx·pdf·pptx·xlsx(Claude의 파일 만들기 기능 뒤에서 쓰이는 스킬을 공개한 것), doc-coauthoring(문서 함께 쓰기 절차)
@@ -41,26 +43,26 @@ README에 "시연·교육용"이라고 밝혀 둠. Claude 제품 안의 실제 �
 - template 폴더: 새 스킬 틀
 
 누구에게 좋은가
-- 스킬을 처음 만들어 보는 사람: 공식 예시·틀·규격이 한곳에 있음
-- Claude Code로 워드·PDF·엑셀·PPT 파일을 다루는 사람
-- MCP 서버를 직접 만들려는 사람(mcp-builder)
+- 스킬을 처음 만들어 보는 분: 공식 예시·틀·규격이 한곳에 있습니다.
+- Claude Code로 워드·PDF·엑셀·PPT 파일을 다루는 분
+- MCP 서버를 직접 만들려는 분(mcp-builder)
 
 설치·사용
-Claude Code에서 플러그인 마켓으로 등록한 뒤 묶음 단위로 설치.
+Claude Code에서 플러그인 마켓으로 등록한 뒤 묶음 단위로 설치합니다.
 ```
 /plugin marketplace add anthropics/skills
 /plugin install document-skills@anthropic-agent-skills
 /plugin install example-skills@anthropic-agent-skills
 ```
-설치 뒤엔 말로 부르면 됨. 예: "PDF 스킬로 이 파일의 입력칸 뽑아 줘".
-claude.ai 유료 요금제엔 이 예시 스킬들이 이미 들어 있음. Claude API에서도 Skills API로 올려 쓸 수 있음.
-직접 만들 땐 template 폴더를 복사해 SKILL.md의 name(소문자·하이픈)과 description(무엇을·언제 쓰는지)부터 채움.
+설치한 뒤에는 말로 부르면 됩니다. 예: "PDF 스킬로 이 파일의 입력칸 뽑아 줘".
+claude.ai 유료 요금제에는 이 예시 스킬들이 이미 들어 있습니다. Claude API에서도 Skills API로 올려 쓸 수 있습니다.
+직접 만들 때는 template 폴더를 복사해 SKILL.md의 name(소문자·하이픈)과 description(무엇을·언제 쓰는지)부터 채우면 됩니다.
 
 실행 주의
-docx·pdf·pptx·xlsx·skill-creator·mcp-builder 등은 scripts 폴더의 파이썬·JS 스크립트를 에이전트가 직접 실행함. 설치 전에 폴더 안을 한 번 훑어볼 것.
+docx·pdf·pptx·xlsx·skill-creator·mcp-builder 등은 scripts 폴더의 파이썬·JS 스크립트를 에이전트가 직접 실행합니다. 설치하기 전에 폴더 안을 한 번 훑어보시기 바랍니다.
 
 라이선스
-저장소 전체 라이선스 표시는 없음. 스킬 폴더마다 LICENSE.txt가 있고, 확인한 18개 모두 Apache 2.0(doc-coauthoring은 파일 없음).
+저장소 전체 라이선스 표시는 없습니다. 스킬 폴더마다 LICENSE.txt가 있고, 확인한 18개는 모두 Apache 2.0입니다(doc-coauthoring은 파일이 없습니다).
 
 원문: https://github.com/anthropics/skills
 ~~~~
@@ -75,9 +77,9 @@ docx·pdf·pptx·xlsx·skill-creator·mcp-builder 등은 scripts 폴더의 파�
 
 ~~~~
 무엇인가
-Jesse Vincent(Prime Radiant)가 만든 스킬 묶음 겸 개발 방법론.
-에이전트가 바로 코드부터 쓰지 않고, 먼저 무엇을 원하는지 묻고 → 설계를 짧게 나눠 보여 주고 → 승인받은 뒤 작은 작업 단위 계획 → 작업마다 하위 에이전트가 구현·검토하는 흐름을 따르게 함.
-README 표현으로 "제안이 아니라 의무 절차". 스킬은 상황에 맞춰 저절로 켜짐.
+Jesse Vincent(Prime Radiant)가 만든 스킬 묶음이자 개발 방법론입니다.
+에이전트가 바로 코드부터 쓰지 않고, 먼저 무엇을 원하는지 묻고 → 설계를 짧게 나눠 보여 주고 → 승인을 받은 뒤 작은 작업 단위로 계획하고 → 작업마다 하위 에이전트가 구현·검토하는 흐름을 따르게 합니다.
+README는 이를 "제안이 아니라 의무 절차"라고 설명합니다. 스킬은 상황에 맞춰 저절로 켜집니다.
 
 기본 흐름
 1. brainstorming: 만들기 전에 질문으로 의도를 끌어내고 설계 문서로 정리
@@ -89,21 +91,21 @@ README 표현으로 "제안이 아니라 의무 절차". 스킬은 상황에 맞
 7. finishing-a-development-branch: 테스트 확인 후 머지·PR·보관·버리기 선택
 
 들어 있는 것 (skills 폴더 15개)
-테스트·디버깅: test-driven-development, systematic-debugging, verification-before-completion, diagnosing-superpowers(세션이 이상할 때 원인 분석)
-협업: brainstorming, writing-plans, executing-plans, dispatching-parallel-agents, requesting-code-review, receiving-code-review, using-git-worktrees, finishing-a-development-branch, subagent-driven-development
-메타: writing-skills(스킬 만들기), using-superpowers(입문)
+- 테스트·디버깅: test-driven-development, systematic-debugging, verification-before-completion, diagnosing-superpowers(세션이 이상할 때 원인 분석)
+- 협업: brainstorming, writing-plans, executing-plans, dispatching-parallel-agents, requesting-code-review, receiving-code-review, using-git-worktrees, finishing-a-development-branch, subagent-driven-development
+- 메타: writing-skills(스킬 만들기), using-superpowers(입문)
 
 누구에게 좋은가
-- 에이전트가 멋대로 짐작해서 큰 코드를 쏟아내는 게 고민인 사람
-- 계획을 세운 뒤 에이전트에게 긴 작업을 맡기고 싶은 사람
-- 테스트 먼저 쓰는 습관을 에이전트에게 강제하고 싶은 사람
+- 에이전트가 멋대로 짐작해서 큰 코드를 쏟아내는 게 고민인 분
+- 계획을 세운 뒤 에이전트에게 긴 작업을 맡기고 싶은 분
+- 테스트를 먼저 쓰는 습관을 에이전트에게 강제하고 싶은 분
 
 설치·사용
 Claude Code(공식 플러그인 마켓):
 ```
 /plugin install superpowers@claude-plugins-official
 ```
-Cursor: 에이전트 채팅에서
+Cursor는 에이전트 채팅에서:
 ```
 /add-plugin superpowers
 ```
@@ -111,13 +113,13 @@ Gemini CLI:
 ```
 gemini extensions install https://github.com/obra/superpowers
 ```
-Codex 앱·CLI, Copilot CLI, OpenCode 등 설치법은 README에 도구별로 있음. 쓰는 도구마다 따로 설치해야 함.
-설치 확인: 새 세션에서 "리액트 할 일 목록 만들자"라고 하면 코드 전에 brainstorming이 먼저 켜져야 정상.
+Codex 앱·CLI, Copilot CLI, OpenCode 등의 설치법은 README에 도구별로 있습니다. 쓰는 도구마다 따로 설치해야 합니다.
+설치 확인: 새 세션에서 "리액트 할 일 목록 만들자"라고 했을 때 코드보다 brainstorming이 먼저 켜지면 정상입니다.
 
 실행·주의
-- Claude Code 플러그인은 세션 시작·초기화·압축 때 셸 스크립트(hooks/session-start)를 실행해 using-superpowers 내용을 넣음.
-- test-driven-development는 테스트보다 먼저 쓴 코드를 지우게 함.
-- brainstorming의 선택 기능(시각 도우미)은 만든 곳 웹사이트에서 로고를 불러오며 이때 Superpowers 버전이 전달됨(README: 프로젝트·프롬프트 내용은 안 보냄). 끄려면 환경 변수 SUPERPOWERS_DISABLE_TELEMETRY.
+- Claude Code 플러그인은 세션 시작·초기화·압축 때 셸 스크립트(hooks/session-start)를 실행해 using-superpowers 내용을 넣습니다.
+- test-driven-development는 테스트보다 먼저 쓴 코드를 지우게 합니다.
+- brainstorming의 선택 기능(시각 도우미)은 만든 곳 웹사이트에서 로고를 불러오며, 이때 Superpowers 버전이 전달됩니다. README에 따르면 프로젝트·프롬프트 내용은 보내지 않습니다. 끄려면 환경 변수 SUPERPOWERS_DISABLE_TELEMETRY를 설정합니다.
 
 라이선스
 MIT
@@ -135,13 +137,13 @@ MIT
 
 ~~~~
 무엇인가
-Addy Osmani가 정리한 "실무 엔지니어링 절차" 스킬 묶음.
-정의 → 계획 → 구현 → 검증 → 리뷰 → 배포 6단계마다 스킬이 있고, 단계마다 확인 기준(테스트 통과·빌드 결과 등)을 요구함.
-구글 엔지니어링 문화(Software Engineering at Google, 구글 코드 리뷰 지침)의 개념을 절차 안에 넣었다고 밝힘.
+Addy Osmani가 정리한 실무 엔지니어링 절차 스킬 묶음입니다.
+정의 → 계획 → 구현 → 검증 → 리뷰 → 배포 6단계마다 스킬이 있고, 단계마다 확인 기준(테스트 통과·빌드 결과 등)을 요구합니다.
+구글 엔지니어링 문화(Software Engineering at Google, 구글 코드 리뷰 지침)의 개념을 절차 안에 넣었다고 밝히고 있습니다.
 
 들어 있는 것
 - 명령 10개: /spec · /plan · /build · /test · /constraints · /review · /webperf · /a11y · /code-simplify · /ship
-  (/review는 Claude Code 기본 명령과 겹쳐서 /agent-skills:review로 부름)
+  (/review는 Claude Code 기본 명령과 겹쳐서 /agent-skills:review로 부릅니다)
 - 스킬 26개, 단계별 예시
   정의: interview-me(한 번에 한 질문씩 요구사항 캐묻기), idea-refine, spec-driven-development, constraint-driven-development
   계획: planning-and-task-breakdown
@@ -151,15 +153,15 @@ Addy Osmani가 정리한 "실무 엔지니어링 절차" 스킬 묶음.
   배포: git-workflow-and-versioning, ci-cd-and-automation, shipping-and-launch, observability-and-instrumentation 등
 - 검토용 역할 5개: 코드 리뷰어·테스트 엔지니어·보안 감사·웹 성능 감사·접근성 감사
 - 체크리스트 7개: 완료 기준·테스트 패턴·보안·성능·접근성·관측·여러 역할 조율
-- 스킬마다 "에이전트가 단계를 건너뛸 때 대는 핑계와 반박" 표가 들어 있는 게 특징
+- 스킬마다 "에이전트가 단계를 건너뛸 때 대는 핑계와 반박" 표가 들어 있는 것이 특징입니다.
 
 누구에게 좋은가
-- 혼자 만들지만 회사 수준 절차(스펙·리뷰·배포 점검)를 흉내 내고 싶은 사람
-- 보안·성능·접근성 점검을 에이전트에게 맡기고 싶은 사람
-- 필요한 스킬만 골라 쓰고 싶은 사람(스킬 하나씩 설치 가능)
+- 혼자 만들지만 회사 수준 절차(스펙·리뷰·배포 점검)를 따라 해 보고 싶은 분
+- 보안·성능·접근성 점검을 에이전트에게 맡기고 싶은 분
+- 필요한 스킬만 골라 쓰고 싶은 분(스킬 하나씩 설치할 수 있습니다)
 
 설치·사용
-어느 에이전트든 skills CLI로(Claude Code·Cursor·Codex·Copilot 등):
+어느 에이전트든 skills CLI로 설치할 수 있습니다(Claude Code·Cursor·Codex·Copilot 등).
 ```
 npx skills add addyosmani/agent-skills
 npx skills add addyosmani/agent-skills --list
@@ -170,13 +172,13 @@ Claude Code 플러그인 마켓:
 /plugin marketplace add addyosmani/agent-skills
 /plugin install agent-skills@addy-agent-skills
 ```
-SSH 키가 없어 마켓 등록이 실패하면 주소를 https://github.com/addyosmani/agent-skills.git 로 넣으면 됨.
-스펙이 있으면 /build auto로 계획 승인 한 번 뒤 작업 전체를 이어서 실행(작업마다 테스트·커밋, 실패나 위험한 단계에선 멈춤).
-Cursor·Gemini CLI·Windsurf·OpenCode·Copilot·Codex 설정은 저장소 docs 폴더에 도구별 안내가 있음.
+SSH 키가 없어 마켓 등록이 실패하면 주소를 https://github.com/addyosmani/agent-skills.git 로 넣으면 됩니다.
+스펙이 있으면 /build auto로 계획을 한 번 승인한 뒤 작업 전체를 이어서 실행합니다. 작업마다 테스트·커밋을 하고, 실패하거나 위험한 단계에서는 멈춥니다.
+Cursor·Gemini CLI·Windsurf·OpenCode·Copilot·Codex 설정은 저장소 docs 폴더에 도구별 안내가 있습니다.
 
 실행 주의
-- npx skills add는 npm에서 CLI를 내려받아 실행함.
-- 스킬 안 절차에 명령 실행이 들어 있음(예: 접근성 점검의 axe-core·pa11y, 브라우저 점검의 Chrome DevTools MCP). hooks 폴더에도 셸 스크립트가 있음.
+- npx skills add는 npm에서 CLI를 내려받아 실행합니다.
+- 스킬 안 절차에 명령 실행이 들어 있습니다(예: 접근성 점검의 axe-core·pa11y, 브라우저 점검의 Chrome DevTools MCP). hooks 폴더에도 셸 스크립트가 있습니다.
 
 라이선스
 MIT
@@ -194,9 +196,9 @@ MIT
 
 ~~~~
 무엇인가
-AGENTS.md = 코딩 에이전트에게 프로젝트 사정을 알려 주는 마크다운 파일 하나의 공개 형식. "에이전트용 README".
-사람용 README엔 안 맞는 내용(빌드·테스트 명령, 코드 규칙, PR 규칙 등)을 정해진 자리에 모아 둠.
-이 저장소는 형식 설명과 소개 사이트(https://agents.md) 소스.
+AGENTS.md는 코딩 에이전트에게 프로젝트 사정을 알려 주는 마크다운 파일 하나의 공개 형식입니다. "에이전트용 README"라고 생각하면 됩니다.
+사람용 README에는 맞지 않는 내용(빌드·테스트 명령, 코드 규칙, PR 규칙 등)을 정해진 자리에 모아 둡니다.
+이 저장소에는 형식 설명과 소개 사이트(https://agents.md) 소스가 들어 있습니다.
 
 들어 있는 것
 - 형식 설명과 짧은 예시 AGENTS.md
@@ -204,19 +206,19 @@ AGENTS.md = 코딩 에이전트에게 프로젝트 사정을 알려 주는 마�
 - 사이트 호환 목록에 있는 도구 예: Codex, Cursor, Gemini CLI, Aider, Zed, VS Code, Windsurf, Devin, Jules, Amp, Factory, RooCode, goose, Kilo Code, opencode, Warp, Junie, Augment Code 등
 
 핵심 규칙 (사이트 FAQ 요약)
-- 필수 칸 없음. 그냥 마크다운, 제목은 자유
-- 여러 개가 있으면 고치는 파일에서 가장 가까운 AGENTS.md가 이김. 채팅 지시가 모든 파일보다 우선
-- 테스트 명령을 적어 두면 에이전트가 그 명령을 실행해 보고 실패를 고치려 함
-- 모노레포는 패키지마다 AGENTS.md를 따로 둠(사이트에 따르면 작성 당시 OpenAI 본 저장소에 88개)
-- 기존 AGENT.md는 이름을 바꾸고 심볼릭 링크로 옛 이름 유지 가능
+- 필수 칸이 없습니다. 그냥 마크다운이고 제목은 자유입니다.
+- 여러 개가 있으면 고치는 파일에서 가장 가까운 AGENTS.md가 우선합니다. 채팅 지시는 모든 파일보다 우선합니다.
+- 테스트 명령을 적어 두면 에이전트가 그 명령을 실행해 보고 실패를 고치려 합니다.
+- 모노레포는 패키지마다 AGENTS.md를 따로 둡니다(사이트에 따르면 작성 당시 OpenAI 본 저장소에 88개).
+- 기존 AGENT.md는 이름을 바꾸고 심볼릭 링크로 옛 이름을 유지할 수 있습니다.
 
 누구에게 좋은가
-- Cursor·Codex·Gemini CLI 등 여러 에이전트를 번갈아 쓰는 사람: 지시 파일 하나로 공유
+- Cursor·Codex·Gemini CLI 등 여러 에이전트를 번갈아 쓰는 분: 지시 파일 하나로 함께 쓸 수 있습니다.
 - 에이전트가 매번 빌드·테스트 명령을 헤매는 프로젝트
 
 사용 방법
-1. 저장소 맨 위에 AGENTS.md 만들기(에이전트에게 "AGENTS.md 초안 써 줘"라고 해도 됨)
-2. 개발 환경 팁, 테스트 방법, PR·커밋 규칙, 보안 주의, 배포 단계처럼 새 팀원에게 말해 줄 내용을 적기
+1. 저장소 맨 위에 AGENTS.md를 만듭니다(에이전트에게 "AGENTS.md 초안 써 줘"라고 해도 됩니다).
+2. 개발 환경 팁, 테스트 방법, PR·커밋 규칙, 보안 주의, 배포 단계처럼 새 팀원에게 말해 줄 내용을 적습니다.
 
 짧은 예(직접 쓴 것):
 ```
@@ -229,10 +231,10 @@ AGENTS.md = 코딩 에이전트에게 프로젝트 사정을 알려 주는 마�
 - .env 파일은 읽지도 커밋하지도 않음
 - DB 구조를 바꾸면 supabase/schema.sql 맨 아래에 SQL 추가
 ```
-Aider는 .aider.conf.yml에 read: AGENTS.md, Gemini CLI는 .gemini/settings.json의 context.fileName에 AGENTS.md를 넣어 읽게 함(사이트 FAQ).
+Aider는 .aider.conf.yml에 read: AGENTS.md를, Gemini CLI는 .gemini/settings.json의 context.fileName에 AGENTS.md를 넣으면 읽습니다(사이트 FAQ).
 
 주의
-AGENTS.md 자체는 글 파일이지만, 적어 둔 명령은 에이전트가 실제로 실행함. 남이 만든 AGENTS.md를 가져올 땐 명령 줄부터 확인할 것.
+AGENTS.md 자체는 글 파일이지만, 적어 둔 명령은 에이전트가 실제로 실행합니다. 남이 만든 AGENTS.md를 가져올 때는 명령 줄부터 확인하시기 바랍니다.
 
 라이선스
 MIT (Copyright OpenAI)
@@ -250,11 +252,11 @@ MIT (Copyright OpenAI)
 
 ~~~~
 무엇인가
-Cursor 프로젝트 규칙(.cursor/rules/ 안의 .mdc 파일)을 프레임워크·언어·용도별로 모은 저장소.
-규칙 파일 = 이 프로젝트에선 어떤 라이브러리를 쓰고, 이름·구조를 어떻게 하고, 무엇을 피할지 Cursor에게 미리 알려 주는 글.
+Cursor 프로젝트 규칙(.cursor/rules/ 안의 .mdc 파일)을 프레임워크·언어·용도별로 모은 저장소입니다.
+규칙 파일은 이 프로젝트에서 어떤 라이브러리를 쓰고, 이름·구조를 어떻게 하고, 무엇을 피할지 Cursor에게 미리 알려 주는 글입니다.
 
 들어 있는 것
-- README 규칙 목록 링크 214개(2026-12-08에 셈), 규칙 파일은 rules 폴더
+- README 규칙 목록의 링크 214개(2026-12-08에 셈), 규칙 파일은 rules 폴더
 - 분류 13개: 프런트엔드, 백엔드·풀스택, 모바일, 게임·그래픽, CSS, 상태 관리, DB·API, 테스트, 호스팅·배포, 빌드 도구, 언어별, 보안, 문서
 - 바이브 코딩에 쓸 만한 예
   - Next.js 15 + Supabase 보안 규칙: getSession 대신 getUser, RLS 빠뜨림, Stripe 키 노출 등 AI가 자주 틀리는 27가지
@@ -263,14 +265,14 @@ Cursor 프로젝트 규칙(.cursor/rules/ 안의 .mdc 파일)을 프레임워크
 - 다른 규칙 모음 사이트 링크: cursor.directory, CursorList
 
 누구에게 좋은가
-- Cursor를 쓰는데 매번 같은 지적(라이브러리 버전·폴더 구조)을 반복하는 사람
-- 내 프로젝트 규칙을 처음 쓰려는데 남의 예시가 필요한 사람
+- Cursor를 쓰는데 매번 같은 지적(라이브러리 버전·폴더 구조)을 반복하는 분
+- 내 프로젝트 규칙을 처음 쓰려는데 남의 예시가 필요한 분
 
 사용 방법
-1. README 목록에서 내 기술 조합에 맞는 .mdc 파일 고르기
-2. 프로젝트에 .cursor/rules/ 폴더 만들기
-3. 고른 .mdc 파일을 그 폴더에 복사
-4. 내 프로젝트에 맞게 고치기
+1. README 목록에서 내 기술 조합에 맞는 .mdc 파일을 고릅니다.
+2. 프로젝트에 .cursor/rules/ 폴더를 만듭니다.
+3. 고른 .mdc 파일을 그 폴더에 복사합니다.
+4. 내 프로젝트에 맞게 고칩니다.
 
 .mdc 파일 맨 위 머리말 형식:
 ```
@@ -280,10 +282,10 @@ globs: **/*.ts, **/*.tsx
 alwaysApply: false
 ---
 ```
-globs = 어떤 파일을 다룰 때 붙을지, alwaysApply: true는 모든 요청에 붙음(꼭 필요한 공통 규칙만).
+globs는 어떤 파일을 다룰 때 규칙을 붙일지 정합니다. alwaysApply: true는 모든 요청에 붙으므로 꼭 필요한 공통 규칙에만 씁니다.
 
 주의
-여러 사람이 올린 규칙이라 대상 버전(예: Next.js 14와 15)이 섞여 있음. 내 프로젝트 버전과 맞는지 보고 쓸 것. 실행 파일 없음, 글 파일만.
+여러 사람이 올린 규칙이라 대상 버전(예: Next.js 14와 15)이 섞여 있습니다. 내 프로젝트 버전과 맞는지 보고 쓰시기 바랍니다. 실행 파일은 없고 글 파일만 있습니다.
 
 라이선스
 CC0-1.0 (저작권 포기, 자유 이용)
@@ -301,21 +303,21 @@ CC0-1.0 (저작권 포기, 자유 이용)
 
 ~~~~
 무엇인가
-Andrej Karpathy가 X에 올린 "LLM 코딩의 흔한 실수" 관찰을 바탕으로 만든 CLAUDE.md 파일 하나.
-지적된 문제: 혼자 짐작하고 확인 없이 진행, 헷갈려도 묻지 않음, 100줄이면 될 걸 1000줄로 부풀림, 요청과 상관없는 코드·주석을 건드림.
-Karpathy 본인 저장소가 아니라 다른 개발자가 정리한 것.
+Andrej Karpathy가 X에 올린 "LLM 코딩의 흔한 실수" 관찰을 바탕으로 만든 CLAUDE.md 파일 하나입니다.
+지적된 문제는 혼자 짐작하고 확인 없이 진행하기, 헷갈려도 묻지 않기, 100줄이면 될 것을 1000줄로 부풀리기, 요청과 상관없는 코드·주석 건드리기입니다.
+Karpathy 본인 저장소가 아니라 다른 개발자가 정리한 것입니다.
 
 들어 있는 것 (원칙 4개)
-1. 코딩 전에 생각: 가정은 밝히고, 해석이 여럿이면 고르지 말고 보여 주고, 헷갈리면 멈추고 질문
-2. 단순함 먼저: 요청 안 한 기능·한 번 쓰는 추상화·불필요한 설정 금지. 200줄이 50줄이 될 수 있으면 다시 쓰기
+1. 코딩 전에 생각: 가정은 밝히고, 해석이 여럿이면 혼자 고르지 말고 보여 주고, 헷갈리면 멈추고 질문
+2. 단순함 먼저: 요청하지 않은 기능·한 번 쓰는 추상화·불필요한 설정 금지. 200줄이 50줄이 될 수 있으면 다시 쓰기
 3. 필요한 곳만 수정: 옆 코드 "개선" 금지, 기존 스타일 따르기, 내 변경으로 안 쓰게 된 것만 정리
 4. 목표로 일하기: "버그 고쳐"를 "재현 테스트 작성 → 통과"처럼 확인 가능한 목표로 바꾸고 될 때까지 반복
-- Cursor용 규칙 파일(.cursor/rules/karpathy-guidelines.mdc)도 같이 들어 있음
+- Cursor용 규칙 파일(.cursor/rules/karpathy-guidelines.mdc)도 함께 들어 있습니다.
 
 누구에게 좋은가
-- 에이전트가 시키지 않은 곳까지 고쳐서 변경 내용이 지저분해지는 사람
-- 짧은 CLAUDE.md 하나로 시작하고 싶은 사람
-- README 스스로 "속도보다 신중함 쪽"이라고 밝힘. 오타 수정 같은 작은 일엔 덜 엄격하게 써도 된다고 함
+- 에이전트가 시키지 않은 곳까지 고쳐서 변경 내용이 지저분해지는 분
+- 짧은 CLAUDE.md 하나로 시작하고 싶은 분
+- README 스스로 "속도보다 신중함 쪽"이라고 밝힙니다. 오타 수정 같은 작은 일에는 덜 엄격하게 써도 된다고 합니다.
 
 설치·사용
 Claude Code 플러그인:
@@ -327,18 +329,18 @@ Claude Code 플러그인:
 ```
 curl -o CLAUDE.md https://raw.githubusercontent.com/forrestchang/andrej-karpathy-skills/main/CLAUDE.md
 ```
-이미 CLAUDE.md가 있으면 덮어쓰지 말고 아래에 이어 붙이기:
+이미 CLAUDE.md가 있으면 덮어쓰지 말고 아래에 이어 붙입니다.
 ```
 curl https://raw.githubusercontent.com/forrestchang/andrej-karpathy-skills/main/CLAUDE.md >> CLAUDE.md
 ```
-README의 명령은 옛 주소(forrestchang)를 씀. 지금 저장소 주소는 multica-ai/andrej-karpathy-skills이고 옛 주소의 파일 받기도 2026-12-08에 됨.
-잘 듣는지 보는 법(README): 변경 내용에 요청한 것만 있음, 처음부터 코드가 단순함, 구현 전에 질문이 먼저 나옴.
+README의 명령은 옛 주소(forrestchang)를 씁니다. 지금 저장소 주소는 multica-ai/andrej-karpathy-skills이고, 옛 주소로 파일 받기도 2026-12-08에 되는 것을 확인했습니다.
+잘 듣는지 보는 법(README): 변경 내용에 요청한 것만 있고, 처음부터 코드가 단순하고, 구현 전에 질문이 먼저 나오면 됩니다.
 
 실행 주의
-curl 명령은 글 파일 하나를 내려받기만 함. 받은 뒤 내용을 한 번 읽어 볼 것.
+curl 명령은 글 파일 하나를 내려받기만 합니다. 받은 뒤 내용을 한 번 읽어 보시기 바랍니다.
 
 라이선스
-README에 MIT라고 적혀 있음. 저장소에 LICENSE 파일은 없음(GitHub 라이선스 표시 없음).
+README에 MIT라고 적혀 있습니다. 저장소에 LICENSE 파일은 없습니다(GitHub 라이선스 표시도 없음).
 
 원문: https://github.com/multica-ai/andrej-karpathy-skills
 ~~~~
@@ -353,12 +355,12 @@ README에 MIT라고 적혀 있음. 저장소에 LICENSE 파일은 없음(GitHub 
 
 ~~~~
 무엇인가
-에이전트가 옛 학습 자료로 이미 없어진 API나 옛 버전 코드를 쓰는 문제를 줄이는 도구(Upstash).
-질문에 맞는 라이브러리의 최신·버전별 문서와 예제 코드를 Context7 서버에서 찾아 에이전트 대화에 넣어 줌.
-두 방식: MCP 서버로 붙이기 / ctx7 CLI + 스킬(MCP 없이).
+에이전트가 옛 학습 자료 때문에 이미 없어진 API나 옛 버전 코드를 쓰는 문제를 줄이는 도구입니다(Upstash).
+질문에 맞는 라이브러리의 최신·버전별 문서와 예제 코드를 Context7 서버에서 찾아 에이전트 대화에 넣어 줍니다.
+MCP 서버로 붙이는 방식과, MCP 없이 ctx7 CLI + 스킬로 쓰는 방식이 있습니다.
 
 권한
-네트워크: 질문 내용과 라이브러리 이름을 Context7 서버(context7.com)로 보냄. 계정: API 키(OAuth 로그인으로 발급). MCP 도구는 문서 조회 2개뿐이라 내 파일을 읽거나 쓰지 않음.
+네트워크: 질문 내용과 라이브러리 이름을 Context7 서버(context7.com)로 보냅니다. 계정: API 키(OAuth 로그인으로 발급)를 씁니다. MCP 도구는 문서 조회 2개뿐이라 내 파일을 읽거나 쓰지 않습니다.
 
 들어 있는 것
 - MCP 도구 2개
@@ -366,26 +368,26 @@ README에 MIT라고 적혀 있음. 저장소에 LICENSE 파일은 없음(GitHub 
   query-docs: ID와 질문으로 문서 조회(언어를 주면 그 언어 예제 먼저)
 - CLI 명령: ctx7 library, ctx7 docs
 - 패키지: MCP 서버, CLI, TypeScript SDK, Vercel AI SDK 도구 등
-- 이 저장소엔 MCP 서버 소스만. 문서 수집·분석 서버는 비공개
+- 이 저장소에는 MCP 서버 소스만 있습니다. 문서 수집·분석 서버는 비공개입니다.
 
 누구에게 좋은가
-- Next.js·Supabase처럼 자주 바뀌는 라이브러리로 만드는 사람
-- 에이전트가 없는 함수를 지어내서 고생한 사람
+- Next.js·Supabase처럼 자주 바뀌는 라이브러리로 만드는 분
+- 에이전트가 없는 함수를 지어내서 고생한 분
 
 설치·사용
-한 번에 설정(Node.js 22.13 이상):
+한 번에 설정합니다(Node.js 22.13 이상).
 ```
 npx ctx7 setup
 ```
-OAuth 로그인 → API 키 발급 → 스킬 또는 MCP 설정까지 자동. 특정 도구만: --cursor, --claude, --opencode. 지울 땐 npx ctx7 remove.
-직접 붙이려면 MCP 주소 https://mcp.context7.com/mcp 에 헤더 Authorization: Bearer 내_API_키.
-쓰는 법: 질문 끝에 "use context7". 라이브러리를 알면 "use library /supabase/supabase"처럼 ID를 바로, 버전은 "Next.js 16"처럼 질문에 적으면 맞춰 줌.
-늘 쓰게 하려면 CLAUDE.md나 Cursor 규칙에 "라이브러리 문서가 필요하면 항상 Context7을 쓸 것" 한 줄.
+OAuth 로그인 → API 키 발급 → 스킬 또는 MCP 설정까지 자동으로 합니다. 특정 도구만 고르려면 --cursor, --claude, --opencode를 붙입니다. 지울 때는 npx ctx7 remove를 씁니다.
+직접 붙이려면 MCP 주소 https://mcp.context7.com/mcp 에 헤더 Authorization: Bearer 내_API_키를 넣습니다.
+쓰는 법: 질문 끝에 "use context7"을 붙입니다. 라이브러리를 알면 "use library /supabase/supabase"처럼 ID를 바로 쓰고, 버전은 "Next.js 16"처럼 질문에 적으면 맞춰 줍니다.
+늘 쓰게 하려면 CLAUDE.md나 Cursor 규칙에 "라이브러리 문서가 필요하면 항상 Context7을 쓸 것" 한 줄을 넣습니다.
 
 실행·주의
-- npx ctx7은 npm에서 CLI를 내려받아 실행하고 에이전트 설정 파일을 만듦.
-- 문서는 여러 사람이 등록한 것이라 정확성·안전을 보장하지 않는다고 README에 적혀 있음. 이상한 내용은 사이트의 신고 단추로.
-- 회사 코드 내용을 질문에 그대로 넣으면 그 질문이 바깥 서버로 감.
+- npx ctx7은 npm에서 CLI를 내려받아 실행하고 에이전트 설정 파일을 만듭니다.
+- 문서는 여러 사람이 등록한 것이라 정확성·안전을 보장하지 않는다고 README에 적혀 있습니다. 이상한 내용은 사이트의 신고 단추로 알리면 됩니다.
+- 회사 코드 내용을 질문에 그대로 넣으면 그 질문이 바깥 서버로 갑니다.
 
 라이선스
 MIT (이 저장소의 MCP 서버 소스)
@@ -403,39 +405,39 @@ MIT (이 저장소의 MCP 서버 소스)
 
 ~~~~
 무엇인가
-GitHub가 직접 만든 MCP 서버. 에이전트가 저장소 코드 읽기·검색, 이슈·PR 만들기와 수정, Actions 실행 결과 확인, 보안 경고 확인 등을 할 수 있게 함.
-GitHub가 운영하는 원격 서버(설치 없이 주소만)와 내 PC에서 돌리는 로컬 서버(Docker) 두 가지.
+GitHub가 직접 만든 MCP 서버입니다. 에이전트가 저장소 코드 읽기·검색, 이슈·PR 만들기와 수정, Actions 실행 결과 확인, 보안 경고 확인 등을 할 수 있게 합니다.
+GitHub가 운영하는 원격 서버(설치 없이 주소만)와 내 PC에서 돌리는 로컬 서버(Docker) 두 가지가 있습니다.
 
 권한
-계정 연결: 내 GitHub 계정(OAuth 로그인 또는 개인 액세스 토큰). 네트워크: GitHub API. 토큰이 허락한 범위 안에서 읽기와 쓰기(이슈·PR 생성·수정 등)를 함. 읽기 전용 모드 있음.
+계정 연결: 내 GitHub 계정(OAuth 로그인 또는 개인 액세스 토큰)을 씁니다. 네트워크: GitHub API에 접속합니다. 토큰이 허락한 범위 안에서 읽기와 쓰기(이슈·PR 생성·수정 등)를 하며, 읽기 전용 모드가 있습니다.
 
 들어 있는 것
 - 기본으로 켜진 도구 묶음: context(지금 사용자 정보), repos, issues, pull_requests, users
 - 켜서 쓰는 묶음: actions, code_security(코드 스캔), dependabot, secret_protection(비밀값 스캔), discussions, gists, notifications, projects, labels, orgs, stargazers 등
-- 원격 서버에만: copilot, copilot_spaces, GitHub 도움말 검색
-- 모드: --read-only(읽기만), --lockdown-mode(공개 저장소에서 쓰기 권한 없는 사람이 쓴 이슈·댓글을 거름 — 프롬프트 주입을 줄이는 장치, 권한 경계는 아님)
+- 원격 서버에만 있는 것: copilot, copilot_spaces, GitHub 도움말 검색
+- 모드: --read-only(읽기만), --lockdown-mode(공개 저장소에서 쓰기 권한 없는 사람이 쓴 이슈·댓글을 거름 — 프롬프트 주입을 줄이는 장치이며 권한 경계는 아님)
 
 누구에게 좋은가
-- "이 PR 리뷰 댓글 정리해 줘", "실패한 Actions 원인 봐 줘"를 에이전트에게 맡기고 싶은 사람
-- 이슈 정리·라벨 달기를 자동으로 하고 싶은 사람
+- "이 PR 리뷰 댓글 정리해 줘", "실패한 Actions 원인 봐 줘"를 에이전트에게 맡기고 싶은 분
+- 이슈 정리·라벨 달기를 자동으로 하고 싶은 분
 
 설치·사용
-Claude Code에서 원격 서버(Claude Code 2.1.1 이상, 터미널에서 실행):
+Claude Code에서 원격 서버를 쓰려면(Claude Code 2.1.1 이상) 터미널에서 실행합니다.
 ```
 claude mcp add-json github '{"type":"http","url":"https://api.githubcopilot.com/mcp","headers":{"Authorization":"Bearer YOUR_GITHUB_PAT"}}'
 ```
-그다음 Claude Code를 다시 켜고 claude mcp list로 확인.
+그다음 Claude Code를 다시 켜고 claude mcp list로 확인합니다.
 로컬 서버(Docker 필요):
 ```
 docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN ghcr.io/github/github-mcp-server
 ```
-읽기만 시키려면 Docker에 -e GITHUB_READ_ONLY=1, 도구 묶음 고르기는 GITHUB_TOOLSETS="default,actions" 처럼.
-VS Code·Cursor·Windsurf·Zed·Gemini CLI 등 도구별 설치 안내는 저장소 docs/installation-guides.
+읽기만 시키려면 Docker에 -e GITHUB_READ_ONLY=1을 붙이고, 도구 묶음은 GITHUB_TOOLSETS="default,actions"처럼 고릅니다.
+VS Code·Cursor·Windsurf·Zed·Gemini CLI 등 도구별 설치 안내는 저장소 docs/installation-guides에 있습니다.
 
 실행·주의
-- 로컬 방식은 Docker 이미지(ghcr.io/github/github-mcp-server)를 내려받아 실행함.
-- 토큰은 필요한 권한만 주고, 설정 파일에 그대로 적지 말고 환경 변수나 .env(.gitignore에 추가)로. README가 권하는 내용이기도 함.
-- 공개 저장소의 이슈·PR 글에 에이전트를 속이는 지시가 숨어 있을 수 있음. 남의 저장소를 다룰 땐 읽기 전용·lockdown 모드를 고려할 것.
+- 로컬 방식은 Docker 이미지(ghcr.io/github/github-mcp-server)를 내려받아 실행합니다.
+- 토큰은 필요한 권한만 주고, 설정 파일에 그대로 적지 말고 환경 변수나 .env(.gitignore에 추가)로 관리하시기 바랍니다. README가 권하는 내용이기도 합니다.
+- 공개 저장소의 이슈·PR 글에 에이전트를 속이는 지시가 숨어 있을 수 있습니다. 남의 저장소를 다룰 때는 읽기 전용·lockdown 모드를 고려하시기 바랍니다.
 
 라이선스
 MIT
@@ -453,12 +455,12 @@ MIT
 
 ~~~~
 무엇인가
-Microsoft의 Playwright로 브라우저를 조작하는 MCP 서버.
-화면 사진 대신 접근성 트리(버튼·입력칸 같은 구조 정보)를 읽어서 움직이므로 이미지 인식 모델이 필요 없음.
-내가 만든 웹앱을 에이전트가 직접 열어 보고 눌러 보며 확인하게 할 때 씀.
+Microsoft의 Playwright로 브라우저를 조작하는 MCP 서버입니다.
+화면 사진 대신 접근성 트리(버튼·입력칸 같은 구조 정보)를 읽어서 움직이므로 이미지 인식 모델이 필요 없습니다.
+내가 만든 웹앱을 에이전트가 직접 열어 보고 눌러 보며 확인하게 할 때 씁니다.
 
 권한
-내 PC에서 브라우저 실행. 네트워크: 기본값은 모든 사이트에 접속 가능. 파일: 기본은 작업 폴더 안만(--allow-unrestricted-file-access로 넓힘). 로그인 정보: 기본 프로필이 디스크에 남아 로그인 상태가 유지됨.
+내 PC에서 브라우저를 실행합니다. 네트워크: 기본값은 모든 사이트에 접속할 수 있습니다. 파일: 기본은 작업 폴더 안만 다룹니다(--allow-unrestricted-file-access로 넓힘). 로그인 정보: 기본 프로필이 디스크에 남아 로그인 상태가 유지됩니다.
 
 들어 있는 것
 - 브라우저 도구: 페이지 이동·뒤로, 클릭·마우스 올리기·끌어 놓기, 입력·폼 채우기, 파일 올리기, 대화상자 처리, 콘솔 메시지·네트워크 요청 보기, 스크린샷, 자바스크립트 실행 등
@@ -467,16 +469,16 @@ Microsoft의 Playwright로 브라우저를 조작하는 MCP 서버.
 - Docker 이미지(헤드리스 크로미움)
 
 누구에게 좋은가
-- 에이전트가 고친 화면이 실제로 되는지 확인까지 맡기고 싶은 사람
-- 반복되는 웹 작업(폼 입력·자료 모으기)을 대화로 시키고 싶은 사람
-- README에 따르면 코딩 에이전트라면 같은 팀의 CLI + 스킬 방식(microsoft/playwright-cli)이 토큰을 덜 씀. MCP는 상태를 오래 들고 가는 탐색·자동화에 맞음
+- 에이전트가 고친 화면이 실제로 되는지 확인까지 맡기고 싶은 분
+- 반복되는 웹 작업(폼 입력·자료 모으기)을 대화로 시키고 싶은 분
+- README에 따르면 코딩 에이전트에는 같은 팀의 CLI + 스킬 방식(microsoft/playwright-cli)이 토큰을 덜 씁니다. MCP는 상태를 오래 들고 가는 탐색·자동화에 맞습니다.
 
 설치·사용
-Node.js 20 이상. Claude Code:
+Node.js 20 이상이 필요합니다. Claude Code:
 ```
 claude mcp add playwright npx @playwright/mcp@latest
 ```
-대부분 도구에 쓰는 표준 설정:
+대부분의 도구에 쓰는 표준 설정:
 ```
 {
   "mcpServers": {
@@ -487,12 +489,12 @@ claude mcp add playwright npx @playwright/mcp@latest
   }
 }
 ```
-로그인 정보를 남기지 않으려면 args에 "--isolated" 추가. 접속할 곳을 좁히려면 --allowed-origins.
+로그인 정보를 남기지 않으려면 args에 "--isolated"를 추가합니다. 접속할 곳을 좁히려면 --allowed-origins를 씁니다.
 
 실행·주의
-- npx로 npm 패키지를 내려받아 실행하고, 내 PC에 브라우저를 띄움.
-- README에 "보안 경계가 아님"이라고 적혀 있음. --allowed-origins·--blocked-origins도 보안 장치가 아니며 리디렉션은 막지 못함.
-- 기본 프로필엔 로그인 상태가 저장됨. 중요한 계정으로 로그인한 채 낯선 사이트를 시키지 말 것.
+- npx로 npm 패키지를 내려받아 실행하고, 내 PC에 브라우저를 띄웁니다.
+- README에 "보안 경계가 아님"이라고 적혀 있습니다. --allowed-origins·--blocked-origins도 보안 장치가 아니며 리디렉션은 막지 못합니다.
+- 기본 프로필에는 로그인 상태가 저장됩니다. 중요한 계정으로 로그인한 채 낯선 사이트 작업을 시키지 마시기 바랍니다.
 
 라이선스
 Apache 2.0
@@ -507,14 +509,13 @@ Apache 2.0
 - 게시판: Agent Skills
 - 제목: Impeccable — AI가 만든 화면의 '뻔한 티'를 잡고 다듬는 디자인 스킬과 검사기
 - 저장소 주소: https://github.com/pbakaus/impeccable
-- 별(12-09 검색 API): 124,198 · 라이선스 Apache-2.0
 
 ~~~~
 무엇인가
-Paul Bakaus가 만든 코딩 에이전트용 디자인 스킬.
-에이전트에게 아무 지시 없이 화면을 맡기면 자주 나오는 모양(어디에나 Inter 글꼴, 보라→파랑 그라데이션, 카드 속 카드, 색 바탕 위 회색 글자, 제목마다 둥근 아이콘 칸)을 잡아내고, "더 과감하게"·"더 차분하게" 같은 요청을 정해진 절차로 바꿔 줌.
-Anthropic 공식 frontend-design 스킬에서 출발했다고 README에 밝힘.
-README 설명: 새 화면 만들기보다 이미 있는 화면을 고쳐 나갈 때 가장 강함. 컴포넌트 하나부터 시작하라고 권함.
+Paul Bakaus가 만든 코딩 에이전트용 디자인 스킬입니다.
+에이전트에게 아무 지시 없이 화면을 맡기면 자주 나오는 모양(어디에나 Inter 글꼴, 보라→파랑 그라데이션, 카드 속 카드, 색 바탕 위 회색 글자, 제목마다 둥근 아이콘 칸)을 잡아내고, "더 과감하게"·"더 차분하게" 같은 요청을 정해진 절차로 바꿔 줍니다.
+Anthropic 공식 frontend-design 스킬에서 출발했다고 README에 밝히고 있습니다.
+README에 따르면 새 화면을 만들 때보다 이미 있는 화면을 고쳐 나갈 때 가장 강하며, 컴포넌트 하나부터 시작하기를 권합니다.
 
 들어 있는 것
 - 명령 24개 (/impeccable 명령 대상)
@@ -523,46 +524,46 @@ README 설명: 새 화면 만들기보다 이미 있는 화면을 고쳐 나갈 
   마무리: polish, harden(오류·다국어·넘침·예외 상황), clarify(문구), adapt(화면 크기·기기), optimize(로딩·렌더링), onboard(첫 사용·빈 화면)
   실시간: live(브라우저에서 요소를 골라 변형안을 바꿔 보고 고른 것을 소스에 반영), generate
   준비: shape(코드 전 UX 계획), init(PRODUCT.md 작성), document(DESIGN.md 작성), extract(반복 패턴을 디자인 시스템으로)
-  24번째 craft는 옛 이름
-- 뻔한 티 검사기: 규칙 62개, LLM·API 키 없이 같은 입력이면 같은 결과. 좁은 여백·제목 단계 건너뛰기 같은 품질 문제도 잡음
-- 디자인 훅: 에이전트가 고친 UI 파일을 매번 검사해 끝내기 전에 결과를 돌려줌(Claude Code·Cursor·Codex·Copilot 등)
-- 크롬 확장: 아무 페이지 위에 같은 검사 결과를 겹쳐 보여 줌
-- iOS·Android 대응: PRODUCT.md의 Platform을 ios·android·adaptive로 두면 Apple HIG·Material 3 기준으로 검토
+  24번째 craft는 옛 이름입니다.
+- 뻔한 티 검사기: 규칙 62개. LLM·API 키 없이 같은 입력이면 같은 결과를 냅니다. 좁은 여백·제목 단계 건너뛰기 같은 품질 문제도 잡습니다.
+- 디자인 훅: 에이전트가 고친 UI 파일을 매번 검사해 작업을 끝내기 전에 결과를 돌려줍니다(Claude Code·Cursor·Codex·Copilot 등).
+- 크롬 확장: 아무 페이지 위에 같은 검사 결과를 겹쳐 보여 줍니다.
+- iOS·Android 대응: PRODUCT.md의 Platform을 ios·android·adaptive로 두면 Apple HIG·Material 3 기준으로 검토합니다.
 
 누구에게 좋은가
-- AI로 만든 화면이 "어디서 본 듯한" 느낌이라 고민인 사람
-- 디자인 감각보다 말로 방향을 주고 싶은 사람(bolder·quieter처럼 이름 붙은 요청)
-- 배포 전에 접근성·반응형 점검을 한 번 돌리고 싶은 사람
+- AI로 만든 화면이 "어디서 본 듯한" 느낌이라 고민인 분
+- 디자인 감각보다 말로 방향을 주고 싶은 분(bolder·quieter처럼 이름 붙은 요청)
+- 배포 전에 접근성·반응형 점검을 한 번 돌리고 싶은 분
 
 설치·사용
-프로젝트 맨 위 폴더에서(계정 필요 없음):
+프로젝트 맨 위 폴더에서 실행합니다(계정 필요 없음).
 ```
 npx impeccable install
 ```
-설치기가 쓰는 코딩 도구를 찾아 스킬을 넣고, 지원하는 도구면 디자인 훅도 물어봄. 설치 뒤 도구를 다시 켜고 에이전트에서:
+설치기가 쓰는 코딩 도구를 찾아 스킬을 넣고, 지원하는 도구라면 디자인 훅 설치 여부도 묻습니다. 설치 뒤 도구를 다시 켜고 에이전트에서 씁니다.
 ```
 /impeccable init
 /impeccable critique the pricing cards
 /impeccable polish settings
 ```
-Codex는 /impeccable 대신 $impeccable.
-Claude Code 플러그인으로: /plugin marketplace add pbakaus/impeccable 후 /plugin에서 설치.
-Node 없이 쓰려면 impeccable.style에서 도구별 ZIP을 받아 skills/impeccable 폴더를 복사(이 방법은 훅 없음).
-에이전트 없이 터미널·CI에서 검사만:
+Codex에서는 /impeccable 대신 $impeccable을 씁니다.
+Claude Code 플러그인으로 설치하려면 /plugin marketplace add pbakaus/impeccable 후 /plugin에서 설치합니다.
+Node 없이 쓰려면 impeccable.style에서 도구별 ZIP을 받아 skills/impeccable 폴더를 복사합니다(이 방법은 훅이 없습니다).
+에이전트 없이 터미널·CI에서 검사만 할 수도 있습니다.
 ```
 npx impeccable detect src/
 npx impeccable detect http://localhost:5173
 ```
 
 실행·주의
-- npx impeccable은 npm에서 CLI를 내려받아 실행함. 스킬은 함께 들어 있는 엔진 실행 파일을 쓰거나, 한 번 ~/.impeccable/bin/ 으로 내려받음.
-- README 경고: Claude Code에 설치된 훅은 에이전트 명령을 거절해도 실행되므로 첫 수정 때 엔진을 내려받을 수 있음. 지켜보지 않고 돌릴 땐 설치된 훅을 먼저 확인할 것.
-- live 모드는 내 PC의 작업 폴더에서만 쓰라고 함. 문구 수정을 적용할 때 package.json의 impeccable:manual-edit-validate 스크립트를 내 권한으로 실행하므로, 낯선 저장소에선 그 스크립트부터 확인.
-- 사용 기록 전송: 새 디자인을 시작할 때 impeccable.style에서 시각 방향 목록을 받고, 켜 두면 어떤 방향을 보여 주고 골랐는지 익명으로 기록함. 프로젝트 이름·파일·코드·PRODUCT.md는 보내지 않는다고 적혀 있음. 끄기: npx impeccable telemetry off 또는 DO_NOT_TRACK=1.
-- 작업 파일은 .impeccable/ 폴더에 생김. README에 .gitignore에 넣을 목록이 있음.
+- npx impeccable은 npm에서 CLI를 내려받아 실행합니다. 스킬은 함께 들어 있는 엔진 실행 파일을 쓰거나, 한 번 ~/.impeccable/bin/ 으로 내려받습니다.
+- README 경고: Claude Code에 설치된 훅은 에이전트 명령을 거절해도 실행되므로, 첫 수정 때 엔진을 내려받을 수 있습니다. 지켜보지 않고 돌릴 때는 설치된 훅을 먼저 확인하시기 바랍니다.
+- live 모드는 내 PC의 작업 폴더에서만 쓰라고 안내합니다. 문구 수정을 적용할 때 package.json의 impeccable:manual-edit-validate 스크립트를 내 권한으로 실행하므로, 낯선 저장소에서는 그 스크립트부터 확인하시기 바랍니다.
+- 사용 기록 전송: 새 디자인을 시작할 때 impeccable.style에서 시각 방향 목록을 받고, 켜 두면 어떤 방향을 보여 주고 골랐는지 익명으로 기록합니다. 프로젝트 이름·파일·코드·PRODUCT.md는 보내지 않는다고 적혀 있습니다. 끄려면 npx impeccable telemetry off 또는 DO_NOT_TRACK=1을 씁니다.
+- 작업 파일은 .impeccable/ 폴더에 생깁니다. README에 .gitignore에 넣을 목록이 있습니다.
 
 라이선스
-Apache 2.0 (iOS·Android 참고 문서는 platform-design-skills(MIT)에서 다듬은 것, 크롬 확장 글꼴은 OFL 1.1)
+Apache 2.0 (iOS·Android 참고 문서는 platform-design-skills(MIT)를 다듬은 것이고, 크롬 확장 글꼴은 OFL 1.1입니다)
 
 원문: https://github.com/pbakaus/impeccable
 ~~~~
