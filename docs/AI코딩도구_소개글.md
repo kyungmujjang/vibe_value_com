@@ -499,3 +499,70 @@ Apache 2.0
 
 원문: https://github.com/microsoft/playwright-mcp
 ~~~~
+
+---
+
+## 10. Agent Skills — pbakaus/impeccable (먼저 올릴 글, 2026-12-09 추가)
+
+- 게시판: Agent Skills
+- 제목: Impeccable — AI가 만든 화면의 '뻔한 티'를 잡고 다듬는 디자인 스킬과 검사기
+- 저장소 주소: https://github.com/pbakaus/impeccable
+- 별(12-09 검색 API): 124,198 · 라이선스 Apache-2.0
+
+~~~~
+무엇인가
+Paul Bakaus가 만든 코딩 에이전트용 디자인 스킬.
+에이전트에게 아무 지시 없이 화면을 맡기면 자주 나오는 모양(어디에나 Inter 글꼴, 보라→파랑 그라데이션, 카드 속 카드, 색 바탕 위 회색 글자, 제목마다 둥근 아이콘 칸)을 잡아내고, "더 과감하게"·"더 차분하게" 같은 요청을 정해진 절차로 바꿔 줌.
+Anthropic 공식 frontend-design 스킬에서 출발했다고 README에 밝힘.
+README 설명: 새 화면 만들기보다 이미 있는 화면을 고쳐 나갈 때 가장 강함. 컴포넌트 하나부터 시작하라고 권함.
+
+들어 있는 것
+- 명령 24개 (/impeccable 명령 대상)
+  방향 잡기: bolder(과감하게), quieter(차분하게), distill(덜어 내기), colorize(색 넣기), typeset(글꼴·위계·크기), layout(간격·리듬), animate(전환·반응), delight(개성), overdrive(셰이더·물리 효과)
+  검토: critique(사용성 기준 점수와 고칠 순서), audit(접근성·성능·테마·반응형, P0~P3 등급)
+  마무리: polish, harden(오류·다국어·넘침·예외 상황), clarify(문구), adapt(화면 크기·기기), optimize(로딩·렌더링), onboard(첫 사용·빈 화면)
+  실시간: live(브라우저에서 요소를 골라 변형안을 바꿔 보고 고른 것을 소스에 반영), generate
+  준비: shape(코드 전 UX 계획), init(PRODUCT.md 작성), document(DESIGN.md 작성), extract(반복 패턴을 디자인 시스템으로)
+  24번째 craft는 옛 이름
+- 뻔한 티 검사기: 규칙 62개, LLM·API 키 없이 같은 입력이면 같은 결과. 좁은 여백·제목 단계 건너뛰기 같은 품질 문제도 잡음
+- 디자인 훅: 에이전트가 고친 UI 파일을 매번 검사해 끝내기 전에 결과를 돌려줌(Claude Code·Cursor·Codex·Copilot 등)
+- 크롬 확장: 아무 페이지 위에 같은 검사 결과를 겹쳐 보여 줌
+- iOS·Android 대응: PRODUCT.md의 Platform을 ios·android·adaptive로 두면 Apple HIG·Material 3 기준으로 검토
+
+누구에게 좋은가
+- AI로 만든 화면이 "어디서 본 듯한" 느낌이라 고민인 사람
+- 디자인 감각보다 말로 방향을 주고 싶은 사람(bolder·quieter처럼 이름 붙은 요청)
+- 배포 전에 접근성·반응형 점검을 한 번 돌리고 싶은 사람
+
+설치·사용
+프로젝트 맨 위 폴더에서(계정 필요 없음):
+```
+npx impeccable install
+```
+설치기가 쓰는 코딩 도구를 찾아 스킬을 넣고, 지원하는 도구면 디자인 훅도 물어봄. 설치 뒤 도구를 다시 켜고 에이전트에서:
+```
+/impeccable init
+/impeccable critique the pricing cards
+/impeccable polish settings
+```
+Codex는 /impeccable 대신 $impeccable.
+Claude Code 플러그인으로: /plugin marketplace add pbakaus/impeccable 후 /plugin에서 설치.
+Node 없이 쓰려면 impeccable.style에서 도구별 ZIP을 받아 skills/impeccable 폴더를 복사(이 방법은 훅 없음).
+에이전트 없이 터미널·CI에서 검사만:
+```
+npx impeccable detect src/
+npx impeccable detect http://localhost:5173
+```
+
+실행·주의
+- npx impeccable은 npm에서 CLI를 내려받아 실행함. 스킬은 함께 들어 있는 엔진 실행 파일을 쓰거나, 한 번 ~/.impeccable/bin/ 으로 내려받음.
+- README 경고: Claude Code에 설치된 훅은 에이전트 명령을 거절해도 실행되므로 첫 수정 때 엔진을 내려받을 수 있음. 지켜보지 않고 돌릴 땐 설치된 훅을 먼저 확인할 것.
+- live 모드는 내 PC의 작업 폴더에서만 쓰라고 함. 문구 수정을 적용할 때 package.json의 impeccable:manual-edit-validate 스크립트를 내 권한으로 실행하므로, 낯선 저장소에선 그 스크립트부터 확인.
+- 사용 기록 전송: 새 디자인을 시작할 때 impeccable.style에서 시각 방향 목록을 받고, 켜 두면 어떤 방향을 보여 주고 골랐는지 익명으로 기록함. 프로젝트 이름·파일·코드·PRODUCT.md는 보내지 않는다고 적혀 있음. 끄기: npx impeccable telemetry off 또는 DO_NOT_TRACK=1.
+- 작업 파일은 .impeccable/ 폴더에 생김. README에 .gitignore에 넣을 목록이 있음.
+
+라이선스
+Apache 2.0 (iOS·Android 참고 문서는 platform-design-skills(MIT)에서 다듬은 것, 크롬 확장 글꼴은 OFL 1.1)
+
+원문: https://github.com/pbakaus/impeccable
+~~~~
