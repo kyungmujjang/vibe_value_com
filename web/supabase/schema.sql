@@ -602,3 +602,10 @@ alter table public.posts add constraint posts_head_check check (head in ('자유
 alter table public.posts drop constraint if exists posts_notice_board_check;
 alter table public.posts add constraint posts_notice_board_check check (notice_board is null or notice_board in ('자유', '질문', '정보', '협업', '스킬', '규칙', 'MCP', '앱'));
 notify pgrst, 'reload schema';
+
+-- ── 로컬 LLM 게시판 (2026-12-11, 말머리 '로컬'). 머지 전에 Supabase SQL Editor에서 먼저 실행 ──
+alter table public.posts drop constraint if exists posts_head_check;
+alter table public.posts add constraint posts_head_check check (head in ('자유', '질문', '정보', '협업', '스킬', '규칙', 'MCP', '로컬', '공지', '점수', '앱'));
+alter table public.posts drop constraint if exists posts_notice_board_check;
+alter table public.posts add constraint posts_notice_board_check check (notice_board is null or notice_board in ('자유', '질문', '정보', '협업', '스킬', '규칙', 'MCP', '로컬', '앱'));
+notify pgrst, 'reload schema';

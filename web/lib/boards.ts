@@ -6,7 +6,7 @@ export type Board = { key: string; label: string; head?: string; best?: true; hr
 // 말머리 화면 이름 = 게시판 이름과 같게 (2026-12-02 사용자: "스킬"·"정보"처럼 게시판 이름과 다르던 것 맞춤). 옛 "점수"는 "성적표"
 // 2026-12-07 사용자: 게시판 이름 "프로젝트" → "쇼케이스" (DB 값 "앱"·주소 /apps 그대로)
 export const APPS_BOARD = "쇼케이스";
-const HEAD_LABEL: Record<string, string> = { 앱: APPS_BOARD, 정보: "정보·팁", 협업: "협업·구인", 스킬: "Agent Skills", 규칙: "규칙·프롬프트", 점수: "성적표" };
+const HEAD_LABEL: Record<string, string> = { 앱: APPS_BOARD, 정보: "정보·팁", 협업: "협업·구인", 스킬: "Agent Skills", 규칙: "규칙·프롬프트", 로컬: "로컬 LLM", 점수: "성적표" };
 export const headLabel = (h: string) => HEAD_LABEL[h] ?? h;
 /** 공지가 걸린 게시판의 화면 이름 (2026-12-02): 말머리 값 → 왼쪽 목록 이름 (정보 → 정보·팁 등). */
 export function noticeBoardLabel(head: string): string {
@@ -35,6 +35,7 @@ export const BOARD_GROUPS: BoardGroup[] = [
     { key: "skill", label: "Agent Skills", head: "스킬" }, // DB 말머리는 그대로 스킬 (2026-12-01 이름 "스킬 공유" → "Agent Skills")
     { key: "rules", label: "규칙·프롬프트", head: "규칙" },
     { key: "mcp", label: "MCP", head: "MCP" },
+    { key: "local", label: "로컬 LLM", head: "로컬" }, // Ollama·LM Studio·모델 후기 (2026-12-11 사용자, 게시만 — 사이트에서 돌리지 않음)
   ] },
   { title: "바깥 소식", outside: true, boards: [
     { key: "news", label: "AI 뉴스", href: "/news" }, // AI타임스·긱뉴스 RSS 제목·링크만 (2026-12-01 사용자 결정)
